@@ -122,6 +122,7 @@ function nearestOption(options: readonly ParamOption[], v: number): number {
 /** Engines planned in docs/architecture.md §4. Concept frontmatter may only reference these. */
 export const ENGINE_IDS = [
   'particle-lab',
+  'piston-lab',
   'process-explorer',
   'thermal-network',
   'quanta-exchange',
