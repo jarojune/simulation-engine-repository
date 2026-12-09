@@ -9,7 +9,7 @@ function bruteForce(N: number, q: number): number {
   return total;
 }
 
-describe('Einstein solid multiplicity', () => {
+describe('Einstein solid multiplicity @concept:entropy-as-counting', () => {
   it('matches brute-force counting', () => {
     for (let N = 1; N <= 5; N++)
       for (let q = 0; q <= 6; q++) expect(Number(multiplicity(N, q))).toBe(bruteForce(N, q));
@@ -24,7 +24,7 @@ describe('Einstein solid multiplicity', () => {
   });
 });
 
-describe('two solids sharing energy', () => {
+describe('two solids sharing energy @concept:entropy-as-counting', () => {
   it('probabilities sum to 1', () => {
     const d = sharedQuanta(300, 200, 100);
     expect(d.probability.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 12);
@@ -47,7 +47,16 @@ describe('two solids sharing energy', () => {
   });
 });
 
-describe('Einstein solid thermodynamics (third law)', () => {
+describe('Einstein solid thermodynamics (third law) @concept:third-law', () => {
+  it('with no quanta there is exactly one microstate, so S = k_B ln 1 = 0 for any size', () => {
+    for (const N of [1, 10, 1000, 1e6]) {
+      expect(multiplicity(Math.min(N, 1000), 0)).toBe(1n);
+      expect(lnMultiplicity(N, 0)).toBe(0);
+    }
+    // One quantum already gives N microstates: S jumps to k_B ln N, the smallest step up.
+    expect(multiplicity(50, 1)).toBe(50n);
+  });
+
   it('heat capacity and entropy vanish as T → 0', () => {
     const cold = einsteinProperties(0.02);
     expect(cold.heatCapacity).toBeLessThan(1e-15);
