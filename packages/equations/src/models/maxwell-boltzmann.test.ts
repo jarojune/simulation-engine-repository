@@ -3,7 +3,7 @@ import { characteristicSpeeds, sampleSpeed, speedCdf, speedPdf } from './maxwell
 import { adaptiveSimpson } from '../numerics/quadrature';
 import { createRng } from '../numerics/rng';
 import { ksTest } from '../numerics/stats';
-import { rmsSpeed } from '../equations/unit1-kinetic';
+import { meanSpeed2d, mostProbableSpeed2d, rmsSpeed, rmsSpeed2d } from '../equations/unit1-kinetic';
 
 const T = 300;
 const m = 6.6335209e-26; // argon
@@ -50,4 +50,21 @@ describe.each([2, 3] as const)(
 
 it('3D rms speed agrees with the registry equation', () => {
   expect(characteristicSpeeds(T, m, 3).rms).toBeCloseTo(rmsSpeed.solveFor('v', { T, m }), 9);
+});
+
+it('2D characteristic speeds agree with the registry equations @concept:maxwell-boltzmann @eq:most-probable-speed-2d @eq:mean-speed-2d @eq:rms-speed-2d', () => {
+  const s = characteristicSpeeds(T, m, 2);
+  expect(s.mostProbable).toBeCloseTo(mostProbableSpeed2d.solveFor('v', { T, m }), 9);
+  expect(s.mean).toBeCloseTo(meanSpeed2d.solveFor('v', { T, m }), 9);
+  expect(s.rms).toBeCloseTo(rmsSpeed2d.solveFor('v', { T, m }), 9);
+  // and they are the peak, the mean and the rms of the 2D density
+  const pdf = (v: number) => speedPdf(v, T, m, 2);
+  expect(pdf(s.mostProbable)).toBeGreaterThan(pdf(s.mostProbable * 0.99));
+  expect(pdf(s.mostProbable)).toBeGreaterThan(pdf(s.mostProbable * 1.01));
+  const vmax = 12 * s.rms;
+  // (tolerances relative to the result: these integrals are of order 10² and 10⁵)
+  const mean = adaptiveSimpson((v) => v * pdf(v), 0, vmax, 1e-9 * s.mean);
+  const meanSquare = adaptiveSimpson((v) => v * v * pdf(v), 0, vmax, 1e-9 * s.rms ** 2);
+  expect(mean / s.mean).toBeCloseTo(1, 8);
+  expect(Math.sqrt(meanSquare) / s.rms).toBeCloseTo(1, 8);
 });

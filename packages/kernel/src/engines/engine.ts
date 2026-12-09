@@ -5,11 +5,20 @@
 
 import type { Rng } from '../numerics/rng';
 
+/** One choice of a discrete parameter (e.g. a wall mode): its value and what to call it. */
+export interface ParamOption {
+  readonly value: number;
+  readonly label: string;
+}
+
 /** One adjustable parameter; drives generated controls, URL state and presets. */
 export interface ParamSpec {
   readonly key: string;
-  /** Quantity id from the quantity registry (supplies symbol, unit and dimension). */
-  readonly quantity: string;
+  /**
+   * Quantity id from the quantity registry (supplies symbol, unit and dimension). Omitted for
+   * parameters that are not physical quantities, such as a mode chosen from `options`.
+   */
+  readonly quantity?: string;
   readonly min: number;
   readonly max: number;
   readonly default: number;
@@ -18,8 +27,25 @@ export interface ParamSpec {
   /** Round to whole numbers (e.g. particle counts). */
   readonly integer?: boolean;
   readonly label?: string;
+  /** LaTeX symbol for controls, when it differs from the quantity's (e.g. T_w for a wall). */
+  readonly symbol?: string;
   /** Display unit for controls (defaults to the quantity's first display unit). */
   readonly unit?: string;
+  /**
+   * A discrete parameter: only these values are allowed and controls show a select. Values
+   * must lie in [min, max]; clamping snaps to the nearest option.
+   */
+  readonly options?: readonly ParamOption[];
+  /** Only meaningful when another parameter has one of these values (controls hide it otherwise). */
+  readonly relevantWhen?: { readonly key: string; readonly values: readonly number[] };
+}
+
+/** Whether a parameter matters for the current values of the others (see `relevantWhen`). */
+export function isRelevant(spec: ParamSpec, params: Readonly<Record<string, number>>): boolean {
+  const w = spec.relevantWhen;
+  if (!w) return true;
+  const v = params[w.key];
+  return v === undefined || w.values.includes(v);
 }
 
 export type ParamSchema<P> = { readonly [K in keyof P]: ParamSpec };
@@ -81,9 +107,16 @@ export function clampParams<P extends Record<string, number>>(
     if (v === undefined || !Number.isFinite(v)) v = spec.default;
     v = Math.min(spec.max, Math.max(spec.min, v));
     if (spec.integer) v = Math.round(v);
+    if (spec.options?.length) v = nearestOption(spec.options, v);
     out[k] = v;
   }
   return out as P;
+}
+
+function nearestOption(options: readonly ParamOption[], v: number): number {
+  let best = options[0]!.value;
+  for (const o of options) if (Math.abs(o.value - v) < Math.abs(best - v)) best = o.value;
+  return best;
 }
 
 /** Engines planned in docs/architecture.md §4. Concept frontmatter may only reference these. */

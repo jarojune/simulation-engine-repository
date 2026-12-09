@@ -4,7 +4,7 @@
  * tooltips, axis labels and generated controls all read from here.
  */
 
-import { type Dimension, DIM, dim } from '../units/dimension';
+import { type Dimension, DIM, DIMENSIONLESS, dim } from '../units/dimension';
 
 export interface Quantity {
   readonly id: string;
@@ -127,6 +127,18 @@ export const L = defineQuantity({
   typical: [1e-10, 10],
 });
 
+export const d = defineQuantity({
+  id: 'd',
+  symbol: 'd',
+  name: 'Particle diameter',
+  dimension: DIM.length,
+  siUnit: 'm',
+  displayUnits: ['Å', 'nm', 'm'],
+  kind: 'intensive',
+  description: 'Effective diameter of one particle: how close two centres can come.',
+  typical: [1e-10, 1e-9],
+});
+
 export const t = defineQuantity({
   id: 't',
   symbol: 't',
@@ -209,6 +221,81 @@ export const v2 = defineQuantity({
   kind: 'intensive',
   description: 'Average of the squared speed over all particles.',
   typical: [1, 1e8],
+});
+
+export const vx2 = defineQuantity({
+  id: 'vx2',
+  symbol: '\\langle v_x^2 \\rangle',
+  name: 'Mean square x-velocity',
+  dimension: dim({ m: 2, s: -2 }),
+  siUnit: 'm²/s²',
+  displayUnits: ['m²/s²'],
+  kind: 'intensive',
+  description: 'Average of the squared x-component of velocity over all particles.',
+  typical: [1, 1e8],
+});
+
+export const num = defineQuantity({
+  id: 'num',
+  symbol: 'x',
+  name: 'Pure number',
+  dimension: DIMENSIONLESS,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'dimensionless',
+  description:
+    'A number with no unit, such as a ratio, a count of outcomes or a standard deviation of counts.',
+  typical: [1e-3, 1e3],
+});
+
+export const prob = defineQuantity({
+  id: 'prob',
+  symbol: 'p',
+  name: 'Probability',
+  dimension: DIMENSIONLESS,
+  siUnit: '1',
+  displayUnits: ['%', '1'],
+  kind: 'dimensionless',
+  description: 'How likely an outcome is: the fraction of many trials in which it happens.',
+  typical: [1e-3, 1],
+});
+
+// --- Mechanics --------------------------------------------------------------------------
+
+export const p = defineQuantity({
+  id: 'p',
+  symbol: 'p',
+  name: 'Momentum',
+  dimension: dim({ kg: 1, m: 1, s: -1 }),
+  siUnit: 'kg·m/s',
+  displayUnits: ['kg·m/s', 'N·s'],
+  kind: 'extensive',
+  description: 'Mass times velocity: the "quantity of motion" that collisions pass around.',
+  typical: [1e-25, 1e3],
+});
+
+export const F = defineQuantity({
+  id: 'F',
+  symbol: 'F',
+  name: 'Force',
+  dimension: DIM.force,
+  siUnit: 'N',
+  displayUnits: ['N', 'kN', 'mN'],
+  kind: 'extensive',
+  description: 'Rate of change of momentum: what a push or a pull delivers each second.',
+  typical: [1e-12, 1e4],
+});
+
+export const J = defineQuantity({
+  id: 'J',
+  symbol: 'J',
+  name: 'Impulse',
+  dimension: dim({ kg: 1, m: 1, s: -1 }),
+  siUnit: 'N·s',
+  displayUnits: ['N·s', 'kg·m/s'],
+  kind: 'extensive',
+  description: 'Force applied over a time: the momentum it transfers.',
+  typical: [1e-25, 1e3],
 });
 
 // --- Energy ---------------------------------------------------------------------------

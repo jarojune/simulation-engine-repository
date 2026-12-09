@@ -50,6 +50,7 @@ const PREFIXABLE: readonly Unit[] = [
   unit('bar', DIM.pressure, 1e5),
   unit('eV', DIM.energy, ELECTRONVOLT),
   unit('cal', DIM.energy, CALORIE),
+  unit('Wh', DIM.energy, 3600),
 ];
 
 /** Units that do not take prefixes. */
@@ -67,6 +68,12 @@ const PLAIN: readonly Unit[] = [
   unit('u', DIM.mass, DALTON),
   unit('Da', DIM.mass, DALTON),
   unit('Å', DIM.length, 1e-10),
+  // US customary, exact by definition (international yard and pound, 1959)
+  unit('in', DIM.length, 0.0254),
+  unit('ft', DIM.length, 0.3048),
+  unit('mi', DIM.length, 1609.344),
+  unit('lb', DIM.mass, 0.453_592_37),
+  unit('mph', DIM.speed, 1609.344 / 3600),
 ];
 
 const PREFIXES: Readonly<Record<string, number>> = {

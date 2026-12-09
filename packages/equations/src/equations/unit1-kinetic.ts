@@ -123,6 +123,61 @@ export const kineticPressure2d = defineEquation({
   ],
 });
 
+export const kineticPressure2dX = defineEquation({
+  id: 'kinetic-pressure-2d-x',
+  name: 'Pressure from collisions (2D, one direction)',
+  latex: 'PA = N m \\langle v_x^2 \\rangle',
+  description:
+    'Only motion towards a wall pushes on it. Each particle delivers 2m|v_x| per bounce and bounces |v_x|/2L times a second on a wall of a box of side L; summing gives this.',
+  unit: 1,
+  symbols: { P: 'P2', A: 'A', N: 'N', m: 'm', vx2: 'vx2' },
+  solve: {
+    P: ({ A, N, m, vx2 }) => (N * m * vx2) / A,
+    A: ({ P, N, m, vx2 }) => (N * m * vx2) / P,
+    N: ({ P, A, m, vx2 }) => (P * A) / (m * vx2),
+    m: ({ P, A, N, vx2 }) => (P * A) / (N * vx2),
+    vx2: ({ P, A, N, m }) => (P * A) / (N * m),
+  },
+  validity:
+    'Point particles in two dimensions bouncing elastically off the walls. With isotropic velocities ⟨v_x²⟩ = ½⟨v²⟩, which gives the kinetic-pressure-2d form.',
+  derivedFrom: ['impulse', 'momentum'],
+  examples: [
+    {
+      given: { N: 1000, m: 1e-26, vx2: 1e5, A: 1e-14 },
+      expect: { P: 1e-4 },
+      note: 'Constructed example with round numbers',
+      source: 'Hand calculation: 1000 · 10⁻²⁶ kg · 10⁵ m²/s² / 10⁻¹⁴ m²',
+    },
+  ],
+});
+
+export const pressureForce2d = defineEquation({
+  id: 'pressure-force-2d',
+  name: 'Pressure as force per length (2D)',
+  latex: 'P = \\frac{F}{L}',
+  unit: 1,
+  symbols: {
+    P: 'P2',
+    F: 'F',
+    L: { quantity: 'L', name: 'Length of wall' },
+  },
+  solve: {
+    P: ({ F, L }) => F / L,
+    F: ({ P, L }) => P * L,
+    L: ({ P, F }) => F / P,
+  },
+  validity:
+    'Definition of pressure in two dimensions: force per unit length of wall (in 3D, force per unit area).',
+  examples: [
+    {
+      given: { F: 2e-11, L: 2e-8 },
+      expect: { P: 1e-3 },
+      note: '20 pN spread along a 20 nm wall',
+      source: 'Hand calculation: 2×10⁻¹¹ N / 2×10⁻⁸ m',
+    },
+  ],
+});
+
 export const equipartition3d = defineEquation({
   id: 'equipartition-translational-3d',
   name: 'Temperature as kinetic energy (3D)',
@@ -187,6 +242,91 @@ export const rmsSpeed = defineEquation({
   ],
 });
 
+const ARGON_MASS = 39.948 * 1.660_539_068_92e-27;
+
+export const mostProbableSpeed2d = defineEquation({
+  id: 'most-probable-speed-2d',
+  name: 'Most probable speed (2D)',
+  latex: 'v_\\text{mp} = \\sqrt{\\frac{k_B T}{m}}',
+  unit: 1,
+  symbols: {
+    v: { quantity: 'v', latex: 'v_\\text{mp}', name: 'Most probable speed' },
+    T: 'T',
+    m: 'm',
+  },
+  constants: ['k_B'],
+  solve: {
+    v: ({ T, m }, { k_B }) => Math.sqrt((k_B * T) / m),
+    T: ({ v, m }, { k_B }) => (m * v * v) / k_B,
+    m: ({ v, T }, { k_B }) => (k_B * T) / (v * v),
+  },
+  validity:
+    'Classical gas in two dimensions in equilibrium: the peak of the 2D Maxwell–Boltzmann speed distribution.',
+  examples: [
+    {
+      given: { T: 300, m: ARGON_MASS },
+      expect: { v: 249.879_253_048_369_3 },
+      note: 'Argon (39.948 u) at 300 K',
+      source: INDEPENDENT,
+    },
+  ],
+});
+
+export const meanSpeed2d = defineEquation({
+  id: 'mean-speed-2d',
+  name: 'Mean speed (2D)',
+  latex: '\\langle v \\rangle = \\sqrt{\\frac{\\pi k_B T}{2 m}}',
+  unit: 1,
+  symbols: {
+    v: { quantity: 'v', latex: '\\langle v \\rangle', name: 'Mean speed' },
+    T: 'T',
+    m: 'm',
+  },
+  constants: ['k_B'],
+  solve: {
+    v: ({ T, m }, { k_B }) => Math.sqrt((Math.PI * k_B * T) / (2 * m)),
+    T: ({ v, m }, { k_B }) => (2 * m * v * v) / (Math.PI * k_B),
+    m: ({ v, T }, { k_B }) => (Math.PI * k_B * T) / (2 * v * v),
+  },
+  validity: 'Classical gas in two dimensions in equilibrium (2D Maxwell–Boltzmann).',
+  examples: [
+    {
+      given: { T: 300, m: ARGON_MASS },
+      expect: { v: 313.177_200_467_358_5 },
+      note: 'Argon (39.948 u) at 300 K',
+      source: INDEPENDENT,
+    },
+  ],
+});
+
+export const rmsSpeed2d = defineEquation({
+  id: 'rms-speed-2d',
+  name: 'Root-mean-square speed (2D)',
+  latex: 'v_\\text{rms} = \\sqrt{\\frac{2 k_B T}{m}}',
+  unit: 1,
+  symbols: {
+    v: { quantity: 'v', latex: 'v_\\text{rms}', name: 'Root-mean-square speed' },
+    T: 'T',
+    m: 'm',
+  },
+  constants: ['k_B'],
+  solve: {
+    v: ({ T, m }, { k_B }) => Math.sqrt((2 * k_B * T) / m),
+    T: ({ v, m }, { k_B }) => (m * v * v) / (2 * k_B),
+    m: ({ v, T }, { k_B }) => (2 * k_B * T) / (v * v),
+  },
+  validity: 'Classical gas in two dimensions in equilibrium.',
+  derivedFrom: ['equipartition-translational-2d', 'kinetic-energy'],
+  examples: [
+    {
+      given: { T: 300, m: ARGON_MASS },
+      expect: { v: 353.382_628_616_662_4 },
+      note: 'Argon (39.948 u) at 300 K',
+      source: INDEPENDENT,
+    },
+  ],
+});
+
 export const idealGasLaw2d = defineEquation({
   id: 'ideal-gas-law-2d',
   name: 'Ideal gas law (2D)',
@@ -215,11 +355,16 @@ export const idealGasLaw2d = defineEquation({
 
 /** Unit 1 equations in teaching order (the registry and the equations page use this order). */
 export const UNIT1_EQUATIONS = [
+  pressureForce2d,
+  kineticPressure2dX,
   kineticPressure,
   kineticPressure2d,
   equipartition3d,
   equipartition2d,
   rmsSpeed,
+  mostProbableSpeed2d,
+  meanSpeed2d,
+  rmsSpeed2d,
   idealGasLawMolecular,
   amountOfSubstance,
   idealGasLaw,
