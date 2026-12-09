@@ -63,7 +63,7 @@ function start(p: PistonLabParams, seed = 1) {
 }
 
 describe('Piston Lab: the first law @concept:first-law', () => {
-  it('insulated cylinder: the gas energy changes by exactly the work the piston does', () => {
+  it('insulated cylinder: the gas energy changes by exactly the work the piston does @concept:heat-and-work', () => {
     const lab1 = start(params({ N: 100, H: sigma(80), u: 60 }));
     lab1.set({ H: sigma(40) });
     lab1.settlePiston(2000);
@@ -88,7 +88,7 @@ describe('Piston Lab: the first law @concept:first-law', () => {
     expect(Math.abs(o.ledger) / scale).toBeLessThan(5e-3);
   });
 
-  it('the piston’s work equals −∫P dA, with P measured from the hits on the piston', () => {
+  it('the piston’s work equals −∫P dA, with P measured from the hits on the piston @concept:heat-and-work', () => {
     const lab1 = start(params({ N: 100, H: sigma(90), u: 60 }));
     lab1.set({ H: sigma(45) });
     let integral = 0;
