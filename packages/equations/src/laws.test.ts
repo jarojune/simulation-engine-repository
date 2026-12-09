@@ -86,7 +86,7 @@ const relClose = (a: number, b: number, scale: number, tol = 1e-9) =>
 
 // --- zeroth law -------------------------------------------------------------------------
 
-describe('zeroth law', () => {
+describe('zeroth law @concept:zeroth-law', () => {
   // Heat capacities span two decades: the explicit RK45 integrator copes with that stiffness.
   // (The Phase 2 Thermal Network engine will use an implicit integrator for stiffer networks.)
   const bodiesArb = fc.array(

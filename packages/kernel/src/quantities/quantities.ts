@@ -389,6 +389,31 @@ export const C = defineQuantity({
   typical: [1e-2, 1e5],
 });
 
+export const G = defineQuantity({
+  id: 'G',
+  symbol: 'G',
+  name: 'Thermal conductance',
+  dimension: DIM.thermalConductance,
+  siUnit: 'W/K',
+  displayUnits: ['W/K'],
+  kind: 'intensive',
+  description:
+    'Heat that flows per second through a contact for each kelvin of temperature difference across it.',
+  typical: [1e-2, 1e3],
+});
+
+export const Qdot = defineQuantity({
+  id: 'Qdot',
+  symbol: '\\dot{Q}',
+  name: 'Heat flow rate',
+  dimension: DIM.power,
+  siUnit: 'W',
+  displayUnits: ['W', 'kW'],
+  kind: 'process',
+  description: 'Heat crossing a boundary per unit time.',
+  typical: [1e-2, 1e4],
+});
+
 export const Cm = defineQuantity({
   id: 'Cm',
   symbol: 'C_m',

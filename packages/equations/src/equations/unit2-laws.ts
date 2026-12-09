@@ -200,6 +200,80 @@ export const equilibriumTemperature = defineEquation({
   sample: (rng) => ({ T1: rng.uniform(200, 400), T2: rng.uniform(450, 800) }),
 });
 
+export const conductionHeatFlow = defineEquation({
+  id: 'conduction-heat-flow',
+  name: 'Heat flow through a thermal contact',
+  latex: '\\dot{Q} = G\\,(T_1 - T_2)',
+  description:
+    'Heat flows through a contact at a rate proportional to the temperature difference across it, from the hotter side to the colder. G is the contact’s thermal conductance.',
+  unit: 2,
+  symbols: {
+    Qdot: { quantity: 'Qdot', signed: true, name: 'Heat flow rate from body 1 to body 2' },
+    G: 'G',
+    T1: { quantity: 'T', latex: 'T_1', name: 'Temperature of body 1' },
+    T2: { quantity: 'T', latex: 'T_2', name: 'Temperature of body 2' },
+  },
+  solve: {
+    Qdot: ({ G, T1, T2 }) => G * (T1 - T2),
+    G: ({ Qdot, T1, T2 }) => Qdot / (T1 - T2),
+    T1: ({ Qdot, G, T2 }) => T2 + Qdot / G,
+    T2: ({ Qdot, G, T1 }) => T1 - Qdot / G,
+  },
+  validity:
+    'Small temperature differences, or a conductance that does not depend on temperature (Newton’s law of cooling). Radiation (Unit 5) behaves differently.',
+  examples: [
+    {
+      given: { G: 10, T1: 360, T2: 280 },
+      expect: { Qdot: 800 },
+      note: 'The default Thermal Network contact',
+      source: 'Hand calculation',
+    },
+  ],
+  sample: (rng) => {
+    const T2 = rng.uniform(150, 600);
+    return { T2, T1: T2 + rng.uniform(5, 300) * (rng.next() < 0.5 ? -1 : 1) };
+  },
+});
+
+export const thermalRelaxationTime = defineEquation({
+  id: 'thermal-relaxation-time',
+  name: 'Time constant of two bodies coming to equilibrium',
+  latex: '\\tau = \\frac{C_1 C_2}{G\\,(C_1 + C_2)}',
+  description:
+    'The temperature difference between two bodies in contact decays exponentially, falling by a factor e every τ. The smaller body sets the pace.',
+  unit: 2,
+  symbols: {
+    tau: { quantity: 't', latex: '\\tau', name: 'Time constant' },
+    C1: { quantity: 'C', latex: 'C_1', name: 'Heat capacity of body 1' },
+    C2: { quantity: 'C', latex: 'C_2', name: 'Heat capacity of body 2' },
+    G: 'G',
+  },
+  solve: {
+    tau: ({ C1, C2, G }) => (C1 * C2) / (G * (C1 + C2)),
+    G: ({ tau, C1, C2 }) => (C1 * C2) / (tau * (C1 + C2)),
+    C1: ({ tau, C2, G }) => (tau * G * C2) / (C2 - tau * G),
+    C2: ({ tau, C1, G }) => (tau * G * C1) / (C1 - tau * G),
+  },
+  validity:
+    'Constant heat capacities and conductance; the two bodies exchange heat with nothing else.',
+  derivedFrom: ['conduction-heat-flow', 'equilibrium-temperature'],
+  examples: [
+    {
+      given: { C1: 4184, C2: 4184, G: 10 },
+      expect: { tau: 209.2 },
+      note: 'Two litres of water, one in each body, through a 10 W/K contact',
+      source: 'Hand calculation',
+    },
+    {
+      given: { C1: 450, C2: 4184, G: 20 },
+      expect: { tau: 20.315_062_580_923_61 },
+      rtol: 1e-12,
+      note: 'An iron block (1 kg) in a litre of water',
+      source: 'Hand calculation',
+    },
+  ],
+});
+
 export const isothermalEntropyChange = defineEquation({
   id: 'isothermal-entropy-change',
   name: 'Entropy change of an ideal gas at constant temperature',
@@ -323,6 +397,8 @@ export const boltzmannEntropy = defineEquation({
 /** Unit 2 equations in teaching order. */
 export const UNIT2_EQUATIONS = [
   equilibriumTemperature,
+  conductionHeatFlow,
+  thermalRelaxationTime,
   firstLaw,
   isothermalWork,
   mayerRelation,
