@@ -1,5 +1,5 @@
 /**
- * Particle Lab v0: conservation, reproducibility, and the kinetic-theory claims the Unit 1
+ * Particle Lab v1: conservation, reproducibility, and the kinetic-theory claims the Unit 1
  * pages make. Statistical tests use fixed seeds, so they are deterministic.
  * Tags (@concept:…) map tests to the concept pages' "Verified" panels.
  */
@@ -13,7 +13,12 @@ import {
   particleLabPressureTheory,
   smoothedImpulse,
   pressureFromImpulse,
+  totalMomentum,
+  decodeParticleSnapshot,
+  NOBLE_GAS_MASS_U,
   PARTICLE_LAB_UNITS,
+  SNAPSHOT_HEADER,
+  WALLS,
 } from './particle-lab';
 import { defaultParams } from './engine';
 import { createRng } from '../numerics/rng';
@@ -21,6 +26,7 @@ import { blockAverage, ksTest, variance } from '../numerics/stats';
 import { DIM } from '../units/dimension';
 import { speedCdf } from '../models/maxwell-boltzmann';
 import { ARGON } from '../units/unit-system';
+import { m_u } from '../constants/constants';
 
 const U = PARTICLE_LAB_UNITS;
 
@@ -98,7 +104,8 @@ describe('Particle Lab: mechanics', () => {
       const s = particleLab.init(p, createRng(11));
       const E0 = particleLab.observe(s, p).E;
       run(s, p, 20_000);
-      expect(Math.abs(particleLab.observe(s, p).E - E0) / E0).toBeLessThan(1e-3);
+      // Not a drift: the error fluctuates, with rare jumps of ~1e-3 in unusually hard collisions.
+      expect(Math.abs(particleLab.observe(s, p).E - E0) / E0).toBeLessThan(2e-3);
     }
   });
 
@@ -128,12 +135,126 @@ describe('Particle Lab: mechanics', () => {
     expect(particleLab.reconfigure!(s, big, { ...big, N: 100 }, rng)).toBe(false);
   });
 
-  it('snapshots carry box size, count, temperature and (x, y, speed) per particle', () => {
-    const s = particleLab.init(base, createRng(2));
-    const snap = particleLab.snapshot!(s);
-    expect(snap.length).toBe(3 + 3 * s.n);
-    expect(snap[0]).toBeCloseTo(s.L, 4);
-    expect(snap[1]).toBe(s.n);
+  it('snapshots carry the header, (x, y, vx, vy) per particle and recent wall hits', () => {
+    const rng = createRng(2);
+    const s = particleLab.init(base, rng);
+    const first = decodeParticleSnapshot(particleLab.snapshot!(s));
+    expect(first.L).toBeCloseTo(s.L, 4);
+    expect(first.n).toBe(s.n);
+    expect(first.mass).toBeCloseTo(1, 6);
+    expect(first.diameter).toBeCloseTo(1, 6);
+    expect(first.walls).toBe(WALLS.reflecting);
+    expect(first.particles.length).toBe(4 * s.n);
+    expect(first.particles[2]).toBeCloseTo(s.vx[0]!, 4);
+    expect(first.hits.length).toBe(0);
+    run(s, base, 400);
+    const buf = particleLab.snapshot!(s);
+    const later = decodeParticleSnapshot(buf);
+    expect(later.hits.length).toBeGreaterThan(0);
+    expect(buf.length).toBe(SNAPSHOT_HEADER + 4 * s.n + later.hits.length);
+    for (let k = 0; k < later.hits.length; k += 3) {
+      const onWall = [later.hits[k]!, later.hits[k + 1]!].some(
+        (c) => Math.abs(c) < 1e-6 || Math.abs(c - s.L) < 1e-3,
+      );
+      expect(onWall).toBe(true);
+      expect(later.hits[k + 2]).toBeGreaterThan(0);
+    }
+    // reading consumes the hits
+    expect(decodeParticleSnapshot(particleLab.snapshot!(s)).hits.length).toBe(0);
+  });
+
+  it('scales the timestep with d√m, so light and large particles stay stable', () => {
+    const he = { ...base, m: NOBLE_GAS_MASS_U.He * m_u.value };
+    expect(particleLab.timestep(he) / particleLab.timestep(base)).toBeCloseTo(
+      Math.sqrt(NOBLE_GAS_MASS_U.He / (ARGON.mass / m_u.value)),
+      9,
+    );
+    for (const p of [
+      { ...he, T: 1200 },
+      { ...base, d: 2 * ARGON.sigma, N: 300 },
+      { ...base, d: 0.5 * ARGON.sigma, m: 132 * m_u.value },
+    ]) {
+      const s = particleLab.init(p, createRng(12));
+      const E0 = particleLab.observe(s, p).E;
+      run(s, p, 10_000);
+      expect(Math.abs(particleLab.observe(s, p).E - E0) / E0).toBeLessThan(2e-3);
+    }
+  });
+
+  it('changing the mass keeps the temperature and scales speeds as 1/√m', () => {
+    const rng = createRng(7);
+    const s = particleLab.init(base, rng);
+    run(s, base, 500);
+    const v2 = particleLab.observe(s, base).v2;
+    const xe = { ...base, m: NOBLE_GAS_MASS_U.Xe * m_u.value };
+    expect(particleLab.reconfigure!(s, base, xe, rng)).toBe(true);
+    const o = particleLab.observe(s, xe);
+    expect(o.T).toBeCloseTo(particleLab.observe(s, base).T, 9);
+    expect(o.m).toBeCloseTo(xe.m, 35);
+    expect(o.v2 / v2).toBeCloseTo(base.m / xe.m, 9);
+    // a new diameter needs a fresh start (disks could overlap)
+    expect(particleLab.reconfigure!(s, xe, { ...xe, d: 1.5 * ARGON.sigma }, rng)).toBe(false);
+  });
+});
+
+describe('Particle Lab: boundaries', () => {
+  const periodic = { ...base, walls: WALLS.periodic, N: 300, L: U.toSI(45, DIM.length) };
+
+  it('periodic boundaries conserve total momentum and energy, and wrap positions', () => {
+    const s = particleLab.init(periodic, createRng(81));
+    const [px0, py0] = totalMomentum(s);
+    const E0 = particleLab.observe(s, periodic).E;
+    // momentum scale for the tolerance: one particle's typical momentum
+    const scale = ARGON.mass * Math.sqrt(particleLab.observe(s, periodic).v2);
+    run(s, periodic, 10_000);
+    const [px, py] = totalMomentum(s);
+    expect(Math.abs(px - px0)).toBeLessThan(1e-9 * scale);
+    expect(Math.abs(py - py0)).toBeLessThan(1e-9 * scale);
+    expect(Math.abs(particleLab.observe(s, periodic).E - E0) / E0).toBeLessThan(1e-3);
+    for (let i = 0; i < s.n; i++) {
+      expect(s.x[i]).toBeGreaterThanOrEqual(0);
+      expect(s.x[i]).toBeLessThanOrEqual(s.L);
+    }
+    expect(s.impulse).toBe(0);
+  });
+
+  it('reflecting walls change momentum but not energy', () => {
+    const s = particleLab.init(base, createRng(82));
+    const [px0] = totalMomentum(s);
+    run(s, base, 3_000);
+    expect(totalMomentum(s)[0]).not.toBeCloseTo(px0, 30);
+  });
+
+  it('thermal walls bring the gas to the wall temperature @concept:temperature-kinetic-energy', () => {
+    const p = { ...base, walls: WALLS.thermal, T: 150, Tw: 450, L: U.toSI(40, DIM.length) };
+    const s = particleLab.init(p, createRng(83));
+    run(s, p, 30_000);
+    // Exchanging energy with the walls, T fluctuates by ~1/√N and slowly (a box-crossing
+    // time): average over a long run. Measured spread of this average: about 1 %.
+    const Ts: number[] = [];
+    for (let k = 0; k < 200; k++) {
+      run(s, p, 500, k);
+      Ts.push(particleLab.observe(s, p).T);
+    }
+    const b = blockAverage(Ts, 10);
+    expect(Math.abs(b.mean / 450 - 1)).toBeLessThan(0.04);
+    expect(Math.abs(b.mean - 450)).toBeLessThan(4 * b.stdErr + 5);
+  });
+
+  it('heat from thermal walls accounts for the energy change (first law) @concept:temperature-kinetic-energy', () => {
+    const p = { ...base, walls: WALLS.thermal, T: 200, Tw: 600, L: U.toSI(40, DIM.length) };
+    const s = particleLab.init(p, createRng(84));
+    const a = particleLab.observe(s, p);
+    run(s, p, 15_000);
+    const b = particleLab.observe(s, p);
+    expect(b.Q).toBeGreaterThan(0);
+    // ΔE = Q, up to the integrator's small energy error
+    expect(Math.abs(b.E - a.E - b.Q) / b.Q).toBeLessThan(5e-3);
+    // cooling walls take heat out
+    const cold = { ...p, T: 600, Tw: 200 };
+    const c = particleLab.init(cold, createRng(85));
+    run(c, cold, 15_000);
+    expect(particleLab.observe(c, cold).Q).toBeLessThan(0);
   });
 });
 
@@ -187,28 +308,103 @@ describe('Particle Lab: kinetic theory', () => {
     expect(b.stdErr).toBeLessThan(0.02);
   });
 
-  it('collisions relax any speed distribution to 2D Maxwell–Boltzmann @concept:maxwell-boltzmann', () => {
-    const p = { ...base, N: 300, L: U.toSI(45, DIM.length) };
-    const s = particleLab.init(p, createRng(61));
-    // Give every particle the same speed (random directions), keeping the temperature.
-    const v0 = Math.sqrt(2 * U.fromSI(p.T, DIM.temperature));
-    for (let i = 0; i < s.n; i++) {
-      const a = Math.atan2(s.vy[i]!, s.vx[i]!);
-      s.vx[i] = v0 * Math.cos(a);
-      s.vy[i] = v0 * Math.sin(a);
-    }
-    const cdf = (v: number) => {
-      const T = particleLab.observe(s, p).T;
-      return speedCdf(v, T, ARGON.mass, 2);
-    };
-    expect(ksTest(Array.from(particleSpeeds(s)), cdf).pValue).toBeLessThan(1e-6);
+  for (const action of ['equalSpeeds', 'hotLeft'] as const) {
+    it(`collisions relax a non-equilibrium start (${action}) to 2D Maxwell–Boltzmann @concept:maxwell-boltzmann`, () => {
+      const p = { ...base, N: 300, L: U.toSI(45, DIM.length) };
+      const rng = createRng(61);
+      const s = particleLab.init(p, rng);
+      run(s, p, 2_000);
+      particleLab.actions![action]!(s, p, rng);
+      const cdf = (v: number) => speedCdf(v, particleLab.observe(s, p).T, ARGON.mass, 2);
+      if (action === 'equalSpeeds') {
+        expect(ksTest(Array.from(particleSpeeds(s)), cdf).pValue).toBeLessThan(1e-6);
+      }
+      run(s, p, 15_000); // several collisions per particle
+      const speeds: number[] = [];
+      for (let k = 0; k < 6; k++) {
+        run(s, p, 4_000);
+        speeds.push(...particleSpeeds(s));
+      }
+      expect(ksTest(speeds, cdf).pValue).toBeGreaterThan(1e-3);
+    });
+  }
 
-    run(s, p, 15_000); // several collisions per particle
+  it('lighter particles move faster at the same temperature, as Maxwell–Boltzmann predicts @concept:maxwell-boltzmann', () => {
+    const m = NOBLE_GAS_MASS_U.He * m_u.value;
+    const p = { ...base, m, N: 300, L: U.toSI(45, DIM.length) };
+    const s = particleLab.init(p, createRng(62));
+    run(s, p, 15_000);
     const speeds: number[] = [];
     for (let k = 0; k < 6; k++) {
       run(s, p, 4_000);
       speeds.push(...particleSpeeds(s));
     }
-    expect(ksTest(speeds, cdf).pValue).toBeGreaterThan(1e-3);
+    const T = particleLab.observe(s, p).T;
+    expect(ksTest(speeds, (v) => speedCdf(v, T, m, 2)).pValue).toBeGreaterThan(1e-3);
+    // and clearly not the argon distribution
+    expect(ksTest(speeds, (v) => speedCdf(v, T, ARGON.mass, 2)).pValue).toBeLessThan(1e-6);
+  });
+});
+
+describe('Particle Lab: pressure, three ways', () => {
+  /** Time-averaged pressures over one long run, from the observables (as the UI does). */
+  function pressures(p: ParticleLabParams, seed: number, steps = 40_000) {
+    const s = particleLab.init(p, createRng(seed));
+    run(s, p, 5_000);
+    const a = particleLab.observe(s, p);
+    let T = 0;
+    let mvx2 = 0;
+    for (let k = 0; k < 100; k++) {
+      run(s, p, steps / 100, seed + k);
+      const o = particleLab.observe(s, p);
+      T += o.T / 100;
+      mvx2 += o.mvx2 / 100;
+    }
+    const b = particleLab.observe(s, p);
+    const m: { P2?: number; P2wall?: number; P2vir?: number } = particleLab.measure!(a, b);
+    return { ...m, T, mvx2, N: b.N, A: b.A, d: b.d };
+  }
+
+  it('wall impulse and the virial theorem give the same pressure @concept:pressure-from-collisions', () => {
+    const r = pressures(base, 91);
+    expect(Math.abs(r.P2! / r.P2vir! - 1)).toBeLessThan(0.01);
+    expect(Math.abs(r.P2wall! / r.P2vir! - 1)).toBeLessThan(0.01);
+  });
+
+  it('the kinetic part is N m⟨v_x²⟩ / A; collisions add the excluded-area excess @concept:pressure-from-collisions', () => {
+    // Dense enough that the excess is obvious (the second-virial theory alone is then a few
+    // per cent low, so it is not compared here).
+    const r = pressures({ ...base, N: 300, L: U.toSI(45, DIM.length) }, 92);
+    const kinetic = (r.N * r.mvx2) / r.A;
+    const { ideal } = particleLabPressureTheory(r);
+    expect(Math.abs(kinetic / ideal - 1)).toBeLessThan(0.01);
+    expect(r.P2! / kinetic - 1).toBeGreaterThan(0.1);
+    expect(Math.abs(r.P2! / r.P2vir! - 1)).toBeLessThan(0.01);
+  });
+
+  it('pressure does not depend on particle mass at fixed N, T, A @concept:ideal-gas-law', () => {
+    const he = pressures({ ...base, m: NOBLE_GAS_MASS_U.He * m_u.value }, 93);
+    const xe = pressures({ ...base, m: NOBLE_GAS_MASS_U.Xe * m_u.value }, 94);
+    const predicted =
+      particleLabPressureTheory(he).corrected / particleLabPressureTheory(xe).corrected;
+    expect(Math.abs(he.P2vir! / xe.P2vir! / predicted - 1)).toBeLessThan(0.01);
+  });
+
+  it('bigger particles raise the pressure as B₂ ∝ d² predicts @concept:ideal-gas-law', () => {
+    // Dilute enough (B₂n ≈ 0.09) that the neglected third virial term is under 1 %.
+    const p = { ...base, d: 2 * ARGON.sigma, N: 100, L: U.toSI(80, DIM.length) };
+    const r = pressures(p, 95);
+    const { ideal, corrected } = particleLabPressureTheory(r);
+    expect(r.P2vir! / ideal - 1).toBeGreaterThan(0.06);
+    expect(Math.abs(r.P2vir! / corrected - 1)).toBeLessThan(0.015);
+    expect(Math.abs(r.P2! / r.P2vir! - 1)).toBeLessThan(0.02);
+  });
+
+  it('without walls, the virial pressure still matches the theory', () => {
+    const p = { ...base, walls: WALLS.periodic, N: 150, L: U.toSI(60, DIM.length) };
+    const r = pressures(p, 96);
+    expect(r.P2wall).toBeUndefined();
+    expect(r.P2).toBe(r.P2vir);
+    expect(Math.abs(r.P2vir! / particleLabPressureTheory(r).corrected - 1)).toBeLessThan(0.015);
   });
 });

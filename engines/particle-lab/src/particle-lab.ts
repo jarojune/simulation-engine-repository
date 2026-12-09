@@ -1,26 +1,40 @@
 /**
- * Particle Lab v0 (architecture §4.1): a 2D gas of soft disks in a box.
+ * Particle Lab v1 (architecture §4.1): a 2D gas of soft disks in a box.
  *
- * - Interaction: WCA (the repulsive core of Lennard-Jones, cut at 2^{1/6} σ).
+ * - Interaction: WCA (the repulsive core of Lennard-Jones, cut at 2^{1/6} d) between disks of
+ *   adjustable diameter d and mass m.
  * - Integrator: velocity Verlet (symplectic, so energy drift stays bounded).
  * - Neighbour search: cell lists, O(N).
- * - Walls: elastic reflection of particle centres at x ∈ [0, L], y ∈ [0, L]. The momentum
- *   delivered to the walls is tallied; pressure (force per unit length in 2D) is that
- *   impulse divided by elapsed time and perimeter.
+ * - Walls, one of three modes (`walls`):
+ *   - reflecting: elastic mirrors for particle centres at x, y ∈ [0, L];
+ *   - thermal: a particle that reaches a wall leaves it with a fresh velocity drawn at the
+ *     wall temperature Tw (diffuse walls). The energy the walls hand over is tallied as heat Q;
+ *   - periodic: no walls; a particle leaving one side re-enters on the other.
+ * - Pressure, two independent ways: from the momentum the walls receive (`impulse`,
+ *   `impulseSmooth`), and from the virial theorem (`virialIntegral`), which also works without
+ *   walls.
  *
- * Internally everything is in reduced units (σ = ε = m = k_B = 1, mapped to argon); the
+ * Internally everything is in reduced units (σ = ε = m_Ar = k_B = 1, mapped to argon); the
  * public parameters and observables are SI.
  */
 
 import { type Engine, type ParamSchema } from './engine';
 import { ARGON, reducedUnits } from '../units/unit-system';
-import { DIM } from '../units/dimension';
+import { DIM, dim } from '../units/dimension';
 import type { Rng } from '../numerics/rng';
 import { WCA_CUTOFF, wcaSecondVirial2d } from '../models/virial';
 import { idealGasLaw2d } from '../equations/unit1-kinetic';
+import { m_u } from '../constants/constants';
 
 export const PARTICLE_LAB_UNITS = reducedUnits(ARGON);
 const U = PARTICLE_LAB_UNITS;
+const MOMENTUM = dim({ kg: 1, m: 1, s: -1 });
+const ACTION = dim({ kg: 1, m: 2, s: -1 });
+const SPEED2 = dim({ m: 2, s: -2 });
+
+/** Wall modes (the `walls` parameter). */
+export const WALLS = { reflecting: 0, thermal: 1, periodic: 2 } as const;
+export type WallMode = (typeof WALLS)[keyof typeof WALLS];
 
 export interface ParticleLabParams extends Record<string, number> {
   /** Number of particles. */
@@ -29,7 +43,24 @@ export interface ParticleLabParams extends Record<string, number> {
   T: number;
   /** Side of the square box, m. Changing it rescales positions (an idealised piston). */
   L: number;
+  /** Particle mass, kg. Changing it keeps the temperature (speeds scale as 1/√m). */
+  m: number;
+  /** Particle diameter, m. */
+  d: number;
+  /** Wall mode, one of WALLS. */
+  walls: number;
+  /** Wall temperature for thermal walls, K. */
+  Tw: number;
 }
+
+/** Atomic masses (u) of the noble gases: the lab's mass range spans helium to xenon. */
+export const NOBLE_GAS_MASS_U = {
+  He: 4.0026,
+  Ne: 20.18,
+  Ar: 39.948,
+  Kr: 83.798,
+  Xe: 131.29,
+} as const;
 
 export const particleLabParams: ParamSchema<ParticleLabParams> = {
   N: {
@@ -60,12 +91,66 @@ export const particleLabParams: ParamSchema<ParticleLabParams> = {
     label: 'Box size',
     unit: 'nm',
   },
+  m: {
+    key: 'm',
+    quantity: 'm',
+    min: 4 * m_u.value,
+    max: 132 * m_u.value,
+    default: ARGON.mass,
+    scale: 'log',
+    label: 'Particle mass',
+    unit: 'u',
+  },
+  d: {
+    key: 'd',
+    quantity: 'd',
+    min: 0.5 * ARGON.sigma,
+    max: 2 * ARGON.sigma,
+    default: ARGON.sigma,
+    label: 'Particle diameter',
+    unit: 'Å',
+  },
+  walls: {
+    key: 'walls',
+    min: 0,
+    max: 2,
+    default: WALLS.reflecting,
+    integer: true,
+    label: 'Walls',
+    options: [
+      { value: WALLS.reflecting, label: 'Reflecting' },
+      { value: WALLS.thermal, label: 'Thermal (at Tw)' },
+      { value: WALLS.periodic, label: 'None (periodic)' },
+    ],
+  },
+  Tw: {
+    key: 'Tw',
+    quantity: 'T',
+    min: 30,
+    max: 1200,
+    default: 300,
+    scale: 'log',
+    label: 'Wall temperature',
+    symbol: 'T_\\text{w}',
+    unit: 'K',
+    relevantWhen: { key: 'walls', values: [WALLS.thermal] },
+  },
 };
+
+/** Wall hits remembered between snapshots (for the renderer's flashes). */
+const HIT_CAPACITY = 64;
 
 export interface ParticleLabState {
   n: number;
   /** Box side, reduced units. */
   L: number;
+  /** Particle mass, reduced (argon = 1). */
+  mass: number;
+  /** Particle diameter, reduced (σ_Ar = 1). */
+  diameter: number;
+  walls: WallMode;
+  /** Wall temperature, reduced. */
+  Tw: number;
   x: Float64Array;
   y: Float64Array;
   vx: Float64Array;
@@ -74,17 +159,29 @@ export interface ParticleLabState {
   ay: Float64Array;
   /** Potential energy, reduced. */
   potential: number;
+  /** Σ over pairs of r_ij · F_ij for the current positions, reduced. */
+  virial: number;
+  /** ∫ (E_k + virial / 2) dt: its rate divided by the area is the virial pressure. */
+  virialIntegral: number;
   /** Elapsed time, reduced. */
   time: number;
   /** Total momentum delivered to the walls, reduced. */
   impulse: number;
+  /** Total energy the thermal walls have given to the gas (negative if they took it), reduced. */
+  heat: number;
   steps: number;
   cells: CellList;
+  /** Recent wall hits: (x, y, momentum delivered) triples, a ring of HIT_CAPACITY. */
+  hits: Float64Array;
+  /** Wall hits since the last snapshot. */
+  hitCount: number;
 }
 
 interface CellList {
   nc: number;
   size: number;
+  /** Interaction cutoff, reduced. */
+  rc: number;
   head: Int32Array;
   next: Int32Array;
 }
@@ -97,34 +194,60 @@ export interface ParticleLabObservables extends Record<string, number> {
   T: number;
   /** Box area available to particle centres, m². */
   A: number;
+  /** Particle mass, kg. */
+  m: number;
+  /** Particle diameter, m. */
+  d: number;
   /** Mean kinetic energy per particle, J. */
   Ek: number;
   /** Total energy (kinetic + potential), J. */
   E: number;
+  /** Mean square speed ⟨v²⟩, m²/s². */
+  v2: number;
+  /** Mean square x-velocity ⟨v_x²⟩, m²/s². */
+  vx2: number;
+  /** Mean square y-velocity ⟨v_y²⟩, m²/s² (equipartition: equal to vx2 on average). */
+  vy2: number;
+  /** m⟨v_x²⟩, J: the kinetic-theory pressure is N m⟨v_x²⟩ / A. */
+  mvx2: number;
+  /** Total momentum, x and y components, kg·m/s (conserved only without walls). */
+  px: number;
+  py: number;
   /** Cumulative momentum delivered to the walls, kg·m/s. Pressure = Δimpulse / (Δt · perimeter). */
   impulse: number;
   /**
    * `impulse` plus the momentum each particle is carrying towards its next wall hit, in
    * proportion to how far along its wall-to-wall path it is (see `smoothedImpulse`). Grows
    * continuously instead of in jumps; differs from `impulse` by a bounded amount, so both give
-   * the same long-run pressure, but this one has honest block-averaged error bars.
+   * the same long-run pressure, but this one has better-behaved block-averaged error bars.
    */
   impulseSmooth: number;
-  /** Wall length, m. */
+  /** ∫ (E_k + ½ Σ r·F) dt, J·s; Δ / (Δt · A) is the virial pressure. */
+  virialIntegral: number;
+  /** Cumulative heat from thermal walls into the gas, J. */
+  Q: number;
+  /** Wall length, m (0 for periodic boundaries). */
   perimeter: number;
+  /** Wall mode (WALLS). */
+  walls: number;
 }
 
-const RC2 = WCA_CUTOFF * WCA_CUTOFF;
-
-function buildCells(L: number, capacity: number): CellList {
-  const nc = Math.max(1, Math.floor(L / WCA_CUTOFF));
-  return { nc, size: L / nc, head: new Int32Array(nc * nc), next: new Int32Array(capacity) };
+function buildCells(L: number, capacity: number, diameter: number): CellList {
+  const rc = WCA_CUTOFF * diameter;
+  const nc = Math.max(1, Math.floor(L / rc));
+  return { nc, size: L / nc, rc, head: new Int32Array(nc * nc), next: new Int32Array(capacity) };
 }
 
-/** Recompute accelerations (m = 1, so a = F) and potential energy. */
+/** Recompute accelerations, potential energy and virial. */
 function computeForces(s: ParticleLabState): void {
-  const { n, x, y, ax, ay, cells } = s;
-  const { nc, size, head, next } = cells;
+  const { n, x, y, ax, ay, cells, L } = s;
+  const { nc, size, head, next, rc } = cells;
+  // Periodic neighbour search needs at least 3 cells a side so the 9 neighbours are distinct
+  // (always true in the parameter range: L ≥ 30σ, cutoff ≤ 2.3σ).
+  const periodic = s.walls === WALLS.periodic && nc >= 3;
+  const rc2 = rc * rc;
+  const d2 = s.diameter * s.diameter;
+  const half = 0.5 * L;
   head.fill(-1);
   for (let i = 0; i < n; i++) {
     const cx = Math.min(nc - 1, Math.max(0, Math.floor(x[i]! / size)));
@@ -136,6 +259,7 @@ function computeForces(s: ParticleLabState): void {
   ax.fill(0, 0, n);
   ay.fill(0, 0, n);
   let pot = 0;
+  let vir = 0;
   // Loop over particles (cost ∝ N, not the number of cells, which matters in a dilute box).
   // Each pair is visited once: j must come after i in index order.
   for (let i = 0; i < n; i++) {
@@ -145,35 +269,63 @@ function computeForces(s: ParticleLabState): void {
     const cy = Math.min(nc - 1, Math.max(0, Math.floor(yi / size)));
     let fxi = 0;
     let fyi = 0;
-    for (let ny = Math.max(0, cy - 1); ny <= Math.min(nc - 1, cy + 1); ny++) {
-      for (let nx = Math.max(0, cx - 1); nx <= Math.min(nc - 1, cx + 1); nx++) {
+    for (let oy = -1; oy <= 1; oy++) {
+      let ny = cy + oy;
+      if (ny < 0 || ny >= nc) {
+        if (!periodic) continue;
+        ny = (ny + nc) % nc;
+      }
+      for (let ox = -1; ox <= 1; ox++) {
+        let nx = cx + ox;
+        if (nx < 0 || nx >= nc) {
+          if (!periodic) continue;
+          nx = (nx + nc) % nc;
+        }
         for (let j = head[ny * nc + nx]!; j !== -1; j = next[j]!) {
           if (j <= i) continue;
-          const dx = xi - x[j]!;
-          const dy = yi - y[j]!;
+          let dx = xi - x[j]!;
+          let dy = yi - y[j]!;
+          if (periodic) {
+            if (dx > half) dx -= L;
+            else if (dx < -half) dx += L;
+            if (dy > half) dy -= L;
+            else if (dy < -half) dy += L;
+          }
           const r2 = dx * dx + dy * dy;
-          if (r2 >= RC2) continue;
-          const inv2 = 1 / r2;
+          if (r2 >= rc2) continue;
+          const inv2 = d2 / r2;
           const inv6 = inv2 * inv2 * inv2;
-          const fr = 24 * inv2 * inv6 * (2 * inv6 - 1); // |F| / r
+          const rf = 24 * inv6 * (2 * inv6 - 1); // r · F (≥ 0: purely repulsive)
+          const fr = rf / r2; // |F| / r
           fxi += fr * dx;
           fyi += fr * dy;
           ax[j]! -= fr * dx;
           ay[j]! -= fr * dy;
           pot += 4 * inv6 * (inv6 - 1) + 1;
+          vir += rf;
         }
       }
     }
     ax[i]! += fxi;
     ay[i]! += fyi;
   }
+  const invM = 1 / s.mass;
+  for (let i = 0; i < n; i++) {
+    ax[i]! *= invM;
+    ay[i]! *= invM;
+  }
   s.potential = pot;
+  s.virial = vir;
+}
+
+function sumV2(s: ParticleLabState): number {
+  let k = 0;
+  for (let i = 0; i < s.n; i++) k += s.vx[i]! * s.vx[i]! + s.vy[i]! * s.vy[i]!;
+  return k;
 }
 
 function kineticEnergy(s: ParticleLabState): number {
-  let k = 0;
-  for (let i = 0; i < s.n; i++) k += s.vx[i]! * s.vx[i]! + s.vy[i]! * s.vy[i]!;
-  return 0.5 * k;
+  return 0.5 * s.mass * sumV2(s);
 }
 
 /** Scale velocities so the kinetic temperature (2D, k_B = 1) is exactly Tstar. */
@@ -189,19 +341,91 @@ function setTemperature(s: ParticleLabState, Tstar: number): void {
 
 const reducedT = (T: number) => U.fromSI(T, DIM.temperature);
 const reducedL = (L: number) => U.fromSI(L, DIM.length);
+const reducedM = (m: number) => U.fromSI(m, DIM.mass);
+const wallMode = (w: number): WallMode =>
+  w === WALLS.thermal ? WALLS.thermal : w === WALLS.periodic ? WALLS.periodic : WALLS.reflecting;
+
+function recordHit(s: ParticleLabState, x: number, y: number, dp: number): void {
+  const k = 3 * (s.hitCount % HIT_CAPACITY);
+  s.hits[k] = x;
+  s.hits[k + 1] = y;
+  s.hits[k + 2] = dp;
+  s.hitCount++;
+}
+
+/**
+ * Speed of a particle leaving a thermal wall, normal to it: drawn from the flux-weighted
+ * distribution p(v) ∝ v e^{−m v²/2kT} (faster particles cross a surface more often), so that
+ * walls at temperature T leave a gas at temperature T unchanged on average.
+ */
+function emitNormal(rng: Rng, Tstar: number, mass: number): number {
+  return Math.sqrt((-2 * Tstar * Math.log(1 - rng.next())) / mass);
+}
+
+/**
+ * Apply the boundary along one axis to a particle whose new coordinate is `pos`. Returns the
+ * coordinate to keep; updates the velocity components in place and tallies impulse and heat.
+ */
+function boundary(
+  s: ParticleLabState,
+  rng: Rng,
+  i: number,
+  pos: number,
+  normal: Float64Array,
+  tangential: Float64Array,
+  isX: boolean,
+): number {
+  const L = s.L;
+  const below = pos < 0;
+  if (!below && pos <= L) return pos;
+  if (s.walls === WALLS.periodic) return below ? pos + L : pos - L;
+  const vin = Math.abs(normal[i]!);
+  let vout = vin;
+  if (s.walls === WALLS.thermal) {
+    const before = normal[i]! * normal[i]! + tangential[i]! * tangential[i]!;
+    vout = emitNormal(rng, s.Tw, s.mass);
+    tangential[i] = Math.sqrt(s.Tw / s.mass) * rng.normal();
+    const after = vout * vout + tangential[i]! * tangential[i]!;
+    s.heat += 0.5 * s.mass * (after - before);
+  }
+  normal[i] = below ? vout : -vout;
+  const dp = s.mass * (vin + vout);
+  s.impulse += dp;
+  if (isX) recordHit(s, below ? 0 : L, s.y[i]!, dp);
+  else recordHit(s, s.x[i]!, below ? 0 : L, dp);
+  // Mirror the overshoot, travelled at the new speed after the bounce.
+  const over = (below ? -pos : pos - L) * (vin > 0 ? vout / vin : 0);
+  const back = Math.min(L, over);
+  return below ? back : L - back;
+}
+
+/**
+ * Reduced timestep. Disks of diameter d and mass m move like argon with time stretched by
+ * d√m, so the step that keeps argon stable (0.004 τ, shrinking as 1/√T* above T* = 1 where
+ * collisions get harder) is scaled by the same factor.
+ */
+function reducedTimestep(p: ParticleLabParams): number {
+  const hottest = Math.max(1, reducedT(p.T), p.walls === WALLS.thermal ? reducedT(p.Tw) : 0);
+  return (0.004 * (p.d / ARGON.sigma) * Math.sqrt(reducedM(p.m))) / Math.sqrt(hottest);
+}
 
 export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLabObservables> = {
   id: 'particle-lab',
   title: 'Particle Lab',
   params: particleLabParams,
-  cumulative: ['impulse', 'impulseSmooth'],
+  cumulative: ['impulse', 'impulseSmooth', 'virialIntegral', 'Q'],
 
   init(p, rng: Rng) {
     const n = Math.round(p.N);
     const L = reducedL(p.L);
+    const diameter = p.d / ARGON.sigma;
     const s: ParticleLabState = {
       n,
       L,
+      mass: reducedM(p.m),
+      diameter,
+      walls: wallMode(p.walls),
+      Tw: reducedT(p.Tw),
       x: new Float64Array(n),
       y: new Float64Array(n),
       vx: new Float64Array(n),
@@ -209,15 +433,20 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
       ax: new Float64Array(n),
       ay: new Float64Array(n),
       potential: 0,
+      virial: 0,
+      virialIntegral: 0,
       time: 0,
       impulse: 0,
+      heat: 0,
       steps: 0,
-      cells: buildCells(L, n),
+      cells: buildCells(L, n, diameter),
+      hits: new Float64Array(3 * HIT_CAPACITY),
+      hitCount: 0,
     };
     // Jittered square lattice: no overlaps at start, no visible pattern after a few collisions.
     const per = Math.ceil(Math.sqrt(n));
     const gap = L / per;
-    const jitter = Math.max(0, (gap - 1.05) / 2);
+    const jitter = Math.max(0, (gap - 1.05 * diameter) / 2);
     const slots = Array.from({ length: per * per }, (_, i) => i);
     for (let i = slots.length - 1; i > 0; i--) {
       const j = rng.int(i + 1);
@@ -236,78 +465,99 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
   },
 
   timestep(p) {
-    // Faster particles hit the steep WCA wall harder: shrink dt as 1/√T* above T* = 1.
-    const Tstar = reducedT(p.T);
-    return U.toSI(0.004 / Math.sqrt(Math.max(1, Tstar)), DIM.time);
+    return U.toSI(reducedTimestep(p), DIM.time);
   },
 
-  step(s, _p, dtSI) {
+  step(s, _p, dtSI, rng) {
     const dt = U.fromSI(dtSI, DIM.time);
-    const { n, x, y, vx, vy, ax, ay, L } = s;
+    const { n, x, y, vx, vy, ax, ay } = s;
     const h = 0.5 * dt;
-    let impulse = 0;
+    // The virial integral uses the trapezoid rule over the step.
+    const before = kineticEnergy(s) + 0.5 * s.virial;
     for (let i = 0; i < n; i++) {
       vx[i]! += h * ax[i]!;
       vy[i]! += h * ay[i]!;
-      let xi = x[i]! + dt * vx[i]!;
-      let yi = y[i]! + dt * vy[i]!;
-      if (xi < 0) {
-        xi = -xi;
-        impulse += 2 * Math.abs(vx[i]!);
-        vx[i] = -vx[i]!;
-      } else if (xi > L) {
-        xi = 2 * L - xi;
-        impulse += 2 * Math.abs(vx[i]!);
-        vx[i] = -vx[i]!;
-      }
-      if (yi < 0) {
-        yi = -yi;
-        impulse += 2 * Math.abs(vy[i]!);
-        vy[i] = -vy[i]!;
-      } else if (yi > L) {
-        yi = 2 * L - yi;
-        impulse += 2 * Math.abs(vy[i]!);
-        vy[i] = -vy[i]!;
-      }
-      x[i] = xi;
-      y[i] = yi;
+      x[i] = boundary(s, rng, i, x[i]! + dt * vx[i]!, vx, vy, true);
+      y[i] = boundary(s, rng, i, y[i]! + dt * vy[i]!, vy, vx, false);
     }
     computeForces(s);
+    let v2 = 0;
     for (let i = 0; i < n; i++) {
-      vx[i]! += h * ax[i]!;
-      vy[i]! += h * ay[i]!;
+      const ux = (vx[i]! += h * ax[i]!);
+      const uy = (vy[i]! += h * ay[i]!);
+      v2 += ux * ux + uy * uy;
     }
-    s.impulse += impulse;
+    const after = 0.5 * s.mass * v2 + 0.5 * s.virial;
+    s.virialIntegral += 0.5 * dt * (before + after);
     s.time += dt;
     s.steps++;
   },
 
   observe(s) {
-    const ke = kineticEnergy(s);
+    let vx2 = 0;
+    let vy2 = 0;
+    let px = 0;
+    let py = 0;
+    for (let i = 0; i < s.n; i++) {
+      vx2 += s.vx[i]! * s.vx[i]!;
+      vy2 += s.vy[i]! * s.vy[i]!;
+      px += s.vx[i]!;
+      py += s.vy[i]!;
+    }
+    const v2 = sumV2(s) / s.n;
+    const ek = 0.5 * s.mass * v2;
     return {
       t: U.toSI(s.time, DIM.time),
       N: s.n,
-      T: U.toSI(ke / s.n, DIM.temperature),
+      T: U.toSI(ek, DIM.temperature),
       A: U.toSI(s.L * s.L, DIM.area),
-      Ek: U.toSI(ke / s.n, DIM.energy),
-      E: U.toSI(ke + s.potential, DIM.energy),
-      impulse: U.toSI(s.impulse, DIM.speed) * ARGON.mass,
-      impulseSmooth: U.toSI(smoothedImpulse(s), DIM.speed) * ARGON.mass,
-      perimeter: U.toSI(4 * s.L, DIM.length),
+      m: U.toSI(s.mass, DIM.mass),
+      d: U.toSI(s.diameter, DIM.length),
+      Ek: U.toSI(ek, DIM.energy),
+      E: U.toSI(ek * s.n + s.potential, DIM.energy),
+      v2: U.toSI(v2, SPEED2),
+      vx2: U.toSI(vx2 / s.n, SPEED2),
+      vy2: U.toSI(vy2 / s.n, SPEED2),
+      mvx2: U.toSI((s.mass * vx2) / s.n, DIM.energy),
+      px: U.toSI(s.mass * px, MOMENTUM),
+      py: U.toSI(s.mass * py, MOMENTUM),
+      impulse: U.toSI(s.impulse, MOMENTUM),
+      impulseSmooth: U.toSI(smoothedImpulse(s), MOMENTUM),
+      virialIntegral: U.toSI(s.virialIntegral, ACTION),
+      Q: U.toSI(s.heat, DIM.energy),
+      perimeter: s.walls === WALLS.periodic ? 0 : U.toSI(4 * s.L, DIM.length),
+      walls: s.walls,
     };
   },
 
   measure(prev, next): Record<string, number> {
     const dt = next.t - prev.t;
     if (!(dt > 0)) return {};
+    const P2vir = (next.virialIntegral - prev.virialIntegral) / (dt * next.A);
+    // Without walls there is nothing to push on: the virial route is the only pressure.
+    if (!(next.perimeter > 0) || next.walls !== prev.walls) return { P2: P2vir, P2vir };
     return {
       P2: pressureFromImpulse(next.impulseSmooth - prev.impulseSmooth, dt, next.perimeter),
       P2wall: pressureFromImpulse(next.impulse - prev.impulse, dt, next.perimeter),
+      P2vir,
     };
   },
 
   reconfigure(s, prev, next) {
     if (Math.round(next.N) !== s.n) return false;
+    if (next.d !== prev.d) return false; // overlapping disks would explode: start afresh
+    if (next.walls !== prev.walls) {
+      s.walls = wallMode(next.walls);
+      computeForces(s);
+    }
+    if (next.Tw !== prev.Tw) s.Tw = reducedT(next.Tw);
+    if (next.m !== prev.m) {
+      // Same temperature, new mass: speeds scale as 1/√m.
+      const T = kineticEnergy(s) / s.n;
+      s.mass = reducedM(next.m);
+      computeForces(s);
+      setTemperature(s, T);
+    }
     if (next.L !== prev.L) {
       // Idealised piston: rescale positions, then restore the temperature.
       const T = kineticEnergy(s) / s.n;
@@ -318,7 +568,7 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
         s.y[i]! *= f;
       }
       s.L = Lnew;
-      s.cells = buildCells(Lnew, s.n);
+      s.cells = buildCells(Lnew, s.n, s.diameter);
       computeForces(s);
       setTemperature(s, T);
     }
@@ -326,33 +576,117 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
     return true;
   },
 
+  actions: {
+    /** Give every particle the same speed in a random direction, keeping the temperature. */
+    equalSpeeds(s, _p, rng) {
+      const v0 = Math.sqrt(sumV2(s) / s.n);
+      for (let i = 0; i < s.n; i++) {
+        const a = rng.uniform(0, 2 * Math.PI);
+        s.vx[i] = v0 * Math.cos(a);
+        s.vy[i] = v0 * Math.sin(a);
+      }
+    },
+    /** Make the left half three times hotter than the right half, keeping the mean temperature. */
+    hotLeft(s) {
+      const T = kineticEnergy(s) / s.n;
+      for (let i = 0; i < s.n; i++) {
+        const f = s.x[i]! < s.L / 2 ? Math.sqrt(1.5) : Math.sqrt(0.5);
+        s.vx[i]! *= f;
+        s.vy[i]! *= f;
+      }
+      setTemperature(s, T);
+    },
+    /** Reverse every velocity: the motion retraces its steps (until rounding errors win). */
+    reverse(s) {
+      for (let i = 0; i < s.n; i++) {
+        s.vx[i] = -s.vx[i]!;
+        s.vy[i] = -s.vy[i]!;
+      }
+    },
+  },
+
   snapshot(s) {
-    // Header: [L*, n, T*], then (x*, y*, speed*) per particle.
-    const out = new Float32Array(3 + 3 * s.n);
+    const hits = Math.min(s.hitCount, HIT_CAPACITY);
+    const out = new Float32Array(SNAPSHOT_HEADER + 4 * s.n + 3 * hits);
     out[0] = s.L;
     out[1] = s.n;
     out[2] = kineticEnergy(s) / s.n;
+    out[3] = s.walls;
+    out[4] = s.diameter;
+    out[5] = s.mass;
+    out[6] = hits;
+    out[7] = s.Tw;
+    let o = SNAPSHOT_HEADER;
     for (let i = 0; i < s.n; i++) {
-      out[3 + 3 * i] = s.x[i]!;
-      out[4 + 3 * i] = s.y[i]!;
-      out[5 + 3 * i] = Math.hypot(s.vx[i]!, s.vy[i]!);
+      out[o++] = s.x[i]!;
+      out[o++] = s.y[i]!;
+      out[o++] = s.vx[i]!;
+      out[o++] = s.vy[i]!;
     }
+    // The most recent hits, oldest first. Reading them consumes them.
+    for (let k = s.hitCount - hits; k < s.hitCount; k++) {
+      const r = 3 * (k % HIT_CAPACITY);
+      out[o++] = s.hits[r]!;
+      out[o++] = s.hits[r + 1]!;
+      out[o++] = s.hits[r + 2]!;
+    }
+    s.hitCount = 0;
     return out;
   },
 };
 
+/** Header length of a Particle Lab snapshot: [L, n, T, walls, d, m, hits, Tw]. */
+export const SNAPSHOT_HEADER = 8;
+
+/** A decoded Particle Lab snapshot, in reduced units (σ_Ar, ε, m_Ar). Arrays are views. */
+export interface ParticleSnapshot {
+  L: number;
+  n: number;
+  /** Kinetic temperature T*. */
+  T: number;
+  walls: WallMode;
+  diameter: number;
+  mass: number;
+  /** Wall temperature T*_w. */
+  Tw: number;
+  /** (x, y, vx, vy) per particle. */
+  particles: Float32Array;
+  /** (x, y, momentum delivered) per recent wall hit, oldest first. */
+  hits: Float32Array;
+}
+
+/** Read a buffer produced by `particleLab.snapshot`. */
+export function decodeParticleSnapshot(buf: Float32Array): ParticleSnapshot {
+  const n = buf[1]!;
+  const hits = buf[6]!;
+  const start = SNAPSHOT_HEADER + 4 * n;
+  return {
+    L: buf[0]!,
+    n,
+    T: buf[2]!,
+    walls: wallMode(buf[3]!),
+    diameter: buf[4]!,
+    mass: buf[5]!,
+    Tw: buf[7]!,
+    particles: buf.subarray(SNAPSHOT_HEADER, start),
+    hits: buf.subarray(start, start + 3 * hits),
+  };
+}
+
 /**
  * Wall impulse with the momentum in flight apportioned (reduced units). A particle moving
- * towards a wall at distance d, on a wall-to-wall path of length L, will deliver 2|v| when it
- * arrives; count the fraction (L − d)/L of that now. Between hits this grows at 2v²/L per
+ * towards a wall at distance d, on a wall-to-wall path of length L, will deliver 2m|v| when it
+ * arrives; count the fraction (L − d)/L of that now. Between hits this grows at 2mv²/L per
  * particle, so its rate is the kinetic pressure; collisions add the excess (virial) part.
  *
  * Why: raw impulse arrives in discrete hits, so the impulse over a window carries an O(1/T)
  * end effect that makes block averages anti-correlated and error bars several times too large
- * (docs/spikes/phase0.md). The bounded difference from `impulse`, at most Σ 2(|vx| + |vy|),
- * vanishes from the long-run pressure.
+ * (docs/spikes/phase0.md). The bounded difference from `impulse`, at most Σ 2m(|vx| + |vy|),
+ * vanishes from the long-run pressure. (Thermal walls re-emit at a random speed, so there each
+ * hit adds a bounded jump that averages out.)
  */
 export function smoothedImpulse(s: ParticleLabState): number {
+  if (s.walls === WALLS.periodic) return 0;
   let extra = 0;
   const { n, x, y, vx, vy, L } = s;
   for (let i = 0; i < n; i++) {
@@ -361,7 +695,7 @@ export function smoothedImpulse(s: ParticleLabState): number {
     extra += (2 * Math.abs(ux) * (ux > 0 ? x[i]! : L - x[i]!)) / L;
     extra += (2 * Math.abs(uy) * (uy > 0 ? y[i]! : L - y[i]!)) / L;
   }
-  return s.impulse + extra;
+  return s.impulse + s.mass * extra;
 }
 
 /** Pressure (2D, force per unit length, N/m) from wall impulse accumulated over an interval. */
@@ -377,18 +711,32 @@ export function particleSpeeds(s: ParticleLabState): Float64Array {
   return v;
 }
 
+/** Total momentum (x, y), kg·m/s. */
+export function totalMomentum(s: ParticleLabState): [number, number] {
+  let px = 0;
+  let py = 0;
+  for (let i = 0; i < s.n; i++) {
+    px += s.vx[i]!;
+    py += s.vy[i]!;
+  }
+  return [U.toSI(s.mass * px, MOMENTUM), U.toSI(s.mass * py, MOMENTUM)];
+}
+
 /**
- * Theory lines for the Particle Lab's pressure (2D, N/m), given SI N, T and A:
+ * Theory lines for the Particle Lab's pressure (2D, N/m), given SI N, T, A and optionally the
+ * particle diameter d (default σ_Ar):
  * - ideal: the ideal gas law, P = N k_B T / A (through the equation registry);
  * - corrected: with the second-virial (excluded-area) correction for WCA disks,
- *   P = (N k_B T / A) (1 + B₂(T*) N σ² / A), accurate to about 0.5 % at the lab's densities.
+ *   P = (N k_B T / A)(1 + B₂ N / A) with B₂ = d² B₂*(k_B T / ε); accurate to about 0.5 % at
+ *   the lab's densities. The particle mass does not enter.
  */
-export function particleLabPressureTheory(v: { N: number; T: number; A: number }): {
+export function particleLabPressureTheory(v: { N: number; T: number; A: number; d?: number }): {
   ideal: number;
   corrected: number;
 } {
   const ideal = idealGasLaw2d.solveFor('P', { N: v.N, T: v.T, A: v.A });
+  const d = (v.d ?? ARGON.sigma) / ARGON.sigma;
   const density = v.N / U.fromSI(v.A, DIM.area);
-  const corrected = ideal * (1 + wcaSecondVirial2d(U.fromSI(v.T, DIM.temperature)) * density);
-  return { ideal, corrected };
+  const B2 = d * d * wcaSecondVirial2d(U.fromSI(v.T, DIM.temperature));
+  return { ideal, corrected: ideal * (1 + B2 * density) };
 }
