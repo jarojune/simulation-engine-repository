@@ -158,7 +158,7 @@ describe('first law @concept:first-law', () => {
     );
   });
 
-  it('closed-form work equals −∫P dV along the path', () => {
+  it('closed-form work equals −∫P dV along the path @concept:heat-and-work @eq:isothermal-work', () => {
     fc.assert(
       fc.property(
         gasArb,

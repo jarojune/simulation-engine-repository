@@ -4,8 +4,24 @@
  */
 
 import { defineEquation } from './define';
+import { lnGamma } from '../numerics/special';
 
 const INDEPENDENT = 'Computed independently from the SI defining constants';
+
+/** ln Ω(q, N) for the Einstein solid, through the gamma function. */
+const lnOmegaEinstein = (q: number, N: number) => lnGamma(q + N) - lnGamma(q + 1) - lnGamma(N);
+
+/** Solve an increasing function f(x) = target for x in [lo, hi] by bisection in log space. */
+function invertIncreasing(f: (x: number) => number, target: number, lo: number, hi: number) {
+  let a = Math.log(lo),
+    b = Math.log(hi);
+  for (let i = 0; i < 200; i++) {
+    const m = 0.5 * (a + b);
+    if (f(Math.exp(m)) < target) a = m;
+    else b = m;
+  }
+  return Math.exp(0.5 * (a + b));
+}
 
 export const firstLaw = defineEquation({
   id: 'first-law',
@@ -645,6 +661,114 @@ export const heatPumpCop = defineEquation({
   },
 });
 
+export const einsteinMultiplicity = defineEquation({
+  id: 'einstein-multiplicity',
+  name: 'Multiplicity of an Einstein solid',
+  latex: '\\Omega = \\frac{(q + N - 1)!}{q!\\,(N - 1)!}',
+  description:
+    'The number of ways to share q identical quanta among N oscillators: arrange q dots and N − 1 dividers in a row.',
+  unit: 2,
+  symbols: {
+    Omega: 'Omega',
+    q: { quantity: 'num', latex: 'q', name: 'Number of energy quanta' },
+    N: { quantity: 'N', name: 'Number of oscillators' },
+  },
+  solve: {
+    // Through the gamma function, so solving for N or q numerically sees a smooth curve.
+    Omega: ({ q, N }) => Math.exp(lnOmegaEinstein(q, N)),
+    // Ω grows with N (for q > 0) and with q (for N > 1): bisect on ln Ω.
+    N: ({ Omega, q }) => invertIncreasing((N) => lnOmegaEinstein(q, N), Math.log(Omega), 1, 1e12),
+    q: ({ Omega, N }) =>
+      invertIncreasing((q) => lnOmegaEinstein(q, N), Math.log(Omega), 1e-9, 1e12),
+  },
+  validity:
+    'Identical, independent quantum oscillators with equally spaced levels (Einstein model).',
+  examples: [
+    {
+      given: { q: 3, N: 3 },
+      expect: { Omega: 10 },
+      note: 'Three quanta in three oscillators: the textbook table',
+      source: 'Hand count',
+    },
+    {
+      given: { q: 50, N: 50 },
+      expect: { Omega: 5.044_567_227_278_209e28 },
+      rtol: 1e-9,
+      note: '50 quanta in 50 oscillators: C(99, 50)',
+      source: 'Exact integer C(99, 50) = 50445672272782096667406248628',
+    },
+  ],
+  sample: (rng) => ({ q: 1 + rng.int(40), N: 2 + rng.int(40) }),
+});
+
+export const freeExpansionEntropy = defineEquation({
+  id: 'free-expansion-entropy',
+  name: 'Entropy gained in a free expansion',
+  latex: '\\Delta S = N k_B \\ln\\frac{V_2}{V_1}',
+  description:
+    'A gas let into more room, with no work and no heat: each particle has V₂/V₁ times as many places to be, so Ω grows by (V₂/V₁)^N.',
+  unit: 2,
+  symbols: {
+    dS: { quantity: 'S', latex: '\\Delta S', name: 'Change in entropy' },
+    N: 'N',
+    V1: { quantity: 'V', latex: 'V_1', name: 'Initial volume' },
+    V2: { quantity: 'V', latex: 'V_2', name: 'Final volume' },
+  },
+  constants: ['k_B'],
+  solve: {
+    dS: ({ N, V1, V2 }, { k_B }) => N * k_B * Math.log(V2 / V1),
+    N: ({ dS, V1, V2 }, { k_B }) => dS / (k_B * Math.log(V2 / V1)),
+    V2: ({ dS, N, V1 }, { k_B }) => V1 * Math.exp(dS / (N * k_B)),
+    V1: ({ dS, N, V2 }, { k_B }) => V2 * Math.exp(-dS / (N * k_B)),
+  },
+  validity:
+    'Ideal gas, initial and final equilibrium states at the same temperature. In 2D, read V as area.',
+  derivedFrom: ['boltzmann-entropy'],
+  examples: [
+    {
+      given: { N: 1000, V1: 1e-3, V2: 2e-3 },
+      expect: { dS: 9.569_929_616_929_08e-21 },
+      note: 'A thousand particles doubling their volume',
+      source: INDEPENDENT,
+    },
+  ],
+  sample: (rng) => {
+    const V1 = Math.exp(rng.uniform(Math.log(1e-4), Math.log(1)));
+    return { V1, V2: V1 * Math.exp(rng.uniform(0.1, 2)), N: Math.exp(rng.uniform(1, 50)) };
+  },
+});
+
+export const mixingEntropy = defineEquation({
+  id: 'mixing-entropy',
+  name: 'Entropy of mixing two ideal gases',
+  latex: '\\Delta S = -N k_B\\,\\big(x \\ln x + (1 - x) \\ln(1 - x)\\big)',
+  description:
+    'Two different gases at the same temperature and pressure, once the wall between them goes: each spreads into the other’s volume.',
+  unit: 2,
+  symbols: {
+    dS: { quantity: 'S', latex: '\\Delta S', name: 'Entropy of mixing' },
+    N: { quantity: 'N', name: 'Total number of particles' },
+    x: { quantity: 'prob', latex: 'x', name: 'Fraction of particles of the first gas' },
+  },
+  constants: ['k_B'],
+  solve: {
+    dS: ({ N, x }, { k_B }) => -N * k_B * (x * Math.log(x) + (1 - x) * Math.log(1 - x)),
+    N: ({ dS, x }, { k_B }) => -dS / (k_B * (x * Math.log(x) + (1 - x) * Math.log(1 - x))),
+  },
+  validity:
+    'Ideal gases of different kinds, same temperature and pressure. Identical gases do not mix in this sense (Gibbs paradox): ΔS = 0.',
+  derivedFrom: ['free-expansion-entropy'],
+  examples: [
+    {
+      given: { N: 100, x: 0.5 },
+      expect: { dS: 9.569_929_616_929_08e-22 },
+      note: 'Equal amounts: k_B ln 2 per particle',
+      source: INDEPENDENT,
+    },
+  ],
+  sample: (rng) => ({ x: rng.uniform(0.05, 0.45), N: Math.exp(rng.uniform(1, 50)) }),
+});
+
 /** Unit 2 equations in teaching order. */
 export const UNIT2_EQUATIONS = [
   equilibriumTemperature,
@@ -660,6 +784,9 @@ export const UNIT2_EQUATIONS = [
   isothermalEntropyChange,
   idealGasEntropyChange,
   boltzmannEntropy,
+  einsteinMultiplicity,
+  freeExpansionEntropy,
+  mixingEntropy,
   carnotEfficiency,
   ottoEfficiency,
   dieselEfficiency,
