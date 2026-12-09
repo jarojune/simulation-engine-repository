@@ -10,6 +10,8 @@ import {
   type ParticleLabState,
   particleLab,
   particleSpeeds,
+  particleLabPressureTheory,
+  smoothedImpulse,
   pressureFromImpulse,
   PARTICLE_LAB_UNITS,
 } from './particle-lab';
@@ -17,8 +19,6 @@ import { defaultParams } from './engine';
 import { createRng } from '../numerics/rng';
 import { blockAverage, ksTest, variance } from '../numerics/stats';
 import { DIM } from '../units/dimension';
-import { idealGasLaw2d } from '../equations/unit1-kinetic';
-import { wcaSecondVirial2d } from '../models/virial';
 import { speedCdf } from '../models/maxwell-boltzmann';
 import { ARGON } from '../units/unit-system';
 
@@ -58,15 +58,29 @@ function measurePressure(p: ParticleLabParams, seeds: readonly number[], steps =
   const stdErr = Ps.length > 1 ? Math.sqrt(variance(Ps) / Ps.length) : NaN;
   const T = replicas.reduce((x, r) => x + r.T, 0) / replicas.length;
   const { N, A } = replicas[0]!;
-  const ideal = idealGasLaw2d.solveFor('P', { N, T, A });
-  const nStar = N / U.fromSI(A, DIM.area);
-  const corrected = ideal * (1 + wcaSecondVirial2d(U.fromSI(T, DIM.temperature)) * nStar);
+  const { ideal, corrected } = particleLabPressureTheory({ N, T, A });
   return { mean, stdErr, ideal, corrected };
 }
 
 const base = defaultParams(particleLab.params);
 
 describe('Particle Lab: mechanics', () => {
+  it('smoothed impulse differs from the raw wall impulse by at most the momentum in flight', () => {
+    const p = { ...base, N: 120 };
+    const rng = createRng(4);
+    const s = particleLab.init(p, rng);
+    const dt = particleLab.timestep(p);
+    for (let k = 0; k < 200; k++) {
+      for (let i = 0; i < 50; i++) particleLab.step(s, p, dt, rng);
+      let bound = 0;
+      for (let i = 0; i < s.n; i++) bound += 2 * (Math.abs(s.vx[i]!) + Math.abs(s.vy[i]!));
+      const gap = smoothedImpulse(s) - s.impulse;
+      expect(gap).toBeGreaterThanOrEqual(0);
+      expect(gap).toBeLessThanOrEqual(bound);
+    }
+    // Bounded, while the impulse itself grows without bound: both give the same long-run pressure.
+  });
+
   it('is reproducible from a seed', () => {
     const a = particleLab.init(base, createRng(5));
     const b = particleLab.init(base, createRng(5));

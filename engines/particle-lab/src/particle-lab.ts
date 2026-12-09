@@ -16,7 +16,8 @@ import { type Engine, type ParamSchema } from './engine';
 import { ARGON, reducedUnits } from '../units/unit-system';
 import { DIM } from '../units/dimension';
 import type { Rng } from '../numerics/rng';
-import { WCA_CUTOFF } from '../models/virial';
+import { WCA_CUTOFF, wcaSecondVirial2d } from '../models/virial';
+import { idealGasLaw2d } from '../equations/unit1-kinetic';
 
 export const PARTICLE_LAB_UNITS = reducedUnits(ARGON);
 const U = PARTICLE_LAB_UNITS;
@@ -102,6 +103,13 @@ export interface ParticleLabObservables extends Record<string, number> {
   E: number;
   /** Cumulative momentum delivered to the walls, kg·m/s. Pressure = Δimpulse / (Δt · perimeter). */
   impulse: number;
+  /**
+   * `impulse` plus the momentum each particle is carrying towards its next wall hit, in
+   * proportion to how far along its wall-to-wall path it is (see `smoothedImpulse`). Grows
+   * continuously instead of in jumps; differs from `impulse` by a bounded amount, so both give
+   * the same long-run pressure, but this one has honest block-averaged error bars.
+   */
+  impulseSmooth: number;
   /** Wall length, m. */
   perimeter: number;
 }
@@ -186,6 +194,7 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
   id: 'particle-lab',
   title: 'Particle Lab',
   params: particleLabParams,
+  cumulative: ['impulse', 'impulseSmooth'],
 
   init(p, rng: Rng) {
     const n = Math.round(p.N);
@@ -283,7 +292,17 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
       Ek: U.toSI(ke / s.n, DIM.energy),
       E: U.toSI(ke + s.potential, DIM.energy),
       impulse: U.toSI(s.impulse, DIM.speed) * ARGON.mass,
+      impulseSmooth: U.toSI(smoothedImpulse(s), DIM.speed) * ARGON.mass,
       perimeter: U.toSI(4 * s.L, DIM.length),
+    };
+  },
+
+  measure(prev, next): Record<string, number> {
+    const dt = next.t - prev.t;
+    if (!(dt > 0)) return {};
+    return {
+      P2: pressureFromImpulse(next.impulseSmooth - prev.impulseSmooth, dt, next.perimeter),
+      P2wall: pressureFromImpulse(next.impulse - prev.impulse, dt, next.perimeter),
     };
   },
 
@@ -322,6 +341,29 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
   },
 };
 
+/**
+ * Wall impulse with the momentum in flight apportioned (reduced units). A particle moving
+ * towards a wall at distance d, on a wall-to-wall path of length L, will deliver 2|v| when it
+ * arrives; count the fraction (L − d)/L of that now. Between hits this grows at 2v²/L per
+ * particle, so its rate is the kinetic pressure; collisions add the excess (virial) part.
+ *
+ * Why: raw impulse arrives in discrete hits, so the impulse over a window carries an O(1/T)
+ * end effect that makes block averages anti-correlated and error bars several times too large
+ * (docs/spikes/phase0.md). The bounded difference from `impulse`, at most Σ 2(|vx| + |vy|),
+ * vanishes from the long-run pressure.
+ */
+export function smoothedImpulse(s: ParticleLabState): number {
+  let extra = 0;
+  const { n, x, y, vx, vy, L } = s;
+  for (let i = 0; i < n; i++) {
+    const ux = vx[i]!;
+    const uy = vy[i]!;
+    extra += (2 * Math.abs(ux) * (ux > 0 ? x[i]! : L - x[i]!)) / L;
+    extra += (2 * Math.abs(uy) * (uy > 0 ? y[i]! : L - y[i]!)) / L;
+  }
+  return s.impulse + extra;
+}
+
 /** Pressure (2D, force per unit length, N/m) from wall impulse accumulated over an interval. */
 export function pressureFromImpulse(dImpulse: number, dt: number, perimeter: number): number {
   return dImpulse / (dt * perimeter);
@@ -333,4 +375,20 @@ export function particleSpeeds(s: ParticleLabState): Float64Array {
   const unit = U.toSI(1, DIM.speed);
   for (let i = 0; i < s.n; i++) v[i] = Math.hypot(s.vx[i]!, s.vy[i]!) * unit;
   return v;
+}
+
+/**
+ * Theory lines for the Particle Lab's pressure (2D, N/m), given SI N, T and A:
+ * - ideal: the ideal gas law, P = N k_B T / A (through the equation registry);
+ * - corrected: with the second-virial (excluded-area) correction for WCA disks,
+ *   P = (N k_B T / A) (1 + B₂(T*) N σ² / A), accurate to about 0.5 % at the lab's densities.
+ */
+export function particleLabPressureTheory(v: { N: number; T: number; A: number }): {
+  ideal: number;
+  corrected: number;
+} {
+  const ideal = idealGasLaw2d.solveFor('P', { N: v.N, T: v.T, A: v.A });
+  const density = v.N / U.fromSI(v.A, DIM.area);
+  const corrected = ideal * (1 + wcaSecondVirial2d(U.fromSI(v.T, DIM.temperature)) * density);
+  return { ideal, corrected };
 }
