@@ -1,0 +1,48 @@
+/**
+ * The equation registry: every equation on the site, listed explicitly.
+ *
+ * Equations are collected from their modules by reference rather than registering themselves
+ * on import, so bundlers cannot tree-shake them away and there is no global mutable state.
+ * To add an equation: define it in a unit module and add it to that module's ordered list.
+ * A test fails if an exported equation is missing from the lists.
+ */
+
+import { type Equation, EquationError } from './define';
+import { UNIT1_EQUATIONS } from './unit1-kinetic';
+import { UNIT2_EQUATIONS } from './unit2-laws';
+import { UNIT5_EQUATIONS } from './unit5-radiation';
+
+/** Every equation, in curriculum order. */
+const ALL: readonly Equation[] = [...UNIT1_EQUATIONS, ...UNIT2_EQUATIONS, ...UNIT5_EQUATIONS];
+
+const byId = new Map<string, Equation>();
+for (const eq of ALL) {
+  if (byId.has(eq.id)) throw new EquationError(`Duplicate equation id "${eq.id}"`);
+  byId.set(eq.id, eq);
+}
+
+export function getEquation(id: string): Equation | undefined {
+  return byId.get(id);
+}
+
+export function requireEquation(id: string): Equation {
+  const eq = byId.get(id);
+  if (!eq) throw new EquationError(`Unknown equation "${id}"`);
+  return eq;
+}
+
+export function allEquations(): Equation[] {
+  return [...ALL];
+}
+
+/** Cross-references between equations: every derivedFrom id must exist and not be the equation itself. */
+export function validateRegistry(): string[] {
+  const problems: string[] = [];
+  for (const eq of ALL) {
+    for (const d of eq.derivedFrom ?? []) {
+      if (!byId.has(d)) problems.push(`${eq.id}: derivedFrom references unknown equation "${d}"`);
+      if (d === eq.id) problems.push(`${eq.id}: derivedFrom references itself`);
+    }
+  }
+  return problems;
+}

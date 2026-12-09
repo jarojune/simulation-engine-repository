@@ -1,0 +1,354 @@
+/**
+ * The quantity registry: one definition per physical quantity used anywhere on the site,
+ * so notation stays consistent across every page (architecture §3.1). The glossary, symbol
+ * tooltips, axis labels and generated controls all read from here.
+ */
+
+import { type Dimension, DIM, dim } from '../units/dimension';
+
+export interface Quantity {
+  readonly id: string;
+  /** LaTeX symbol. */
+  readonly symbol: string;
+  readonly name: string;
+  readonly dimension: Dimension;
+  /** SI unit as written for display. */
+  readonly siUnit: string;
+  /** Alternative units offered in the UI (all must have this quantity's dimension). */
+  readonly displayUnits: readonly string[];
+  readonly kind: 'intensive' | 'extensive' | 'count' | 'dimensionless' | 'process';
+  readonly description: string;
+  /**
+   * A representative range used to sample random test inputs (log-uniform when both ends are
+   * positive). It is not a hard limit.
+   */
+  readonly typical: readonly [number, number];
+}
+
+const registry = new Map<string, Quantity>();
+
+export function defineQuantity(q: Quantity): Quantity {
+  if (registry.has(q.id)) throw new Error(`Duplicate quantity id "${q.id}"`);
+  if (!(q.typical[0] < q.typical[1]))
+    throw new Error(`Quantity "${q.id}": typical range must be increasing`);
+  const frozen = Object.freeze({ ...q, displayUnits: Object.freeze([...q.displayUnits]) });
+  registry.set(q.id, frozen);
+  return frozen;
+}
+
+export function getQuantity(id: string): Quantity | undefined {
+  return registry.get(id);
+}
+
+export function requireQuantity(id: string): Quantity {
+  const q = registry.get(id);
+  if (!q) throw new Error(`Unknown quantity "${id}"`);
+  return q;
+}
+
+export function allQuantities(): Quantity[] {
+  return [...registry.values()];
+}
+
+// --- State variables -----------------------------------------------------------------
+
+export const T = defineQuantity({
+  id: 'T',
+  symbol: 'T',
+  name: 'Temperature',
+  dimension: DIM.temperature,
+  siUnit: 'K',
+  displayUnits: ['K', '°C', '°F'],
+  kind: 'intensive',
+  description:
+    'Absolute (thermodynamic) temperature. Microscopically, a measure of the average kinetic energy per degree of freedom.',
+  typical: [1, 3000],
+});
+
+export const P = defineQuantity({
+  id: 'P',
+  symbol: 'P',
+  name: 'Pressure',
+  dimension: DIM.pressure,
+  siUnit: 'Pa',
+  displayUnits: ['Pa', 'kPa', 'MPa', 'bar', 'atm'],
+  kind: 'intensive',
+  description:
+    'Force per unit area exerted on a boundary; microscopically, the momentum flux of particles hitting it.',
+  typical: [1e2, 1e7],
+});
+
+export const P2 = defineQuantity({
+  id: 'P2',
+  symbol: 'P',
+  name: 'Pressure (2D)',
+  dimension: DIM.pressure2d,
+  siUnit: 'N/m',
+  displayUnits: ['N/m'],
+  kind: 'intensive',
+  description:
+    'In a two-dimensional gas, pressure is force per unit length of boundary. Used by the 2D Particle Lab.',
+  typical: [1e-12, 1e-3],
+});
+
+export const V = defineQuantity({
+  id: 'V',
+  symbol: 'V',
+  name: 'Volume',
+  dimension: DIM.volume,
+  siUnit: 'm³',
+  displayUnits: ['m³', 'L', 'mL'],
+  kind: 'extensive',
+  description: 'The space a system occupies.',
+  typical: [1e-6, 10],
+});
+
+export const A = defineQuantity({
+  id: 'A',
+  symbol: 'A',
+  name: 'Area',
+  dimension: DIM.area,
+  siUnit: 'm²',
+  displayUnits: ['m²'],
+  kind: 'extensive',
+  description: 'Area. In the 2D Particle Lab, area plays the role that volume plays in 3D.',
+  typical: [1e-18, 1e-12],
+});
+
+export const n = defineQuantity({
+  id: 'n',
+  symbol: 'n',
+  name: 'Amount of substance',
+  dimension: DIM.amount,
+  siUnit: 'mol',
+  displayUnits: ['mol', 'mmol'],
+  kind: 'extensive',
+  description: 'Number of particles counted in moles: n = N / N_A.',
+  typical: [1e-3, 1e3],
+});
+
+export const N = defineQuantity({
+  id: 'N',
+  symbol: 'N',
+  name: 'Number of particles',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'count',
+  description: 'Number of particles (atoms or molecules) in the system.',
+  typical: [10, 1e26],
+});
+
+export const m = defineQuantity({
+  id: 'm',
+  symbol: 'm',
+  name: 'Particle mass',
+  dimension: DIM.mass,
+  siUnit: 'kg',
+  displayUnits: ['kg', 'u'],
+  kind: 'intensive',
+  description: 'Mass of one particle.',
+  typical: [1e-27, 1e-24],
+});
+
+export const M = defineQuantity({
+  id: 'M',
+  symbol: 'M',
+  name: 'Molar mass',
+  dimension: DIM.molarMass,
+  siUnit: 'kg/mol',
+  displayUnits: ['kg/mol', 'g/mol'],
+  kind: 'intensive',
+  description: 'Mass per mole of substance.',
+  typical: [1e-3, 0.5],
+});
+
+export const v = defineQuantity({
+  id: 'v',
+  symbol: 'v',
+  name: 'Speed',
+  dimension: DIM.speed,
+  siUnit: 'm/s',
+  displayUnits: ['m/s', 'km/s'],
+  kind: 'intensive',
+  description: 'Particle speed (magnitude of velocity).',
+  typical: [1, 1e4],
+});
+
+export const v2 = defineQuantity({
+  id: 'v2',
+  symbol: '\\langle v^2 \\rangle',
+  name: 'Mean square speed',
+  dimension: dim({ m: 2, s: -2 }),
+  siUnit: 'm²/s²',
+  displayUnits: ['m²/s²'],
+  kind: 'intensive',
+  description: 'Average of the squared speed over all particles.',
+  typical: [1, 1e8],
+});
+
+// --- Energy ---------------------------------------------------------------------------
+
+export const E = defineQuantity({
+  id: 'E',
+  symbol: 'E',
+  name: 'Energy',
+  dimension: DIM.energy,
+  siUnit: 'J',
+  displayUnits: ['J', 'kJ', 'eV'],
+  kind: 'extensive',
+  description: 'Energy in general.',
+  typical: [1e-3, 1e6],
+});
+
+export const Ek = defineQuantity({
+  id: 'Ek',
+  symbol: '\\langle E_k \\rangle',
+  name: 'Mean kinetic energy per particle',
+  dimension: DIM.energy,
+  siUnit: 'J',
+  displayUnits: ['J', 'eV'],
+  kind: 'intensive',
+  description: 'Average translational kinetic energy of one particle, ⟨½mv²⟩.',
+  typical: [1e-23, 1e-18],
+});
+
+export const U = defineQuantity({
+  id: 'U',
+  symbol: 'U',
+  name: 'Internal energy',
+  dimension: DIM.energy,
+  siUnit: 'J',
+  displayUnits: ['J', 'kJ'],
+  kind: 'extensive',
+  description:
+    'Total microscopic energy of a system (kinetic + potential energy of its particles). A state function.',
+  typical: [1e-3, 1e6],
+});
+
+export const Q = defineQuantity({
+  id: 'Q',
+  symbol: 'Q',
+  name: 'Heat',
+  dimension: DIM.energy,
+  siUnit: 'J',
+  displayUnits: ['J', 'kJ', 'cal'],
+  kind: 'process',
+  description:
+    'Energy transferred into the system because of a temperature difference. Depends on the path, not just the end states.',
+  typical: [1e-3, 1e6],
+});
+
+export const W = defineQuantity({
+  id: 'W',
+  symbol: 'W',
+  name: 'Work',
+  dimension: DIM.energy,
+  siUnit: 'J',
+  displayUnits: ['J', 'kJ'],
+  kind: 'process',
+  description:
+    'Energy transferred into the system by a macroscopic force acting through a distance (work done ON the system; see decisions D7). Depends on the path.',
+  typical: [1e-3, 1e6],
+});
+
+// --- Entropy and heat capacity -------------------------------------------------------
+
+export const S = defineQuantity({
+  id: 'S',
+  symbol: 'S',
+  name: 'Entropy',
+  dimension: DIM.entropy,
+  siUnit: 'J/K',
+  displayUnits: ['J/K'],
+  kind: 'extensive',
+  description: 'A state function. Macroscopically dS = δQ_rev/T; microscopically S = k_B ln Ω.',
+  typical: [1e-3, 1e4],
+});
+
+export const C = defineQuantity({
+  id: 'C',
+  symbol: 'C',
+  name: 'Heat capacity',
+  dimension: DIM.heatCapacity,
+  siUnit: 'J/K',
+  displayUnits: ['J/K', 'kJ/K'],
+  kind: 'extensive',
+  description: 'Energy needed to raise the temperature of a body by one kelvin.',
+  typical: [1e-2, 1e5],
+});
+
+export const Cm = defineQuantity({
+  id: 'Cm',
+  symbol: 'C_m',
+  name: 'Molar heat capacity',
+  dimension: DIM.molarHeatCapacity,
+  siUnit: 'J/(mol·K)',
+  displayUnits: ['J/(mol·K)'],
+  kind: 'intensive',
+  description: 'Heat capacity per mole (C_V,m at constant volume, C_P,m at constant pressure).',
+  typical: [1, 100],
+});
+
+export const gamma = defineQuantity({
+  id: 'gamma',
+  symbol: '\\gamma',
+  name: 'Heat capacity ratio',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'dimensionless',
+  description:
+    'γ = C_P / C_V. 5/3 for a monatomic 3D ideal gas, 7/5 for a diatomic gas near room temperature.',
+  typical: [1.05, 2],
+});
+
+export const eta = defineQuantity({
+  id: 'eta',
+  symbol: '\\eta',
+  name: 'Efficiency',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1', '%'],
+  kind: 'dimensionless',
+  description: 'Fraction of heat taken in that a heat engine delivers as work: η = W_out / Q_h.',
+  typical: [0.01, 0.99],
+});
+
+export const Omega = defineQuantity({
+  id: 'Omega',
+  symbol: '\\Omega',
+  name: 'Multiplicity',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'count',
+  description: 'Number of microstates consistent with a macrostate.',
+  typical: [1, 1e300],
+});
+
+// --- Radiation -----------------------------------------------------------------------
+
+export const j = defineQuantity({
+  id: 'j',
+  symbol: 'j',
+  name: 'Radiant exitance',
+  dimension: DIM.irradiance,
+  siUnit: 'W/m²',
+  displayUnits: ['W/m²', 'kW/m²'],
+  kind: 'intensive',
+  description: 'Power radiated per unit area of a surface.',
+  typical: [1e-3, 1e8],
+});
+
+export const lambda = defineQuantity({
+  id: 'lambda',
+  symbol: '\\lambda',
+  name: 'Wavelength',
+  dimension: DIM.length,
+  siUnit: 'm',
+  displayUnits: ['m', 'µm', 'nm'],
+  kind: 'intensive',
+  description: 'Wavelength of electromagnetic radiation.',
+  typical: [1e-9, 1e-2],
+});
