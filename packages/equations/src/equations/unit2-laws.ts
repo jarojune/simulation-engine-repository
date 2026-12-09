@@ -394,18 +394,276 @@ export const boltzmannEntropy = defineEquation({
   sample: (rng) => ({ Omega: Math.exp(rng.uniform(1, 600)) }),
 });
 
+export const idealGasInternalEnergy = defineEquation({
+  id: 'ideal-gas-internal-energy',
+  name: 'Internal energy of an ideal gas',
+  latex: 'U = \\frac{f}{2}\\, n R T',
+  description:
+    'Each quadratic degree of freedom holds ½k_BT per particle on average (equipartition), so the energy of an ideal gas depends on its temperature alone.',
+  unit: 2,
+  symbols: { U: 'U', f: 'dof', n: 'n', T: 'T' },
+  constants: ['R'],
+  solve: {
+    U: ({ f, n, T }, { R }) => (f / 2) * n * R * T,
+    T: ({ U, f, n }, { R }) => (2 * U) / (f * n * R),
+    n: ({ U, f, T }, { R }) => (2 * U) / (f * R * T),
+    f: ({ U, n, T }, { R }) => (2 * U) / (n * R * T),
+  },
+  validity:
+    'Ideal gas with temperature-independent degrees of freedom (no vibration frozen in or out).',
+  derivedFrom: ['equipartition-translational-3d', 'ideal-gas-law'],
+  examples: [
+    {
+      given: { f: 3, n: 1, T: 300 },
+      expect: { U: 3741.508_178_168_958 },
+      note: 'One mole of a monatomic gas at 300 K holds about 3.7 kJ',
+      source: INDEPENDENT,
+    },
+  ],
+  sample: (rng) => ({ f: rng.uniform(3, 7) }),
+});
+
+export const idealGasEntropyChange = defineEquation({
+  id: 'ideal-gas-entropy-change',
+  name: 'Entropy change of an ideal gas',
+  latex: '\\Delta S = n C_{V,m} \\ln\\frac{T_2}{T_1} + n R \\ln\\frac{V_2}{V_1}',
+  description:
+    'Entropy is a state function: its change depends only on the end states, whatever path joins them.',
+  unit: 2,
+  symbols: {
+    dS: { quantity: 'S', latex: '\\Delta S', name: 'Change in entropy', signed: true },
+    n: 'n',
+    Cv: { quantity: 'Cm', latex: 'C_{V,m}', name: 'Molar heat capacity at constant volume' },
+    T1: { quantity: 'T', latex: 'T_1', name: 'Initial temperature' },
+    T2: { quantity: 'T', latex: 'T_2', name: 'Final temperature' },
+    V1: { quantity: 'V', latex: 'V_1', name: 'Initial volume' },
+    V2: { quantity: 'V', latex: 'V_2', name: 'Final volume' },
+  },
+  constants: ['R'],
+  solve: {
+    dS: ({ n, Cv, T1, T2, V1, V2 }, { R }) =>
+      n * Cv * Math.log(T2 / T1) + n * R * Math.log(V2 / V1),
+    T2: ({ dS, n, Cv, T1, V1, V2 }, { R }) => T1 * Math.exp((dS / n - R * Math.log(V2 / V1)) / Cv),
+    T1: ({ dS, n, Cv, T2, V1, V2 }, { R }) => T2 * Math.exp(-(dS / n - R * Math.log(V2 / V1)) / Cv),
+    V2: ({ dS, n, Cv, T1, T2, V1 }, { R }) => V1 * Math.exp((dS / n - Cv * Math.log(T2 / T1)) / R),
+    V1: ({ dS, n, Cv, T1, T2, V2 }, { R }) => V2 * Math.exp(-(dS / n - Cv * Math.log(T2 / T1)) / R),
+    n: ({ dS, Cv, T1, T2, V1, V2 }, { R }) => dS / (Cv * Math.log(T2 / T1) + R * Math.log(V2 / V1)),
+    Cv: ({ dS, n, T1, T2, V1, V2 }, { R }) => (dS / n - R * Math.log(V2 / V1)) / Math.log(T2 / T1),
+  },
+  validity:
+    'Ideal gas with constant C_V; any process, reversible or not, between equilibrium states.',
+  derivedFrom: ['clausius-entropy', 'first-law', 'ideal-gas-law'],
+  examples: [
+    {
+      given: { n: 1, Cv: 12.471_693_927_229_86, T1: 300, T2: 600, V1: 0.01, V2: 0.01 },
+      expect: { dS: 8.644_719_482_465_968 },
+      note: 'Heating a mole of monatomic gas from 300 K to 600 K at constant volume',
+      source: INDEPENDENT,
+    },
+    {
+      given: { n: 1, Cv: 12.471_693_927_229_86, T1: 300, T2: 600, V1: 0.01, V2: 0.02 },
+      expect: { dS: 14.407_865_804_109_946 },
+      note: 'The same heating while the volume doubles',
+      source: INDEPENDENT,
+    },
+  ],
+  sample: (rng) => {
+    const T1 = rng.uniform(100, 1000);
+    const V1 = Math.exp(rng.uniform(Math.log(1e-4), Math.log(1)));
+    return {
+      T1,
+      T2: T1 * Math.exp(rng.uniform(0.1, 1) * (rng.next() < 0.5 ? -1 : 1)),
+      V1,
+      V2: V1 * Math.exp(rng.uniform(0.1, 1) * (rng.next() < 0.5 ? -1 : 1)),
+      Cv: rng.uniform(12, 30),
+    };
+  },
+});
+
+export const ottoEfficiency = defineEquation({
+  id: 'otto-efficiency',
+  name: 'Efficiency of the ideal Otto cycle',
+  latex: '\\eta = 1 - r^{1 - \\gamma}',
+  description:
+    'A petrol engine idealised: the efficiency depends only on the compression ratio r = V_max/V_min and the gas.',
+  unit: 2,
+  symbols: {
+    eta: { quantity: 'eta', name: 'Otto efficiency' },
+    r: { quantity: 'ratio', name: 'Compression ratio V_max / V_min' },
+    gamma: 'gamma',
+  },
+  solve: {
+    eta: ({ r, gamma }) => 1 - Math.pow(r, 1 - gamma),
+    r: ({ eta, gamma }) => Math.pow(1 - eta, 1 / (1 - gamma)),
+    gamma: ({ eta, r }) => 1 - Math.log(1 - eta) / Math.log(r),
+  },
+  validity:
+    'Air-standard cycle: ideal gas, reversible adiabats, heat added and removed at constant volume.',
+  derivedFrom: ['adiabatic-relation', 'first-law'],
+  examples: [
+    {
+      given: { r: 8, gamma: 1.4 },
+      expect: { eta: 0.564_724_718_351_937_8 },
+      note: 'A compression ratio of 8 with air',
+      source: INDEPENDENT,
+    },
+  ],
+  sample: (rng) => ({ r: rng.uniform(2, 20), gamma: rng.uniform(1.1, 1.7) }),
+});
+
+export const dieselEfficiency = defineEquation({
+  id: 'diesel-efficiency',
+  name: 'Efficiency of the ideal Diesel cycle',
+  latex: '\\eta = 1 - \\frac{r_c^{\\gamma} - 1}{\\gamma\\,(r_c - 1)\\,r^{\\gamma - 1}}',
+  description:
+    'Fuel burns at constant pressure while the piston moves out, until the volume has grown by the cutoff ratio r_c.',
+  unit: 2,
+  symbols: {
+    eta: { quantity: 'eta', name: 'Diesel efficiency' },
+    r: { quantity: 'ratio', name: 'Compression ratio V_max / V_min' },
+    rc: { quantity: 'ratio', latex: 'r_c', name: 'Cutoff ratio V₃ / V₂' },
+    gamma: 'gamma',
+  },
+  solve: {
+    eta: ({ r, rc, gamma }) =>
+      1 - (Math.pow(rc, gamma) - 1) / (gamma * (rc - 1) * Math.pow(r, gamma - 1)),
+    r: ({ eta, rc, gamma }) =>
+      Math.pow((Math.pow(rc, gamma) - 1) / (gamma * (rc - 1) * (1 - eta)), 1 / (gamma - 1)),
+  },
+  validity:
+    'Air-standard cycle: ideal gas, reversible adiabats, heat added at constant pressure and removed at constant volume.',
+  derivedFrom: ['adiabatic-relation', 'first-law'],
+  examples: [
+    {
+      given: { r: 18, rc: 2, gamma: 1.4 },
+      expect: { eta: 0.631_577_531_443_777_9 },
+      note: 'A typical diesel: compression 18, cutoff 2, air',
+      source: INDEPENDENT,
+    },
+  ],
+  sample: (rng) => ({
+    r: rng.uniform(12, 24),
+    rc: rng.uniform(1.2, 3),
+    gamma: rng.uniform(1.25, 1.67),
+  }),
+});
+
+export const braytonEfficiency = defineEquation({
+  id: 'brayton-efficiency',
+  name: 'Efficiency of the ideal Brayton cycle',
+  latex: '\\eta = 1 - r_p^{(1 - \\gamma)/\\gamma}',
+  description:
+    'A gas turbine idealised: compress, heat at constant pressure, expand, cool at constant pressure. Only the pressure ratio matters.',
+  unit: 2,
+  symbols: {
+    eta: { quantity: 'eta', name: 'Brayton efficiency' },
+    rp: { quantity: 'ratio', latex: 'r_p', name: 'Pressure ratio P_max / P_min' },
+    gamma: 'gamma',
+  },
+  solve: {
+    eta: ({ rp, gamma }) => 1 - Math.pow(rp, (1 - gamma) / gamma),
+    rp: ({ eta, gamma }) => Math.pow(1 - eta, gamma / (1 - gamma)),
+    gamma: ({ eta, rp }) => 1 / (1 + Math.log(1 - eta) / Math.log(rp)),
+  },
+  validity:
+    'Air-standard cycle: ideal gas, reversible adiabats, heat exchanged at constant pressure.',
+  derivedFrom: ['adiabatic-relation', 'first-law'],
+  examples: [
+    {
+      given: { rp: 10, gamma: 1.4 },
+      expect: { eta: 0.482_052_532_076_878_8 },
+      note: 'A pressure ratio of 10 with air',
+      source: INDEPENDENT,
+    },
+  ],
+  sample: (rng) => ({ rp: rng.uniform(2, 40), gamma: rng.uniform(1.1, 1.7) }),
+});
+
+export const refrigeratorCop = defineEquation({
+  id: 'refrigerator-cop',
+  name: 'Best possible coefficient of performance of a refrigerator',
+  latex: '\\mathrm{COP}_R = \\frac{T_c}{T_h - T_c}',
+  description:
+    'Heat pulled out of the cold space per joule of work, for a reversible (Carnot) refrigerator. Real ones do worse.',
+  unit: 2,
+  symbols: {
+    COP: { quantity: 'COP', latex: '\\mathrm{COP}_R', name: 'Refrigerator COP (Carnot limit)' },
+    Tc: { quantity: 'T', latex: 'T_c', name: 'Cold space temperature' },
+    Th: { quantity: 'T', latex: 'T_h', name: 'Warm surroundings temperature' },
+  },
+  solve: {
+    COP: ({ Tc, Th }) => Tc / (Th - Tc),
+    Tc: ({ COP, Th }) => (COP * Th) / (1 + COP),
+    Th: ({ COP, Tc }) => Tc * (1 + 1 / COP),
+  },
+  validity: 'Reversible cycle between two reservoirs; an upper bound for any refrigerator.',
+  derivedFrom: ['carnot-efficiency'],
+  examples: [
+    {
+      given: { Tc: 255, Th: 300 },
+      expect: { COP: 5.666_666_666_666_667 },
+      note: 'A freezer at −18 °C in a 27 °C kitchen',
+      source: 'Hand calculation: 255/45',
+    },
+  ],
+  sample: (rng) => {
+    const Tc = rng.uniform(50, 400);
+    return { Tc, Th: Tc * rng.uniform(1.02, 4) };
+  },
+});
+
+export const heatPumpCop = defineEquation({
+  id: 'heat-pump-cop',
+  name: 'Best possible coefficient of performance of a heat pump',
+  latex: '\\mathrm{COP}_{HP} = \\frac{T_h}{T_h - T_c}',
+  description:
+    'Heat delivered to the warm space per joule of work, for a reversible heat pump. Always more than 1.',
+  unit: 2,
+  symbols: {
+    COP: { quantity: 'COP', latex: '\\mathrm{COP}_{HP}', name: 'Heat pump COP (Carnot limit)' },
+    Th: { quantity: 'T', latex: 'T_h', name: 'Warm space temperature' },
+    Tc: { quantity: 'T', latex: 'T_c', name: 'Cold outside temperature' },
+  },
+  solve: {
+    COP: ({ Tc, Th }) => Th / (Th - Tc),
+    Th: ({ COP, Tc }) => (COP * Tc) / (COP - 1),
+    Tc: ({ COP, Th }) => Th * (1 - 1 / COP),
+  },
+  validity: 'Reversible cycle between two reservoirs; an upper bound for any heat pump.',
+  derivedFrom: ['carnot-efficiency'],
+  examples: [
+    {
+      given: { Th: 300, Tc: 270 },
+      expect: { COP: 10 },
+      note: 'Heating a house to 27 °C from −3 °C outside',
+      source: 'Hand calculation: 300/30',
+    },
+  ],
+  sample: (rng) => {
+    const Tc = rng.uniform(50, 400);
+    return { Tc, Th: Tc * rng.uniform(1.02, 4) };
+  },
+});
+
 /** Unit 2 equations in teaching order. */
 export const UNIT2_EQUATIONS = [
   equilibriumTemperature,
   conductionHeatFlow,
   thermalRelaxationTime,
   firstLaw,
+  idealGasInternalEnergy,
   isothermalWork,
   mayerRelation,
   heatCapacityRatio,
   adiabaticRelation,
   clausiusEntropy,
   isothermalEntropyChange,
+  idealGasEntropyChange,
   boltzmannEntropy,
   carnotEfficiency,
+  ottoEfficiency,
+  dieselEfficiency,
+  braytonEfficiency,
+  refrigeratorCop,
+  heatPumpCop,
 ] as const;

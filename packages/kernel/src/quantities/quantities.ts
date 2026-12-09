@@ -451,6 +451,45 @@ export const eta = defineQuantity({
   typical: [0.01, 0.99],
 });
 
+export const COP = defineQuantity({
+  id: 'COP',
+  symbol: '\\mathrm{COP}',
+  name: 'Coefficient of performance',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'dimensionless',
+  description:
+    'What a refrigerator or heat pump delivers per unit of work: heat moved (or heat supplied) divided by work in. It can exceed 1.',
+  typical: [0.1, 50],
+});
+
+export const ratio = defineQuantity({
+  id: 'ratio',
+  symbol: 'r',
+  name: 'Ratio',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'dimensionless',
+  description:
+    'A ratio of two like quantities, such as a compression ratio V_max/V_min or a pressure ratio.',
+  typical: [1.05, 30],
+});
+
+export const dof = defineQuantity({
+  id: 'dof',
+  symbol: 'f',
+  name: 'Degrees of freedom',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'count',
+  description:
+    'Quadratic degrees of freedom per particle, each holding ½k_BT on average: 3 for a monatomic gas, 5 for a diatomic gas near room temperature.',
+  typical: [1, 7],
+});
+
 export const Omega = defineQuantity({
   id: 'Omega',
   symbol: '\\Omega',

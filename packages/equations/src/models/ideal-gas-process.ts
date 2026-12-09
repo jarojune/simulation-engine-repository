@@ -205,3 +205,146 @@ export function ottoCycle(
   const l4 = isochoric(gas, l3.to, T1); // exhaust (heat out)
   return [l1, l2, l3, l4];
 }
+
+/** Diesel cycle: compression ratio r = V_max/V_min, cutoff ratio rc = V3/V2 (heat in at constant P). */
+export function dieselCycle(
+  gas: Gas,
+  n: number,
+  T1: number,
+  Vmax: number,
+  r: number,
+  rc: number,
+): Leg[] {
+  const a = stateFromTVn(T1, Vmax, n);
+  const l1 = adiabatic(gas, a, Vmax / r); // compression
+  const l2 = isobaric(gas, l1.to, (rc * Vmax) / r); // fuel burns at constant pressure
+  const l3 = adiabatic(gas, l2.to, Vmax); // power stroke
+  const l4 = isochoric(gas, l3.to, T1); // exhaust
+  return [l1, l2, l3, l4];
+}
+
+/**
+ * Brayton (Joule) cycle of a gas turbine: adiabatic compression by pressure ratio rp, heating at
+ * constant pressure to T3, adiabatic expansion back to the starting pressure, cooling at
+ * constant pressure.
+ */
+export function braytonCycle(
+  gas: Gas,
+  n: number,
+  T1: number,
+  V1: number,
+  rp: number,
+  T3: number,
+): Leg[] {
+  const g = gammaOf(gas);
+  const a = stateFromTVn(T1, V1, n);
+  const l1 = adiabatic(gas, a, V1 * Math.pow(rp, -1 / g));
+  const l2 = isobaric(gas, l1.to, (l1.to.V * T3) / l1.to.T);
+  const l3 = adiabatic(gas, l2.to, l2.to.V * Math.pow(rp, 1 / g));
+  const l4 = isobaric(gas, l3.to, V1);
+  return [l1, l2, l3, l4];
+}
+
+/**
+ * Stirling cycle: isothermal expansion at Th from V1 to V2, cooling at constant volume to Tc,
+ * isothermal compression at Tc back to V1, heating at constant volume to Th.
+ */
+export function stirlingCycle(
+  gas: Gas,
+  n: number,
+  Th: number,
+  Tc: number,
+  V1: number,
+  V2: number,
+): Leg[] {
+  const a = stateFromTVn(Th, V1, n);
+  const l1 = isothermal(gas, a, V2);
+  const l2 = isochoric(gas, l1.to, Tc);
+  const l3 = isothermal(gas, l2.to, V1);
+  const l4 = isochoric(gas, l3.to, Th);
+  return [l1, l2, l3, l4];
+}
+
+/** A leg request: the kind and its target (T2 in K for isochoric, V2 in m³ otherwise). */
+export interface LegStep {
+  readonly kind: LegKind;
+  readonly to: number;
+}
+
+export function applyStep(gas: Gas, s: GasState, step: LegStep): Leg {
+  switch (step.kind) {
+    case 'isochoric':
+      return isochoric(gas, s, step.to);
+    case 'isobaric':
+      return isobaric(gas, s, step.to);
+    case 'isothermal':
+      return isothermal(gas, s, step.to);
+    case 'adiabatic':
+      return adiabatic(gas, s, step.to);
+  }
+}
+
+/** Chain steps from a starting state. */
+export function buildPath(gas: Gas, start: GasState, steps: readonly LegStep[]): Leg[] {
+  const legs: Leg[] = [];
+  let s = start;
+  for (const step of steps) {
+    const leg = applyStep(gas, s, step);
+    legs.push(leg);
+    s = leg.to;
+  }
+  return legs;
+}
+
+/** The same leg run backwards (reversible, so every Q, W, ΔU and ΔS changes sign). */
+export function reverseLeg(gas: Gas, leg: Leg): Leg {
+  return applyStep(gas, leg.to, {
+    kind: leg.kind,
+    to: leg.kind === 'isochoric' ? leg.from.T : leg.from.V,
+  });
+}
+
+/** A cycle run backwards: an engine becomes a refrigerator or heat pump. */
+export function reverseCycle(gas: Gas, legs: readonly Leg[]): Leg[] {
+  return [...legs].reverse().map((l) => reverseLeg(gas, l));
+}
+
+/** Entropy of state s relative to ref (same amount of gas): nC_V ln(T/T₀) + nR ln(V/V₀). */
+export function entropyRelative(gas: Gas, s: GasState, ref: GasState): number {
+  return s.n * molarCv(gas) * Math.log(s.T / ref.T) + s.n * R.value * Math.log(s.V / ref.V);
+}
+
+export interface PathPoint {
+  readonly V: number;
+  readonly P: number;
+  readonly T: number;
+  /** Entropy relative to the reference state, J/K. */
+  readonly S: number;
+}
+
+/** Points along a leg, for P–V and T–S diagrams. */
+export function sampleLeg(gas: Gas, leg: Leg, ref: GasState, samples = 48): PathPoint[] {
+  const out: PathPoint[] = [];
+  const { from, to } = leg;
+  for (let i = 0; i <= samples; i++) {
+    const u = i / samples;
+    let s: GasState;
+    if (leg.kind === 'isochoric') {
+      s = stateFromTVn(from.T + u * (to.T - from.T), from.V, from.n);
+    } else {
+      const V = from.V * Math.pow(to.V / from.V, u);
+      s = stateFromPVn(leg.pressureAt!(V), V, from.n);
+    }
+    out.push({ V: s.V, P: s.P, T: s.T, S: entropyRelative(gas, s, ref) });
+  }
+  return out;
+}
+
+/**
+ * Refrigerator and heat-pump figures for a cycle that takes in work (workOut < 0):
+ * COP_R = heat absorbed / work in, COP_HP = heat rejected / work in. NaN for an engine.
+ */
+export function coefficientsOfPerformance(c: CycleSummary): { cooling: number; heating: number } {
+  if (!(c.workOut < 0)) return { cooling: NaN, heating: NaN };
+  return { cooling: c.heatIn / -c.workOut, heating: c.heatOut / -c.workOut };
+}
