@@ -108,7 +108,7 @@ describe('Thermal Network engine @concept:zeroth-law', () => {
           expect(p.CB * (obs.TB - TB)).toBeCloseTo(obs.QAB - obs.QBC, 6);
         },
       ),
-      { numRuns: 30 },
+      { seed: 20261209, numRuns: 30, endOnFailure: true },
     );
   });
 
@@ -174,7 +174,7 @@ describe('Thermal Network: the second law @concept:entropy-and-irreversibility',
           });
         },
       ),
-      { numRuns: 20 },
+      { seed: 20261209, numRuns: 20, endOnFailure: true },
     );
   });
 
