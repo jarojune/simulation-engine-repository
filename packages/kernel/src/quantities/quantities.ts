@@ -115,6 +115,30 @@ export const A = defineQuantity({
   typical: [1e-18, 1e-12],
 });
 
+export const L = defineQuantity({
+  id: 'L',
+  symbol: 'L',
+  name: 'Length',
+  dimension: DIM.length,
+  siUnit: 'm',
+  displayUnits: ['m', 'nm', 'Å'],
+  kind: 'extensive',
+  description: 'A length, such as the side of a container.',
+  typical: [1e-10, 10],
+});
+
+export const t = defineQuantity({
+  id: 't',
+  symbol: 't',
+  name: 'Time',
+  dimension: DIM.time,
+  siUnit: 's',
+  displayUnits: ['s', 'ms', 'ns', 'ps'],
+  kind: 'extensive',
+  description: 'Elapsed time.',
+  typical: [1e-12, 1e4],
+});
+
 export const n = defineQuantity({
   id: 'n',
   symbol: 'n',

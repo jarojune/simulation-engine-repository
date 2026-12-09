@@ -42,7 +42,7 @@ describe('equation registry', () => {
 });
 
 for (const eq of allEquations()) {
-  describe(`${eq.id}: ${eq.latex}`, () => {
+  describe(`@eq:${eq.id} ${eq.name}`, () => {
     it('reproduces its worked examples', () => {
       expect(checkExamples(eq)).toEqual([]);
     });
