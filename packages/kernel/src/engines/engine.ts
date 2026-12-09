@@ -47,10 +47,17 @@ export interface Engine<P extends Record<string, number>, S, O extends Observabl
   step(state: S, params: P, dt: number, rng: Rng): void;
   observe(state: S, params: P): O;
   /**
+   * Measurements over an interval between two observations, e.g. pressure from the wall
+   * impulse delivered in between. SI, keyed like observables.
+   */
+  measure?(prev: O, next: O): Observables;
+  /**
    * Apply a parameter change to a running state. Return false if the change needs a fresh
    * init (e.g. a different particle count). Omitted: every change re-initialises.
    */
   reconfigure?(state: S, prev: P, next: P, rng: Rng): boolean;
+  /** Observables that are running totals (e.g. impulse): recorded for CSV, never averaged. */
+  readonly cumulative?: readonly string[];
   readonly actions?: Readonly<Record<string, (state: S, params: P, rng: Rng) => void>>;
   /** Compact render data for the UI. The buffer is transferred to the main thread. */
   snapshot?(state: S): Float32Array;

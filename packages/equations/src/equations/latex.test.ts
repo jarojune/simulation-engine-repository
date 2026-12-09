@@ -13,42 +13,20 @@ import { describe, expect, it } from 'vitest';
 import { ComputeEngine } from '@cortex-js/compute-engine';
 import { allEquations } from './registry';
 import { type Equation, defineEquation } from './define';
+import { rewriteSymbols } from './latex';
 import { sampleConsistent } from '../testing/contracts';
 import { createRng } from '../numerics/rng';
 
 const ce = new ComputeEngine();
 
-/** LaTeX tokens: control words (\frac), control symbols (\,), or single characters. */
-function tokenize(latex: string): string[] {
-  return latex.match(/\\[A-Za-z]+|\\.|\S/g) ?? [];
-}
-
-/** Replace each symbol's token sequence (longest first) with a placeholder z_{i}. */
+/** Swap every symbol for an opaque placeholder z_{i}; return the LaTeX and key → name map. */
 function substituteSymbols(eq: Equation): { latex: string; names: Map<string, string> } {
-  const entries: [key: string, latex: string][] = [
-    ...Object.values(eq.symbols).map((s) => [s.key, s.latex] as [string, string]),
-    ...eq.constants.map((c) => [`const:${c.id}`, c.symbol] as [string, string]),
-  ];
-  entries.sort((a, b) => tokenize(b[1]).length - tokenize(a[1]).length);
-  let tokens = tokenize(eq.latex);
   const names = new Map<string, string>();
-  entries.forEach(([key, latex], i) => {
-    const pattern = tokenize(latex);
-    const placeholder = `z_{${i}}`;
-    const out: string[] = [];
-    for (let t = 0; t < tokens.length;) {
-      if (pattern.every((p, k) => tokens[t + k] === p)) {
-        out.push(placeholder);
-        t += pattern.length;
-      } else {
-        out.push(tokens[t]!);
-        t++;
-      }
-    }
-    tokens = out;
-    names.set(key, `z_${i}`);
+  const latex = rewriteSymbols(eq, (ref, i) => {
+    names.set(ref.key, `z_${i}`);
+    return `z_{${i}}`;
   });
-  return { latex: tokens.join(' '), names };
+  return { latex, names };
 }
 
 function latexAgrees(eq: Equation): void {
@@ -108,3 +86,11 @@ function specOf(eq: Equation) {
     constants: eq.constants.map((c) => c.id),
   };
 }
+
+describe('rewriteSymbols', () => {
+  it('matches the longest symbol first and never re-matches inside a replacement', () => {
+    const eq = allEquations().find((e) => e.id === 'kinetic-pressure')!;
+    const out = rewriteSymbols(eq, (ref) => `[${ref.key}]`);
+    expect(out.replace(/\s+/g, '')).toBe('[P][V]=\\tfrac{1}{3}[N][m][v2]');
+  });
+});
