@@ -1,3 +1,4 @@
+import { decodeParticleSnapshot } from '@thermo/core';
 import { describe, expect, it, vi } from 'vitest';
 import { EngineDriver, type Frame } from './driver';
 import { SimHost } from './sim-host';
@@ -67,7 +68,7 @@ describe('SimHost', () => {
     const { host, worker, frames } = workerHost();
     host.step(1);
     worker.deliver();
-    expect(frames[0]!.snapshot!.length).toBe(3 + 3 * 60);
+    expect(decodeParticleSnapshot(frames[0]!.snapshot!).particles.length).toBe(4 * 60);
     // The in-process worker clones with transfer, exactly like postMessage.
   });
 

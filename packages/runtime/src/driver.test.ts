@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { particleLab, pressureFromImpulse } from '@thermo/core';
+import { decodeParticleSnapshot, particleLab, pressureFromImpulse } from '@thermo/core';
 import { EngineDriver, getEngine } from './driver';
 
 describe('EngineDriver', () => {
@@ -72,7 +72,7 @@ describe('EngineDriver', () => {
     const d = new EngineDriver('particle-lab', { N: 40 }, 1);
     const f = d.tick(1);
     expect(f.snapshot).toBeInstanceOf(Float32Array);
-    expect(f.snapshot!.length).toBe(3 + 3 * 40);
+    expect(decodeParticleSnapshot(f.snapshot!).particles.length).toBe(4 * 40);
     expect(d.tick(1, false).snapshot).toBeNull();
   });
 });
