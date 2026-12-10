@@ -1,0 +1,403 @@
+/**
+ * Monte Carlo (architecture §4, curriculum 3.4 and 3.5): spins on an L × L square lattice
+ * with periodic boundaries, sampled by the Metropolis algorithm.
+ *
+ *   E = −J Σ_⟨ij⟩ s_i s_j − h Σ_i s_i,  s_i = ±1,
+ *
+ * the sum ⟨ij⟩ running over nearest-neighbour pairs (2N bonds). With J = 0 the spins ignore
+ * each other: an ideal two-state paramagnet. With J = 1 it is the Ising model.
+ *
+ * Reduced units: energies, the field h (standing for μB) and k_BT are all in units of J, or
+ * of an arbitrary energy unit when J = 0. One step is one sweep: N attempted flips of
+ * randomly chosen spins. A flip that changes the energy by ΔE is accepted with probability
+ * min(1, e^{−ΔE/k_BT}); with the reverse move proposed equally often, this satisfies detailed
+ * balance, so the chain samples the Boltzmann distribution e^{−E/k_BT}/Z.
+ */
+
+import type { Engine, ParamSchema } from './engine';
+import type { Rng } from '../numerics/rng';
+
+export const MC_MODELS = { paramagnet: 0, ising: 1 } as const;
+export const MC_START = { random: 0, up: 1 } as const;
+
+export interface MonteCarloParams extends Record<string, number> {
+  /** Coupling J: 0 (ideal paramagnet) or 1 (Ising). */
+  model: number;
+  /** Lattice side. */
+  L: number;
+  /** k_BT in units of J. */
+  kT: number;
+  /** Field term h (μB), in units of J. */
+  h: number;
+  /** Starting configuration: random (hot) or all up (cold). */
+  start: number;
+}
+
+export interface MonteCarloState {
+  L: number;
+  N: number;
+  readonly s: Int8Array;
+  J: number;
+  kT: number;
+  h: number;
+  /** Total energy and magnetization, kept up to date flip by flip. */
+  E: number;
+  M: number;
+  /** Acceptance probability indexed by (s_i + 1)/2 × 5 + (neighbour sum + 4)/2. */
+  readonly accept: Float64Array;
+  /** Sweeps done. */
+  t: number;
+  /** Flips accepted in the most recent sweep, as a fraction of attempts. */
+  acceptRate: number;
+}
+
+export interface MonteCarloObservables extends Record<string, number> {
+  t: number;
+  /** Magnetization per spin M/N, its absolute value and square. */
+  m: number;
+  absM: number;
+  m2: number;
+  /** Energy per spin E/N (including the field term) and its square. */
+  e: number;
+  e2: number;
+  /** Fraction of attempted flips accepted in the last sweep. */
+  acceptRate: number;
+  /** Fraction of spins pointing up. */
+  upFraction: number;
+}
+
+const params: ParamSchema<MonteCarloParams> = {
+  model: {
+    key: 'model',
+    min: 0,
+    max: 1,
+    default: MC_MODELS.ising,
+    label: 'Spins',
+    options: [
+      { value: MC_MODELS.paramagnet, label: 'Independent (paramagnet)' },
+      { value: MC_MODELS.ising, label: 'Coupled to neighbours (Ising)' },
+    ],
+  },
+  L: {
+    key: 'L',
+    quantity: 'num',
+    min: 8,
+    max: 128,
+    default: 64,
+    step: 8,
+    integer: true,
+    label: 'Lattice side',
+    symbol: 'L',
+    unit: '1',
+  },
+  kT: {
+    key: 'kT',
+    quantity: 'num',
+    min: 0.1,
+    max: 8,
+    default: 2,
+    step: 0.01,
+    label: 'Temperature',
+    symbol: 'k_BT/J',
+    unit: '1',
+  },
+  h: {
+    key: 'h',
+    quantity: 'num',
+    min: -2,
+    max: 2,
+    default: 0,
+    step: 0.01,
+    label: 'Field',
+    symbol: 'h = \\mu B/J',
+    unit: '1',
+  },
+  start: {
+    key: 'start',
+    min: 0,
+    max: 1,
+    default: MC_START.random,
+    label: 'Start',
+    options: [
+      { value: MC_START.random, label: 'Random (infinitely hot)' },
+      { value: MC_START.up, label: 'All up (absolutely cold)' },
+    ],
+  },
+};
+
+/** Metropolis acceptance probability for an energy change ΔE at temperature kT. */
+export function metropolisAcceptance(dE: number, kT: number): number {
+  return dE <= 0 ? 1 : Math.exp(-dE / kT);
+}
+
+function fillAcceptance(s: MonteCarloState): void {
+  for (let up = 0; up < 2; up++) {
+    const si = up ? 1 : -1;
+    for (let k = 0; k < 5; k++) {
+      const nsum = 2 * k - 4;
+      const dE = 2 * si * (s.J * nsum + s.h);
+      s.accept[up * 5 + k] = metropolisAcceptance(dE, s.kT);
+    }
+  }
+}
+
+function neighbourSum(s: MonteCarloState, i: number): number {
+  const L = s.L;
+  const x = i % L;
+  const y = (i - x) / L;
+  const sp = s.s;
+  return (
+    sp[y * L + ((x + 1) % L)]! +
+    sp[y * L + ((x + L - 1) % L)]! +
+    sp[((y + 1) % L) * L + x]! +
+    sp[((y + L - 1) % L) * L + x]!
+  );
+}
+
+/** Recompute E and M from scratch. */
+export function totals(s: MonteCarloState): { E: number; M: number } {
+  const L = s.L;
+  let bonds = 0;
+  let M = 0;
+  for (let i = 0; i < s.N; i++) {
+    const x = i % L;
+    const y = (i - x) / L;
+    const si = s.s[i]!;
+    M += si;
+    bonds += si * (s.s[y * L + ((x + 1) % L)]! + s.s[((y + 1) % L) * L + x]!);
+  }
+  return { E: -s.J * bonds - s.h * M, M };
+}
+
+/** A fresh lattice. */
+export function createLattice(
+  L: number,
+  J: number,
+  kT: number,
+  h: number,
+  start: number,
+  rng: Rng,
+): MonteCarloState {
+  const N = L * L;
+  const spins = new Int8Array(N);
+  for (let i = 0; i < N; i++) spins[i] = start === MC_START.up ? 1 : rng.next() < 0.5 ? 1 : -1;
+  const s: MonteCarloState = {
+    L,
+    N,
+    s: spins,
+    J,
+    kT,
+    h,
+    E: 0,
+    M: 0,
+    accept: new Float64Array(10),
+    t: 0,
+    acceptRate: 0,
+  };
+  fillAcceptance(s);
+  const t = totals(s);
+  s.E = t.E;
+  s.M = t.M;
+  return s;
+}
+
+/** Change temperature, field or coupling of a running lattice. */
+export function setConditions(s: MonteCarloState, J: number, kT: number, h: number): void {
+  s.J = J;
+  s.kT = kT;
+  s.h = h;
+  fillAcceptance(s);
+  s.E = totals(s).E;
+}
+
+/** One Metropolis sweep: N attempted flips at random sites. */
+export function sweep(s: MonteCarloState, rng: Rng): void {
+  const N = s.N;
+  const sp = s.s;
+  let accepted = 0;
+  for (let k = 0; k < N; k++) {
+    const i = rng.int(N);
+    const si = sp[i]!;
+    const nsum = neighbourSum(s, i);
+    const p = s.accept[(si > 0 ? 5 : 0) + ((nsum + 4) >> 1)]!;
+    if (p >= 1 || rng.next() < p) {
+      sp[i] = -si as -1 | 1;
+      s.E += 2 * si * (s.J * nsum + s.h);
+      s.M -= 2 * si;
+      accepted++;
+    }
+  }
+  s.t++;
+  s.acceptRate = accepted / N;
+}
+
+export interface ScanPoint {
+  readonly kT: number;
+  /** ⟨|m|⟩, ⟨m⟩, ⟨e⟩ per spin. */
+  readonly absM: number;
+  readonly m: number;
+  readonly e: number;
+  /** C/(N k_B) = N(⟨e²⟩ − ⟨e⟩²)/(k_BT)². */
+  readonly heatCapacity: number;
+  /** χ per spin = N(⟨m²⟩ − ⟨|m|⟩²)/k_BT (the finite-lattice convention). */
+  readonly susceptibility: number;
+}
+
+/**
+ * Equilibrate a lattice at kT for `equilibrate` sweeps, then average over `measure` sweeps.
+ * The lattice is updated in place, so a scan can carry one lattice from temperature to
+ * temperature (cooling or heating gradually equilibrates far faster than starting afresh).
+ */
+export function measureAt(
+  s: MonteCarloState,
+  kT: number,
+  h: number,
+  equilibrate: number,
+  measure: number,
+  rng: Rng,
+): ScanPoint {
+  setConditions(s, s.J, kT, h);
+  for (let k = 0; k < equilibrate; k++) sweep(s, rng);
+  const N = s.N;
+  let sm = 0,
+    sam = 0,
+    sm2 = 0,
+    se = 0,
+    se2 = 0;
+  for (let k = 0; k < measure; k++) {
+    sweep(s, rng);
+    const m = s.M / N;
+    const e = s.E / N;
+    sm += m;
+    sam += Math.abs(m);
+    sm2 += m * m;
+    se += e;
+    se2 += e * e;
+  }
+  sm /= measure;
+  sam /= measure;
+  sm2 /= measure;
+  se /= measure;
+  se2 /= measure;
+  return {
+    kT,
+    absM: sam,
+    m: sm,
+    e: se,
+    heatCapacity: (N * Math.max(0, se2 - se * se)) / (kT * kT),
+    susceptibility: (N * Math.max(0, sm2 - sam * sam)) / kT,
+  };
+}
+
+export const monteCarlo: Engine<MonteCarloParams, MonteCarloState, MonteCarloObservables> = {
+  id: 'monte-carlo',
+  title: 'Monte Carlo spins',
+  params,
+
+  init(p, rng) {
+    return createLattice(
+      Math.round(p.L),
+      p.model === MC_MODELS.ising ? 1 : 0,
+      p.kT,
+      p.h,
+      p.start,
+      rng,
+    );
+  },
+
+  timestep: () => 1,
+
+  step(s, _p, dt, rng) {
+    const sweeps = Math.max(1, Math.round(dt));
+    for (let k = 0; k < sweeps; k++) sweep(s, rng);
+  },
+
+  observe(s) {
+    const m = s.M / s.N;
+    const e = s.E / s.N;
+    return {
+      t: s.t,
+      m,
+      absM: Math.abs(m),
+      m2: m * m,
+      e,
+      e2: e * e,
+      acceptRate: s.acceptRate,
+      upFraction: (1 + m) / 2,
+    };
+  },
+
+  reconfigure(s, prev, next) {
+    if (Math.round(next.L) !== s.L || next.start !== prev.start) return false;
+    setConditions(s, next.model === MC_MODELS.ising ? 1 : 0, next.kT, next.h);
+    return true;
+  },
+
+  actions: {
+    /** Every spin up: the ordered, zero-temperature state. */
+    allUp(s) {
+      s.s.fill(1);
+      const t = totals(s);
+      s.E = t.E;
+      s.M = t.M;
+    },
+    /** Every spin random: the infinite-temperature state. */
+    randomize(s, _p, rng) {
+      for (let i = 0; i < s.N; i++) s.s[i] = rng.next() < 0.5 ? 1 : -1;
+      const t = totals(s);
+      s.E = t.E;
+      s.M = t.M;
+    },
+    /** Flip every spin: in zero field the energy is unchanged, the magnetization reversed. */
+    flipAll(s) {
+      for (let i = 0; i < s.N; i++) s.s[i] = -s.s[i]! as -1 | 1;
+      const t = totals(s);
+      s.E = t.E;
+      s.M = t.M;
+    },
+  },
+
+  snapshot(s) {
+    const out = new Float32Array(MC_SNAPSHOT_HEADER + s.N);
+    out[0] = s.L;
+    out[1] = s.J;
+    out[2] = s.kT;
+    out[3] = s.h;
+    out[4] = s.M / s.N;
+    out[5] = s.E / s.N;
+    out[6] = s.t;
+    out[7] = s.acceptRate;
+    for (let i = 0; i < s.N; i++) out[MC_SNAPSHOT_HEADER + i] = s.s[i]!;
+    return out;
+  },
+};
+
+export const MC_SNAPSHOT_HEADER = 8;
+
+export interface MonteCarloSnapshot {
+  L: number;
+  J: number;
+  kT: number;
+  h: number;
+  m: number;
+  e: number;
+  t: number;
+  acceptRate: number;
+  /** ±1 per site, row by row. */
+  spins: Float32Array;
+}
+
+/** Read a buffer produced by `monteCarlo.snapshot`. */
+export function decodeMonteCarloSnapshot(buf: Float32Array): MonteCarloSnapshot {
+  return {
+    L: buf[0]!,
+    J: buf[1]!,
+    kT: buf[2]!,
+    h: buf[3]!,
+    m: buf[4]!,
+    e: buf[5]!,
+    t: buf[6]!,
+    acceptRate: buf[7]!,
+    spins: buf.subarray(MC_SNAPSHOT_HEADER),
+  };
+}
