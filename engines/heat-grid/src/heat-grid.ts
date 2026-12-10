@@ -105,7 +105,10 @@ export interface HeatGridState {
   /** Total conductance from each cell to the outside through its edge faces. */
   readonly gEdge: Float64Array;
   readonly dQ: Float64Array;
-  /** Scratch: heat out of hot cells and into cold cells during a substep, W/m. */
+  /**
+   * Scratch for a substep: heat out of hot cells and into cold cells (W/m), and the entropy
+   * produced by every face, F·(1/T_downstream − 1/T_upstream) (W/(K·m)).
+   */
   readonly acc: Float64Array;
   /** Stability limit of a single explicit substep, s. */
   dtStable: number;
@@ -125,6 +128,13 @@ export interface HeatGridState {
   flowBnd: number;
   /** Energy of the free cells minus the net heat they received: constant (J/m). */
   U0: number;
+  /** Entropy produced and exported to the reservoirs (heaters, coolers, edges): rates and totals. */
+  Sgen: number;
+  Sexport: number;
+  SgenTotal: number;
+  SexpTotal: number;
+  /** Entropy of the free cells minus what they made and received: constant (J/(K·m)). */
+  S0: number;
 }
 
 export interface HeatGridObservables extends Record<string, number> {
@@ -143,6 +153,18 @@ export interface HeatGridObservables extends Record<string, number> {
   Qbnd: number;
   /** Energy balance residual of the free cells, J/m (zero up to rounding). */
   balance: number;
+  /** Entropy produced per second by heat flowing through the grid, W/(K·m). */
+  Sgen: number;
+  /** Net entropy per second carried out to coolers and surroundings, less that from heaters. */
+  Sexport: number;
+  SgenTotal: number;
+  SexpTotal: number;
+  /**
+   * Entropy balance residual of the free cells, ΔS − (S_gen − S_export), J/(K·m). Zero in a
+   * steady state; while temperatures change it is slightly negative, because explicit steps
+   * move T linearly and ln T is concave. It shrinks in proportion to the substep.
+   */
+  entropyBalance: number;
   /**
    * Spread of the excess heat (above T₀): its variance along one axis about its centroid, m².
    * For a pulse it grows as σ₀² + 2αt.
@@ -337,9 +359,18 @@ function freeEnergy(s: HeatGridState): number {
   return U;
 }
 
-/** Re-baseline the energy balance after the system is changed from outside. */
+/** Entropy of the free cells, Σ C ln T (J/(K·m), up to a constant). */
+function freeEntropy(s: HeatGridState): number {
+  let S = 0;
+  for (let c = 0; c < s.T.length; c++)
+    if (s.kind[c] === CELL.free) S += s.C[c]! * Math.log(s.T[c]!);
+  return S;
+}
+
+/** Re-baseline the energy and entropy balances after the system is changed from outside. */
 export function rebaseline(s: HeatGridState): void {
   s.U0 = freeEnergy(s) - (s.Qhot - s.Qcold - s.Qbnd);
+  s.S0 = freeEntropy(s) - (s.SgenTotal - s.SexpTotal);
 }
 
 function setScene(s: HeatGridState, p: HeatGridParams): void {
@@ -415,7 +446,7 @@ export function createHeatGrid(p: HeatGridParams): HeatGridState {
     gy: new Float64Array(nx * (ny - 1)),
     gEdge: new Float64Array(n),
     dQ: new Float64Array(n),
-    acc: new Float64Array(2),
+    acc: new Float64Array(3),
     dtStable: Infinity,
     substeps: 1,
     t: 0,
@@ -429,6 +460,11 @@ export function createHeatGrid(p: HeatGridParams): HeatGridState {
     flowCold: 0,
     flowBnd: 0,
     U0: 0,
+    Sgen: 0,
+    Sexport: 0,
+    SgenTotal: 0,
+    SexpTotal: 0,
+    S0: 0,
   };
   setScene(s, p);
   rebuildGrid(s, p);
@@ -439,9 +475,12 @@ export function createHeatGrid(p: HeatGridParams): HeatGridState {
 /** Move heat between cells a and b through conductance g; tally what fixed cells exchange. */
 function exchange(s: HeatGridState, a: number, b: number, g: number): void {
   const { T, dQ, kind, acc } = s;
-  const f = g * (T[a]! - T[b]!); // W/m from a to b
+  const Ta = T[a]!;
+  const Tb = T[b]!;
+  const f = g * (Ta - Tb); // W/m from a to b
   dQ[a] = dQ[a]! - f;
   dQ[b] = dQ[b]! + f;
+  acc[2] = acc[2]! + f * (1 / Tb - 1 / Ta);
   const ka = kind[a]!;
   const kb = kind[b]!;
   if (ka === CELL.hot) acc[0] = acc[0]! + f;
@@ -471,6 +510,7 @@ function substep(s: HeatGridState, dt: number): void {
     const f = g * (T[c]! - Tamb);
     dQ[c] = dQ[c]! - f;
     bnd += f;
+    acc[2] = acc[2]! + f * (1 / Tamb - 1 / T[c]!);
     // Heat a fixed cell sends out through the edge is supplied by its reservoir.
     if (kind[c] === CELL.hot) acc[0] = acc[0]! + f;
     else if (kind[c] === CELL.cold) acc[1] = acc[1]! - f;
@@ -484,6 +524,10 @@ function substep(s: HeatGridState, dt: number): void {
   s.Qhot += acc[0]! * dt;
   s.Qcold += acc[1]! * dt;
   s.Qbnd += bnd * dt;
+  s.Sgen = acc[2]!;
+  s.Sexport = bnd / Tamb + acc[1]! / s.Tcold - acc[0]! / s.Thot;
+  s.SgenTotal += s.Sgen * dt;
+  s.SexpTotal += s.Sexport * dt;
   s.t += dt;
 }
 
@@ -588,6 +632,11 @@ export function observeHeatGrid(s: HeatGridState): HeatGridObservables {
     Qcold: s.Qcold,
     Qbnd: s.Qbnd,
     balance: U - s.U0 - (s.Qhot - s.Qcold - s.Qbnd),
+    Sgen: s.Sgen,
+    Sexport: s.Sexport,
+    SgenTotal: s.SgenTotal,
+    SexpTotal: s.SexpTotal,
+    entropyBalance: freeEntropy(s) - s.S0 - (s.SgenTotal - s.SexpTotal),
     spread2,
     substeps: s.substeps,
   };
@@ -626,7 +675,7 @@ export const heatGrid: Engine<HeatGridParams, HeatGridState, HeatGridObservables
     rebuildGrid(s, next);
     return true;
   },
-  cumulative: ['Qhot', 'Qcold', 'Qbnd'],
+  cumulative: ['Qhot', 'Qcold', 'Qbnd', 'SgenTotal', 'SexpTotal'],
   actions: {
     paint: (s, p, _rng, args) => paintHeatGrid(s, p, args ?? []),
     /** Return every free cell to T₀ (keeps materials and heaters). */
@@ -685,4 +734,32 @@ export function decodeHeatGridSnapshot(buf: Float32Array): HeatGridSnapshot {
     T: buf.subarray(HEAT_SNAPSHOT_HEADER, HEAT_SNAPSHOT_HEADER + n),
     codes: buf.subarray(HEAT_SNAPSHOT_HEADER + n, HEAT_SNAPSHOT_HEADER + 2 * n),
   };
+}
+
+/**
+ * Local entropy production per unit volume (W/(K·m³)) in each cell of a snapshot, from the
+ * faces between cells: each face's F·(1/T_b − 1/T_a) is shared equally by its two cells.
+ * Edge faces are left out (the snapshot does not carry the boundary), so with cooled edges
+ * the map misses what the boundary layer produces; `Sgen` includes it.
+ */
+export function entropyProductionMap(snap: HeatGridSnapshot): Float64Array {
+  const { nx, ny, h, T, codes } = snap;
+  const out = new Float64Array(nx * ny);
+  const k = (c: number) => HEAT_MATERIALS[codes[c]! % 16]!;
+  const face = (a: number, b: number) => {
+    const g = faceG(k(a), k(b));
+    const Ta = T[a]!;
+    const Tb = T[b]!;
+    const sigma = g * (Ta - Tb) * (1 / Tb - 1 / Ta);
+    out[a] = out[a]! + sigma / 2;
+    out[b] = out[b]! + sigma / 2;
+  };
+  for (let j = 0; j < ny; j++)
+    for (let i = 0; i < nx; i++) {
+      const c = j * nx + i;
+      if (i < nx - 1) face(c, c + 1);
+      if (j < ny - 1) face(c, c + nx);
+    }
+  for (let c = 0; c < out.length; c++) out[c] = out[c]! / (h * h);
+  return out;
 }

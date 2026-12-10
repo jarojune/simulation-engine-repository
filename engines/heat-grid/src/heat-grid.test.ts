@@ -12,6 +12,7 @@ import {
   type HeatGridState,
   decodeHeatGridSnapshot,
   diffusivity,
+  entropyProductionMap,
   heatGrid,
   observeHeatGrid,
   paintHeatGrid,
@@ -20,6 +21,7 @@ import {
 } from './heat-grid';
 import { conductionResistance } from '../equations/unit5-radiation';
 import {
+  entropyProductionRate,
   newtonCooling,
   parallelResistance,
   seriesWall,
@@ -253,5 +255,76 @@ describe('Heat Grid: engine plumbing', () => {
     expect(snap.ny).toBe(10);
     expect(snap.T).toHaveLength(160);
     expect(snap.codes[4 * 16 + 3]).toBe(p.material + 16 * CELL.hot);
+  });
+});
+
+describe('Heat Grid: entropy production @concept:entropy-production', () => {
+  it('a steady slab makes entropy at exactly Q̇(1/T_c − 1/T_h) and exports all of it', () => {
+    const { s, dt, p } = setup({ scene: HEAT_SCENES.slab, material: MAT.steel!, nx: 32 });
+    runToSteady(s, dt);
+    const o = observeHeatGrid(s);
+    const expected = entropyProductionRate(s.flowHot, p.Thot, p.Tcold);
+    // the faces telescope: Σ F(1/T_{i+1} − 1/T_i) = F(1/T_c − 1/T_h) along each row
+    expect(rel(o.Sgen, expected)).toBeLessThan(1e-8);
+    expect(rel(o.Sexport, o.Sgen)).toBeLessThan(1e-8);
+    expect(o.Sgen).toBeGreaterThan(0);
+  });
+
+  it('an isolated plate relaxing to uniform temperature only gains entropy', () => {
+    const { s, dt } = setup({ scene: HEAT_SCENES.pulse, nx: 32 });
+    let last = 0;
+    for (let n = 0; n < 4000; n++) {
+      stepHeatGrid(s, dt);
+      expect(s.Sgen).toBeGreaterThanOrEqual(0);
+      expect(s.Sexport).toBe(0);
+      if (n % 400 === 0) {
+        expect(s.SgenTotal).toBeGreaterThanOrEqual(last);
+        last = s.SgenTotal;
+      }
+    }
+    expect(observeHeatGrid(s).SgenTotal).toBeGreaterThan(0);
+  });
+
+  it('the entropy ledger closes as the step shrinks (first order in the step)', () => {
+    // Forward Euler moves T linearly, but ln T is concave: each step raises Σ C ln T by less
+    // than the entropy produced, by about C(ΔT/T)²/2. The shortfall per unit time ∝ dt.
+    const residual = (fraction: number) => {
+      const { s } = setup({ scene: HEAT_SCENES.pulse, nx: 32 });
+      const sub = fraction * s.dtStable;
+      const until = 400 * 0.1 * s.dtStable;
+      while (s.t < until - 1e-12) stepHeatGrid(s, Math.min(sub, until - s.t));
+      const o = observeHeatGrid(s);
+      return o.entropyBalance / o.SgenTotal;
+    };
+    const coarse = residual(0.4);
+    const fine = residual(0.1);
+    expect(coarse).toBeLessThan(0);
+    expect(coarse / fine).toBeGreaterThan(3);
+    expect(coarse / fine).toBeLessThan(5);
+    expect(Math.abs(fine)).toBeLessThan(0.05);
+  });
+
+  it('with cooled edges the ledger closes: ΔS = S_gen − S_export', () => {
+    const { s, dt } = setup({
+      scene: HEAT_SCENES.block,
+      nx: 32,
+      boundary: HEAT_BOUNDARY.convection,
+      hconv: 25,
+    });
+    for (let n = 0; n < 6000; n++) stepHeatGrid(s, dt);
+    const o = observeHeatGrid(s);
+    expect(o.SexpTotal).toBeGreaterThan(0);
+    expect(Math.abs(o.entropyBalance)).toBeLessThan(0.01 * o.SgenTotal);
+  });
+
+  it('the local map adds up to the total on an insulated plate', () => {
+    const { s, dt } = setup({ scene: HEAT_SCENES.series, nx: 32 });
+    for (let n = 0; n < 3000; n++) stepHeatGrid(s, dt);
+    const snap = decodeHeatGridSnapshot(heatGrid.snapshot!(s));
+    const map = entropyProductionMap(snap);
+    const total = map.reduce((a, b) => a + b, 0) * snap.h * snap.h;
+    // the snapshot rounds temperatures to single precision
+    expect(rel(total, s.Sgen)).toBeLessThan(1e-3);
+    expect(Math.min(...map)).toBeGreaterThanOrEqual(0);
   });
 });
