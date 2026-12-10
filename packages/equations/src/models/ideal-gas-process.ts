@@ -326,6 +326,9 @@ export interface PathPoint {
 export function sampleLeg(gas: Gas, leg: Leg, ref: GasState, samples = 48): PathPoint[] {
   const out: PathPoint[] = [];
   const { from, to } = leg;
+  // Along a reversible adiabat S is exactly constant; computing it point by point would only
+  // add rounding noise (which a T–S plot would then zoom into).
+  const sAdiabat = leg.kind === 'adiabatic' ? entropyRelative(gas, from, ref) : NaN;
   for (let i = 0; i <= samples; i++) {
     const u = i / samples;
     let s: GasState;
@@ -335,7 +338,8 @@ export function sampleLeg(gas: Gas, leg: Leg, ref: GasState, samples = 48): Path
       const V = from.V * Math.pow(to.V / from.V, u);
       s = stateFromPVn(leg.pressureAt!(V), V, from.n);
     }
-    out.push({ V: s.V, P: s.P, T: s.T, S: entropyRelative(gas, s, ref) });
+    const S = leg.kind === 'adiabatic' ? sAdiabat : entropyRelative(gas, s, ref);
+    out.push({ V: s.V, P: s.P, T: s.T, S });
   }
   return out;
 }

@@ -223,6 +223,23 @@ describe('entropy along paths @concept:entropy-and-irreversibility', () => {
     );
   });
 
+  it('an adiabat samples to one exact entropy (a vertical T–S line, no rounding wiggle)', () => {
+    fc.assert(
+      fc.property(
+        gasArb,
+        startArb,
+        fc.double({ min: 0.2, max: 5, noNaN: true }),
+        (gas, start, r) => {
+          const [leg] = buildPath(gas, start, [{ kind: 'adiabatic', to: start.V * r }]);
+          const pts = sampleLeg(gas, leg!, start, 32);
+          expect(new Set(pts.map((p) => p.S)).size).toBe(1);
+          expect(pts[0]!.S).toBe(0);
+        },
+      ),
+      SEED,
+    );
+  });
+
   it('diagram samples start and end on the leg’s states and track S relative to the start', () => {
     fc.assert(
       fc.property(gasArb, startArb, stepsArb, (gas, start, raw) => {
