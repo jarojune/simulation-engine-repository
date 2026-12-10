@@ -28,6 +28,7 @@ import { speedCdf } from '../models/maxwell-boltzmann';
 import { ARGON } from '../units/unit-system';
 import { k_B, m_u } from '../constants/constants';
 import { barometricBins, barometricMeanHeight } from '../models/stat-mech';
+import { ljBoyleTemperature } from '../models/real-gas';
 
 const U = PARTICLE_LAB_UNITS;
 
@@ -469,6 +470,94 @@ describe('gravity @concept:boltzmann-distribution @eq:barometric-formula', () =>
     expect(particleLab.reconfigure!(s, q, r, createRng(8))).toBe(true);
     expect(particleLab.observe(s, r).g).toBeCloseTo(2e12, -6);
     expect(decodeParticleSnapshot(particleLab.snapshot!(s)).g).toBeGreaterThan(0);
-    expect(SNAPSHOT_HEADER).toBe(9);
+    expect(SNAPSHOT_HEADER).toBe(10);
+  });
+});
+
+describe('Lennard-Jones attraction @concept:real-gases', () => {
+  const lj = { ...base, attraction: 1 };
+  /** Neighbours within 1.5 σ, per particle. */
+  function neighbours(s: ParticleLabState): number {
+    let c = 0;
+    for (let i = 0; i < s.n; i++)
+      for (let j = i + 1; j < s.n; j++)
+        if (Math.hypot(s.x[i]! - s.x[j]!, s.y[i]! - s.y[j]!) < 1.5) c += 2;
+    return c / s.n;
+  }
+
+  it('is off by default, so the Unit 1 gas is unchanged', () => {
+    expect(base.attraction).toBe(0);
+  });
+
+  it('conserves energy with the attractive tail switched on', () => {
+    const p = { ...lj, walls: WALLS.periodic, N: 150, L: U.toSI(60, DIM.length), T: 120 };
+    const s = particleLab.init(p, createRng(21));
+    const o0 = particleLab.observe(s, p);
+    run(s, p, 20_000);
+    // The energy can be near zero here, so compare the drift with the kinetic energy.
+    expect(Math.abs(particleLab.observe(s, p).E - o0.E) / (o0.N * o0.Ek)).toBeLessThan(2e-3);
+  });
+
+  it('switching it on mid-run changes the potential energy, not the velocities, and shows in the snapshot', () => {
+    const p = { ...base, N: 150, L: U.toSI(30, DIM.length) };
+    const s = particleLab.init(p, createRng(22));
+    run(s, p, 2_000);
+    const before = particleLab.observe(s, p);
+    const q = { ...p, attraction: 1 };
+    expect(particleLab.reconfigure!(s, p, q, createRng(23))).toBe(true);
+    const after = particleLab.observe(s, q);
+    expect(after.Ek).toBe(before.Ek);
+    expect(after.E).toBeLessThan(before.E);
+    expect(after.attraction).toBe(1);
+    expect(decodeParticleSnapshot(particleLab.snapshot!(s)).attraction).toBe(true);
+  });
+
+  it('pressure falls below the ideal gas below the Boyle temperature and rises above it, as B₂ predicts @eq:compressibility-factor', () => {
+    const TB = ljBoyleTemperature(2, 2.5) * ARGON.epsilonOverK; // ≈ 170 K for argon
+    for (const T of [90, 400]) {
+      const p = { ...lj, walls: WALLS.periodic, N: 150, L: U.toSI(60, DIM.length), T };
+      const s = particleLab.init(p, createRng(7));
+      run(s, p, 5_000);
+      const a = particleLab.observe(s, p);
+      let Tm = 0;
+      for (let k = 0; k < 100; k++) {
+        run(s, p, 400, k);
+        Tm += particleLab.observe(s, p).T / 100;
+      }
+      const b = particleLab.observe(s, p);
+      const { P2vir } = particleLab.measure!(a, b) as { P2vir: number };
+      const { ideal, corrected } = particleLabPressureTheory({
+        N: b.N,
+        T: Tm,
+        A: b.A,
+        attraction: true,
+      });
+      const Z = P2vir / ideal;
+      if (Tm < TB) expect(Z).toBeLessThan(0.98);
+      else expect(Z).toBeGreaterThan(1.02);
+      expect(Math.abs(P2vir / corrected - 1)).toBeLessThan(0.02);
+    }
+  });
+
+  it('cold walls condense the gas into clusters; without attraction it stays a gas @concept:phase-transitions', () => {
+    const cold = {
+      ...base,
+      walls: WALLS.thermal,
+      Tw: 30,
+      T: 30,
+      N: 150,
+      L: U.toSI(30, DIM.length),
+    };
+    const result = [0, 1].map((attraction) => {
+      const p = { ...cold, attraction };
+      const s = particleLab.init(p, createRng(3));
+      run(s, p, 30_000);
+      const o = particleLab.observe(s, p);
+      const eps = ARGON.epsilonOverK * k_B.value;
+      return { neighbours: neighbours(s), potential: (o.E - o.N * o.Ek) / (o.N * eps) };
+    });
+    expect(result[1]!.neighbours).toBeGreaterThan(3 * result[0]!.neighbours);
+    expect(result[1]!.potential).toBeLessThan(-0.5);
+    expect(Math.abs(result[0]!.potential)).toBeLessThan(0.05);
   });
 });

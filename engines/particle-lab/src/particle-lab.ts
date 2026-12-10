@@ -1,7 +1,8 @@
 /**
  * Particle Lab v1 (architecture §4.1): a 2D gas of soft disks in a box.
  *
- * - Interaction: WCA (the repulsive core of Lennard-Jones, cut at 2^{1/6} d) between disks of
+ * - Interaction (`attraction`): WCA (the repulsive core of Lennard-Jones, cut at 2^{1/6} d), or
+ *   the full Lennard-Jones potential truncated at 2.5 d and shifted to zero there, between disks of
  *   adjustable diameter d and mass m.
  * - Integrator: velocity Verlet (symplectic, so energy drift stays bounded).
  * - Neighbour search: cell lists, O(N).
@@ -28,6 +29,7 @@ import { ARGON, reducedUnits } from '../units/unit-system';
 import { DIM, dim } from '../units/dimension';
 import type { Rng } from '../numerics/rng';
 import { WCA_CUTOFF, wcaSecondVirial2d } from '../models/virial';
+import { ljPotential, ljSecondVirial } from '../models/real-gas';
 import { idealGasLaw2d } from '../equations/unit1-kinetic';
 import { m_u } from '../constants/constants';
 
@@ -40,6 +42,13 @@ const SPEED2 = dim({ m: 2, s: -2 });
 /** Wall modes (the `walls` parameter). */
 export const WALLS = { reflecting: 0, thermal: 1, periodic: 2 } as const;
 export type WallMode = (typeof WALLS)[keyof typeof WALLS];
+
+/** Cutoff of the attractive (Lennard-Jones) pair potential, in particle diameters. */
+export const LJ_CUTOFF = 2.5;
+/** Pair potential at the cutoff (ε): subtracted so the energy is continuous there. */
+const LJ_SHIFT = ljPotential(LJ_CUTOFF);
+/** The same for WCA, whose plain LJ value at 2^{1/6} is −1. */
+const WCA_SHIFT = -1;
 
 export interface ParticleLabParams extends Record<string, number> {
   /** Number of particles. */
@@ -58,6 +67,8 @@ export interface ParticleLabParams extends Record<string, number> {
   Tw: number;
   /** Gravitational acceleration, m/s² (pulls towards y = 0; ignored without walls). */
   g: number;
+  /** 0: repulsion only (WCA); 1: Lennard-Jones attraction as well. */
+  attraction: number;
 }
 
 /** Atomic masses (u) of the noble gases: the lab's mass range spans helium to xenon. */
@@ -154,6 +165,18 @@ export const particleLabParams: ParamSchema<ParticleLabParams> = {
     unit: 'm/s²',
     relevantWhen: { key: 'walls', values: [WALLS.reflecting, WALLS.thermal] },
   },
+  attraction: {
+    key: 'attraction',
+    min: 0,
+    max: 1,
+    default: 0,
+    integer: true,
+    label: 'Attraction',
+    options: [
+      { value: 0, label: 'Off (hard-ish disks)' },
+      { value: 1, label: 'Lennard-Jones' },
+    ],
+  },
 };
 
 /** Wall hits remembered between snapshots (for the renderer's flashes). */
@@ -172,6 +195,8 @@ export interface ParticleLabState {
   Tw: number;
   /** Gravitational acceleration, reduced (applied only with walls). */
   g: number;
+  /** Whether pairs attract (Lennard-Jones) or only repel (WCA). */
+  attract: boolean;
   x: Float64Array;
   y: Float64Array;
   vx: Float64Array;
@@ -203,6 +228,8 @@ interface CellList {
   size: number;
   /** Interaction cutoff, reduced. */
   rc: number;
+  /** Pair potential at the cutoff, ε (subtracted from every pair inside it). */
+  shift: number;
   head: Int32Array;
   next: Int32Array;
 }
@@ -255,20 +282,29 @@ export interface ParticleLabObservables extends Record<string, number> {
   g: number;
   /** Mean height of the particle centres above the floor, m. */
   yMean: number;
+  /** 1 if the Lennard-Jones attraction is on, else 0. */
+  attraction: number;
 }
 
-function buildCells(L: number, capacity: number, diameter: number): CellList {
-  const rc = WCA_CUTOFF * diameter;
+function buildCells(L: number, capacity: number, diameter: number, attract: boolean): CellList {
+  const rc = (attract ? LJ_CUTOFF : WCA_CUTOFF) * diameter;
   const nc = Math.max(1, Math.floor(L / rc));
-  return { nc, size: L / nc, rc, head: new Int32Array(nc * nc), next: new Int32Array(capacity) };
+  return {
+    nc,
+    size: L / nc,
+    rc,
+    shift: attract ? LJ_SHIFT : WCA_SHIFT,
+    head: new Int32Array(nc * nc),
+    next: new Int32Array(capacity),
+  };
 }
 
 /** Recompute accelerations, potential energy and virial. */
 function computeForces(s: ParticleLabState): void {
   const { n, x, y, ax, ay, cells, L } = s;
-  const { nc, size, head, next, rc } = cells;
+  const { nc, size, head, next, rc, shift } = cells;
   // Periodic neighbour search needs at least 3 cells a side so the 9 neighbours are distinct
-  // (always true in the parameter range: L ≥ 30σ, cutoff ≤ 2.3σ).
+  // (always true in the parameter range: L ≥ 30σ, cutoff ≤ 2.5 × 2σ = 5σ).
   const periodic = s.walls === WALLS.periodic && nc >= 3;
   const rc2 = rc * rc;
   const d2 = s.diameter * s.diameter;
@@ -320,13 +356,13 @@ function computeForces(s: ParticleLabState): void {
           if (r2 >= rc2) continue;
           const inv2 = d2 / r2;
           const inv6 = inv2 * inv2 * inv2;
-          const rf = 24 * inv6 * (2 * inv6 - 1); // r · F (≥ 0: purely repulsive)
+          const rf = 24 * inv6 * (2 * inv6 - 1); // r · F (< 0 where the pair attracts)
           const fr = rf / r2; // |F| / r
           fxi += fr * dx;
           fyi += fr * dy;
           ax[j]! -= fr * dx;
           ay[j]! -= fr * dy;
-          pot += 4 * inv6 * (inv6 - 1) + 1;
+          pot += 4 * inv6 * (inv6 - 1) - shift;
           vir += rf;
         }
       }
@@ -475,7 +511,8 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
       impulse: 0,
       heat: 0,
       steps: 0,
-      cells: buildCells(L, n, diameter),
+      attract: (p.attraction ?? 0) >= 0.5,
+      cells: buildCells(L, n, diameter, (p.attraction ?? 0) >= 0.5),
       hits: new Float64Array(3 * HIT_CAPACITY),
       hitCount: 0,
     };
@@ -567,6 +604,7 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
       walls: s.walls,
       g: U.toSI(gravityActing(s), DIM.acceleration),
       yMean: U.toSI(ySum / s.n, DIM.length),
+      attraction: s.attract ? 1 : 0,
     };
   },
 
@@ -591,6 +629,12 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
       computeForces(s);
     }
     if (next.Tw !== prev.Tw) s.Tw = reducedT(next.Tw);
+    if ((next.attraction ?? 0) !== (prev.attraction ?? 0)) {
+      // Switching the attraction on or off changes the potential energy, not the velocities.
+      s.attract = (next.attraction ?? 0) >= 0.5;
+      s.cells = buildCells(s.L, s.n, s.diameter, s.attract);
+      computeForces(s);
+    }
     if (next.g !== prev.g) {
       s.g = reducedG(next.g);
       computeForces(s);
@@ -612,7 +656,7 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
         s.y[i]! *= f;
       }
       s.L = Lnew;
-      s.cells = buildCells(Lnew, s.n, s.diameter);
+      s.cells = buildCells(Lnew, s.n, s.diameter, s.attract);
       computeForces(s);
       setTemperature(s, T);
     }
@@ -661,6 +705,7 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
     out[6] = hits;
     out[7] = s.Tw;
     out[8] = gravityActing(s);
+    out[9] = s.attract ? 1 : 0;
     let o = SNAPSHOT_HEADER;
     for (let i = 0; i < s.n; i++) {
       out[o++] = s.x[i]!;
@@ -680,8 +725,8 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
   },
 };
 
-/** Header length of a Particle Lab snapshot: [L, n, T, walls, d, m, hits, Tw, g]. */
-export const SNAPSHOT_HEADER = 9;
+/** Header length of a Particle Lab snapshot: [L, n, T, walls, d, m, hits, Tw, g, attraction]. */
+export const SNAPSHOT_HEADER = 10;
 
 /** A decoded Particle Lab snapshot, in reduced units (σ_Ar, ε, m_Ar). Arrays are views. */
 export interface ParticleSnapshot {
@@ -696,6 +741,8 @@ export interface ParticleSnapshot {
   Tw: number;
   /** Gravitational acceleration acting, reduced. */
   g: number;
+  /** Whether the Lennard-Jones attraction is on. */
+  attraction: boolean;
   /** (x, y, vx, vy) per particle. */
   particles: Float32Array;
   /** (x, y, momentum delivered) per recent wall hit, oldest first. */
@@ -716,6 +763,7 @@ export function decodeParticleSnapshot(buf: Float32Array): ParticleSnapshot {
     mass: buf[5]!,
     Tw: buf[7]!,
     g: buf[8]!,
+    attraction: buf[9]! > 0.5,
     particles: buf.subarray(SNAPSHOT_HEADER, start),
     hits: buf.subarray(start, start + 3 * hits),
   };
@@ -774,17 +822,26 @@ export function totalMomentum(s: ParticleLabState): [number, number] {
  * Theory lines for the Particle Lab's pressure (2D, N/m), given SI N, T, A and optionally the
  * particle diameter d (default σ_Ar):
  * - ideal: the ideal gas law, P = N k_B T / A (through the equation registry);
- * - corrected: with the second-virial (excluded-area) correction for WCA disks,
- *   P = (N k_B T / A)(1 + B₂ N / A) with B₂ = d² B₂*(k_B T / ε); accurate to about 0.5 % at
- *   the lab's densities. The particle mass does not enter.
+ * - corrected: with the second-virial correction, P = (N k_B T / A)(1 + B₂ N / A) with
+ *   B₂ = d² B₂*(k_B T / ε): for WCA disks the excluded area, accurate to about 0.5 % at the
+ *   lab's densities; with `attraction`, the truncated Lennard-Jones B₂, negative below its
+ *   Boyle temperature. The particle mass does not enter.
  */
-export function particleLabPressureTheory(v: { N: number; T: number; A: number; d?: number }): {
+export function particleLabPressureTheory(v: {
+  N: number;
+  T: number;
+  A: number;
+  d?: number;
+  attraction?: boolean;
+}): {
   ideal: number;
   corrected: number;
 } {
   const ideal = idealGasLaw2d.solveFor('P', { N: v.N, T: v.T, A: v.A });
   const d = (v.d ?? ARGON.sigma) / ARGON.sigma;
   const density = v.N / U.fromSI(v.A, DIM.area);
-  const B2 = d * d * wcaSecondVirial2d(U.fromSI(v.T, DIM.temperature));
+  const Tstar = U.fromSI(v.T, DIM.temperature);
+  const B2 =
+    d * d * (v.attraction ? ljSecondVirial(Tstar, 2, LJ_CUTOFF) : wcaSecondVirial2d(Tstar));
   return { ideal, corrected: ideal * (1 + B2 * density) };
 }
