@@ -80,6 +80,20 @@ export const NOBLE_GAS_MASS_U = {
   Xe: 131.29,
 } as const;
 
+/** Mean of dx² + dy² over the particles, reduced. */
+function meanSquaredDisplacement(s: ParticleLabState): number {
+  let sum = 0;
+  for (let i = 0; i < s.n; i++) sum += s.dx[i]! * s.dx[i]! + s.dy[i]! * s.dy[i]!;
+  return sum / s.n;
+}
+
+/** Restart displacement tracking at the present positions. */
+function markOrigin(s: ParticleLabState): void {
+  s.dx.fill(0);
+  s.dy.fill(0);
+  s.originTime = s.time;
+}
+
 export const particleLabParams: ParamSchema<ParticleLabParams> = {
   N: {
     key: 'N',
@@ -221,6 +235,11 @@ export interface ParticleLabState {
   hits: Float64Array;
   /** Wall hits since the last snapshot. */
   hitCount: number;
+  /** Displacement of each particle since the tracking origin, unwrapped across periodic edges. */
+  dx: Float64Array;
+  dy: Float64Array;
+  /** Time of the tracking origin, reduced. */
+  originTime: number;
 }
 
 interface CellList {
@@ -284,6 +303,13 @@ export interface ParticleLabObservables extends Record<string, number> {
   yMean: number;
   /** 1 if the Lennard-Jones attraction is on, else 0. */
   attraction: number;
+  /**
+   * Mean squared displacement since the tracking origin, m², unwrapped across periodic edges
+   * (action `markOrigin` restarts it; so does any change of parameters).
+   */
+  msd: number;
+  /** Time since the tracking origin, s. */
+  tMsd: number;
 }
 
 function buildCells(L: number, capacity: number, diameter: number, attract: boolean): CellList {
@@ -515,6 +541,9 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
       cells: buildCells(L, n, diameter, (p.attraction ?? 0) >= 0.5),
       hits: new Float64Array(3 * HIT_CAPACITY),
       hitCount: 0,
+      dx: new Float64Array(n),
+      dy: new Float64Array(n),
+      originTime: 0,
     };
     // Jittered square lattice: no overlaps at start, no visible pattern after a few collisions.
     const per = Math.ceil(Math.sqrt(n));
@@ -547,11 +576,26 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
     const h = 0.5 * dt;
     // The virial integral uses the trapezoid rule over the step.
     const before = kineticEnergy(s) + 0.5 * s.virial;
+    const half = 0.5 * s.L;
+    const periodic = s.walls === WALLS.periodic;
     for (let i = 0; i < n; i++) {
       vx[i]! += h * ax[i]!;
       vy[i]! += h * ay[i]!;
-      x[i] = boundary(s, rng, i, x[i]! + dt * vx[i]!, vx, vy, true);
-      y[i] = boundary(s, rng, i, y[i]! + dt * vy[i]!, vy, vx, false);
+      const x0 = x[i]!;
+      const y0 = y[i]!;
+      x[i] = boundary(s, rng, i, x0 + dt * vx[i]!, vx, vy, true);
+      y[i] = boundary(s, rng, i, y0 + dt * vy[i]!, vy, vx, false);
+      // Unwrapped displacement: undo a jump across a periodic edge.
+      let ddx = x[i]! - x0;
+      let ddy = y[i]! - y0;
+      if (periodic) {
+        if (ddx > half) ddx -= s.L;
+        else if (ddx < -half) ddx += s.L;
+        if (ddy > half) ddy -= s.L;
+        else if (ddy < -half) ddy += s.L;
+      }
+      s.dx[i]! += ddx;
+      s.dy[i]! += ddy;
     }
     computeForces(s);
     let v2 = 0;
@@ -605,6 +649,8 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
       g: U.toSI(gravityActing(s), DIM.acceleration),
       yMean: U.toSI(ySum / s.n, DIM.length),
       attraction: s.attract ? 1 : 0,
+      msd: U.toSI(meanSquaredDisplacement(s), DIM.area),
+      tMsd: U.toSI(s.time - s.originTime, DIM.time),
     };
   },
 
@@ -622,6 +668,7 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
   },
 
   reconfigure(s, prev, next) {
+    markOrigin(s);
     if (Math.round(next.N) !== s.n) return false;
     if (next.d !== prev.d) return false; // overlapping disks would explode: start afresh
     if (next.walls !== prev.walls) {
@@ -685,6 +732,10 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
       setTemperature(s, T);
     },
     /** Reverse every velocity: the motion retraces its steps (until rounding errors win). */
+    /** Start measuring displacements from here. */
+    markOrigin(s) {
+      markOrigin(s);
+    },
     reverse(s) {
       for (let i = 0; i < s.n; i++) {
         s.vx[i] = -s.vx[i]!;

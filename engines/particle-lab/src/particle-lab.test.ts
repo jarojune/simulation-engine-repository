@@ -561,3 +561,45 @@ describe('Lennard-Jones attraction @concept:real-gases', () => {
     expect(Math.abs(result[0]!.potential)).toBeLessThan(0.05);
   });
 });
+
+describe('Particle Lab: tracer displacement (curriculum 5.4)', () => {
+  const base = defaultParams(particleLab.params);
+
+  /** @concept 5-4-diffusion-and-brownian-motion */
+  it('mean squared displacement is ballistic at first and grows linearly later', () => {
+    const p = { ...base, walls: WALLS.periodic, N: 150, L: U.toSI(40, DIM.length) };
+    const s = particleLab.init(p, createRng(21));
+    run(s, p, 2000, 1); // equilibrate
+    particleLab.actions!.markOrigin!(s, p, createRng(0));
+    const o0 = particleLab.observe(s, p);
+    expect(o0.msd).toBe(0);
+    // Ballistic: ⟨r²⟩ = ⟨v²⟩ t² long before the first collision.
+    run(s, p, 3, 2);
+    const o1 = particleLab.observe(s, p);
+    expect(Math.abs(o1.msd / (o0.v2 * o1.tMsd ** 2) - 1)).toBeLessThan(0.02);
+    // Diffusive: after many collisions the slope settles, ⟨r²⟩(2t) ≈ 2⟨r²⟩(t) − const.
+    const samples: { t: number; msd: number }[] = [];
+    for (let k = 0; k < 6; k++) {
+      run(s, p, 4000, 3 + k);
+      const o = particleLab.observe(s, p);
+      samples.push({ t: o.tMsd, msd: o.msd });
+    }
+    const slope = (a: number, b: number) =>
+      (samples[b]!.msd - samples[a]!.msd) / (samples[b]!.t - samples[a]!.t);
+    const early = slope(1, 3);
+    const late = slope(3, 5);
+    expect(Math.abs(late / early - 1)).toBeLessThan(0.3);
+    // Unwrapped: particles wander further than the box, which never happens in raw positions.
+    expect(Math.sqrt(samples[5]!.msd)).toBeGreaterThan(0.5 * U.toSI(40, DIM.length));
+  });
+
+  /** @concept 5-4-diffusion-and-brownian-motion */
+  it('inside walls the displacement saturates at the size of the box', () => {
+    const p = { ...base, walls: WALLS.reflecting, N: 60, L: U.toSI(15, DIM.length) };
+    const s = particleLab.init(p, createRng(5));
+    run(s, p, 30_000, 1);
+    const L = U.toSI(15, DIM.length);
+    // Uniform start and end positions in a square of side L: ⟨r²⟩ = 2 × L²/6 = L²/3.
+    expect(particleLab.observe(s, p).msd).toBeLessThan(0.6 * L * L);
+  });
+});
