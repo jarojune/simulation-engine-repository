@@ -565,8 +565,7 @@ describe('Lennard-Jones attraction @concept:real-gases', () => {
 describe('Particle Lab: tracer displacement (curriculum 5.4)', () => {
   const base = defaultParams(particleLab.params);
 
-  /** @concept 5-4-diffusion-and-brownian-motion */
-  it('mean squared displacement is ballistic at first and grows linearly later', () => {
+  it('mean squared displacement is ballistic at first and grows linearly later @concept:diffusion-and-brownian-motion', () => {
     const p = { ...base, walls: WALLS.periodic, N: 150, L: U.toSI(40, DIM.length) };
     const s = particleLab.init(p, createRng(21));
     run(s, p, 2000, 1); // equilibrate
@@ -593,8 +592,7 @@ describe('Particle Lab: tracer displacement (curriculum 5.4)', () => {
     expect(Math.sqrt(samples[5]!.msd)).toBeGreaterThan(0.5 * U.toSI(40, DIM.length));
   });
 
-  /** @concept 5-4-diffusion-and-brownian-motion */
-  it('inside walls the displacement saturates at the size of the box', () => {
+  it('inside walls the displacement saturates at the size of the box @concept:diffusion-and-brownian-motion', () => {
     const p = { ...base, walls: WALLS.reflecting, N: 60, L: U.toSI(15, DIM.length) };
     const s = particleLab.init(p, createRng(5));
     run(s, p, 30_000, 1);
