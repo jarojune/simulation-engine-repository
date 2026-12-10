@@ -14,7 +14,8 @@ is not started. Phase 1 changes only where code lives and how it is built and
 published.
 
 Baseline: thermo-explore at `2c75cac` ("Draw adiabats as vertical lines on the T–S
-diagram"). The npm scope `@simeng` is a placeholder until decision P1-D1 is made.
+diagram"). The npm scope `@simeng` is a placeholder until decision P1-D1 is made. The
+overall design is in the [repository concept](concept.md).
 
 ---
 

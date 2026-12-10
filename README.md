@@ -20,7 +20,7 @@ uses them.
 
 **Concept and phase 1 planning.** No packages are published yet.
 
-- [Repository concept](<Verified simulation engines — repository concept.md>): goals,
+- [Repository concept](docs/concept.md): goals,
   architecture, the engine contract, verification, and the five-phase migration.
 - [Phase 1 plan](docs/phase-1-plan.md): moving the shared foundation out of
   thermo-explore.
