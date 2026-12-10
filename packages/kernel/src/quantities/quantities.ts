@@ -605,3 +605,134 @@ export const lambda = defineQuantity({
   description: 'Wavelength of electromagnetic radiation.',
   typical: [1e-9, 1e-2],
 });
+
+// --- Potentials and phases -----------------------------------------------------------
+
+export const Vm = defineQuantity({
+  id: 'Vm',
+  symbol: 'V_m',
+  name: 'Molar volume',
+  dimension: DIM.molarVolume,
+  siUnit: 'm³/mol',
+  displayUnits: ['m³/mol', 'L/mol', 'cm³/mol'],
+  kind: 'intensive',
+  description:
+    'Volume per mole of substance: 22.4 L/mol for a gas at 0 °C and 1 atm, about 18 cm³/mol for liquid water.',
+  typical: [2e-5, 1],
+});
+
+export const vdwA = defineQuantity({
+  id: 'vdwA',
+  symbol: 'a',
+  name: 'van der Waals attraction constant',
+  dimension: DIM.vdwA,
+  siUnit: 'Pa·m⁶/mol²',
+  displayUnits: ['Pa·m⁶/mol²', 'L²·bar/mol²'],
+  kind: 'intensive',
+  description:
+    'How strongly the molecules of a gas attract one another: the attraction lowers the pressure by a n²/V².',
+  typical: [3e-3, 2],
+});
+
+export const vdwB = defineQuantity({
+  id: 'vdwB',
+  symbol: 'b',
+  name: 'van der Waals excluded volume',
+  dimension: DIM.molarVolume,
+  siUnit: 'm³/mol',
+  displayUnits: ['m³/mol', 'L/mol', 'cm³/mol'],
+  kind: 'intensive',
+  description:
+    'The volume per mole taken up by the molecules themselves, which the others cannot enter.',
+  typical: [1e-5, 2e-4],
+});
+
+export const Zc = defineQuantity({
+  id: 'Zc',
+  symbol: 'Z',
+  name: 'Compressibility factor',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'dimensionless',
+  description:
+    'PV/(nRT): exactly 1 for an ideal gas, below 1 when attraction dominates, above 1 when the molecules’ own size does.',
+  typical: [0.2, 3],
+});
+
+export const Lm = defineQuantity({
+  id: 'Lm',
+  symbol: 'L',
+  name: 'Molar latent heat',
+  dimension: DIM.molarEnergy,
+  siUnit: 'J/mol',
+  displayUnits: ['J/mol', 'kJ/mol'],
+  kind: 'intensive',
+  description:
+    'Heat absorbed per mole at constant temperature and pressure when a substance changes phase: 40.7 kJ/mol to boil water at 100 °C.',
+  typical: [50, 1e5],
+});
+
+export const dPdT = defineQuantity({
+  id: 'dPdT',
+  symbol: '\\frac{dP}{dT}',
+  name: 'Slope of the coexistence curve',
+  dimension: DIM.pressurePerTemperature,
+  siUnit: 'Pa/K',
+  displayUnits: ['Pa/K', 'kPa/K'],
+  kind: 'intensive',
+  description: 'How fast the pressure at which two phases coexist rises with temperature.',
+  typical: [1, 1e7],
+});
+
+export const H = defineQuantity({
+  id: 'H',
+  symbol: 'H',
+  name: 'Enthalpy',
+  dimension: DIM.energy,
+  siUnit: 'J',
+  displayUnits: ['J', 'kJ'],
+  kind: 'extensive',
+  description:
+    'H = U + PV: the heat taken in at constant pressure, including the work done pushing the surroundings back.',
+  typical: [1, 1e6],
+});
+
+export const Fhelm = defineQuantity({
+  id: 'Fhelm',
+  symbol: 'F',
+  name: 'Helmholtz free energy',
+  dimension: DIM.energy,
+  siUnit: 'J',
+  displayUnits: ['J', 'kJ'],
+  kind: 'extensive',
+  description:
+    'F = U − TS: the most work a system can deliver at constant temperature; it is a minimum in equilibrium at fixed T and V.',
+  typical: [1, 1e6],
+});
+
+export const Ggibbs = defineQuantity({
+  id: 'Ggibbs',
+  symbol: 'G',
+  name: 'Gibbs free energy',
+  dimension: DIM.energy,
+  siUnit: 'J',
+  displayUnits: ['J', 'kJ'],
+  kind: 'extensive',
+  description:
+    'G = H − TS = U + PV − TS: a minimum in equilibrium at fixed temperature and pressure, which makes it the potential of chemistry and phase changes.',
+  typical: [1, 1e6],
+});
+
+export const chem = defineQuantity({
+  id: 'chem',
+  symbol: '\\mu',
+  name: 'Chemical potential',
+  dimension: DIM.molarEnergy,
+  siUnit: 'J/mol',
+  displayUnits: ['J/mol', 'kJ/mol'],
+  kind: 'intensive',
+  description:
+    'Gibbs free energy per mole: matter flows from high μ to low μ, and two phases coexist when their μ are equal.',
+  typical: [10, 1e5],
+});

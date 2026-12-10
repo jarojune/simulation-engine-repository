@@ -4,5 +4,6 @@ export * from './unit0-mechanics';
 export * from './unit1-kinetic';
 export * from './unit2-laws';
 export * from './unit3-statmech';
+export * from './unit4-potentials';
 export * from './unit5-radiation';
 export * from './latex';

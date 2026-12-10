@@ -154,3 +154,44 @@ export function invertMonotonic(
   }
   return Math.exp(0.5 * (a + b));
 }
+
+/**
+ * Real roots of c3 x³ + c2 x² + c1 x + c0 = 0 (c3 ≠ 0), in increasing order. Cardano's
+ * formula, or the trigonometric form when there are three real roots, each polished by a few
+ * Newton steps so roots are accurate to rounding. A double root may be returned once or twice.
+ */
+export function cubicRealRoots(c3: number, c2: number, c1: number, c0: number): number[] {
+  if (c3 === 0) throw new RangeError('cubicRealRoots: leading coefficient is zero');
+  const a = c2 / c3;
+  const b = c1 / c3;
+  const c = c0 / c3;
+  // Depressed cubic t³ + pt + q = 0 with x = t − a/3.
+  const p = b - (a * a) / 3;
+  const q = (2 * a * a * a) / 27 - (a * b) / 3 + c;
+  const disc = (q * q) / 4 + (p * p * p) / 27;
+  let roots: number[];
+  if (disc > 0) {
+    const s = Math.sqrt(disc);
+    roots = [Math.cbrt(-q / 2 + s) + Math.cbrt(-q / 2 - s) - a / 3];
+  } else if (p === 0) {
+    roots = [-a / 3];
+  } else {
+    const r = 2 * Math.sqrt(-p / 3);
+    const phi = Math.acos(Math.max(-1, Math.min(1, (3 * q) / (p * r))));
+    roots = [0, 1, 2].map((k) => r * Math.cos((phi - 2 * Math.PI * k) / 3) - a / 3);
+  }
+  const f = (x: number) => ((c3 * x + c2) * x + c1) * x + c0;
+  const df = (x: number) => (3 * c3 * x + 2 * c2) * x + c1;
+  return roots
+    .map((x) => {
+      for (let i = 0; i < 4; i++) {
+        const d = df(x);
+        if (d === 0) break;
+        const nx = x - f(x) / d;
+        if (!Number.isFinite(nx)) break;
+        x = nx;
+      }
+      return x;
+    })
+    .sort((u, v) => u - v);
+}

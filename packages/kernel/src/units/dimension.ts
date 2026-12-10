@@ -112,4 +112,10 @@ export const DIM = {
   magneticField: dim({ kg: 1, s: -2, A: -1 }),
   /** Magnetic moment μ, J/T = A·m². */
   magneticMoment: dim({ m: 2, A: 1 }),
+  molarVolume: dim({ m: 3, mol: -1 }),
+  molarEnergy: dim({ kg: 1, m: 2, s: -2, mol: -1 }),
+  /** van der Waals a: pressure × (molar volume)², Pa·m⁶/mol². */
+  vdwA: dim({ kg: 1, m: 5, s: -2, mol: -2 }),
+  /** Slope of a coexistence curve, Pa/K. */
+  pressurePerTemperature: dim({ kg: 1, m: -1, s: -2, K: -1 }),
 } as const;
