@@ -9,6 +9,7 @@
 import {
   type Dimension,
   DIM,
+  dim,
   dimDiv,
   dimEquals,
   dimMul,
@@ -51,6 +52,8 @@ const PREFIXABLE: readonly Unit[] = [
   unit('eV', DIM.energy, ELECTRONVOLT),
   unit('cal', DIM.energy, CALORIE),
   unit('Wh', DIM.energy, 3600),
+  unit('A', dim({ A: 1 })),
+  unit('T', DIM.magneticField),
 ];
 
 /** Units that do not take prefixes. */

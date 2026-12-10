@@ -502,6 +502,84 @@ export const Omega = defineQuantity({
   typical: [1, 1e300],
 });
 
+// --- Statistical mechanics -------------------------------------------------------------
+
+export const Z = defineQuantity({
+  id: 'Z',
+  symbol: 'Z',
+  name: 'Partition function',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'dimensionless',
+  description:
+    'The sum of Boltzmann factors e^{−E/k_BT} over a system’s states: roughly, the number of states it can reach at temperature T. Everything else follows from it.',
+  typical: [1, 1e6],
+});
+
+export const degeneracy = defineQuantity({
+  id: 'g_deg',
+  symbol: 'g',
+  name: 'Degeneracy',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'count',
+  description: 'The number of distinct states that share one energy level.',
+  typical: [1, 50],
+});
+
+export const accel = defineQuantity({
+  id: 'accel',
+  symbol: 'g',
+  name: 'Gravitational acceleration',
+  dimension: DIM.acceleration,
+  siUnit: 'm/s²',
+  displayUnits: ['m/s²'],
+  kind: 'intensive',
+  description: 'The acceleration of a falling body: 9.81 m/s² at the Earth’s surface.',
+  typical: [0.1, 100],
+});
+
+export const B = defineQuantity({
+  id: 'B',
+  symbol: 'B',
+  name: 'Magnetic field',
+  dimension: DIM.magneticField,
+  siUnit: 'T',
+  displayUnits: ['T', 'mT'],
+  kind: 'intensive',
+  description:
+    'Magnetic flux density, in tesla. A fridge magnet gives about 5 mT, a hospital MRI scanner 1.5–3 T.',
+  typical: [1e-3, 30],
+});
+
+export const mu = defineQuantity({
+  id: 'mu',
+  symbol: '\\mu',
+  name: 'Magnetic moment',
+  dimension: DIM.magneticMoment,
+  siUnit: 'J/T',
+  displayUnits: ['J/T'],
+  kind: 'intensive',
+  description:
+    'How strongly a tiny magnet (an electron, an atom) is turned by a field: its energy in field B is −μB when aligned, +μB when opposed.',
+  typical: [1e-26, 1e-22],
+});
+
+export const Mag = defineQuantity({
+  id: 'Mag',
+  symbol: 'M',
+  name: 'Magnetization',
+  dimension: DIM.magneticMoment,
+  siUnit: 'J/T',
+  displayUnits: ['J/T'],
+  kind: 'extensive',
+  description:
+    'The total magnetic moment of a sample: the sum of its elementary moments, counted with their directions.',
+  typical: [1e-26, 1e3],
+});
+
 // --- Radiation -----------------------------------------------------------------------
 
 export const j = defineQuantity({

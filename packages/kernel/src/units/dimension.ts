@@ -107,4 +107,9 @@ export const DIM = {
   molarMass: dim({ kg: 1, mol: -1 }),
   irradiance: dim({ kg: 1, s: -3 }),
   thermalConductance: dim({ kg: 1, m: 2, s: -3, K: -1 }),
+  acceleration: dim({ m: 1, s: -2 }),
+  /** Magnetic flux density B, tesla. */
+  magneticField: dim({ kg: 1, s: -2, A: -1 }),
+  /** Magnetic moment μ, J/T = A·m². */
+  magneticMoment: dim({ m: 2, A: 1 }),
 } as const;

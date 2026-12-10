@@ -148,6 +148,17 @@ export const m_u = defineConstant({
   source: 'CODATA 2022',
 });
 
+export const mu_B = defineConstant({
+  id: 'mu_B',
+  symbol: '\\mu_B',
+  name: 'Bohr magneton',
+  value: 9.274_010_065_7e-24,
+  dimension: DIM.magneticMoment,
+  siUnit: 'J/T',
+  status: 'measured',
+  source: 'CODATA 2022',
+});
+
 export const g_n = defineConstant({
   id: 'g_n',
   symbol: 'g_n',
@@ -181,6 +192,7 @@ export const CONSTANTS = {
   sigma_SB,
   b_Wien,
   m_u,
+  mu_B,
   g_n,
   atm,
 } as const;

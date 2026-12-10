@@ -130,3 +130,27 @@ export function bracketRoot(
   }
   throw new RootError(`Could not bracket a root starting from ${x0}`);
 }
+
+/**
+ * Solve f(x) = target for a monotonic f on [lo, hi] (both > 0) by bisection in log space.
+ * Robust where Newton-type methods and bracket expansion struggle: values spanning many
+ * decades, or a function that is flat far from the root. Returns the midpoint after 200
+ * halvings of the log-interval (far below double precision).
+ */
+export function invertMonotonic(
+  f: (x: number) => number,
+  target: number,
+  lo: number,
+  hi: number,
+): number {
+  let a = Math.log(lo);
+  let b = Math.log(hi);
+  const increasing = f(hi) >= f(lo);
+  for (let i = 0; i < 200; i++) {
+    const m = 0.5 * (a + b);
+    const below = f(Math.exp(m)) < target;
+    if (below === increasing) a = m;
+    else b = m;
+  }
+  return Math.exp(0.5 * (a + b));
+}

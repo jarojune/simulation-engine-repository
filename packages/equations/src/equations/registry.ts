@@ -11,6 +11,7 @@ import { type Equation, EquationError } from './define';
 import { UNIT0_EQUATIONS } from './unit0-mechanics';
 import { UNIT1_EQUATIONS } from './unit1-kinetic';
 import { UNIT2_EQUATIONS } from './unit2-laws';
+import { UNIT3_EQUATIONS } from './unit3-statmech';
 import { UNIT5_EQUATIONS } from './unit5-radiation';
 
 /** Every equation, in curriculum order. */
@@ -18,6 +19,7 @@ const ALL: readonly Equation[] = [
   ...UNIT0_EQUATIONS,
   ...UNIT1_EQUATIONS,
   ...UNIT2_EQUATIONS,
+  ...UNIT3_EQUATIONS,
   ...UNIT5_EQUATIONS,
 ];
 

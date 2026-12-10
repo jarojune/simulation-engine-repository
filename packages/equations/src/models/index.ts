@@ -6,3 +6,4 @@ export * as virial from './virial';
 export * as collision from './collision';
 export * as dice from './dice';
 export * as boundary from './boundary';
+export * as statMech from './stat-mech';
