@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { binomialBig, erf, lnBinomial, lnFactorial, lnGamma } from './special';
+import { binomialBig, erf, gammaQ, lnBinomial, lnFactorial, lnGamma } from './special';
 
 describe('special functions', () => {
   it('lnGamma matches known values', () => {
@@ -36,5 +36,22 @@ describe('special functions', () => {
     expect(erf(2)).toBeCloseTo(0.9953222650189527, 14);
     expect(erf(3)).toBeCloseTo(0.9999779095030014, 14);
     expect(erf(-1)).toBeCloseTo(-0.8427007929497149, 14);
+  });
+});
+
+describe('regularized incomplete gamma Q(a, x)', () => {
+  it('matches closed forms: Q(1, x) = e^{−x}, Q(1/2, x) = erfc √x, Q(2, x) = (1 + x) e^{−x}', () => {
+    for (const x of [0, 0.01, 0.5, 1, 2, 3.5, 10, 40]) {
+      expect(gammaQ(1, x)).toBeCloseTo(Math.exp(-x), 12);
+      expect(gammaQ(0.5, x)).toBeCloseTo(1 - erf(Math.sqrt(x)), 7);
+      expect(gammaQ(2, x)).toBeCloseTo((1 + x) * Math.exp(-x), 12);
+    }
+  });
+
+  it('is the χ² survival function: Q(k/2, x/2) at tabulated critical values', () => {
+    // 5% critical values of χ² for 1, 5 and 10 degrees of freedom.
+    expect(gammaQ(0.5, 3.841459 / 2)).toBeCloseTo(0.05, 6);
+    expect(gammaQ(2.5, 11.0705 / 2)).toBeCloseTo(0.05, 5);
+    expect(gammaQ(5, 18.307 / 2)).toBeCloseTo(0.05, 4);
   });
 });

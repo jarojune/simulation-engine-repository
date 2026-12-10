@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import {
   ISING_TC,
+  barometricBins,
+  barometricMeanHeight,
   barometricRatio,
+  boltzmannQuanta,
+  reservoirBoltzmannFactor,
   canonical,
   debye,
   debyeT3,
@@ -367,5 +371,56 @@ describe('the Ising model @concept:ising-model', () => {
     expect(isingExact(dos4, 1).absMagnetization).toBeGreaterThan(0.99);
     expect(isingExact(dos4, 1).energy).toBeCloseTo(-2, 2);
     expect(isingExact(dos4, 20).absMagnetization).toBeLessThan(0.3);
+  });
+});
+
+describe('Boltzmann distribution helpers @concept:boltzmann-distribution', () => {
+  it('barometric slices sum to 1, fall by e^{−Δy/H} from one to the next, and are even without gravity', () => {
+    const bins = barometricBins(70, 20, 7);
+    expect(bins.reduce((a, b) => a + b)).toBeCloseTo(1, 12);
+    for (let i = 1; i < 7; i++) expect(bins[i]! / bins[i - 1]!).toBeCloseTo(Math.exp(-10 / 20), 12);
+    expect(barometricBins(70, Infinity, 7).every((b) => Math.abs(b - 1 / 7) < 1e-15)).toBe(true);
+  });
+
+  it('mean height: H for a tall column, L/2 without gravity, and the integral in between', () => {
+    expect(barometricMeanHeight(1e6, 3)).toBeCloseTo(3, 9);
+    expect(barometricMeanHeight(10, Infinity)).toBe(5);
+    expect(barometricMeanHeight(10, 1e9)).toBeCloseTo(5, 6);
+    // ∫ y e^{−y/H} dy / ∫ e^{−y/H} dy over [0, L] by the midpoint rule.
+    const L = 7,
+      H = 2.5,
+      n = 20000;
+    let num = 0,
+      den = 0;
+    for (let i = 0; i < n; i++) {
+      const y = ((i + 0.5) * L) / n;
+      num += y * Math.exp(-y / H);
+      den += Math.exp(-y / H);
+    }
+    expect(barometricMeanHeight(L, H)).toBeCloseTo(num / den, 6);
+  });
+
+  it('boltzmannQuanta: normalized, mean Nx/(1 − x), and for one oscillator the bare Boltzmann factor', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 6 }), fc.double({ min: 0.05, max: 0.8 }), (N, x) => {
+        const P = boltzmannQuanta(N, x, 400);
+        const sum = P.reduce((a, b) => a + b);
+        const mean = P.reduce((a, p, k) => a + k * p, 0);
+        expect(sum).toBeCloseTo(1, 9);
+        expect(mean).toBeCloseTo((N * x) / (1 - x), 7);
+      }),
+      RUNS,
+    );
+    const P = boltzmannQuanta(1, 0.3, 10);
+    for (let k = 1; k <= 10; k++) expect(P[k]! / P[k - 1]!).toBeCloseTo(0.3, 12);
+  });
+
+  it('a small solid against a big one: exact counting approaches the Boltzmann distribution', () => {
+    for (const NA of [1, 2, 4]) {
+      const exact = sharedQuanta(NA, 20000, 30000).probability;
+      const x = reservoirBoltzmannFactor(NA + 20000, 30000);
+      const b = boltzmannQuanta(NA, x, 30);
+      for (let k = 0; k <= 30; k++) expect(exact[k]!).toBeCloseTo(b[k]!, 4);
+    }
   });
 });

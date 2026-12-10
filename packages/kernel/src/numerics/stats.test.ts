@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { Histogram, RunningStats, blockAverage, ksTest, mean, variance } from './stats';
+import {
+  Histogram,
+  RunningStats,
+  blockAverage,
+  chiSquaredTest,
+  ksTest,
+  mean,
+  variance,
+} from './stats';
 import { createRng } from './rng';
 
 describe('RunningStats', () => {
@@ -51,5 +59,44 @@ describe('ksTest', () => {
     const rng = createRng(4);
     const xs = Array.from({ length: 2000 }, () => rng.next() ** 2);
     expect(ksTest(xs, (x) => x).pValue).toBeLessThan(1e-6);
+  });
+});
+
+describe('chiSquaredTest', () => {
+  it('accepts samples from the model and rejects samples from another', () => {
+    const rng = createRng(17);
+    const p = [0.1, 0.2, 0.3, 0.4];
+    const counts = [0, 0, 0, 0];
+    for (let i = 0; i < 4000; i++) {
+      const u = rng.next();
+      counts[u < 0.1 ? 0 : u < 0.3 ? 1 : u < 0.6 ? 2 : 3]!++;
+    }
+    const good = chiSquaredTest(counts, p);
+    expect(good.dof).toBe(3);
+    expect(good.pValue).toBeGreaterThan(0.01);
+    expect(chiSquaredTest(counts, [0.25, 0.25, 0.25, 0.25]).pValue).toBeLessThan(1e-10);
+  });
+
+  it('p-values of true models are uniform: about 5% fall below 0.05', () => {
+    const rng = createRng(29);
+    const p = [0.5, 0.25, 0.125, 0.125];
+    let below = 0;
+    const trials = 400;
+    for (let t = 0; t < trials; t++) {
+      const c = [0, 0, 0, 0];
+      for (let i = 0; i < 200; i++) {
+        const u = rng.next();
+        c[u < 0.5 ? 0 : u < 0.75 ? 1 : u < 0.875 ? 2 : 3]!++;
+      }
+      if (chiSquaredTest(c, p).pValue < 0.05) below++;
+    }
+    expect(below / trials).toBeGreaterThan(0.02);
+    expect(below / trials).toBeLessThan(0.09);
+  });
+
+  it('merges sparse bins and puts missing probability in the last bin', () => {
+    const r = chiSquaredTest([50, 30, 1, 0, 0], [0.5, 0.3, 0.01, 0.005, 0.001]);
+    expect(r.bins).toBe(3);
+    expect(r.dof).toBe(2);
   });
 });

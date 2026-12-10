@@ -1,5 +1,7 @@
 /** Statistics for simulation measurements and statistical tests. */
 
+import { gammaQ } from './special';
+
 /** Welford's online mean and variance. */
 export class RunningStats {
   private n = 0;
@@ -118,6 +120,68 @@ export class Histogram {
   density(): number[] {
     return Array.from(this.counts, (c) => c / (this.total * this.width));
   }
+}
+
+export interface ChiSquaredResult {
+  /** Σ (observed − expected)² / expected over the (merged) bins. */
+  statistic: number;
+  /** Degrees of freedom: bins − 1 − fitted parameters. */
+  dof: number;
+  /** Probability of a statistic at least this large if the model is right. */
+  pValue: number;
+  /** Bins after merging. */
+  bins: number;
+}
+
+/**
+ * Pearson's χ² goodness-of-fit test of histogram counts against model probabilities, one per
+ * bin. Neighbouring bins are merged, left to right, until each expects at least `minExpected`
+ * counts (the χ² approximation needs that); probability the bins leave out (Σp < 1) goes into
+ * the last bin. The counts must be independent samples.
+ */
+export function chiSquaredTest(
+  observed: readonly number[],
+  probabilities: readonly number[],
+  { minExpected = 5, fitted = 0 }: { minExpected?: number; fitted?: number } = {},
+): ChiSquaredResult {
+  if (observed.length !== probabilities.length)
+    throw new RangeError('chiSquaredTest needs one probability per bin');
+  const n = observed.reduce((a, b) => a + b, 0);
+  const pTotal = probabilities.reduce((a, b) => a + b, 0);
+  const obs: number[] = [];
+  const exp: number[] = [];
+  let o = 0;
+  let e = 0;
+  for (let i = 0; i < observed.length; i++) {
+    o += observed[i]!;
+    e += n * probabilities[i]!;
+    if (e >= minExpected) {
+      obs.push(o);
+      exp.push(e);
+      o = 0;
+      e = 0;
+    }
+  }
+  e += n * Math.max(0, 1 - pTotal);
+  if (obs.length === 0 || e >= minExpected) {
+    obs.push(o);
+    exp.push(e);
+  } else {
+    obs[obs.length - 1]! += o;
+    exp[exp.length - 1]! += e;
+  }
+  let statistic = 0;
+  for (let i = 0; i < obs.length; i++) {
+    if (exp[i]! > 0) statistic += (obs[i]! - exp[i]!) ** 2 / exp[i]!;
+    else if (obs[i]! > 0) statistic = Infinity;
+  }
+  const dof = obs.length - 1 - fitted;
+  return {
+    statistic,
+    dof,
+    pValue: dof > 0 ? gammaQ(dof / 2, statistic / 2) : Number.NaN,
+    bins: obs.length,
+  };
 }
 
 export interface KsResult {

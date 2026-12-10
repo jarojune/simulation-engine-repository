@@ -375,3 +375,49 @@ export function isingExact(dos: IsingDensityOfStates, t: number, h = 0): IsingAv
 export function barometricRatio(mgh: number, kT: number): number {
   return Math.exp(-mgh / kT);
 }
+
+/**
+ * Fraction of an isothermal atmosphere's molecules in each of `bins` equal slices of a column
+ * of height L, with scale height H = k_BT/(mg): the barometric density e^{−y/H}, normalized
+ * over 0 ≤ y ≤ L. H = ∞ (no gravity) gives equal slices.
+ */
+export function barometricBins(L: number, H: number, bins: number): number[] {
+  const out: number[] = [];
+  if (!Number.isFinite(H) || L / H < 1e-9) return Array.from({ length: bins }, () => 1 / bins);
+  const total = -Math.expm1(-L / H);
+  for (let i = 0; i < bins; i++) {
+    const a = (i * L) / bins;
+    const b = ((i + 1) * L) / bins;
+    out.push((Math.exp(-a / H) * -Math.expm1(-(b - a) / H)) / total);
+  }
+  return out;
+}
+
+/** Mean height in a column of height L with barometric density e^{−y/H}: H − L/(e^{L/H} − 1). */
+export function barometricMeanHeight(L: number, H: number): number {
+  if (!Number.isFinite(H) || L / H < 1e-6) return L / 2;
+  return H - L / Math.expm1(L / H);
+}
+
+/**
+ * Canonical distribution of the number of quanta k held by N Einstein oscillators in contact
+ * with a reservoir at temperature T, with x = e^{−ε/k_BT}: the Boltzmann factor x^k times the
+ * number of ways g(k) = C(k + N − 1, k) to share k quanta among N oscillators,
+ * P(k) = g(k) x^k (1 − x)^N. Returns P(0) … P(kMax).
+ */
+export function boltzmannQuanta(N: number, x: number, kMax: number): number[] {
+  const out: number[] = [];
+  const lnx = Math.log(x);
+  const ln1x = Math.log1p(-x);
+  for (let k = 0; k <= kMax; k++) out.push(Math.exp(lnBinomial(k + N - 1, k) + k * lnx + N * ln1x));
+  return out;
+}
+
+/**
+ * The Boltzmann factor x = e^{−ε/k_BT} of a reservoir of N_R Einstein oscillators holding q_R
+ * quanta, from its temperature 1/k_BT = ∂ln Ω/∂E: x = q_R/(q_R + N_R) (Stirling). It is also
+ * the large-reservoir limit of the exact ratio Ω_R(q_R − 1)/Ω_R(q_R) = q_R/(q_R + N_R − 1).
+ */
+export function reservoirBoltzmannFactor(NR: number, qR: number): number {
+  return qR / (qR + NR);
+}

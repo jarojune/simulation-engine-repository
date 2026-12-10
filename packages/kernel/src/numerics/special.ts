@@ -83,3 +83,41 @@ function erfcLarge(x: number): number {
   }
   return Math.exp(-x * x) / (Math.sqrt(Math.PI) * f);
 }
+
+/**
+ * Regularized upper incomplete gamma function Q(a, x) = Γ(a, x)/Γ(a), for a > 0 and x ≥ 0: the
+ * series for P = 1 − Q below x = a + 1, Lentz's continued fraction above.
+ */
+export function gammaQ(a: number, x: number): number {
+  if (!(a > 0) || x < 0) throw new RangeError(`gammaQ needs a > 0 and x ≥ 0, got ${a}, ${x}`);
+  if (x === 0) return 1;
+  const lnPre = a * Math.log(x) - x - lnGamma(a);
+  if (x < a + 1) {
+    let term = 1 / a;
+    let sum = term;
+    for (let n = 1; n < 1000; n++) {
+      term *= x / (a + n);
+      sum += term;
+      if (Math.abs(term) < Math.abs(sum) * 1e-16) break;
+    }
+    return Math.max(0, 1 - sum * Math.exp(lnPre));
+  }
+  const tiny = 1e-300;
+  let b = x + 1 - a;
+  let c = 1 / tiny;
+  let d = 1 / b;
+  let h = d;
+  for (let n = 1; n < 1000; n++) {
+    const an = -n * (n - a);
+    b += 2;
+    d = an * d + b;
+    if (Math.abs(d) < tiny) d = tiny;
+    c = b + an / c;
+    if (Math.abs(c) < tiny) c = tiny;
+    d = 1 / d;
+    const delta = d * c;
+    h *= delta;
+    if (Math.abs(delta - 1) < 1e-16) break;
+  }
+  return Math.min(1, Math.exp(lnPre) * h);
+}
