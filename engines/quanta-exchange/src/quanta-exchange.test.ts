@@ -10,6 +10,8 @@ import {
   quantaExchange as qx,
 } from './quanta-exchange';
 import { lnMultiplicity, multiplicity, sharedQuanta } from '../models/einstein-solid';
+import { boltzmannQuanta, reservoirBoltzmannFactor } from '../models/stat-mech';
+import { chiSquaredTest } from '../numerics/stats';
 import { boltzmannEntropy } from '../equations/unit2-laws';
 import { k_B as K_B } from '../constants/constants';
 
@@ -197,5 +199,29 @@ describe('Quanta Exchange engine plumbing', () => {
     qx.step(a.s, a.p, 5000, a.rng);
     qx.step(b.s, b.p, 5000, b.rng);
     expect(Array.from(a.s.n)).toEqual(Array.from(b.s.n));
+  });
+});
+
+describe('a small solid in contact with a reservoir @concept:boltzmann-distribution @eq:boltzmann-probability', () => {
+  // One snapshot of q_A per M hop attempts: by then the small solid has had about one chance
+  // to give and one to receive, so successive samples are close to independent.
+  it.each([1, 3])('N_A = %i: the histogram of q_A passes χ² against g(q) e^{−qε/kT}', (NA) => {
+    const p = params({ NA, NB: 1000, q: 1000, startA: 0 });
+    const rng = createRng(11);
+    const s = qx.init(p, rng);
+    const M = p.NA + p.NB;
+    qx.step(s, p, 20 * M, rng);
+    const counts = new Array<number>(p.q + 1).fill(0);
+    for (let k = 0; k < 20000; k++) {
+      qx.step(s, p, M, rng);
+      counts[s.qA]!++;
+    }
+    const x = reservoirBoltzmannFactor(M, p.q);
+    expect(chiSquaredTest(counts, boltzmannQuanta(NA, x, p.q)).pValue).toBeGreaterThan(1e-3);
+    expect(chiSquaredTest(counts, sharedQuanta(NA, p.NB, p.q).probability).pValue).toBeGreaterThan(
+      1e-3,
+    );
+    // A reservoir 10% colder would be rejected out of hand.
+    expect(chiSquaredTest(counts, boltzmannQuanta(NA, 0.9 * x, p.q)).pValue).toBeLessThan(1e-10);
   });
 });

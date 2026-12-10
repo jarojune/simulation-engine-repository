@@ -114,7 +114,7 @@ const params: ParamSchema<QuantaExchangeParams> = {
     key: 'NB',
     quantity: 'N',
     min: 1,
-    max: 400,
+    max: 1000,
     default: 40,
     step: 1,
     integer: true,

@@ -26,7 +26,8 @@ import { blockAverage, ksTest, variance } from '../numerics/stats';
 import { DIM } from '../units/dimension';
 import { speedCdf } from '../models/maxwell-boltzmann';
 import { ARGON } from '../units/unit-system';
-import { m_u } from '../constants/constants';
+import { k_B, m_u } from '../constants/constants';
+import { barometricBins, barometricMeanHeight } from '../models/stat-mech';
 
 const U = PARTICLE_LAB_UNITS;
 
@@ -406,5 +407,68 @@ describe('Particle Lab: pressure, three ways', () => {
     expect(r.P2wall).toBeUndefined();
     expect(r.P2).toBe(r.P2vir);
     expect(Math.abs(r.P2vir! / particleLabPressureTheory(r).corrected - 1)).toBeLessThan(0.015);
+  });
+});
+
+describe('gravity @concept:boltzmann-distribution @eq:barometric-formula', () => {
+  const T = 300;
+  /** g for which the box is two scale heights tall: m g L / k_B T = 2. */
+  const gFor = (p: ParticleLabParams) => (2 * k_B.value * T) / (p.m * p.L);
+
+  it('with thermal walls the density falls with height as the barometric formula says', () => {
+    const p: ParticleLabParams = { ...base, N: 100, T, Tw: T, walls: WALLS.thermal, g: 0 };
+    p.g = gFor(p);
+    const s = particleLab.init(p, createRng(3));
+    run(s, p, 20_000, 3);
+    const rng = createRng(4);
+    const dt = particleLab.timestep(p);
+    const bins = new Array<number>(8).fill(0);
+    let ySum = 0;
+    let frames = 0;
+    for (let k = 0; k < 800; k++) {
+      for (let i = 0; i < 100; i++) particleLab.step(s, p, dt, rng);
+      ySum += particleLab.observe(s, p).yMean;
+      frames++;
+      for (let i = 0; i < s.n; i++) bins[Math.min(7, Math.floor((s.y[i]! / s.L) * 8))]!++;
+    }
+    const total = bins.reduce((a, b) => a + b);
+    const H = p.L / 2;
+    // Without gravity the mean would be 0.5 L; the prediction is 0.343 L.
+    expect(Math.abs(ySum / frames / p.L - barometricMeanHeight(p.L, H) / p.L)).toBeLessThan(0.015);
+    barometricBins(p.L, H, 8).forEach((f, i) =>
+      expect(Math.abs(bins[i]! / total - f)).toBeLessThan(0.02),
+    );
+    // Bottom slice over top slice: e^{2 · 7/8} ≈ 5.75 for the exact profile.
+    expect(bins[0]! / bins[7]!).toBeGreaterThan(4.5);
+    expect(bins[0]! / bins[7]!).toBeLessThan(7);
+  });
+
+  it('with reflecting walls the total energy, now including m g y, is conserved', () => {
+    const p: ParticleLabParams = { ...base, N: 100, T, walls: WALLS.reflecting, g: 0 };
+    p.g = gFor(p);
+    const s = particleLab.init(p, createRng(5));
+    const E0 = particleLab.observe(s, p).E;
+    const T0 = particleLab.observe(s, p).T;
+    run(s, p, 20_000, 5);
+    const o = particleLab.observe(s, p);
+    expect(Math.abs(o.E - E0) / Math.abs(E0)).toBeLessThan(2e-3);
+    // The gas started spread evenly through the box: falling, it turned m g y into heat.
+    expect(o.T).toBeGreaterThan(T0 * 1.1);
+    expect(o.g).toBeCloseTo(p.g, 3);
+  });
+
+  it('acts only with walls, shows in the snapshot, and can be switched on mid-run', () => {
+    const p: ParticleLabParams = { ...base, N: 40, walls: WALLS.periodic, g: 1e12 };
+    const s = particleLab.init(p, createRng(6));
+    expect(particleLab.observe(s, p).g).toBe(0);
+    expect(decodeParticleSnapshot(particleLab.snapshot!(s)).g).toBe(0);
+    const q = { ...p, walls: WALLS.reflecting, g: 0 };
+    expect(particleLab.reconfigure!(s, p, q, createRng(7))).toBe(true);
+    expect(particleLab.observe(s, q).g).toBe(0);
+    const r = { ...q, g: 2e12 };
+    expect(particleLab.reconfigure!(s, q, r, createRng(8))).toBe(true);
+    expect(particleLab.observe(s, r).g).toBeCloseTo(2e12, -6);
+    expect(decodeParticleSnapshot(particleLab.snapshot!(s)).g).toBeGreaterThan(0);
+    expect(SNAPSHOT_HEADER).toBe(9);
   });
 });

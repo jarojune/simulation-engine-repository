@@ -10,6 +10,11 @@
  *   - thermal: a particle that reaches a wall leaves it with a fresh velocity drawn at the
  *     wall temperature Tw (diffuse walls). The energy the walls hand over is tallied as heat Q;
  *   - periodic: no walls; a particle leaving one side re-enters on the other.
+ * - Gravity (`g`, with walls only): a uniform downward force m g on every disk, adding m g y
+ *   to the potential energy. In equilibrium the density falls with height as e^{−m g y/k_B T}
+ *   (the barometric formula, curriculum 3.1). To fit an atmosphere into a box tens of
+ *   nanometres tall, g has to be about 10¹² m/s² rather than 9.81. The wall pressure is then an
+ *   average over walls at different heights.
  * - Pressure, two independent ways: from the momentum the walls receive (`impulse`,
  *   `impulseSmooth`), and from the virial theorem (`virialIntegral`), which also works without
  *   walls.
@@ -51,6 +56,8 @@ export interface ParticleLabParams extends Record<string, number> {
   walls: number;
   /** Wall temperature for thermal walls, K. */
   Tw: number;
+  /** Gravitational acceleration, m/s² (pulls towards y = 0; ignored without walls). */
+  g: number;
 }
 
 /** Atomic masses (u) of the noble gases: the lab's mass range spans helium to xenon. */
@@ -135,6 +142,18 @@ export const particleLabParams: ParamSchema<ParticleLabParams> = {
     unit: 'K',
     relevantWhen: { key: 'walls', values: [WALLS.thermal] },
   },
+  g: {
+    key: 'g',
+    quantity: 'accel',
+    min: 0,
+    max: 1e13,
+    default: 0,
+    step: 5e10,
+    label: 'Gravity',
+    symbol: 'g',
+    unit: 'm/s²',
+    relevantWhen: { key: 'walls', values: [WALLS.reflecting, WALLS.thermal] },
+  },
 };
 
 /** Wall hits remembered between snapshots (for the renderer's flashes). */
@@ -151,13 +170,15 @@ export interface ParticleLabState {
   walls: WallMode;
   /** Wall temperature, reduced. */
   Tw: number;
+  /** Gravitational acceleration, reduced (applied only with walls). */
+  g: number;
   x: Float64Array;
   y: Float64Array;
   vx: Float64Array;
   vy: Float64Array;
   ax: Float64Array;
   ay: Float64Array;
-  /** Potential energy, reduced. */
+  /** Potential energy (pairs and gravity), reduced. */
   potential: number;
   /** Σ over pairs of r_ij · F_ij for the current positions, reduced. */
   virial: number;
@@ -230,6 +251,10 @@ export interface ParticleLabObservables extends Record<string, number> {
   perimeter: number;
   /** Wall mode (WALLS). */
   walls: number;
+  /** Gravitational acceleration acting, m/s² (0 without walls). */
+  g: number;
+  /** Mean height of the particle centres above the floor, m. */
+  yMean: number;
 }
 
 function buildCells(L: number, capacity: number, diameter: number): CellList {
@@ -310,12 +335,19 @@ function computeForces(s: ParticleLabState): void {
     ay[i]! += fyi;
   }
   const invM = 1 / s.mass;
+  const g = gravityActing(s);
   for (let i = 0; i < n; i++) {
     ax[i]! *= invM;
-    ay[i]! *= invM;
+    ay[i] = ay[i]! * invM - g;
+    pot += s.mass * g * y[i]!;
   }
   s.potential = pot;
   s.virial = vir;
+}
+
+/** Gravity in force: only with walls (in a periodic box a falling gas would never land). */
+function gravityActing(s: ParticleLabState): number {
+  return s.walls === WALLS.periodic ? 0 : s.g;
 }
 
 function sumV2(s: ParticleLabState): number {
@@ -342,6 +374,7 @@ function setTemperature(s: ParticleLabState, Tstar: number): void {
 const reducedT = (T: number) => U.fromSI(T, DIM.temperature);
 const reducedL = (L: number) => U.fromSI(L, DIM.length);
 const reducedM = (m: number) => U.fromSI(m, DIM.mass);
+const reducedG = (g: number) => U.fromSI(g, DIM.acceleration);
 const wallMode = (w: number): WallMode =>
   w === WALLS.thermal ? WALLS.thermal : w === WALLS.periodic ? WALLS.periodic : WALLS.reflecting;
 
@@ -405,7 +438,9 @@ function boundary(
  * collisions get harder) is scaled by the same factor.
  */
 function reducedTimestep(p: ParticleLabParams): number {
-  const hottest = Math.max(1, reducedT(p.T), p.walls === WALLS.thermal ? reducedT(p.Tw) : 0);
+  // A disk falling the height of the box arrives with kinetic energy m g L: treat it as heat.
+  const fall = p.walls === WALLS.periodic ? 0 : reducedM(p.m) * reducedG(p.g) * reducedL(p.L);
+  const hottest = Math.max(1, reducedT(p.T), p.walls === WALLS.thermal ? reducedT(p.Tw) : 0, fall);
   return (0.004 * (p.d / ARGON.sigma) * Math.sqrt(reducedM(p.m))) / Math.sqrt(hottest);
 }
 
@@ -426,6 +461,7 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
       diameter,
       walls: wallMode(p.walls),
       Tw: reducedT(p.Tw),
+      g: reducedG(p.g),
       x: new Float64Array(n),
       y: new Float64Array(n),
       vx: new Float64Array(n),
@@ -498,7 +534,9 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
     let vy2 = 0;
     let px = 0;
     let py = 0;
+    let ySum = 0;
     for (let i = 0; i < s.n; i++) {
+      ySum += s.y[i]!;
       vx2 += s.vx[i]! * s.vx[i]!;
       vy2 += s.vy[i]! * s.vy[i]!;
       px += s.vx[i]!;
@@ -527,6 +565,8 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
       Q: U.toSI(s.heat, DIM.energy),
       perimeter: s.walls === WALLS.periodic ? 0 : U.toSI(4 * s.L, DIM.length),
       walls: s.walls,
+      g: U.toSI(gravityActing(s), DIM.acceleration),
+      yMean: U.toSI(ySum / s.n, DIM.length),
     };
   },
 
@@ -551,6 +591,10 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
       computeForces(s);
     }
     if (next.Tw !== prev.Tw) s.Tw = reducedT(next.Tw);
+    if (next.g !== prev.g) {
+      s.g = reducedG(next.g);
+      computeForces(s);
+    }
     if (next.m !== prev.m) {
       // Same temperature, new mass: speeds scale as 1/√m.
       const T = kineticEnergy(s) / s.n;
@@ -616,6 +660,7 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
     out[5] = s.mass;
     out[6] = hits;
     out[7] = s.Tw;
+    out[8] = gravityActing(s);
     let o = SNAPSHOT_HEADER;
     for (let i = 0; i < s.n; i++) {
       out[o++] = s.x[i]!;
@@ -635,8 +680,8 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
   },
 };
 
-/** Header length of a Particle Lab snapshot: [L, n, T, walls, d, m, hits, Tw]. */
-export const SNAPSHOT_HEADER = 8;
+/** Header length of a Particle Lab snapshot: [L, n, T, walls, d, m, hits, Tw, g]. */
+export const SNAPSHOT_HEADER = 9;
 
 /** A decoded Particle Lab snapshot, in reduced units (σ_Ar, ε, m_Ar). Arrays are views. */
 export interface ParticleSnapshot {
@@ -649,6 +694,8 @@ export interface ParticleSnapshot {
   mass: number;
   /** Wall temperature T*_w. */
   Tw: number;
+  /** Gravitational acceleration acting, reduced. */
+  g: number;
   /** (x, y, vx, vy) per particle. */
   particles: Float32Array;
   /** (x, y, momentum delivered) per recent wall hit, oldest first. */
@@ -668,6 +715,7 @@ export function decodeParticleSnapshot(buf: Float32Array): ParticleSnapshot {
     diameter: buf[4]!,
     mass: buf[5]!,
     Tw: buf[7]!,
+    g: buf[8]!,
     particles: buf.subarray(SNAPSHOT_HEADER, start),
     hits: buf.subarray(start, start + 3 * hits),
   };
