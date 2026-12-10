@@ -84,7 +84,13 @@ export interface Engine<P extends Record<string, number>, S, O extends Observabl
   reconfigure?(state: S, prev: P, next: P, rng: Rng): boolean;
   /** Observables that are running totals (e.g. impulse): recorded for CSV, never averaged. */
   readonly cumulative?: readonly string[];
-  readonly actions?: Readonly<Record<string, (state: S, params: P, rng: Rng) => void>>;
+  /**
+   * Disturbances the UI can apply to a running state. `args` carries numbers the action needs
+   * (e.g. the cell a paint brush touched); it is empty for button actions.
+   */
+  readonly actions?: Readonly<
+    Record<string, (state: S, params: P, rng: Rng, args?: readonly number[]) => void>
+  >;
   /** Compact render data for the UI. The buffer is transferred to the main thread. */
   snapshot?(state: S): Float32Array;
 }
