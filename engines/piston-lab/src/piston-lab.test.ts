@@ -266,3 +266,37 @@ describe('Piston Lab plumbing', () => {
     expect(lab.reconfigure!(lab1.s, params(), params({ N: 50 }), createRng(1))).toBe(false);
   });
 });
+
+describe('Piston Lab: Maxwell’s demon @concept:information-and-thermodynamics', () => {
+  it('the door sorts fast from slow: the right warms, the left cools, and no work is done', () => {
+    const lab1 = start(params({ N: 200, partition: PARTITION.demon, T: 300, Td: 300 }), 3);
+    lab1.run(50_000);
+    const o = lab1.obs();
+    expect(o.bits).toBeGreaterThan(200);
+    expect(o.passes).toBeGreaterThan(50);
+    expect(o.TR - o.TL).toBeGreaterThan(150);
+    // a frictionless door: the energy ledger stays closed up to the integrator's error
+    expect(Math.abs(o.ledger)).toBeLessThan(3e-3 * Math.abs(o.E));
+    expect(o.W).toBe(0);
+    expect(o.Q).toBe(0);
+  });
+
+  it('the gas loses entropy, but less than the demon’s records cost to erase', () => {
+    const lab1 = start(params({ N: 200, partition: PARTITION.demon, T: 300, Td: 300 }), 4);
+    lab1.run(50_000);
+    const o = lab1.obs();
+    expect(o.dSgas).toBeLessThan(0);
+    // second law for gas + memory: ΔS_gas + N_bits k ln 2 ≥ 0, here by a wide margin
+    expect(o.Sdemon).toBeGreaterThan(-o.dSgas);
+    expect(o.Sdemon).toBeCloseTo(o.bits * k_B.value * Math.LN2, 30);
+  });
+
+  it('runs reproduce from the seed, and a small gas is allowed', () => {
+    const a = start(params({ N: 4, partition: PARTITION.demon }), 7);
+    const b = start(params({ N: 4, partition: PARTITION.demon }), 7);
+    a.run(2000);
+    b.run(2000);
+    expect(a.obs().bits).toBe(b.obs().bits);
+    expect(a.obs().N).toBe(4);
+  });
+});

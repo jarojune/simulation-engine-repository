@@ -9,11 +9,17 @@
  *   the piston does work on the gas collision by collision; that work is tallied as **W**.
  * - Fixed walls (left, right, bottom): reflecting, or thermal at T_w; thermal walls tally the
  *   **heat** Q they give the gas.
- * - Partition at x = W/2: none, adiabatic (reflecting), or diathermal. A diathermal partition is
- *   a thin wall with a small heat capacity of its own: a particle that hits it leaves with a
- *   velocity drawn at the wall's temperature, and the wall's energy changes by the opposite
- *   amount. Heat passes from the hotter chamber to the colder one through it. The action
- *   `removePartition` takes it away (free expansion, mixing).
+ * - Partition at x = W/2: none, adiabatic (reflecting), diathermal, or a demon's door. A
+ *   diathermal partition is a thin wall with a small heat capacity of its own: a particle that
+ *   hits it leaves with a velocity drawn at the wall's temperature, and the wall's energy changes
+ *   by the opposite amount. Heat passes from the hotter chamber to the colder one through it. The
+ *   action `removePartition` takes it away (free expansion, mixing).
+ * - Maxwell's demon (curriculum 6.3): a frictionless door in the partition. For every particle
+ *   that arrives the demon records one bit — fast (kinetic energy above k_B·T_d) or slow — and
+ *   lets fast ones through from the left and slow ones from the right; the rest bounce. The
+ *   right chamber warms and the left cools with no work done. It opens only when the particle
+ *   touches no neighbour on either side, so no energy appears from the cut forces. Observables
+ *   compare the gas's entropy change with the Landauer cost of erasing the demon's records.
  * - Two species (colours, and optionally masses), one per chamber.
  *
  * Energy ledger: E_gas + E_partition changes by exactly Q + W, up to integrator error.
@@ -28,9 +34,10 @@ import { ARGON, reducedUnits } from '../units/unit-system';
 import { DIM, dim } from '../units/dimension';
 import type { Rng } from '../numerics/rng';
 import { WCA_CUTOFF } from '../models/virial';
-import { m_u } from '../constants/constants';
+import { k_B, m_u } from '../constants/constants';
 
 const U = reducedUnits(ARGON);
+const KB = k_B.value;
 const MOMENTUM = dim({ kg: 1, m: 1, s: -1 });
 
 /** Width of the cylinder, reduced (σ). */
@@ -39,7 +46,7 @@ export const PISTON_LAB_WIDTH = 60;
 const H_MAX = 100;
 const H_MIN = 20;
 
-export const PARTITION = { none: 0, adiabatic: 1, diathermal: 2 } as const;
+export const PARTITION = { none: 0, adiabatic: 1, diathermal: 2, demon: 3 } as const;
 export const PISTON_WALLS = { reflecting: 0, thermal: 1 } as const;
 /** Heat capacity of the diathermal partition, in units of k_B (a thin metal foil, roughly). */
 const PARTITION_HEAT_CAPACITY = 40;
@@ -65,6 +72,8 @@ export interface PistonLabParams extends Record<string, number> {
   m: number;
   /** Mass of species B, kg. */
   mB: number;
+  /** Demon's threshold: a particle is "fast" if its kinetic energy exceeds k_B·Td, K. */
+  Td: number;
 }
 
 const L = (sigma: number) => U.toSI(sigma, DIM.length);
@@ -73,7 +82,7 @@ export const pistonLabParams: ParamSchema<PistonLabParams> = {
   N: {
     key: 'N',
     quantity: 'N',
-    min: 20,
+    min: 4,
     max: 400,
     default: 120,
     integer: true,
@@ -157,6 +166,7 @@ export const pistonLabParams: ParamSchema<PistonLabParams> = {
       { value: PARTITION.none, label: 'None' },
       { value: PARTITION.adiabatic, label: 'Insulating' },
       { value: PARTITION.diathermal, label: 'Conducting (diathermal)' },
+      { value: PARTITION.demon, label: 'A door kept by Maxwell’s demon' },
     ],
   },
   leftOnly: {
@@ -205,6 +215,18 @@ export const pistonLabParams: ParamSchema<PistonLabParams> = {
     unit: 'u',
     relevantWhen: { key: 'species', values: [1] },
   },
+  Td: {
+    key: 'Td',
+    quantity: 'T',
+    min: 30,
+    max: 1200,
+    default: 300,
+    scale: 'log',
+    label: 'Demon’s threshold (fast above k_B T_d)',
+    symbol: 'T_d',
+    unit: 'K',
+    relevantWhen: { key: 'partition', values: [PARTITION.demon] },
+  },
 };
 
 const HIT_CAPACITY = 64;
@@ -252,6 +274,12 @@ export interface PistonLabState {
   E0: number;
   /** The partition's energy at the start, reduced. */
   Ep0: number;
+  /** Demon: threshold kinetic energy (reduced), records taken and particles let through. */
+  demonE: number;
+  bits: number;
+  passes: number;
+  /** Ideal-gas entropy of the two chambers at the start, in units of k_B. */
+  S0: number;
 }
 
 export interface PistonLabObservables extends Record<string, number> {
@@ -292,6 +320,13 @@ export interface PistonLabObservables extends Record<string, number> {
   partition: number;
   /** Partition temperature, K (NaN unless conducting). */
   Tp: number;
+  /** Demon: particles measured at the door (one bit each) and particles let through. */
+  bits: number;
+  passes: number;
+  /** Ideal-gas entropy change of the gas since the start, J/K (N_s k[ln T_s + ln(A_s/N_s)] per chamber). */
+  dSgas: number;
+  /** Entropy the demon must dump to erase its records: bits × k_B ln 2, J/K. */
+  Sdemon: number;
 }
 
 const reducedT = (T: number) => U.fromSI(T, DIM.temperature);
@@ -362,6 +397,30 @@ function computeForces(s: PistonLabState): void {
     fy[i]! += fyi;
   }
   s.potential = pot;
+}
+
+/** Whether a disk at (px, py) would touch any particle other than i on the given side. */
+function touches(s: PistonLabState, i: number, px: number, py: number, left: boolean): boolean {
+  const mid = PISTON_LAB_WIDTH / 2;
+  const rc2 = s.cells.rc * s.cells.rc;
+  for (let j = 0; j < s.n; j++) {
+    if (j === i || s.x[j]! < mid !== left) continue;
+    const dx = px - s.x[j]!;
+    const dy = py - s.y[j]!;
+    if (dx * dx + dy * dy < rc2) return true;
+  }
+  return false;
+}
+
+/** Ideal-gas entropy of the two chambers, in units of k_B (up to a constant). */
+function chamberEntropy(s: PistonLabState): number {
+  const area = (PISTON_LAB_WIDTH / 2) * s.Y;
+  let S = 0;
+  for (const side of [-1, 1]) {
+    const { k, count } = kinetic(s, 0, s.n, side);
+    if (count > 0) S += count * (Math.log(k / count) + Math.log(area / count));
+  }
+  return S;
 }
 
 function kinetic(s: PistonLabState, from = 0, to = s.n, side = 0): { k: number; count: number } {
@@ -488,7 +547,7 @@ export const pistonLab: Engine<PistonLabParams, PistonLabState, PistonLabObserva
   id: 'piston-lab',
   title: 'Piston Lab',
   params: pistonLabParams,
-  cumulative: ['Q', 'W', 'Qpart', 'pistonImpulse'],
+  cumulative: ['Q', 'W', 'Qpart', 'pistonImpulse', 'bits', 'passes'],
 
   init(p, rng) {
     const n = Math.round(p.N);
@@ -525,6 +584,10 @@ export const pistonLab: Engine<PistonLabParams, PistonLabState, PistonLabObserva
       hitCount: 0,
       E0: 0,
       Ep0: 0,
+      demonE: reducedT(p.Td ?? 300),
+      bits: 0,
+      passes: 0,
+      S0: 0,
     };
     const mid = PISTON_LAB_WIDTH / 2;
     const split = p.partition !== PARTITION.none || p.species === 1 || p.leftOnly === 1;
@@ -540,7 +603,8 @@ export const pistonLab: Engine<PistonLabParams, PistonLabState, PistonLabObserva
       placeLattice(s, rng, 0, nLeft, 0, mid, Y);
       placeLattice(s, rng, nLeft, n, mid, PISTON_LAB_WIDTH, Y);
       setRegionTemperature(s, 0, nLeft, reducedT(p.T));
-      const Tright = p.partition !== PARTITION.none ? p.T2 : p.T;
+      const ownT2 = p.partition === PARTITION.adiabatic || p.partition === PARTITION.diathermal;
+      const Tright = ownT2 ? p.T2 : p.T;
       setRegionTemperature(s, nLeft, n, reducedT(Tright));
     } else {
       placeLattice(s, rng, 0, n, 0, PISTON_LAB_WIDTH, Y);
@@ -553,6 +617,7 @@ export const pistonLab: Engine<PistonLabParams, PistonLabState, PistonLabObserva
     computeForces(s);
     s.Ep0 = s.Ep;
     s.E0 = gasEnergy(s) + s.Ep;
+    s.S0 = chamberEntropy(s);
     return s;
   },
 
@@ -611,6 +676,18 @@ export const pistonLab: Engine<PistonLabParams, PistonLabState, PistonLabObserva
             vy[i] = vt;
             xi = fromLeft ? mid - Math.min(over, 0.5) : mid + Math.min(over, 0.5);
           } else {
+            vx[i] = -vx[i]!;
+            xi = 2 * mid - xi;
+          }
+        } else if (s.partition === PARTITION.demon) {
+          s.bits++;
+          const fast = 0.5 * mass[i]! * (vx[i]! ** 2 + vy[i]! ** 2) > s.demonE;
+          const open =
+            fast === fromLeft &&
+            !touches(s, i, xOld, y[i]!, fromLeft) &&
+            !touches(s, i, xi, yi, !fromLeft);
+          if (open) s.passes++;
+          else {
             vx[i] = -vx[i]!;
             xi = 2 * mid - xi;
           }
@@ -690,6 +767,10 @@ export const pistonLab: Engine<PistonLabParams, PistonLabState, PistonLabObserva
         closed(s) && s.partition === PARTITION.diathermal
           ? U.toSI(s.Ep / PARTITION_HEAT_CAPACITY, DIM.temperature)
           : NaN,
+      bits: s.bits,
+      passes: s.passes,
+      dSgas: KB * (chamberEntropy(s) - s.S0),
+      Sdemon: KB * s.bits * Math.LN2,
     };
   },
 
@@ -703,6 +784,7 @@ export const pistonLab: Engine<PistonLabParams, PistonLabState, PistonLabObserva
     for (const k of ['N', 'T', 'T2', 'partition', 'leftOnly', 'species', 'm', 'mB'] as const) {
       if (prev[k] !== next[k]) return false;
     }
+    s.demonE = reducedT(next.Td ?? 300);
     s.target = Math.min(H_MAX, Math.max(H_MIN, reducedLen(next.H)));
     s.speed = reducedV(next.u);
     s.walls = next.walls;
