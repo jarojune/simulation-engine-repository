@@ -9,6 +9,7 @@ export * as boundary from './boundary';
 export * as statMech from './stat-mech';
 export * as realGas from './real-gas';
 export * as heatTransfer from './heat-transfer';
-export * as realFluids from './real-fluids';
+// Real fluids are a separate entry, `@thermo/core/real-fluids`: their tables (~36 KB gzipped)
+// load only on pages that draw a cycle.
 export * as fluctuations from './fluctuations';
 export * as information from './information';
