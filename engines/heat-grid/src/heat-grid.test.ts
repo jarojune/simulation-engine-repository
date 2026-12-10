@@ -44,8 +44,7 @@ function runToSteady(s: HeatGridState, dt: number, maxSteps = 400_000): void {
 }
 
 describe('Heat Grid: conservation and stability', () => {
-  /** @concept 5-1-conduction */
-  it('conserves energy exactly on an insulated plate with mixed materials', () => {
+  it('conserves energy exactly on an insulated plate with mixed materials @concept:conduction', () => {
     const { p, s, dt } = setup({ scene: HEAT_SCENES.blank, material: MAT.wood!, nx: 32 });
     const rng = createRng(3);
     for (let c = 0; c < s.T.length; c++) s.T[c] = 250 + 200 * rng.next();
@@ -65,8 +64,7 @@ describe('Heat Grid: conservation and stability', () => {
     expect(Math.abs(observeHeatGrid(s).balance)).toBeLessThan(1e-9 * U0);
   });
 
-  /** @concept 5-1-conduction */
-  it('balances heat from heaters, coolers and edges', () => {
+  it('balances heat from heaters, coolers and edges @concept:conduction', () => {
     const { s, dt } = setup({
       scene: HEAT_SCENES.series,
       nx: 32,
@@ -83,8 +81,7 @@ describe('Heat Grid: conservation and stability', () => {
 });
 
 describe('Heat Grid: accuracy', () => {
-  /** @concept 5-1-conduction */
-  it('converges at second order (a cosine mode on an insulated plate)', () => {
+  it('converges at second order (a cosine mode on an insulated plate) @concept:conduction', () => {
     const errors: number[] = [];
     for (const nx of [16, 32, 64]) {
       const { s, dt } = setup({ scene: HEAT_SCENES.blank, material: MAT.steel!, nx, size: 0.2 });
@@ -117,8 +114,7 @@ describe('Heat Grid: accuracy', () => {
     expect(errors[2]!).toBeLessThan(2e-3);
   });
 
-  /** @concept 5-1-conduction */
-  it('a Gaussian hot spot spreads with variance σ₀² + 2αt and keeps its heat', () => {
+  it('a Gaussian hot spot spreads with variance σ₀² + 2αt and keeps its heat @concept:conduction', () => {
     const { s, dt } = setup({ scene: HEAT_SCENES.blank, material: MAT.copper!, nx: 96 });
     const alpha = diffusivity(HEAT_MATERIALS[MAT.copper!]!);
     const h = s.h;
@@ -144,8 +140,7 @@ describe('Heat Grid: accuracy', () => {
     expect(rel(peak, (50 * s0 * s0) / (s0 * s0 + 2 * alpha * s.t))).toBeLessThan(0.02);
   });
 
-  /** @concept 5-1-conduction */
-  it('a slab between a heater and a cooler settles into a straight line', () => {
+  it('a slab between a heater and a cooler settles into a straight line @concept:conduction', () => {
     const { s, dt, p } = setup({ scene: HEAT_SCENES.slab, material: MAT.steel!, nx: 32 });
     runToSteady(s, dt);
     const { nx, ny, h } = s;
@@ -163,8 +158,7 @@ describe('Heat Grid: accuracy', () => {
     expect(rel(s.flowHot, (p.Thot - p.Tcold) / R)).toBeLessThan(1e-8);
   });
 
-  /** @concept 5-1-conduction */
-  it('brick and foam in series: resistances add', () => {
+  it('brick and foam in series: resistances add @concept:conduction', () => {
     const { s, dt, p } = setup({ scene: HEAT_SCENES.series, nx: 32 });
     runToSteady(s, dt);
     const { h, ny } = s;
@@ -182,8 +176,7 @@ describe('Heat Grid: accuracy', () => {
     expect(wall.temps[1]! - p.Tcold).toBeGreaterThan(0.95 * (p.Thot - p.Tcold));
   });
 
-  /** @concept 5-1-conduction */
-  it('aluminium and steel side by side: conductances add', () => {
+  it('aluminium and steel side by side: conductances add @concept:conduction', () => {
     const { s, dt, p } = setup({ scene: HEAT_SCENES.parallel, nx: 32 });
     runToSteady(s, dt, 1_500_000);
     const { h, nx, ny } = s;
@@ -195,8 +188,7 @@ describe('Heat Grid: accuracy', () => {
     expect(rel(s.flowHot, (p.Thot - p.Tcold) / R)).toBeLessThan(1e-8);
   });
 
-  /** @concept 5-2-convection-and-lumped-cooling */
-  it('a copper plate cooled at its edges follows Newton’s law (tiny Biot number)', () => {
+  it('a copper plate cooled at its edges follows Newton’s law (tiny Biot number) @concept:convection-and-lumped-cooling', () => {
     const hconv = 25;
     const { s, dt, p } = setup({
       scene: HEAT_SCENES.blank,
@@ -223,8 +215,7 @@ describe('Heat Grid: accuracy', () => {
     expect(o.Tmax - o.Tmin).toBeLessThan(0.01 * (o.Tmean - p.T0));
   });
 
-  /** @concept 5-1-conduction */
-  it('edges held at T₀ pull the whole plate to T₀', () => {
+  it('edges held at T₀ pull the whole plate to T₀ @concept:conduction', () => {
     const { s, dt, p } = setup({
       scene: HEAT_SCENES.pulse,
       material: MAT.aluminium!,
@@ -240,8 +231,7 @@ describe('Heat Grid: accuracy', () => {
 });
 
 describe('Heat Grid: engine plumbing', () => {
-  /** @concept 5-1-conduction */
-  it('paint, reconfigure and snapshot', () => {
+  it('paint, reconfigure and snapshot @concept:conduction', () => {
     const { p, s } = setup({ scene: HEAT_SCENES.blank, nx: 16 });
     heatGrid.actions!.paint!(s, p, createRng(1), [3, 4, 1, PAINT.hot, 0]);
     heatGrid.actions!.paint!(s, p, createRng(1), [12, 4, 0, PAINT.cold, 0]);
