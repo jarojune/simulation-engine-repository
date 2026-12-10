@@ -6,4 +6,5 @@ export * from './unit2-laws';
 export * from './unit3-statmech';
 export * from './unit4-potentials';
 export * from './unit5-radiation';
+export * from './unit6-frontiers';
 export * from './latex';

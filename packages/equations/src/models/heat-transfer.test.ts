@@ -33,6 +33,7 @@ import {
   smallBodyExchange,
   stokesDrag,
 } from './heat-transfer';
+import * as heatTransfer from './heat-transfer';
 
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
 
@@ -280,5 +281,36 @@ describe('diffusion', () => {
     expect(rel(ornsteinFurthMsd(t, D, tauP, 3), (3 * D * t * t) / tauP)).toBeLessThan(1e-3);
     // Long times: ⟨r²⟩ → 2dD(t − τ_p).
     expect(rel(ornsteinFurthMsd(100, D, tauP, 3), 6 * D * (100 - tauP))).toBeLessThan(1e-12);
+  });
+});
+
+describe('entropy production @concept:entropy-production', () => {
+  it('heat flowing downhill produces entropy at Q̇(1/T_c − 1/T_h) ≥ 0', () => {
+    expect(heatTransfer.entropyProductionRate(100, 400, 300)).toBeCloseTo(
+      100 * (1 / 300 - 1 / 400),
+      12,
+    );
+    expect(heatTransfer.entropyProductionRate(100, 300, 300)).toBe(0);
+    // heat forced uphill would destroy entropy: the sign says it cannot happen alone
+    expect(heatTransfer.entropyProductionRate(-100, 400, 300)).toBeLessThan(0);
+  });
+
+  it('integrating k(∇T/T)² over a slab gives the same total as the reservoirs see', () => {
+    const k = 50;
+    const A = 0.2;
+    const L = 0.1;
+    const Th = 500;
+    const Tc = 300;
+    const grad = (Th - Tc) / L;
+    const local = adaptiveSimpson(
+      (x) => heatTransfer.entropyProductionDensity(k, grad, Th - grad * x) * A,
+      0,
+      L,
+      1e-12,
+    );
+    const total = heatTransfer.slabEntropyProduction(k, A, L, Th, Tc);
+    const Qdot = (k * A * (Th - Tc)) / L;
+    expect(local).toBeCloseTo(total, 9);
+    expect(total).toBeCloseTo(heatTransfer.entropyProductionRate(Qdot, Th, Tc), 9);
   });
 });

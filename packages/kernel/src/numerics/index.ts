@@ -5,3 +5,4 @@ export * from './quadrature';
 export * from './stats';
 export * from './special';
 export * from './diff';
+export * from './interp';

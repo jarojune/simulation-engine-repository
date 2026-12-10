@@ -9,3 +9,6 @@ export * as boundary from './boundary';
 export * as statMech from './stat-mech';
 export * as realGas from './real-gas';
 export * as heatTransfer from './heat-transfer';
+export * as realFluids from './real-fluids';
+export * as fluctuations from './fluctuations';
+export * as information from './information';

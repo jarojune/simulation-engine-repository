@@ -14,6 +14,7 @@ import { UNIT2_EQUATIONS } from './unit2-laws';
 import { UNIT3_EQUATIONS } from './unit3-statmech';
 import { UNIT4_EQUATIONS } from './unit4-potentials';
 import { UNIT5_EQUATIONS } from './unit5-radiation';
+import { UNIT6_EQUATIONS } from './unit6-frontiers';
 
 /** Every equation, in curriculum order. */
 const ALL: readonly Equation[] = [
@@ -23,6 +24,7 @@ const ALL: readonly Equation[] = [
   ...UNIT3_EQUATIONS,
   ...UNIT4_EQUATIONS,
   ...UNIT5_EQUATIONS,
+  ...UNIT6_EQUATIONS,
 ];
 
 const byId = new Map<string, Equation>();

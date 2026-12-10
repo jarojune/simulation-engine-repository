@@ -135,4 +135,8 @@ export const DIM = {
   density: dim({ kg: 1, m: -3 }),
   /** Specific heat capacity, J/(kg·K). */
   specificHeat: dim({ m: 2, s: -2, K: -1 }),
+  /** J/kg: specific enthalpy, specific work and heat. */
+  specificEnergy: dim({ m: 2, s: -2 }),
+  /** W/K: entropy produced or carried per second. */
+  entropyRate: dim({ kg: 1, m: 2, s: -3, K: -1 }),
 } as const;

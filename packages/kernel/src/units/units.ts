@@ -60,6 +60,7 @@ const PREFIXABLE: readonly Unit[] = [
 const PLAIN: readonly Unit[] = [
   unit('1', DIM.none),
   unit('%', DIM.none, 0.01),
+  unit('bit', DIM.none),
   unit('min', DIM.time, 60),
   unit('h', DIM.time, 3600),
   unit('°C', DIM.temperature, 1, 273.15),
@@ -94,6 +95,9 @@ const PREFIXES: Readonly<Record<string, number>> = {
   u: 1e-6,
   n: 1e-9,
   p: 1e-12,
+  f: 1e-15,
+  a: 1e-18,
+  z: 1e-21,
 };
 
 const PLAIN_BY_SYMBOL = new Map(PLAIN.map((u) => [u.symbol, u]));

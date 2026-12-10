@@ -927,3 +927,82 @@ export const etaVisc = defineQuantity({
   description: 'Resistance of a fluid to shear: about 1 mPa·s for water, 18 µPa·s for air.',
   typical: [1e-5, 1],
 });
+
+// --- Unit 6: frontiers ------------------------------------------------------------------------
+
+export const Sdot = defineQuantity({
+  id: 'Sdot',
+  symbol: '\\dot S_{\\mathrm{gen}}',
+  name: 'Entropy production rate',
+  dimension: DIM.entropyRate,
+  siUnit: 'W/K',
+  displayUnits: ['W/K', 'mW/K'],
+  kind: 'extensive',
+  description:
+    'Entropy created each second by irreversible processes such as heat flowing down a temperature difference. Never negative.',
+  typical: [1e-6, 1e3],
+});
+
+export const hspec = defineQuantity({
+  id: 'hspec',
+  symbol: 'h',
+  name: 'Specific enthalpy',
+  dimension: DIM.specificEnergy,
+  siUnit: 'J/kg',
+  displayUnits: ['kJ/kg', 'J/kg'],
+  kind: 'intensive',
+  description:
+    'Enthalpy per kilogram of a working fluid. Only differences matter: steam tables and refrigerant tables fix their own zero.',
+  typical: [1e4, 4e6],
+});
+
+export const qspec = defineQuantity({
+  id: 'qspec',
+  symbol: 'q',
+  name: 'Specific heat or work',
+  dimension: DIM.specificEnergy,
+  siUnit: 'J/kg',
+  displayUnits: ['kJ/kg', 'J/kg'],
+  kind: 'intensive',
+  description:
+    'Heat or work per kilogram of working fluid passing through a device in a steady-flow cycle.',
+  typical: [1e3, 4e6],
+});
+
+export const sspec = defineQuantity({
+  id: 'sspec',
+  symbol: 's',
+  name: 'Specific entropy',
+  dimension: DIM.specificHeat,
+  siUnit: 'J/(kg·K)',
+  displayUnits: ['kJ/(kg·K)', 'J/(kg·K)'],
+  kind: 'intensive',
+  description: 'Entropy per kilogram of a working fluid. Like h, its zero is a table convention.',
+  typical: [10, 1e4],
+});
+
+export const quality = defineQuantity({
+  id: 'quality',
+  symbol: 'x',
+  name: 'Vapour quality',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1', '%'],
+  kind: 'dimensionless',
+  description:
+    'The mass fraction of vapour in a boiling liquid–vapour mixture: 0 for saturated liquid, 1 for saturated vapour.',
+  typical: [1e-3, 1],
+});
+
+export const bits = defineQuantity({
+  id: 'bits',
+  symbol: 'N',
+  name: 'Information',
+  dimension: DIM.none,
+  siUnit: 'bit',
+  displayUnits: ['bit'],
+  kind: 'dimensionless',
+  description:
+    'Amount of information in bits: the number of yes/no answers it takes to specify which of the possibilities holds.',
+  typical: [1, 1e12],
+});

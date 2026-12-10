@@ -430,3 +430,33 @@ export function langevinMsd(rng: Rng, o: LangevinOptions): LangevinResult {
   for (let i = 0; i < n; i++) v2 += v[i]! ** 2;
   return { t, msd, v2: v2 / particles };
 }
+
+// --- Entropy production (curriculum 6.1) ----------------------------------------------------
+
+/**
+ * Entropy produced per second when heat Q̇ flows from a reservoir at T_h to one at T_c:
+ * σ = Q̇(1/T_c − 1/T_h) ≥ 0 (W/K). In a steady state the conductor between them stores
+ * nothing, so this is also the net entropy it exports to the reservoirs.
+ */
+export function entropyProductionRate(Qdot: number, Th: number, Tc: number): number {
+  return Qdot * (1 / Tc - 1 / Th);
+}
+
+/**
+ * Local entropy production density in a conductor, k|∇T|²/T² (W/(K·m³)). Integrated over a
+ * slab with the steady linear profile it gives kA·ΔT²/(L·T_h·T_c) = Q̇(1/T_c − 1/T_h).
+ */
+export function entropyProductionDensity(k: number, gradT: number, T: number): number {
+  return (k * gradT * gradT) / (T * T);
+}
+
+/** Steady entropy production of a slab of conductivity k, area A and thickness L, W/K. */
+export function slabEntropyProduction(
+  k: number,
+  A: number,
+  L: number,
+  Th: number,
+  Tc: number,
+): number {
+  return (k * A * (Th - Tc) ** 2) / (L * Th * Tc);
+}
