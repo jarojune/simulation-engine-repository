@@ -1,8 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { decodeParticleSnapshot, particleLab, pressureFromImpulse } from '@thermo/core';
+import {
+  decodeHeatGridSnapshot,
+  decodeParticleSnapshot,
+  particleLab,
+  pressureFromImpulse,
+} from '@thermo/core';
 import { EngineDriver, getEngine } from './driver';
 
 describe('EngineDriver', () => {
+  it('passes action arguments through (Heat Grid paint brush)', () => {
+    const d = new EngineDriver('heat-grid', { scene: 5, nx: 16 }, 1);
+    d.dispatch('paint', [4, 5, 0, 1, 0]); // a heater at cell (4, 5)
+    const snap = decodeHeatGridSnapshot(d.tick(1, true).snapshot!);
+    expect(snap.codes[5 * 16 + 4]! >= 16).toBe(true);
+    expect(snap.T[5 * 16 + 4]).toBeCloseTo(373.15, 3);
+  });
+
   it('rejects unknown engines', () => {
     expect(() => getEngine('nope')).toThrow(/Unknown engine/);
   });

@@ -272,9 +272,9 @@ export class SimHost {
     this.refresh();
   }
 
-  dispatch(name: string): void {
-    if (this.driver) this.driver.dispatch(name);
-    this.worker?.postMessage({ type: 'action', name });
+  dispatch(name: string, args?: number[]): void {
+    if (this.driver) this.driver.dispatch(name, args);
+    this.worker?.postMessage(args ? { type: 'action', name, args } : { type: 'action', name });
     this.refresh();
   }
 

@@ -109,10 +109,10 @@ export class EngineDriver {
     this.init();
   }
 
-  dispatch(action: string): void {
+  dispatch(action: string, args?: readonly number[]): void {
     const fn = this.engine.actions?.[action];
     if (!fn) throw new Error(`Engine "${this.engine.id}" has no action "${action}"`);
-    fn(this.state, this._params, this.rng);
+    fn(this.state, this._params, this.rng, args ?? []);
     this.paramsVersion++;
     this.lastObs = null;
   }

@@ -6,7 +6,7 @@ export type ToWorker =
   | { type: 'init'; engine: string; params: Partial<Params>; seed: number }
   | { type: 'params'; params: Partial<Params> }
   | { type: 'reset'; seed?: number }
-  | { type: 'action'; name: string }
+  | { type: 'action'; name: string; args?: number[] }
   | { type: 'tick'; steps: number; snapshot: boolean; sentAt: number };
 
 export type FromWorker =
@@ -35,7 +35,7 @@ export function createWorkerEndpoint(
           driver.reset(msg.seed);
           break;
         case 'action':
-          driver.dispatch(msg.name);
+          driver.dispatch(msg.name, msg.args);
           break;
         case 'tick': {
           const frame = driver.tick(msg.steps, msg.snapshot);
