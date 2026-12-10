@@ -158,7 +158,7 @@ export const pistonLabParams: ParamSchema<PistonLabParams> = {
   partition: {
     key: 'partition',
     min: 0,
-    max: 2,
+    max: PARTITION.demon,
     default: PARTITION.none,
     integer: true,
     label: 'Partition',
