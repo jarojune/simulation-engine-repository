@@ -118,4 +118,21 @@ export const DIM = {
   vdwA: dim({ kg: 1, m: 5, s: -2, mol: -2 }),
   /** Slope of a coexistence curve, Pa/K. */
   pressurePerTemperature: dim({ kg: 1, m: -1, s: -2, K: -1 }),
+  /** W/(m·K). */
+  thermalConductivity: dim({ kg: 1, m: 1, s: -3, K: -1 }),
+  /** W/(m²·K). */
+  heatTransferCoefficient: dim({ kg: 1, s: -3, K: -1 }),
+  /** K/W. */
+  thermalResistance: dim({ kg: -1, m: -2, s: 3, K: 1 }),
+  /** m²/s: thermal diffusivity and the diffusion coefficient. */
+  diffusivity: dim({ m: 2, s: -1 }),
+  /** Power per unit area per unit wavelength, W/m³. */
+  spectralExitance: dim({ kg: 1, m: -1, s: -3 }),
+  /** Drag (friction) coefficient, kg/s. */
+  dragCoefficient: dim({ kg: 1, s: -1 }),
+  /** Dynamic viscosity, Pa·s. */
+  viscosity: dim({ kg: 1, m: -1, s: -1 }),
+  density: dim({ kg: 1, m: -3 }),
+  /** Specific heat capacity, J/(kg·K). */
+  specificHeat: dim({ m: 2, s: -2, K: -1 }),
 } as const;

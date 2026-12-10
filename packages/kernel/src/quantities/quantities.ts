@@ -736,3 +736,194 @@ export const chem = defineQuantity({
     'Gibbs free energy per mole: matter flows from high μ to low μ, and two phases coexist when their μ are equal.',
   typical: [10, 1e5],
 });
+
+// --- Heat transfer and diffusion -----------------------------------------------------
+
+export const kth = defineQuantity({
+  id: 'kth',
+  symbol: 'k',
+  name: 'Thermal conductivity',
+  dimension: DIM.thermalConductivity,
+  siUnit: 'W/(m·K)',
+  displayUnits: ['W/(m·K)'],
+  kind: 'intensive',
+  description:
+    'Heat flux carried through a material for each kelvin per metre of temperature gradient: about 0.03 for still air, 1 for brick, 400 for copper.',
+  typical: [1e-2, 500],
+});
+
+export const hconv = defineQuantity({
+  id: 'hconv',
+  symbol: 'h',
+  name: 'Heat transfer coefficient',
+  dimension: DIM.heatTransferCoefficient,
+  siUnit: 'W/(m²·K)',
+  displayUnits: ['W/(m²·K)'],
+  kind: 'intensive',
+  description:
+    'Heat flux from a surface into a fluid per kelvin of temperature difference: about 10 for still air, 100 for a breeze, thousands for flowing water.',
+  typical: [1, 1e4],
+});
+
+export const Rth = defineQuantity({
+  id: 'Rth',
+  symbol: 'R',
+  name: 'Thermal resistance',
+  dimension: DIM.thermalResistance,
+  siUnit: 'K/W',
+  displayUnits: ['K/W'],
+  kind: 'extensive',
+  description:
+    'Temperature difference needed to push one watt through a layer; resistances in series add, like electrical ones.',
+  typical: [1e-3, 1e3],
+});
+
+export const qflux = defineQuantity({
+  id: 'qflux',
+  symbol: 'q',
+  name: 'Heat flux',
+  dimension: DIM.irradiance,
+  siUnit: 'W/m²',
+  displayUnits: ['W/m²', 'kW/m²'],
+  kind: 'intensive',
+  description: 'Heat flow rate per unit area of the surface it crosses.',
+  typical: [1e-1, 1e6],
+});
+
+export const alphaT = defineQuantity({
+  id: 'alphaT',
+  symbol: '\\alpha',
+  name: 'Thermal diffusivity',
+  dimension: DIM.diffusivity,
+  siUnit: 'm²/s',
+  displayUnits: ['m²/s', 'mm²/s'],
+  kind: 'intensive',
+  description:
+    'How fast temperature changes spread through a material: conductivity divided by heat capacity per volume.',
+  typical: [1e-8, 1e-3],
+});
+
+export const rho = defineQuantity({
+  id: 'rho',
+  symbol: '\\rho',
+  name: 'Density',
+  dimension: DIM.density,
+  siUnit: 'kg/m³',
+  displayUnits: ['kg/m³'],
+  kind: 'intensive',
+  description: 'Mass per unit volume.',
+  typical: [1, 2e4],
+});
+
+export const cp = defineQuantity({
+  id: 'cp',
+  symbol: 'c',
+  name: 'Specific heat capacity',
+  dimension: DIM.specificHeat,
+  siUnit: 'J/(kg·K)',
+  displayUnits: ['J/(kg·K)', 'kJ/(kg·K)'],
+  kind: 'intensive',
+  description: 'Heat needed to warm one kilogram by one kelvin.',
+  typical: [100, 5000],
+});
+
+export const Bi = defineQuantity({
+  id: 'Bi',
+  symbol: '\\mathrm{Bi}',
+  name: 'Biot number',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'dimensionless',
+  description:
+    'Internal conduction resistance over surface convection resistance. Below about 0.1 a body stays nearly uniform in temperature as it cools.',
+  typical: [1e-3, 1e2],
+});
+
+export const Mlambda = defineQuantity({
+  id: 'Mlambda',
+  symbol: 'M_\\lambda',
+  name: 'Spectral exitance',
+  dimension: DIM.spectralExitance,
+  siUnit: 'W/m³',
+  displayUnits: ['W/(m²·µm)', 'W/(m²·nm)'],
+  kind: 'intensive',
+  description:
+    'Power radiated per unit area of a surface per unit wavelength: the height of the Planck spectrum.',
+  typical: [1e-3, 1e14],
+});
+
+export const emis = defineQuantity({
+  id: 'emis',
+  symbol: '\\varepsilon',
+  name: 'Emissivity',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'dimensionless',
+  description:
+    'Fraction of black-body radiation a surface emits (and, for a gray surface, absorbs): 1 for a black body, about 0.03 for polished silver.',
+  typical: [0.02, 1],
+});
+
+export const Dcoef = defineQuantity({
+  id: 'Dcoef',
+  symbol: 'D',
+  name: 'Diffusion coefficient',
+  dimension: DIM.diffusivity,
+  siUnit: 'm²/s',
+  displayUnits: ['m²/s', 'µm²/s'],
+  kind: 'intensive',
+  description:
+    'How fast particles spread by random motion: the mean squared displacement grows by 2D per second along each axis.',
+  typical: [1e-14, 1e-4],
+});
+
+export const msd = defineQuantity({
+  id: 'msd',
+  symbol: '\\langle r^2 \\rangle',
+  name: 'Mean squared displacement',
+  dimension: DIM.area,
+  siUnit: 'm²',
+  displayUnits: ['m²', 'µm²'],
+  kind: 'intensive',
+  description: 'Average of the squared distance particles have moved from where they started.',
+  typical: [1e-14, 1e-2],
+});
+
+export const ndim = defineQuantity({
+  id: 'ndim',
+  symbol: 'd',
+  name: 'Number of dimensions',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'count',
+  description: 'Number of spatial directions a particle can move in: 1, 2 or 3.',
+  typical: [1, 3],
+});
+
+export const zeta = defineQuantity({
+  id: 'zeta',
+  symbol: '\\zeta',
+  name: 'Drag coefficient',
+  dimension: DIM.dragCoefficient,
+  siUnit: 'kg/s',
+  displayUnits: ['kg/s'],
+  kind: 'intensive',
+  description:
+    'Friction force on a particle per unit speed through the fluid; for a sphere, Stokes found ζ = 6πηr.',
+  typical: [1e-13, 1e-5],
+});
+
+export const etaVisc = defineQuantity({
+  id: 'etaVisc',
+  symbol: '\\eta',
+  name: 'Viscosity',
+  dimension: DIM.viscosity,
+  siUnit: 'Pa·s',
+  displayUnits: ['Pa·s', 'mPa·s'],
+  kind: 'intensive',
+  description: 'Resistance of a fluid to shear: about 1 mPa·s for water, 18 µPa·s for air.',
+  typical: [1e-5, 1],
+});

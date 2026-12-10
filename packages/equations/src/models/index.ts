@@ -8,3 +8,4 @@ export * as dice from './dice';
 export * as boundary from './boundary';
 export * as statMech from './stat-mech';
 export * as realGas from './real-gas';
+export * as heatTransfer from './heat-transfer';
