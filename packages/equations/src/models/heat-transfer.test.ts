@@ -29,6 +29,7 @@ import {
   slabEigenvalues,
   slabMeanTemperature,
   slabResistance,
+  slabSolution,
   smallBodyExchange,
   stokesDrag,
 } from './heat-transfer';
@@ -36,15 +37,13 @@ import {
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
 
 describe('conduction', () => {
-  /** @concept 5-1-conduction */
-  it('series and parallel resistances combine like electrical ones', () => {
+  it('series and parallel resistances combine like electrical ones @concept:conduction', () => {
     expect(seriesResistance([1, 2, 3])).toBe(6);
     expect(parallelResistance([2, 2])).toBeCloseTo(1, 15);
     expect(slabResistance(0.2, 0.8, 2)).toBeCloseTo(0.125, 15);
   });
 
-  /** @concept 5-1-conduction */
-  it('a layered wall drops temperature in proportion to each resistance', () => {
+  it('a layered wall drops temperature in proportion to each resistance @concept:conduction', () => {
     // 10 cm brick (k = 0.8) + 5 cm insulation (k = 0.04): the insulation dominates.
     const w = seriesWall(
       [
@@ -60,15 +59,13 @@ describe('conduction', () => {
     expect(w.temps).toHaveLength(3);
   });
 
-  /** @concept 5-1-conduction */
-  it('the steady profile in a uniform slab is linear', () => {
+  it('the steady profile in a uniform slab is linear @concept:conduction', () => {
     expect(linearProfile(0, 1, 400, 300)).toBe(400);
     expect(linearProfile(0.25, 1, 400, 300)).toBeCloseTo(375, 12);
     expect(linearProfile(1, 1, 400, 300)).toBeCloseTo(300, 12);
   });
 
-  /** @concept 5-1-conduction */
-  it('the heat kernel conserves heat and spreads with variance 2αt per axis', () => {
+  it('the heat kernel conserves heat and spreads with variance 2αt per axis @concept:conduction', () => {
     const alpha = 1e-5;
     const t = 30;
     const one = adaptiveSimpson((x) => heatKernel(Math.abs(x), t, alpha, 1), -0.2, 0.2, 1e-13);
@@ -80,8 +77,7 @@ describe('conduction', () => {
     expect(two).toBeCloseTo(1, 9);
   });
 
-  /** @concept 5-2-convection-and-lumped-cooling */
-  it('slab eigenvalues solve ζ tan ζ = Bi and match tables', () => {
+  it('slab eigenvalues solve ζ tan ζ = Bi and match tables @concept:convection-and-lumped-cooling', () => {
     // mpmath bisection on ζ sin ζ − Bi cos ζ.
     const z1 = slabEigenvalues(1, 3);
     expect(z1[0]).toBeCloseTo(0.860_333_589_019_379_8, 13);
@@ -93,8 +89,7 @@ describe('conduction', () => {
       for (const z of slabEigenvalues(Bi, 10)) expect(z * Math.tan(z)).toBeCloseTo(Bi, 8);
   });
 
-  /** @concept 5-2-convection-and-lumped-cooling */
-  it('the slab mean temperature matches the exact series (mpmath)', () => {
+  it('the slab mean temperature matches the exact series (mpmath) @concept:convection-and-lumped-cooling', () => {
     expect(slabMeanTemperature(0.1, 0.5)).toBeCloseTo(0.952_573_985_238_223_3, 12);
     expect(slabMeanTemperature(1, 0.5)).toBeCloseTo(0.681_104_565_446_720_5, 12);
     expect(slabMeanTemperature(1, 0.2)).toBeCloseTo(0.851_595_457_687_297_2, 12);
@@ -103,10 +98,15 @@ describe('conduction', () => {
     // At Fo = 0 nothing has cooled yet.
     expect(slabMeanTemperature(1, 0, 400)).toBeCloseTo(1, 3);
     expect(slabCenterTemperature(1, 0.5)).toBeGreaterThan(slabMeanTemperature(1, 0.5));
+    // Surface temperature: Newton's law at the face, −k ∂T/∂x = h T_s, so the mean falls as
+    // dθ̄/dFo = −Bi θ_s.
+    const sol = slabSolution(1);
+    const dFo = 1e-5;
+    const rate = (sol.mean(0.5 + dFo) - sol.mean(0.5 - dFo)) / (2 * dFo);
+    expect(rate).toBeCloseTo(-1 * sol.surface(0.5), 6);
   });
 
-  /** @concept 5-2-convection-and-lumped-cooling */
-  it('the lumped model is right for small Biot numbers and wrong for large ones', () => {
+  it('the lumped model is right for small Biot numbers and wrong for large ones @concept:convection-and-lumped-cooling', () => {
     for (const Fo of [0.2, 1, 5]) {
       const lumped = Math.exp(-0.01 * Fo);
       // ζ₁² ≈ Bi − Bi²/3, so the lumped error stays a small fraction of a per cent of θ_i.
@@ -118,8 +118,7 @@ describe('conduction', () => {
 });
 
 describe('lumped cooling', () => {
-  /** @concept 5-2-convection-and-lumped-cooling */
-  it('Newton cooling decays exponentially and inverts exactly', () => {
+  it('Newton cooling decays exponentially and inverts exactly @concept:convection-and-lumped-cooling', () => {
     expect(newtonCooling(300, 363.15, 293.15, 600)).toBeCloseTo(335.607_146_179_884_3, 10);
     fc.assert(
       fc.property(
@@ -139,14 +138,12 @@ describe('lumped cooling', () => {
 });
 
 describe('radiation', () => {
-  /** @concept 5-3-radiation */
-  it('Planck spectral exitance matches mpmath', () => {
+  it('Planck spectral exitance matches mpmath @concept:radiation', () => {
     expect(rel(planckExitance(500e-9, 5772), 82_430_806_291_218.42)).toBeLessThan(1e-12);
     expect(rel(planckExitance(3e-6, 1000), 12_830_152_347.214_134)).toBeLessThan(1e-12);
   });
 
-  /** @concept 5-3-radiation */
-  it('the numerical integral of the Planck spectrum equals σT⁴', () => {
+  it('the numerical integral of the Planck spectrum equals σT⁴ @concept:radiation', () => {
     for (const T of [300, 1000, 5772]) {
       const lp = peakWavelength(T);
       // Integrate in ln λ to cover the long tails evenly.
@@ -164,8 +161,7 @@ describe('radiation', () => {
     }
   });
 
-  /** @concept 5-3-radiation */
-  it('the spectrum peaks at Wien’s λ_max = b/T', () => {
+  it('the spectrum peaks at Wien’s λ_max = b/T @concept:radiation', () => {
     for (const T of [500, 3000, 5772]) {
       const lp = peakWavelength(T);
       expect(lp * T).toBeCloseTo(b_Wien.value, 15);
@@ -175,8 +171,7 @@ describe('radiation', () => {
     }
   });
 
-  /** @concept 5-3-radiation */
-  it('band fractions match mpmath and sum to 1', () => {
+  it('band fractions match mpmath and sum to 1 @concept:radiation', () => {
     expect(bandFraction(2_897.771_955e-6)).toBeCloseTo(0.250_054_546_780_692, 12);
     expect(bandFraction(1e-3)).toBeCloseTo(3.207_697_840_448_897e-4, 14);
     expect(bandFraction(5e-3)).toBeCloseTo(0.633_725_871_915_910_2, 12);
@@ -191,8 +186,7 @@ describe('radiation', () => {
     expect(rel(1 - bandFraction(1), ((15 / Math.PI ** 4) * x ** 3) / 3)).toBeLessThan(0.006);
   });
 
-  /** @concept 5-3-radiation */
-  it('gray-body exchange matches mpmath', () => {
+  it('gray-body exchange matches mpmath @concept:radiation', () => {
     expect(rel(smallBodyExchange(0.9, 1, 310, 293), 95.185_359_087_445_09)).toBeLessThan(1e-12);
     expect(rel(parallelPlatesFlux(600, 300, 0.8, 0.5), 3_062.002_186_359_592)).toBeLessThan(1e-12);
     // Two black plates exchange σ(T₁⁴ − T₂⁴).
@@ -207,8 +201,7 @@ describe('radiation', () => {
     );
   });
 
-  /** @concept 5-3-radiation */
-  it('black-body colour lies on the Planckian locus and runs red → white → blue', () => {
+  it('black-body colour lies on the Planckian locus and runs red → white → blue @concept:radiation', () => {
     // CIE 1931 chromaticities of the Planckian locus (CIE 15:2004 tables); the
     // colour-matching fit is good to a few thousandths.
     const d65 = blackbodyColor(6500);
@@ -227,16 +220,14 @@ describe('radiation', () => {
 });
 
 describe('diffusion', () => {
-  /** @concept 5-4-diffusion-and-brownian-motion */
-  it('Stokes–Einstein and the Einstein relation match mpmath', () => {
+  it('Stokes–Einstein and the Einstein relation match mpmath @concept:diffusion-and-brownian-motion', () => {
     const D = einsteinD(298.15, stokesDrag(0.89e-3, 0.5e-6));
     expect(rel(D, 4.907_462_190_889_036e-13)).toBeLessThan(1e-12);
     expect(rel(einsteinD(300, 1e-8), 4.141_947e-13)).toBeLessThan(1e-12);
     expect(randomWalkD(2, 1, 2)).toBe(1);
   });
 
-  /** @concept 5-4-diffusion-and-brownian-motion */
-  it('a lattice walk has ⟨r²⟩ = nℓ², linear in time', () => {
+  it('a lattice walk has ⟨r²⟩ = nℓ², linear in time @concept:diffusion-and-brownian-motion', () => {
     for (const d of [1, 2, 3] as const) {
       const walkers = 4000;
       const msd = randomWalkMsd(createRng(7 + d), { walkers, steps: 200, d, step: 0.5 });
@@ -253,8 +244,7 @@ describe('diffusion', () => {
     }
   });
 
-  /** @concept 5-4-diffusion-and-brownian-motion */
-  it('Langevin particles follow Ornstein–Fürth and diffuse with D = k_BT/ζ', () => {
+  it('Langevin particles follow Ornstein–Fürth and diffuse with D = k_BT/ζ @concept:diffusion-and-brownian-motion', () => {
     const mass = 1;
     const zeta = 2;
     const kT = 1.5;
@@ -282,8 +272,7 @@ describe('diffusion', () => {
     expect(rel(slope / 4, D)).toBeLessThan(0.12);
   });
 
-  /** @concept 5-4-diffusion-and-brownian-motion */
-  it('Ornstein–Fürth is ballistic at short times and diffusive at long times', () => {
+  it('Ornstein–Fürth is ballistic at short times and diffusive at long times @concept:diffusion-and-brownian-motion', () => {
     const D = 0.75;
     const tauP = 0.5;
     // Short times: ⟨r²⟩ ≈ d (k_BT/m) t² with k_BT/m = D/τ_p.

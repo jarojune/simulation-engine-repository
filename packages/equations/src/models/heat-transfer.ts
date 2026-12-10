@@ -108,13 +108,39 @@ export function slabEigenvalues(Bi: number, n = 20): number[] {
   return out;
 }
 
-function slabSeries(Bi: number, Fo: number, mean: boolean, terms: number): number {
-  let sum = 0;
-  for (const z of slabEigenvalues(Bi, terms)) {
-    const Cn = (4 * Math.sin(z)) / (2 * z + Math.sin(2 * z));
-    sum += Cn * (mean ? Math.sin(z) / z : 1) * Math.exp(-z * z * Fo);
-  }
-  return sum;
+export interface SlabSolution {
+  /** Eigenvalues ζ_n of ζ tan ζ = Bi. */
+  readonly zeta: readonly number[];
+  /** Mean dimensionless temperature θ̄/θ_i at Fourier number Fo. */
+  mean(Fo: number): number;
+  /** Centre-plane dimensionless temperature θ_0/θ_i. */
+  centre(Fo: number): number;
+  /** Surface dimensionless temperature θ_s/θ_i. */
+  surface(Fo: number): number;
+}
+
+/**
+ * Exact eigenfunction series for a slab of half-thickness L (Bi = hL/k) cooled on both faces,
+ * θ/θ_i = Σ C_n cos(ζ_n x/L) e^{−ζ_n² Fo}, C_n = 4 sin ζ_n/(2ζ_n + sin 2ζ_n). The eigenvalues
+ * are found once, so the result is cheap to evaluate at many times.
+ */
+export function slabSolution(Bi: number, terms = 60): SlabSolution {
+  const zeta = slabEigenvalues(Bi, terms);
+  const C = zeta.map((z) => (4 * Math.sin(z)) / (2 * z + Math.sin(2 * z)));
+  const series = (Fo: number, w: (z: number) => number) => {
+    let sum = 0;
+    for (let n = 0; n < zeta.length; n++) {
+      const z = zeta[n]!;
+      sum += C[n]! * w(z) * Math.exp(-z * z * Fo);
+    }
+    return sum;
+  };
+  return {
+    zeta,
+    mean: (Fo) => series(Fo, (z) => Math.sin(z) / z),
+    centre: (Fo) => series(Fo, () => 1),
+    surface: (Fo) => series(Fo, (z) => Math.cos(z)),
+  };
 }
 
 /**
@@ -122,12 +148,12 @@ function slabSeries(Bi: number, Fo: number, mean: boolean, terms: number): numbe
  * Bi = hL/k) at Fourier number Fo = αt/L², from the exact eigenfunction series.
  */
 export function slabMeanTemperature(Bi: number, Fo: number, terms = 60): number {
-  return slabSeries(Bi, Fo, true, terms);
+  return slabSolution(Bi, terms).mean(Fo);
 }
 
 /** Centre-plane dimensionless temperature of the slab, θ_0/θ_i. */
 export function slabCenterTemperature(Bi: number, Fo: number, terms = 60): number {
-  return slabSeries(Bi, Fo, false, terms);
+  return slabSolution(Bi, terms).centre(Fo);
 }
 
 // --- Convection and lumped cooling -----------------------------------------------------
