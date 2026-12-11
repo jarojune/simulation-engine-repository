@@ -380,6 +380,29 @@ describe('checkManifest', () => {
       'cost: measured "December" is not a date',
     ],
     [
+      'observable key names a quantity of another dimension',
+      variant({
+        manifest: {
+          observables: [
+            ...manifest.observables.filter((o) => o.key !== 'T'),
+            { key: 'T', dimension: { m: 1 }, kind: 'instant' },
+          ],
+        },
+      }),
+      'observable "T": its key names the quantity "T" (K), but it declares m',
+    ],
+    [
+      'input of another dimension than the param it mirrors',
+      variant({
+        manifest: {
+          inputs: [
+            { key: 'Tamb', dimension: { s: 1 }, min: 200, max: 1000, default: 300, param: 'Tamb' },
+          ],
+        },
+      }),
+      'input "Tamb": it mirrors param "Tamb", which is a "T" (K), but it declares s',
+    ],
+    [
       'reference cited twice',
       variant({ manifest: { references: [...manifest.references, { key: 'incropera-2007' }] } }),
       'reference "incropera-2007" is cited twice',

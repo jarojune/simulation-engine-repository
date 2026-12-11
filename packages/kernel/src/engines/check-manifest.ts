@@ -5,7 +5,7 @@
  */
 
 import { getQuantity } from '../quantities/quantities.js';
-import { BASE_UNITS } from '../units/dimension.js';
+import { BASE_UNITS, type Dimension, dim, dimEquals, formatDimension } from '../units/dimension.js';
 import type { ParamSpec } from './engine.js';
 import type { EngineV2, EnvelopeRange } from './engine-v2.js';
 import type { Measures } from './measures.js';
@@ -39,6 +39,25 @@ export function checkManifest(engine: EngineV2<any, any, any, any>): string[] {
     } else out.push(`${where}: declares neither a quantity nor a dimension`);
   };
 
+  /** The dimension a declaration implies, when it names a known quantity or a valid dimension. */
+  const dimOf = (x: Measures): Dimension | undefined => {
+    if (x.quantity !== undefined) return getQuantity(x.quantity)?.dimension;
+    if (x.dimension === undefined) return undefined;
+    const valid = Object.entries(x.dimension).every(
+      ([b, e]) => (BASE_UNITS as readonly string[]).includes(b) && Number.isFinite(e),
+    );
+    return valid ? dim(x.dimension) : undefined;
+  };
+  /** Units against dimensions: a declaration must agree with a quantity it is tied to. */
+  const sameDimension = (where: string, x: Measures, quantityId: string, why: string) => {
+    const want = getQuantity(quantityId)?.dimension;
+    const got = dimOf(x);
+    if (want && got && !dimEquals(want, got))
+      out.push(
+        `${where}: ${why} "${quantityId}" (${formatDimension(want)}), but it declares ${formatDimension(got)}`,
+      );
+  };
+
   // Observables.
   const obs = new Map(m.observables.map((o) => [o.key, o]));
   const seenObs = new Set<string>();
@@ -49,6 +68,7 @@ export function checkManifest(engine: EngineV2<any, any, any, any>): string[] {
     if (o.key.endsWith('.se'))
       out.push(`${where}: declare standard errors with se: true on "${o.key.slice(0, -3)}"`);
     measures(where, o);
+    sameDimension(where, o, o.key, 'its key names the quantity');
     if (o.kind === 'interval' && !engine.measure)
       out.push(`${where} is an interval measurement, but the engine has no measure()`);
   }
@@ -74,8 +94,12 @@ export function checkManifest(engine: EngineV2<any, any, any, any>): string[] {
     measures(where, i);
     if (!(i.min <= i.default && i.default <= i.max))
       out.push(`${where}: default ${i.default} is not in [${i.min}, ${i.max}]`);
-    if (i.param !== undefined && !params[i.param])
-      out.push(`${where} mirrors param "${i.param}", which the engine does not have`);
+    if (i.param !== undefined) {
+      const spec = params[i.param];
+      if (!spec) out.push(`${where} mirrors param "${i.param}", which the engine does not have`);
+      else if (spec.quantity !== undefined)
+        sameDimension(where, i, spec.quantity, `it mirrors param "${i.param}", which is a`);
+    }
   }
   if (inputs.size && !engine.applyInputs)
     out.push('inputs are declared, but there is no applyInputs()');

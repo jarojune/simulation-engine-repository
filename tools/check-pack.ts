@@ -7,7 +7,9 @@
  *      exported file is in the tarball, no test files shipped);
  *   3. installs all the tarballs together into an empty project outside the workspace;
  *   4. imports each package from a plain Node script (no bundler, no TypeScript loader);
- *   5. type checks a consumer file against the shipped .d.ts files with NodeNext resolution.
+ *   5. type checks a consumer file against the shipped .d.ts files with NodeNext resolution:
+ *      with no environment types for the plain entry points, and as a Vitest test file in Node
+ *      for the test-runner ones (`@simengr/verify/conformance`, ADR 0013).
  *
  * Run `pnpm test` and `pnpm build` first. Run with `pnpm check:pack`.
  */
@@ -29,6 +31,11 @@ interface Manifest {
   dependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
 }
+
+/** Entry points meant for Vitest tests in Node (ADR 0013): type checked with Node's types. */
+const TEST_RUNNER_ENTRIES = new Set(['@simengr/verify/conformance']);
+/** What a test-runner consumer installs besides the tarballs. */
+const TEST_RUNNER_DEPS = { vitest: '^5.1.2', '@types/node': '^22.20.7' };
 
 const problems: string[] = [];
 const fail = (pkg: string, msg: string) => problems.push(`${pkg}: ${msg}`);
@@ -110,7 +117,10 @@ try {
           name: 'consumer',
           private: true,
           type: 'module',
-          dependencies: Object.fromEntries(tarballs.map((t) => [t.name, `file:${t.file}`])),
+          dependencies: {
+            ...Object.fromEntries(tarballs.map((t) => [t.name, `file:${t.file}`])),
+            ...TEST_RUNNER_DEPS,
+          },
         },
         null,
         2,
@@ -130,32 +140,76 @@ try {
       }
     }
 
-    // The shipped types resolve for a NodeNext consumer.
+    // The conformance suite's worker check runs from the installed package (its worker module
+    // ships in dist/), with a plain JavaScript engine.
     writeFileSync(
-      join(app, 'consumer.ts'),
-      specifiers.map((name, i) => `import * as m${i} from '${name}';\nvoid m${i};\n`).join(''),
+      join(app, 'engine.mjs'),
+      `export const counter = {
+  id: 'counter', title: 'Counter',
+  params: { a: { key: 'a', min: 0, max: 10, default: 1 } },
+  init: (p) => ({ x: p.a }), timestep: () => 1,
+  step: (s) => { s.x = s.x * 1.0001 + 1; }, observe: (s) => ({ x: s.x }),
+};\n`,
     );
-    writeFileSync(
-      join(app, 'tsconfig.json'),
-      JSON.stringify({
-        compilerOptions: {
-          module: 'NodeNext',
-          moduleResolution: 'NodeNext',
-          target: 'ES2023',
-          lib: ['ES2023'],
-          types: [],
-          strict: true,
-          noEmit: true,
-        },
-        files: ['consumer.ts'],
-      }),
-    );
+    const smoke = `import { pathToFileURL } from 'node:url';
+const { checkWorkerDeterminism } = await import('@simengr/verify/conformance');
+const url = pathToFileURL(process.cwd() + '/engine.mjs').href;
+const { counter } = await import(url);
+const cases = [{ name: 'c', params: {}, steps: 100, every: 10 }];
+const problems = await checkWorkerDeterminism(counter, { url, export: 'counter' }, cases, 1);
+if (problems.length) throw new Error(problems.join('\\n'));`;
     try {
-      run(process.execPath, [TSC, '-p', 'tsconfig.json'], app);
-      console.log('  types: resolve for a NodeNext consumer');
+      run(process.execPath, ['--input-type=module', '-e', smoke], app);
+      console.log(
+        '  @simengr/verify/conformance: the worker check runs from the installed package',
+      );
     } catch (err) {
-      fail('types', `consumer type check failed:\n${(err as { stdout?: string }).stdout ?? err}`);
+      fail(
+        '@simengr/verify/conformance',
+        `worker check failed:\n${(err as { stderr?: string }).stderr ?? err}`,
+      );
     }
+
+    // The shipped types resolve for a NodeNext consumer.
+    const compilerOptions = {
+      module: 'NodeNext',
+      moduleResolution: 'NodeNext',
+      target: 'ES2023',
+      lib: ['ES2023'],
+      types: [] as string[],
+      strict: true,
+      noEmit: true,
+    };
+    const typeCheck = (label: string, names: string[], types: string[]) => {
+      const base = label.replace(/\W+/g, '-');
+      writeFileSync(
+        join(app, `${base}.ts`),
+        names.map((name, i) => `import * as m${i} from '${name}';\nvoid m${i};\n`).join(''),
+      );
+      writeFileSync(
+        join(app, `tsconfig.${base}.json`),
+        JSON.stringify({ compilerOptions: { ...compilerOptions, types }, files: [`${base}.ts`] }),
+      );
+      try {
+        run(process.execPath, [TSC, '-p', `tsconfig.${base}.json`], app);
+        console.log(`  types: ${label}`);
+      } catch (err) {
+        fail(
+          'types',
+          `${label}: type check failed:\n${(err as { stdout?: string }).stdout ?? err}`,
+        );
+      }
+    };
+    typeCheck(
+      'resolve for a NodeNext consumer with no environment types',
+      specifiers.filter((s) => !TEST_RUNNER_ENTRIES.has(s)),
+      [],
+    );
+    typeCheck(
+      'test-runner entry points resolve for a Vitest test file in Node',
+      specifiers.filter((s) => TEST_RUNNER_ENTRIES.has(s)),
+      ['node'],
+    );
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

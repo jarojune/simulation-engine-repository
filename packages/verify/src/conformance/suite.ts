@@ -1,0 +1,84 @@
+/**
+ * `conformance(engine, options)`: the generated Vitest suite every v2 engine runs
+ * (docs/concept.md, "Conformance suite"). Call it at the top level of a test file.
+ */
+
+import { checkManifest } from '@simengr/kernel';
+import { describe, expect, it } from 'vitest';
+import { type AllocationOptions, checkAllocation } from './allocation.js';
+import {
+  checkDeterminism,
+  checkInputs,
+  checkLedgers,
+  checkObservables,
+  checkParams,
+  checkSnapshots,
+} from './checks.js';
+import { type GoldenFile, checkGolden } from './golden.js';
+import { suiteName } from './names.js';
+import type { AnyEngineV2, RunCase } from './run.js';
+import { type EngineModule, checkWorkerDeterminism } from './worker-check.js';
+
+export interface ConformanceOptions {
+  /** Where a worker finds the engine, for the worker_threads check (P2-D11). */
+  readonly module: EngineModule;
+  /**
+   * Runs for the determinism, observable and snapshot checks: they should cover the presets
+   * and the actions. Default: the default params, 500 steps, a checkpoint every 50.
+   */
+  readonly cases?: readonly RunCase[];
+  /** Golden traces to reproduce (P2-D5). */
+  readonly golden?: GoldenFile;
+  /** Seed for the cases and for drawing random runs. Default 1. */
+  readonly seed?: number;
+  /** Random runs for the params, inputs and ledger checks. Default 20. */
+  readonly runs?: number;
+  /** Steps per random run. Default 200. */
+  readonly steps?: number;
+  readonly allocation?: AllocationOptions;
+  /** Per-test timeout, ms. Default 120 000. */
+  readonly timeout?: number;
+}
+
+export const DEFAULT_CASE: RunCase = { name: 'defaults', params: {}, steps: 500, every: 50 };
+
+export function conformance(engine: AnyEngineV2, options: ConformanceOptions): void {
+  const cases = options.cases ?? [DEFAULT_CASE];
+  const seed = options.seed ?? 1;
+  const random = { seed, runs: options.runs ?? 20, steps: options.steps ?? 200 };
+  const opts = { timeout: options.timeout ?? 120_000 };
+  const m = engine.manifest;
+
+  describe(suiteName(engine.id), () => {
+    it('manifest: consistent with itself and with the engine', opts, () => {
+      expect(checkManifest(engine)).toEqual([]);
+    });
+    it('determinism: the same run twice on one thread', opts, () => {
+      expect(checkDeterminism(engine, cases, seed)).toEqual([]);
+    });
+    it('determinism: the same run in a worker_threads worker', opts, async () => {
+      expect(await checkWorkerDeterminism(engine, options.module, cases, seed)).toEqual([]);
+    });
+    it('allocation: step stays within the budget', opts, () => {
+      expect(checkAllocation(engine, options.allocation)).toEqual([]);
+    });
+    it('observables: every declared one present and finite, no others', opts, () => {
+      expect(checkObservables(engine, cases, seed)).toEqual([]);
+    });
+    it.skipIf(!m.snapshot)('snapshots: decode against the layout', opts, () => {
+      expect(checkSnapshots(engine, cases, seed)).toEqual([]);
+    });
+    it('params: valid defaults, idempotent clamping, in-place changes undone exactly', opts, () => {
+      expect(checkParams(engine, random)).toEqual([]);
+    });
+    it.skipIf(!m.inputs?.length)('inputs: applyInputs matches reconfigure (P2-D3)', opts, () => {
+      expect(checkInputs(engine, random)).toEqual([]);
+    });
+    it.skipIf(!m.ledgers?.length)('ledgers: close over random runs in the envelope', opts, () => {
+      expect(checkLedgers(engine, random)).toEqual([]);
+    });
+    it.skipIf(!options.golden)('golden traces: reproduced bit for bit', opts, () => {
+      expect(checkGolden(engine, options.golden!)).toEqual([]);
+    });
+  });
+}

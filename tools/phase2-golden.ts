@@ -12,7 +12,8 @@
  *   obs       every observable as IEEE-754 binary64 bits, keys sorted (key, NUL, 8 bytes LE);
  *   snapshot  the engine's snapshot buffer, as stored (binary32).
  * So a later run that differs says at which step it first diverged. The final observables are
- * also stored as numbers (shortest round-trip form) to help find what changed.
+ * also stored as numbers (shortest round-trip form) to help find what changed. The driver and
+ * the hashing are @simengr/verify's (`recordGolden`), which the conformance suite also uses.
  *
  * Writes golden/heat-grid.json and golden/thermal-network.json to the output folder.
  *
@@ -24,33 +25,21 @@
  * the baseline: change it only together with the recorded traces.
  */
 
-import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { clampParams, createRng, defaultParams } from '../packages/kernel/src/index.js';
-import type { Engine, Observables, Rng } from '../packages/kernel/src/index.js';
+import {
+  type AnyEngine,
+  type GoldenFile,
+  type RunCase,
+  type RunEvent,
+  compareGolden,
+  recordGolden,
+} from '../packages/verify/src/conformance/index.js';
 
-type Params = Record<string, number>;
-type AnyEngine = Engine<Params, unknown, Observables>;
-
-/** Something that happens just before step `at` (at 0: before the first step). */
-export interface GoldenEvent {
-  readonly at: number;
-  readonly params?: Params;
-  readonly action?: string;
-  readonly args?: readonly number[];
-}
-
-export interface GoldenCase {
-  readonly name: string;
-  /** Overrides of the engine's default params. */
-  readonly params: Params;
-  readonly steps: number;
-  readonly every: number;
-  readonly events?: readonly GoldenEvent[];
-}
+export type GoldenEvent = RunEvent;
+export type GoldenCase = RunCase;
 
 export const SEEDS = [1, 2, 3] as const;
 
@@ -146,140 +135,12 @@ export const THERMAL_NETWORK_CASES: readonly GoldenCase[] = [
   },
 ];
 
-export interface Checkpoint {
-  readonly step: number;
-  /** Times the state was (re-)initialised so far. */
-  readonly epoch: number;
-  readonly obs: string;
-  readonly snapshot: string;
-}
-
-export interface CaseTrace {
-  readonly name: string;
-  readonly seed: number;
-  readonly params: Params;
-  readonly steps: number;
-  readonly every: number;
-  readonly events: readonly GoldenEvent[];
-  readonly checkpoints: readonly Checkpoint[];
-  readonly final: Readonly<Record<string, number>>;
-}
-
-export interface GoldenFile {
-  readonly engine: string;
-  readonly source: string;
-  readonly node: string;
-  readonly hash: 'sha256';
-  readonly traces: readonly CaseTrace[];
-}
-
-function hashObservables(obs: Observables): string {
-  const h = createHash('sha256');
-  const bytes = Buffer.alloc(8);
-  for (const key of Object.keys(obs).sort()) {
-    h.update(key, 'utf8');
-    h.update(Buffer.of(0));
-    bytes.writeDoubleLE(obs[key]!, 0);
-    h.update(bytes);
-  }
-  return h.digest('hex');
-}
-
-function hashSnapshot(buf: Float32Array | undefined): string {
-  if (!buf) return '';
-  return createHash('sha256')
-    .update(new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength))
-    .digest('hex');
-}
-
-/** Run one case the way thermo-explore's EngineDriver would. */
-export function runCase(engine: AnyEngine, c: GoldenCase, seed: number): CaseTrace {
-  let params = clampParams(engine.params, { ...defaultParams(engine.params), ...c.params });
-  const start = params;
-  let rng: Rng = createRng(seed >>> 0);
-  let state = engine.init(params, rng);
-  let dt = engine.timestep(params);
-  let epoch = 1;
-  const events = c.events ?? [];
-  const checkpoints: Checkpoint[] = [];
-
-  const apply = (e: GoldenEvent) => {
-    if (e.params) {
-      const next = clampParams(engine.params, { ...params, ...e.params });
-      if (Object.keys(next).every((k) => next[k] === params[k])) return;
-      const prev = params;
-      params = next;
-      const kept = engine.reconfigure?.(state, prev, next, rng) ?? false;
-      if (!kept) {
-        rng = createRng(seed >>> 0);
-        state = engine.init(params, rng);
-        epoch++;
-      }
-      dt = engine.timestep(params);
-    }
-    if (e.action) {
-      const fn = engine.actions?.[e.action];
-      if (!fn) throw new Error(`${engine.id} has no action "${e.action}"`);
-      fn(state, params, rng, e.args ?? []);
-    }
-  };
-
-  for (let step = 0; step < c.steps; step++) {
-    for (const e of events) if (e.at === step) apply(e);
-    engine.step(state, params, dt, rng);
-    const done = step + 1;
-    if (done % c.every === 0 || done === c.steps) {
-      checkpoints.push({
-        step: done,
-        epoch,
-        obs: hashObservables(engine.observe(state, params)),
-        snapshot: hashSnapshot(engine.snapshot?.(state)),
-      });
-    }
-  }
-  const final = { ...engine.observe(state, params) };
-  return {
-    name: c.name,
-    seed,
-    params: start,
-    steps: c.steps,
-    every: c.every,
-    events,
-    checkpoints,
-    final,
-  };
-}
-
 export function record(
   engine: AnyEngine,
   cases: readonly GoldenCase[],
   source: string,
 ): GoldenFile {
-  const traces: CaseTrace[] = [];
-  for (const c of cases) for (const seed of SEEDS) traces.push(runCase(engine, c, seed));
-  return { engine: engine.id, source, node: process.version, hash: 'sha256', traces };
-}
-
-/** Differences between two recordings, as readable lines (empty when they match). */
-export function compare(expected: GoldenFile, actual: GoldenFile): string[] {
-  const out: string[] = [];
-  const key = (t: CaseTrace) => `${t.name} · seed ${t.seed}`;
-  const got = new Map(actual.traces.map((t) => [key(t), t]));
-  for (const e of expected.traces) {
-    const a = got.get(key(e));
-    if (!a) {
-      out.push(`${expected.engine}: ${key(e)}: missing`);
-      continue;
-    }
-    const first = e.checkpoints.find(
-      (cp, i) =>
-        cp.obs !== a.checkpoints[i]?.obs ||
-        cp.snapshot !== a.checkpoints[i]?.snapshot ||
-        cp.epoch !== a.checkpoints[i]?.epoch,
-    );
-    if (first) out.push(`${expected.engine}: ${key(e)}: first differs at step ${first.step}`);
-  }
-  return out;
+  return recordGolden(engine, cases, { seeds: SEEDS, source });
 }
 
 async function loadEngines(checkout: string): Promise<Record<string, AnyEngine>> {
@@ -333,7 +194,7 @@ async function main() {
     if (flag === '--check') {
       if (!existsSync(path)) throw new Error(`${path} is missing: record first.`);
       const expected = JSON.parse(readFileSync(path, 'utf8')) as GoldenFile;
-      problems = problems.concat(compare(expected, file));
+      problems = problems.concat(compareGolden(expected, file));
     } else {
       mkdirSync(outDir, { recursive: true });
       writeFileSync(path, JSON.stringify(file, null, 1) + '\n');
