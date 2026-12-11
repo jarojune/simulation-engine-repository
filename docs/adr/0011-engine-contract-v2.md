@@ -1,6 +1,6 @@
 # ADR 0011: Engine contract v2 extends v1 with a manifest of plain data
 
-- **Status:** proposed (P2-D2 and P2-D4; P2-D4 decided by the owner on 2026-12-11)
+- **Status:** accepted by the owner on 2026-12-11 (P2-D2 and P2-D4)
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 1
 

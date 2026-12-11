@@ -1,6 +1,6 @@
 # ADR 0012: Snapshot layouts are declared as data, and one decoder reads them all
 
-- **Status:** proposed (P2-D7)
+- **Status:** accepted by the owner on 2026-12-11 (P2-D7)
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 1
 
