@@ -19,7 +19,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Up to five publish attempts with pauses between them (tools/retry-publish.ts).
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
 
@@ -45,7 +46,8 @@ jobs:
         uses: changesets/action@v1
         with:
           version: pnpm changeset version
-          publish: pnpm changeset publish
+          # changeset publish, retried while Sigstore's transparency log is failing.
+          publish: pnpm release
           title: Release packages
           commit: Release packages
         env:
