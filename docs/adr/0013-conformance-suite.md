@@ -1,6 +1,6 @@
 # ADR 0013: The conformance suite is a Node-only entry point of @simengr/verify
 
-- **Status:** proposed
+- **Status:** accepted by the owner on 2026-12-11
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 2
 
@@ -56,6 +56,7 @@ Where the plan's wording is replaced:
 
 - Tried on draft manifests for thermo-explore's own engines, the suite found two problems
   for step 4. Thermal Network's `step` allocates about 1.25 KB per call (8 `subarray` views),
-  and its `G` cannot be an input under P2-D3 because the timestep depends on it. Heat Grid
+  and its `G` cannot be an input under P2-D3 because the timestep depends on it. The owner
+  decided that Thermal Network declares no inputs in phase 2. Heat Grid
   passed everything except a guessed entropy bound, which step 4 sets from measurements.
 - Engine packages depend on vitest only through their tests, so hosts are unaffected.
