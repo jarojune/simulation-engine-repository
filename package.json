@@ -17,7 +17,8 @@
     "check:pack": "tsx tools/check-pack.ts",
     "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm check:deps && pnpm test && pnpm build && pnpm check:pack",
     "changeset": "changeset",
-    "baseline": "tsx tools/phase1-baseline.ts"
+    "baseline": "tsx tools/phase1-baseline.ts",
+    "release": "tsx tools/retry-publish.ts pnpm changeset publish"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.1",
