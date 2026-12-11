@@ -1,7 +1,7 @@
 # Phase 1 plan: extract the foundation
 
 **Goal.** Move the shared physics foundation out of thermo-explore into three packages in
-this repository: `@simeng/kernel`, `@simeng/equations` and `@simeng/verify`. Then make
+this repository: `@simengr/kernel`, `@simengr/equations` and `@simengr/verify`. Then make
 thermo-explore use the published packages, with no change in behaviour.
 
 **Gate.** Every test that exists in thermo-explore today still exists, in one repository
@@ -15,8 +15,8 @@ published.
 
 Baseline: thermo-explore at `4d11e58` ("Add references to every concept page"). Its
 `packages/core` is identical to the one at `2c75cac`, where this plan was first drafted;
-the two commits since changed only the site and its tooling. The npm scope `@simeng` is a placeholder until decision P1-D1 is made. The
-overall design is in the [repository concept](concept.md).
+the two commits since changed only the site and its tooling. Packages publish under the
+`@simengr` npm scope. The overall design is in the [repository concept](concept.md).
 
 ---
 
@@ -26,22 +26,22 @@ Everything below is under `packages/core/src/` in thermo-explore.
 
 | Source in thermo-explore                                         | Destination                             | Notes                                                                                     |
 | ---------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `units/`                                                         | `@simeng/kernel`                        | Dimensions, units, unit systems (reduced units), dimensional formula checker              |
-| `constants/`                                                     | `@simeng/kernel`                        | SI defining constants and constants derived from them                                     |
-| `quantities/`                                                    | `@simeng/kernel`                        | The quantity registry                                                                     |
-| `numerics/`                                                      | `@simeng/kernel`                        | RNG, roots, ODEs, quadrature, statistics, special functions, differentiation, interpolation |
-| `engines/engine.ts`, except `ENGINE_IDS` and `EngineId`          | `@simeng/kernel`                        | Engine contract v1, `ParamSpec`, `defaultParams`, `clampParams`, `isRelevant`             |
-| `equations/define.ts`                                            | `@simeng/kernel`                        | The equation *format* (`defineEquation`, `Equation`, `EquationError`); see P1-D2          |
-| `equations/` (everything else: `registry.ts`, `unit0`…`unit6`, `latex.ts`) | `@simeng/equations`           | The equation *content*; file names and exports unchanged in this phase                    |
-| `models/`, except `dice.ts` and `boundary.ts`                    | `@simeng/equations`                     | Analytic models, including `models/data/` and the `./real-fluids` subpath export          |
-| `laws.test.ts`                                                   | `@simeng/equations`                     | The laws of thermodynamics as property tests over the models                              |
+| `units/`                                                         | `@simengr/kernel`                        | Dimensions, units, unit systems (reduced units), dimensional formula checker              |
+| `constants/`                                                     | `@simengr/kernel`                        | SI defining constants and constants derived from them                                     |
+| `quantities/`                                                    | `@simengr/kernel`                        | The quantity registry                                                                     |
+| `numerics/`                                                      | `@simengr/kernel`                        | RNG, roots, ODEs, quadrature, statistics, special functions, differentiation, interpolation |
+| `engines/engine.ts`, except `ENGINE_IDS` and `EngineId`          | `@simengr/kernel`                        | Engine contract v1, `ParamSpec`, `defaultParams`, `clampParams`, `isRelevant`             |
+| `equations/define.ts`                                            | `@simengr/kernel`                        | The equation *format* (`defineEquation`, `Equation`, `EquationError`); see P1-D2          |
+| `equations/` (everything else: `registry.ts`, `unit0`…`unit6`, `latex.ts`) | `@simengr/equations`           | The equation *content*; file names and exports unchanged in this phase                    |
+| `models/`, except `dice.ts` and `boundary.ts`                    | `@simengr/equations`                     | Analytic models, including `models/data/` and the `./real-fluids` subpath export          |
+| `laws.test.ts`                                                   | `@simengr/equations`                     | The laws of thermodynamics as property tests over the models                              |
 | `tools/fluid-tables/generate.py` (repo root `tools/`)            | `packages/equations/tools/`             | Generator for the CoolProp-derived property tables; travels with the tables               |
-| `testing/`                                                       | `@simeng/verify`                        | Equation contract checks (examples, round trip, dimensional covariance)                   |
+| `testing/`                                                       | `@simengr/verify`                        | Equation contract checks (examples, round trip, dimensional covariance)                   |
 | `engines/` (all engines and their tests), `ENGINE_IDS`           | Stays in thermo-explore                 | Engines move in phases 2 and 3                                                            |
 | `exercises/`                                                     | Stays in thermo-explore, permanently    | Teaching content                                                                          |
-| `models/dice.ts`, `models/boundary.ts`                           | Stays in thermo-explore, permanently    | Teaching toys behind the Dice Sampler and Boundary Explorer widgets                       |
+| `models/dice.ts`, `models/boundary.ts`                           | Stays in thermo-explore, permanently    | Teaching toys behind the Dice Sampler and Boundary Explorer widgets (decided)             |
 
-Tests move with the code they test.
+Tests move with the code they test. Everything that moves keeps its git history (P1-D9).
 
 ### Package dependencies after phase 1
 
@@ -52,9 +52,9 @@ flowchart TB
     core["@thermo/core<br/><small>facade + engines + exercises + dice, boundary</small>"]
   end
   subgraph repo["simulation-engine-repository"]
-    equations["@simeng/equations<br/><small>registry, models</small>"]
-    verify["@simeng/verify<br/><small>contract checks · dev only</small>"]
-    kernel["@simeng/kernel<br/><small>contracts, units, quantities, constants, numerics</small>"]
+    equations["@simengr/equations<br/><small>registry, models</small>"]
+    verify["@simengr/verify<br/><small>contract checks · dev only</small>"]
+    kernel["@simengr/kernel<br/><small>contracts, units, quantities, constants, numerics</small>"]
   end
   site --> core
   core --> equations
@@ -64,7 +64,7 @@ flowchart TB
   equations -. "dev" .-> verify
 ```
 
-`@simeng/kernel` depends on nothing. `@simeng/equations` and `@simeng/verify` depend only
+`@simengr/kernel` depends on nothing. `@simengr/equations` and `@simengr/verify` depend only
 on the kernel. Nothing in this repository depends on thermo-explore.
 
 ---
@@ -73,15 +73,15 @@ on the kernel. Nothing in this repository depends on thermo-explore.
 
 | #     | Decision                          | Recommendation                                                                                                                                                                                                                         | Input             |
 | ----- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| P1-D1 | npm scope and registry            | Public packages on npm under one organisation scope. GitHub Packages needs a token even for public installs, which gets in the way of CI and outside users.                                                                            | **needs input**   |
+| P1-D1 | npm scope and registry            | Public packages on npm under the `@simengr` organisation scope. GitHub Packages needs a token even for public installs, which gets in the way of CI and outside users.                                                                  | **decided**       |
 | P1-D2 | Where the equation format lives   | `defineEquation` and the `Equation` types go in the kernel, next to the engine contract. Today `testing/contracts.ts` imports `Equation` from `equations/`, and the equation tests import `testing/`. This placement removes that cycle. | |
 | P1-D3 | Ship built JavaScript             | Each package publishes `dist/` (ES modules, `.d.ts`, source maps) built with `tsc`, plus an `exports` map with `types` and `import` conditions. Node does not strip types from files in `node_modules`, and non-Vite hosts need plain JS. | |
 | P1-D4 | Pure move                         | No exported identifier, file name, equation id or quantity id changes. Reorganising equations by domain instead of by curriculum unit waits for a later phase and will ship with deprecated aliases.                                  | |
 | P1-D5 | Test tags and the Verified panels | Moved tests keep their `@concept:` and `@eq:` tags verbatim. Each package ships its Vitest JSON report in `verification/`, and thermo-explore's report tool merges those reports in. Tags become `@claim:` in phase 2.               | |
-| P1-D6 | Versioning                        | Changesets, with each package versioned independently and starting at 0.1.0. `@simeng/equations` declares the kernel as a peer dependency, so a host never ends up with two copies of the quantity registry.                         | |
+| P1-D6 | Versioning                        | Changesets, with each package versioned independently and starting at 0.1.0. `@simengr/equations` declares the kernel as a peer dependency, so a host never ends up with two copies of the quantity registry.                         | |
 | P1-D7 | Toolchain parity                  | Same versions as thermo-explore: Node 22.23, pnpm 10.28, TypeScript ~6.0, Vitest 5, fast-check 4. The ESLint purity rules, Prettier config and dependency-cruiser layering rules are copied over.                                    | |
 | P1-D8 | Facade in thermo-explore          | `@thermo/core` keeps its public surface by re-exporting the new packages. The 72 files in runtime, ui, site and tools that import `@thermo/core` do not change in this phase.                                                          | |
-| P1-D9 | Git history                       | Import the moved paths with their history (`git filter-repo` on a copy of thermo-explore), so `git blame` still leads to the commits that justified each tolerance.                                                                  | optional          |
+| P1-D9 | Git history                       | Import the moved paths with their history (`git filter-repo` on a copy of thermo-explore, step 1b), so `git blame` still leads to the commits that justified each tolerance.                                                          | **decided**       |
 
 ---
 
@@ -114,31 +114,73 @@ Record what "unchanged" means before anything moves.
 - CI: lint, format check, typecheck, layering rules, tests, build, and a pack check that
   runs `pnpm pack` and imports each tarball from a plain Node script.
 - Changesets; `.nvmrc`; `packageManager` pinned.
+- The `simengr` organisation exists on npm (free plan, created 2026-12-10; `simeng` was
+  taken). Give CI a token or trusted-publishing access to it.
+- Every package sets `"publishConfig": { "access": "public" }`. npm publishes scoped
+  packages as private by default, and the free plan has no private packages.
 
-### Step 2: `@simeng/kernel`
+### Step 1b: import the moved files with their history
 
-- Copy `units/`, `constants/`, `quantities/`, `numerics/`, the contract part of
-  `engines/engine.ts`, and `equations/define.ts`, with their tests.
+Steps 2–4 start from files that arrive with their full thermo-explore history, not from
+copies.
+
+1. Make a fresh, **full** clone of thermo-explore at the baseline commit (a shallow clone
+   would cut the history short).
+2. Find any earlier names of the moved files (`git log --follow --name-status` on each
+   directory) and add them to the path list, so history from before a rename is kept.
+3. Run `git filter-repo` with `--path` for each moved path and `--path-rename` to its new
+   home:
+
+   | From (thermo-explore)                                          | To (this repository)                          |
+   | -------------------------------------------------------------- | --------------------------------------------- |
+   | `packages/core/src/units/`, `constants/`, `quantities/`, `numerics/` | `packages/kernel/src/` (same folder names) |
+   | `packages/core/src/engines/engine.ts`                          | `packages/kernel/src/engines/engine.ts`       |
+   | `packages/core/src/equations/define.ts`                        | `packages/kernel/src/equations/define.ts`     |
+   | `packages/core/src/equations/` (the rest)                      | `packages/equations/src/equations/`           |
+   | `packages/core/src/models/`                                    | `packages/equations/src/models/`              |
+   | `packages/core/src/laws.test.ts`                               | `packages/equations/src/laws.test.ts`         |
+   | `packages/core/src/testing/`                                   | `packages/verify/src/testing/`                |
+   | `tools/fluid-tables/`                                          | `packages/equations/tools/fluid-tables/`      |
+
+4. A second `git filter-repo --invert-paths` pass removes `dice.ts`, `boundary.ts` and their
+   tests, which stay in thermo-explore.
+5. A `--commit-callback` adds an `Imported-From: jarojune/thermo-explore@<original sha>`
+   trailer to every rewritten commit. Commit hashes change when history is rewritten,
+   and the trailer keeps each commit traceable to the original.
+6. Merge the result into this repository with `git merge --allow-unrelated-histories`.
+   Then remove `ENGINE_IDS` and `EngineId` from `engine.ts` in a separate commit; they
+   stay in thermo-explore.
+
+`git filter-repo` runs on a throwaway clone, so thermo-explore's own history is never
+rewritten. The files stay in thermo-explore until step 6 deletes them there.
+
+### Step 2: `@simengr/kernel`
+
+- Start from the files imported in step 1b: `units/`, `constants/`, `quantities/`,
+  `numerics/`, the contract part of `engines/engine.ts`, and `equations/define.ts`, with
+  their tests. Fix import paths only.
 - `src/index.ts` exports the same names `@thermo/core` exports for these modules,
   including the `constants` and `quantities` namespace exports.
 - Header comments that cite curriculum sections or `docs/architecture.md` keep their
   wording, with one added line naming thermo-explore as the source. Model cards replace
   these comments in phase 2.
 
-### Step 3: `@simeng/verify`
+### Step 3: `@simengr/verify`
 
-- Copy `testing/contracts.ts` and its test. It now imports `Equation` from the kernel.
+- Start from `testing/contracts.ts` and its test, imported in step 1b. It now imports
+  `Equation` from the kernel.
 - No new helpers in this phase. Shared helpers duplicated across engine tests (`rel`,
   `runToSteady`) are extracted in phase 2, when the engines arrive.
 
-### Step 4: `@simeng/equations`
+### Step 4: `@simengr/equations`
 
-- Copy `equations/` (except `define.ts`) and `models/` (except `dice.ts` and `boundary.ts`),
-  with `models/data/` and their tests, plus `laws.test.ts`.
+- Start from the imported `equations/` (except `define.ts`) and `models/` (except `dice.ts`
+  and `boundary.ts`), with `models/data/` and their tests, plus `laws.test.ts`.
 - Keep the `./real-fluids` subpath export, so pages that don't use the fluid tables don't
   load them.
-- Move `tools/fluid-tables/generate.py` to `packages/equations/tools/`. Keep its pinned
-  CoolProp version, and check that the tables carry the attribution CoolProp asks for.
+- `tools/fluid-tables/generate.py` arrives in `packages/equations/tools/` with its history.
+  Keep its pinned CoolProp version, and check that the tables carry the attribution
+  CoolProp asks for.
 - `@cortex-js/compute-engine` stays a dev dependency, used only by `latex.test.ts`.
 
 ### Step 5: release 0.1.0
@@ -150,7 +192,7 @@ Record what "unchanged" means before anything moves.
 
 ### Step 6: switch thermo-explore to the packages
 
-- Add `@simeng/kernel` and `@simeng/equations` to `@thermo/core`, and `@simeng/verify` as
+- Add `@simengr/kernel` and `@simengr/equations` to `@thermo/core`, and `@simengr/verify` as
   a dev dependency.
 - Rewrite `packages/core/src/index.ts` to re-export from the packages, then the local
   engines, exercises, `dice` and `boundary`. The `./real-fluids` and `./testing` subpath
@@ -160,12 +202,12 @@ Record what "unchanged" means before anything moves.
   package imports. Only import lines change in these files.
 - Keep `ENGINE_IDS` and `EngineId` in `engines/index.ts`; `tools/check-content.ts` and
   `content.config.ts` import them from there.
-- Update dependency-cruiser: `@thermo/core` may import `@simeng/*` packages and nothing
+- Update dependency-cruiser: `@thermo/core` may import `@simengr/*` packages and nothing
   else from npm.
 
 ### Step 7: Verified panels
 
-- `tools/build-test-report.ts` also reads `node_modules/@simeng/*/verification/*.json`.
+- `tools/build-test-report.ts` also reads `node_modules/@simengr/*/verification/*.json`.
 - Source links for tests from those reports point to this repository on GitHub, at the
   tag of the installed version.
 - Compare the per-concept and per-equation counts against the step 0 baseline.
@@ -184,7 +226,7 @@ Record what "unchanged" means before anything moves.
       line for line. Only file paths differ; no test is missing, added or skipped.
 - [ ] No assertion, tolerance or seed changed. `git diff` of every moved test file shows
       import lines only.
-- [ ] thermo-explore `pnpm verify` passes, using `@simeng/*` 0.1.0 installed from the
+- [ ] thermo-explore `pnpm verify` passes, using `@simengr/*` 0.1.0 installed from the
       registry, not linked.
 - [ ] thermo-explore end-to-end and axe tests pass.
 - [ ] Verified panels show the same per-concept and per-equation test counts as the
@@ -193,7 +235,9 @@ Record what "unchanged" means before anything moves.
       is explained in `docs/spikes/phase1.md`.
 - [ ] Each package imports cleanly from a plain Node 22 script (no bundler) and passes
       the layering rules.
-- [ ] ADRs for P1-D1 to P1-D8 (and P1-D9 if adopted) are written.
+- [ ] `git log --follow` on any moved file reaches its first thermo-explore commit, and
+      every imported commit carries an `Imported-From` trailer.
+- [ ] ADRs for P1-D1 to P1-D9 are written.
 
 ---
 
@@ -202,7 +246,7 @@ Record what "unchanged" means before anything moves.
 | Risk                                                                                      | Mitigation                                                                                                                                                 |
 | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Pages get bigger because Vite now gets prebuilt JS instead of TypeScript source            | `sideEffects: false`, ES modules only, one module per source file in `dist/` so tree-shaking still works. Measured against the step 0 baseline.            |
-| Two copies of the kernel get installed (for example, equations pinned to an older kernel) | Kernel as a peer dependency of equations. A CI check in thermo-explore fails if `pnpm why @simeng/kernel` shows more than one version.                    |
+| Two copies of the kernel get installed (for example, equations pinned to an older kernel) | Kernel as a peer dependency of equations. A CI check in thermo-explore fails if `pnpm why @simengr/kernel` shows more than one version.                    |
 | Verified panels quietly lose tests                                                        | The step 7 count comparison is a gate item, not a spot check.                                                                                              |
 | Vocabulary from the course leaks into a general library (`@concept:` tags, curriculum comments) | Accepted for phase 1 to keep the move pure. Phase 2 replaces tags with `@claim:` and comments with model cards.                                             |
 | Fixing an equation or model now means a release and an upgrade in thermo-explore          | Changesets plus a short release workflow. During development, thermo-explore can point at a local checkout with `pnpm link`, but CI always uses the registry. |
@@ -221,10 +265,13 @@ Record what "unchanged" means before anything moves.
   check (`tools/check-references.ts`) stay in the site, because nothing that moves in
   phase 1 cites it. They are the model for model-card references in phase 2.
 
-## 7. Open questions
+## 7. Resolved questions
 
-1. **npm scope (P1-D1).** Which organisation scope should the packages publish under?
-   Its availability on npm needs checking before step 1, because the scope is in every
-   package name and import.
-2. **Teaching toys.** Confirm that `dice.ts` and `boundary.ts` stay in thermo-explore.
-3. **History (P1-D9).** Should the moved files keep their git history?
+Answered on 2026-12-10:
+
+1. **npm scope (P1-D1).** Packages publish under `@simengr`. The `simengr` organisation
+   is created on npm; `simeng` was already taken.
+2. **Teaching toys.** `dice.ts` and `boundary.ts` stay in thermo-explore permanently.
+3. **History (P1-D9).** Moved files keep their git history, imported as in step 1b.
+
+No open questions remain for phase 1.

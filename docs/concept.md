@@ -8,7 +8,7 @@ Pull the engines out of thermo-explore into their own repository, where each eng
 
 The thermo-explore engines are already most of the way there: pure TypeScript, seeded, SI at the boundary, and tested against conservation laws, convergence orders, exact solutions and statistics. What is missing is everything a *stranger* to the site needs: a machine-readable description of each engine, declared observables with uncertainties, a host-agnostic runtime, a uniform conformance suite, and a published verification record per version.
 
-Name: **simulation-engine-repository**. The npm scope is not chosen yet; `@simeng/*` is a placeholder.
+Name: **simulation-engine-repository**. Packages publish under the `@simengr` npm scope.
 
 ## The methodology carried over from thermo-explore
 
@@ -48,7 +48,7 @@ Four layers, each importing only the layer below, enforced with dependency-cruis
 
 &#91;embedded content: package layers · hosts, adapters, engines, foundation\]
 
-`@simeng/verify` is the one dev-only package: every engine's tests import it, and no runtime code does.
+`@simengr/verify` is the one dev-only package: every engine's tests import it, and no runtime code does.
 
 ```
 simulation-engine-repository/
@@ -143,7 +143,7 @@ A host chooses one of four ways to drive an engine; all four run the same `Engin
 | Direct (synchronous) | `const d = createDriver(heatGrid, {params, seed}); d.setInputs({...}); d.advance(seconds)` | A game loop, a Node service, a test |
 | Worker (browser) | `SimHost` over `postMessage`, transferable snapshots | Interactive pages, including the gallery and thermo-explore |
 | Batch | `sweep(engine, {grid, seeds, until})` returns a table of measurements with standard errors | Design studies, dataset generation, notebooks |
-| Protocol (any language) | `simeng serve heat-grid` speaks newline-delimited JSON over stdio or WebSocket; snapshots as binary frames | Python, Rust, Unity, a spreadsheet add-in |
+| Protocol (any language) | `simengr serve heat-grid` speaks newline-delimited JSON over stdio or WebSocket; snapshots as binary frames | Python, Rust, Unity, a spreadsheet add-in |
 
 Three helpers cover most needs beyond stepping:
 
@@ -154,8 +154,8 @@ Three helpers cover most needs beyond stepping:
 Example: a building game drives the Heat Grid from its own clock.
 
 ```ts
-import { heatGrid } from '@simeng/heat-grid';
-import { createDriver } from '@simeng/runtime';
+import { heatGrid } from '@simengr/heat-grid';
+import { createDriver } from '@simengr/runtime';
 
 const sim = createDriver(heatGrid, { params: { scene: 5, nx: 64, boundary: 2 }, seed: 1 });
 sim.action('paint', [20, 10, 3, PAINT.material, MAT.brick]);
@@ -188,7 +188,7 @@ The gallery is also the integration test for hosts: if a page cannot be generate
 
 An engine is published only when every box below is ticked. This adapts thermo-explore's definition of done for a concept to an engine with no page around it.
 
-- [ ] **Pure and self-contained.** Implements contract v2; imports only `@simeng/kernel` and its own models; no DOM, timers or runtime dependencies.
+- [ ] **Pure and self-contained.** Implements contract v2; imports only `@simengr/kernel` and its own models; no DOM, timers or runtime dependencies.
 - [ ] **Manifest complete.** Every param, input and observable declared with quantity or dimension; ledgers, snapshot layout, envelope, cost and references filled in.
 - [ ] **Conformance suite passes** in Node and in a worker.
 - [ ] **Claims dossier.** At least one claim from each class that applies (conservation, convergence, analytic limit, statistical, independent routes, reference data), each with tolerance and seeds.
@@ -217,9 +217,9 @@ Each has a recommended default in the style of thermo-explore's `decisions.md`. 
 | E1 | Scope | Physics only at first (thermal, mechanical, statistical); the contract stays general enough to add other domains later | **decided** |
 | E2 | Repository shape | One pnpm monorepo, one npm package per engine, versioned independently with Changesets |  |
 | E3 | Language | TypeScript only; WASM for a hot engine only if a spike shows the need; other languages through the protocol |  |
-| E4 | Equations registry | Its own package (`@simeng/equations`), so the kernel stays small and engines that need no equations skip it |  |
+| E4 | Equations registry | Its own package (`@simengr/equations`), so the kernel stays small and engines that need no equations skip it |  |
 | E5 | thermo-explore's role | Port it: thermo-explore becomes the first consumer, depends on the published packages and keeps only teaching content | **decided** |
 | E6 | Visibility and licence | Same as thermo-explore: MIT for code; CC BY 4.0 for documents and model cards | **decided** |
-| E7 | Name | simulation-engine-repository; npm scope still to choose (see the phase 1 plan, P1-D1) | **decided** |
+| E7 | Name | simulation-engine-repository; npm scope `@simengr` | **decided** |
 | E8 | Error estimates in `measure` | Value plus standard error as paired keys (`P2`, `P2.se`), not objects, to keep the hot path allocation-free |  |
 | E9 | Coupling | Out of scope for v1; designed for through inputs and observables |  |

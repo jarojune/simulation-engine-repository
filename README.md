@@ -30,16 +30,16 @@ are kept general enough to add other domains later.
 
 ## Planned packages
 
-The npm scope is not chosen yet; `@simeng/*` is a placeholder.
+Packages publish under the `@simengr` scope on npm.
 
 | Package             | Contents                                                                                    | Phase |
 | ------------------- | ------------------------------------------------------------------------------------------- | ----- |
-| `@simeng/kernel`    | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG   | 1     |
-| `@simeng/equations` | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid …)  | 1     |
-| `@simeng/verify`    | Contract checks and test helpers every engine and equation must pass (dev dependency)      | 1     |
+| `@simengr/kernel`    | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG   | 1     |
+| `@simengr/equations` | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid …)  | 1     |
+| `@simengr/verify`    | Contract checks and test helpers every engine and equation must pass (dev dependency)      | 1     |
 | One per engine      | `heat-grid`, `thermal-network`, `particle-lab`, `piston-lab`, `quanta-exchange`, `monte-carlo` | 2–3   |
-| `@simeng/runtime`   | Drivers: direct, Web Worker, batch sweeps; error-bar estimation; run records                 | 3–4   |
-| `@simeng/protocol`  | CLI and a JSON protocol, so other languages can drive an engine                              | 4     |
+| `@simengr/runtime`   | Drivers: direct, Web Worker, batch sweeps; error-bar estimation; run records                 | 3–4   |
+| `@simengr/protocol`  | CLI and a JSON protocol, so other languages can drive an engine                              | 4     |
 
 ## Principles
 
