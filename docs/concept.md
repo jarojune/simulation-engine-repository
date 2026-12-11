@@ -103,7 +103,7 @@ simulation-engine-repository/
 The v1 interface stays the hot path unchanged; v2 adds declarations around it. An engine is still a plain object with pure functions, so existing engines migrate by adding fields, not by rewriting physics.
 
 ```ts
-export interface EngineV2<P, I, S> extends Engine<P, S> {
+export interface EngineV2<P, I, S, O> extends Engine<P, S, O> {
   readonly manifest: {
     id: string; // 'heat-grid'
     version: string; // semver, see Versioning
@@ -118,7 +118,7 @@ export interface EngineV2<P, I, S> extends Engine<P, S> {
     references: Citation[]; // keys into a shared bibliography, with chapter or section
   };
   /** Live inputs, applied before each step. Never forces a re-init. */
-  applyInputs?(state: S, inputs: I): void;
+  applyInputs?(state: S, inputs: I, params: P): void;
   /** Problems a host should know about: out of envelope, drift past tolerance, heavy subcycling. */
   diagnostics?(state: S, params: P): Diagnostic[];
 }
@@ -147,8 +147,9 @@ Every engine faces two layers of tests: a **conformance suite** generated from i
 - **Determinism.** The same run record gives bit-identical observables in Node, in a worker and on the main thread, and after a snapshot/restore.
 - **No allocation in `step`.** Heap growth over 10,000 steps stays under a small budget.
 - **Declarations match behaviour.** Every declared observable appears and is finite; every undeclared key fails; units match declared dimensions; the snapshot decodes against its layout.
-- **Params.** Clamping is idempotent; `reconfigure` returning `true` gives the same trajectory as a fresh `init` for params it claims to handle in place.
-- **Ledgers close** within their tolerance class over random runs inside the envelope (fast-check).
+- **Params.** Defaults are valid and clamping is idempotent. A param `reconfigure` changes in place, changed and changed back, leaves the run exactly as it was ([ADR 0013](adr/0013-conformance-suite.md)).
+- **Inputs.** An input that mirrors a param gives bit-identical results to changing the param in place, and does not change the timestep.
+- **Ledgers close** within their tolerance class over random runs inside the envelope, drawn from a seeded generator so a failure names the run to repeat.
 - **Dimensional covariance** for analytic models and equations, as in thermo-explore §8.1.
 - **Golden traces** match the recorded hashes for the current version.
 

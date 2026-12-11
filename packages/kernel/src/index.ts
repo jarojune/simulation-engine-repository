@@ -3,7 +3,8 @@
  * numerics. Pure TypeScript: no DOM, no timers, no unseeded randomness, no runtime
  * dependencies.
  *
- * Exports the same names @thermo/core exported for these modules (thermo-explore 4d11e58).
+ * Exports the same names @thermo/core exported for these modules (thermo-explore 4d11e58),
+ * plus engine contract v2 (phase 2).
  */
 
 export * from './units/dimension.js';
@@ -32,3 +33,8 @@ export * from './equations/define.js';
 
 /** Engine contract v1. */
 export * from './engines/engine.js';
+
+/** Engine contract v2: manifests, inputs, ledgers, snapshot layouts, diagnostics (ADR 0011). */
+export * from './engines/engine-v2.js';
+export * from './engines/snapshot-layout.js';
+export { checkManifest } from './engines/check-manifest.js';

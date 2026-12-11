@@ -1,0 +1,59 @@
+# ADR 0011: Engine contract v2 extends v1 with a manifest of plain data
+
+- **Status:** accepted by the owner on 2026-12-11 (P2-D2 and P2-D4)
+- **Date:** 2026-12-11
+- **Implements:** [phase 2 plan](../phase-2-plan.md), step 1
+
+## Context
+
+thermo-explore's engines implement contract v1 (`Engine<P, S, O>`): pure functions to
+initialise, step, observe and snapshot, which the site's driver, worker and views run.
+Pluggable engines also need declarations a host can rely on without reading the code: what
+each observable measures, which numbers can change between steps, what is conserved and how
+closely, how the snapshot buffer is laid out, where the claims were verified, what a step
+costs and where the physics comes from ([concept](../concept.md#engine-contract-v2)).
+
+## Decision
+
+- `EngineV2<P, I, S, O>` **extends** v1's `Engine<P, S, O>`, and the kernel keeps the v1 type
+  unchanged (P2-D2). A v2 engine is a valid v1 engine, so hosts written for v1 run it as
+  they are, and an engine moves to v2 by additions only: a `manifest`, `applyInputs` and
+  `diagnostics`.
+- The **manifest** is plain data: strings, numbers, arrays and objects, no functions. It can be
+  written to JSON, rendered by the gallery, and read by hosts in other languages. It holds
+  `id`, `version`, `contract: '2'`, `model`, `observables`, `inputs`, `ledgers`, `snapshot`
+  ([ADR 0012](0012-snapshot-layouts.md)), `envelope`, `cost` and `references`.
+- Every observable, input and quantity-like snapshot field says what it **measures**: a
+  quantity id from the registry, or a dimension for an engine-specific number (`{}` for
+  counts and modes). Observables keep their v1 kinds: `instant`, `interval` (from `measure`)
+  and `cumulative`, which must agree with v1's `Engine.cumulative`.
+- **Standard errors** are paired numbers (P2-D4, concept E8): an observable declared with
+  `se: true` comes with `<key>.se` in the same output and unit, so `measure` stays
+  allocation-free.
+- `applyInputs(state, inputs, params)` gets the run's params as well as the inputs, because an
+  input can change derived state that also depends on params (Heat Grid rebuilds its
+  conductances from `hconv` and the geometry). Where an input has the same key as a param
+  (P2-D3), the input wins. An input that mirrors a param says so with `param`, so the
+  conformance suite knows which pairs to compare.
+- A **ledger** names the observable holding its residual (total now − total at the start −
+  tallied flows), the cumulative flows, and a tolerance: `rounding`, or `order` (shrinks as
+  dtᵒʳᵈᵉʳ), with a bound at the engine's own timestep, absolute or relative to a `scale`
+  observable. Engines already report residuals (`balance`, `entropyBalance`, `dU`), so this
+  needs no new observables, and so no change to their golden traces.
+- The **envelope** gives ranges or values per param and input, plus notes for conditions that
+  are not ranges. `envelopeDiagnostics` turns a run outside it into `out-of-envelope` warnings.
+- `checkManifest(engine)` checks a manifest against itself and against the engine's v1
+  members without running it. The conformance suite (step 2) runs it first, then checks the
+  declarations against behaviour.
+
+## Consequences
+
+- Moving Heat Grid and Thermal Network (step 4) adds fields and functions and changes no
+  existing line, so the golden traces from step 0 still apply.
+- The kernel's public API grows by the v2 types, `isEngineV2`, `defaultInputs`,
+  `clampInputs`, `envelopeDiagnostics`, `checkManifest` and the snapshot decoder. None of it
+  changes v1 behaviour.
+- The types are not published until step 6 (kernel 0.2.0). Steps 2 and 4 use them on the
+  conformance suite and on real engines first, and may still adjust them.
+- The concept's sketch of `EngineV2` had `applyInputs(state, inputs)`; the params argument is
+  the one deliberate difference.

@@ -1,8 +1,9 @@
 # Phase 2 plan: deterministic engines on contract v2
 
-**Status: in progress.** Step 0 is done (2026-12-11): the
-[baseline](spikes/phase2-baseline/README.md) is recorded. The owner decided P2-D1, P2-D4,
-P2-D8 and P2-D10 on 2026-12-11 (section 7). The rest are recommendations to confirm or
+**Status: in progress.** Steps 0–2 are done (2026-12-11): the
+[baseline](spikes/phase2-baseline/README.md) is recorded, contract v2 is in the kernel, and the
+conformance suite is in verify. The owner decided P2-D1 to P2-D4,
+P2-D7, P2-D8 and P2-D10 on 2026-12-11 (section 7, ADRs 0011 to 0013). The rest are recommendations to confirm or
 change.
 
 **Goal.** Define engine contract v2 and its conformance suite. Then move thermo-explore's two
@@ -93,19 +94,19 @@ against.
 
 ## 2. Decisions to record as ADRs
 
-| #      | Decision                                  | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Input       |
-| ------ | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| P2-D1  | One package per engine (concept E2)       | `@simengr/heat-grid` and `@simengr/thermal-network`, each in `engines/<id>/`, versioned independently and starting at 0.1.0. A host installs only the engines it uses.                                                                                                                                                                                                                                                                                         | **decided** |
-| P2-D2  | v2 extends v1                             | `EngineV2<P, I, S, O>` extends v1's `Engine<P, S, O>`, and the kernel keeps the v1 type. A v2 engine is still a valid v1 engine, so thermo-explore's driver, worker and views work unchanged. The engine files change only by additions: a `manifest`, `applyInputs` and `diagnostics`.                                                                                                                                                                        |             |
-| P2-D3  | Inputs overlap params, for now            | Each engine declares as inputs the params its `reconfigure` already applies in place: Heat Grid `Thot`, `Tcold`, `T0`, `hconv`; Thermal Network `G`. They stay params too, so thermo-explore's controls and URLs are unchanged. The conformance suite checks that `applyInputs` followed by `step` is bit-identical to `reconfigure` with the same values followed by `step`. Removing them from params is a later, major change.                              |             |
-| P2-D4  | Error estimates in `measure` (concept E8) | Fix the convention in contract v2 now, although no phase 2 engine uses it: an observable declared with `se: true` comes with a paired `<key>.se` number, not an object, so `measure` stays allocation-free. Phase 3 is the first to exercise it.                                                                                                                                                                                                               | **decided** |
-| P2-D5  | Golden traces                             | For each preset and each of at least three seeds: run N steps and hash every observable's IEEE-754 bits (SHA-256, via `node:crypto` in `@simengr/verify`), with a hash every K steps so a mismatch says when the runs diverged. Recorded first from thermo-explore's own engines (step 0), so the move is checked against code that has not been touched. Changing a trace needs at least a minor version and a changelog entry naming the claims re-verified. |             |
-| P2-D6  | Claims and tags                           | Claims are tagged `@claim:<engine>/<id>` in test names. During phase 2, tests also keep their `@concept:` and `@eq:` tags, so thermo-explore's Verified panels do not change. A `claim()` helper records the measured error and tolerance, and CI writes `verification.json`, which ships in the package next to the Vitest report.                                                                                                                            |             |
-| P2-D7  | Snapshot layouts                          | Declared as data: fixed header fields, then arrays whose length is computed from header fields (Heat Grid: `T` and `codes`, each `nx·ny`). The kernel decodes any declared layout. `decodeHeatGridSnapshot` and `decodeNetworkSnapshot` stay as thin wrappers, since thermo-explore's views use them.                                                                                                                                                          |             |
-| P2-D8  | Gallery scope and hosting                 | Phase 2 pages show the datasheet, Verified, Use it and Changelog sections, all rendered from the manifest and `verification.json`, and are built in CI. No live demo in phase 2: it needs the driver and worker host, which move in phase 3. Hosting: Cloudflare Pages, deployed from CI as in thermo-explore's ADR 0002, under a project of its own.                                                                                                          | **decided** |
-| P2-D9  | Bibliography                              | Model cards need at least two references each. Copy the entries the two engines need from thermo-explore's `references.ts` (CRC Handbook, Incropera, and the papers behind the analytic solutions) into `bibliography/`, with the same format and a copy of its Crossref DOI check. The check needs `api.crossref.org`, which this repository's cloud sessions cannot reach, so it is run by hand, as in thermo-explore.                                       |             |
-| P2-D10 | Physics review                            | The owner, **JRJune**, does the physics review of both engines, since the physics is in their field. The review covers each model card, claim and tolerance. The sign-off is recorded in each engine's model card, with the date and the version reviewed.                                                                                                                                                                                                     | **decided** |
-| P2-D11 | Conformance in a worker                   | Run determinism in Node's `worker_threads` as well as the main thread, inside Vitest. A browser Web Worker run joins when the gallery gets a live demo (phase 3). Snapshot/restore determinism also waits: v1 snapshots are render data, not state, and restorable state comes with run records (phase 4).                                                                                                                                                     |             |
+| #      | Decision                                  | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Input       |
+| ------ | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| P2-D1  | One package per engine (concept E2)       | `@simengr/heat-grid` and `@simengr/thermal-network`, each in `engines/<id>/`, versioned independently and starting at 0.1.0. A host installs only the engines it uses.                                                                                                                                                                                                                                                                                                                                                            | **decided** |
+| P2-D2  | v2 extends v1                             | `EngineV2<P, I, S, O>` extends v1's `Engine<P, S, O>`, and the kernel keeps the v1 type. A v2 engine is still a valid v1 engine, so thermo-explore's driver, worker and views work unchanged. The engine files change only by additions: a `manifest`, `applyInputs` and `diagnostics`.                                                                                                                                                                                                                                           | **decided** |
+| P2-D3  | Inputs overlap params, for now            | Each engine declares as inputs the params its `reconfigure` already applies in place and that leave the timestep unchanged: Heat Grid `Thot`, `Tcold`, `T0`, `hconv`. Thermal Network declares none in phase 2, because its timestep depends on `G`. They stay params too, so thermo-explore's controls and URLs are unchanged. The conformance suite checks that `applyInputs` followed by `step` is bit-identical to `reconfigure` with the same values followed by `step`. Removing them from params is a later, major change. | **decided** |
+| P2-D4  | Error estimates in `measure` (concept E8) | Fix the convention in contract v2 now, although no phase 2 engine uses it: an observable declared with `se: true` comes with a paired `<key>.se` number, not an object, so `measure` stays allocation-free. Phase 3 is the first to exercise it.                                                                                                                                                                                                                                                                                  | **decided** |
+| P2-D5  | Golden traces                             | For each preset and each of at least three seeds: run N steps and hash every observable's IEEE-754 bits (SHA-256, via `node:crypto` in `@simengr/verify`), with a hash every K steps so a mismatch says when the runs diverged. Recorded first from thermo-explore's own engines (step 0), so the move is checked against code that has not been touched. Changing a trace needs at least a minor version and a changelog entry naming the claims re-verified.                                                                    |             |
+| P2-D6  | Claims and tags                           | Claims are tagged `@claim:<engine>/<id>` in test names. During phase 2, tests also keep their `@concept:` and `@eq:` tags, so thermo-explore's Verified panels do not change. A `claim()` helper records the measured error and tolerance, and CI writes `verification.json`, which ships in the package next to the Vitest report.                                                                                                                                                                                               |             |
+| P2-D7  | Snapshot layouts                          | Declared as data: fixed header fields, then arrays whose length is computed from header fields (Heat Grid: `T` and `codes`, each `nx·ny`). The kernel decodes any declared layout. `decodeHeatGridSnapshot` and `decodeNetworkSnapshot` stay as thin wrappers, since thermo-explore's views use them.                                                                                                                                                                                                                             | **decided** |
+| P2-D8  | Gallery scope and hosting                 | Phase 2 pages show the datasheet, Verified, Use it and Changelog sections, all rendered from the manifest and `verification.json`, and are built in CI. No live demo in phase 2: it needs the driver and worker host, which move in phase 3. Hosting: Cloudflare Pages, deployed from CI as in thermo-explore's ADR 0002, under a project of its own.                                                                                                                                                                             | **decided** |
+| P2-D9  | Bibliography                              | Model cards need at least two references each. Copy the entries the two engines need from thermo-explore's `references.ts` (CRC Handbook, Incropera, and the papers behind the analytic solutions) into `bibliography/`, with the same format and a copy of its Crossref DOI check. The check needs `api.crossref.org`, which this repository's cloud sessions cannot reach, so it is run by hand, as in thermo-explore.                                                                                                          |             |
+| P2-D10 | Physics review                            | The owner, **JRJune**, does the physics review of both engines, since the physics is in their field. The review covers each model card, claim and tolerance. The sign-off is recorded in each engine's model card, with the date and the version reviewed.                                                                                                                                                                                                                                                                        | **decided** |
+| P2-D11 | Conformance in a worker                   | Run determinism in Node's `worker_threads` as well as the main thread, inside Vitest. A browser Web Worker run joins when the gallery gets a live demo (phase 3). Snapshot/restore determinism also waits: v1 snapshots are render data, not state, and restorable state comes with run records (phase 4).                                                                                                                                                                                                                        |             |
 
 ---
 
@@ -136,6 +137,14 @@ thermo-explore.
 - No change to v1 types. Release as kernel 0.2.0. Equations and verify accept it without a
   new release ([ADR 0010](adr/0010-kernel-peer-range.md)).
 
+**Done (2026-12-11), not yet released.** The types, `decodeSnapshot`, `checkManifest`,
+`envelopeDiagnostics`, `defaultInputs` and `clampInputs` are in `packages/kernel/src/engines/`,
+with 50 tests, and are recorded in [ADR 0011](adr/0011-engine-contract-v2.md) and
+[ADR 0012](adr/0012-snapshot-layouts.md). The generic decoder reads 28 real Heat Grid and
+Thermal Network snapshots exactly as the engines' own decoders do. Kernel 0.2.0 is released
+with everything else in step 6, not now, so that steps 2 and 4 can still adjust the types once
+the conformance suite and the real engines use them. So no changeset yet.
+
 ### Step 2: the conformance suite in verify
 
 - `conformance(engine, options)` generates Vitest suites from a manifest. It covers
@@ -143,11 +152,30 @@ thermo-explore.
   declarations against behaviour (observables present and finite, no undeclared keys, units
   against dimensions, snapshots decoding against their layout). It also checks params
   (clamping idempotent, `reconfigure` against a fresh `init`), inputs against `reconfigure`
-  (P2-D3), ledger closure over random runs inside the envelope (fast-check), and golden
+  (P2-D3), ledger closure over random runs inside the envelope, and golden
   traces.
 - `claim()` and the `verification.json` writer.
 - Test the suite against small fake engines that break each rule, so every check is shown
   to fail when it should. Release as verify 0.2.0.
+
+**Done (2026-12-11), not yet released.** `@simengr/verify/conformance`, recorded in
+[ADR 0013](adr/0013-conformance-suite.md), which also says where it departs from the wording
+above: a seeded generator instead of fast-check, a round trip for `reconfigure` instead of a
+fresh `init`, and a rule that a mirrored input must not change the timestep. 36 tests, which
+fail each check on an engine built to break it. `pnpm golden` now records through verify, with
+byte-identical results. Verify 0.2.0 is released in step 6, like the kernel.
+
+Tried on draft manifests for thermo-explore's engines, the suite reproduces all 60 step 0
+traces, and found three things for step 4:
+
+- **Thermal Network allocates in `step`**, about 1.25 KB per call: 8 `subarray` views. The fix
+  is to make the views once in `init`. It changes existing lines, an exception to P2-D2's
+  "additions only", and the golden traces check it changes no number.
+- **Thermal Network's `G` cannot be an input under P2-D3**: its timestep depends on `G`, and a
+  host recomputes the timestep for params, not inputs. The owner decided that Thermal Network
+  declares no inputs in phase 2.
+- **Heat Grid's entropy ledger needs a relative bound**, scaled by `SgenTotal`; its size comes
+  from measurements in step 4. Everything else passed on Heat Grid, its inputs included.
 
 ### Step 3: import the engines with their history
 
@@ -244,7 +272,7 @@ thermo-explore.
 
 ## 7. Owner's answers
 
-Answered on 2026-12-11, on the pull request that proposed this plan:
+Answered on 2026-12-11: 1–3 on the pull request that proposed this plan, 4–6 during steps 1 and 2.
 
 1. **P2-D8, gallery.** A gallery without live demos is acceptable for phase 2. It is hosted
    on Cloudflare Pages.
@@ -252,5 +280,12 @@ Answered on 2026-12-11, on the pull request that proposed this plan:
    field.
 3. **P2-D1 and P2-D4.** Confirmed: one package per engine (concept E2), and standard errors
    as paired `<key>.se` numbers (concept E8).
+
+4. **P2-D2 and P2-D7.** ADRs 0011 (contract v2) and 0012 (snapshot layouts) accepted as
+   written.
+5. **The conformance suite.** ADR 0013 accepted, with its departures from the step 2 wording
+   above.
+6. **P2-D3, Thermal Network.** It declares no inputs in phase 2: its timestep depends on `G`,
+   which an input cannot change. Heat Grid's four inputs stand.
 
 No open questions remain for phase 2.

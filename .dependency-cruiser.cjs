@@ -4,7 +4,9 @@
  *   equations → kernel (verify in tests only)
  *   verify    → kernel
  * No package has third-party or Node built-in runtime dependencies, and packages reach
- * each other only through their package names.
+ * each other only through their package names. The one exception is
+ * @simengr/verify/conformance, which runs only in Node under Vitest: it may use Node built-ins
+ * and vitest (ADR 0013).
  * @type {import('dependency-cruiser').IConfiguration}
  */
 module.exports = {
@@ -50,7 +52,10 @@ module.exports = {
       comment:
         'Package sources must not import third-party packages or Node built-ins, so they run unchanged in Node, a Web Worker or a browser. Tests may.',
       severity: 'error',
-      from: { path: '^packages/[^/]+/src/', pathNot: '\\.test\\.ts$' },
+      from: {
+        path: '^packages/[^/]+/src/',
+        pathNot: ['\\.test\\.ts$', '^packages/verify/src/conformance/'],
+      },
       to: {
         dependencyTypes: [
           'core',
@@ -62,6 +67,24 @@ module.exports = {
           'npm-unknown',
         ],
         pathNot: '^packages/',
+      },
+    },
+    {
+      name: 'conformance-only-node-and-vitest',
+      comment:
+        '@simengr/verify/conformance may use Node built-ins and vitest (a peer dependency), and no other third-party package (ADR 0013).',
+      severity: 'error',
+      from: { path: '^packages/verify/src/conformance/', pathNot: '\\.test\\.ts$' },
+      to: {
+        dependencyTypes: [
+          'npm',
+          'npm-dev',
+          'npm-optional',
+          'npm-peer',
+          'npm-no-pkg',
+          'npm-unknown',
+        ],
+        pathNot: ['^packages/', '(^|/)node_modules/vitest/'],
       },
     },
     {

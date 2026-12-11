@@ -1,0 +1,383 @@
+/**
+ * The conformance checks (docs/phase-2-plan.md, step 2). Each returns its problems as
+ * sentences, empty when the engine passes, so the checks can be tested against engines that
+ * break them; `conformance()` wraps each in a Vitest test.
+ */
+
+import {
+  clampInputs,
+  clampParams,
+  createRng,
+  decodeSnapshot,
+  defaultParams,
+} from '@simengr/kernel';
+import type { Observables, ParamSpec, Rng } from '@simengr/kernel';
+import { firstDifference, traceCase } from './golden.js';
+import {
+  type AnyEngine,
+  type AnyEngineV2,
+  type RunCase,
+  type Values,
+  observe,
+  simulate,
+  startInputs,
+} from './run.js';
+import { sampleInputs, sampleParamChange, sampleParams } from './sample.js';
+
+export interface RandomRuns {
+  /** Seed of the generator that draws params, and the base of each run's seed. */
+  readonly seed: number;
+  /** How many random runs. */
+  readonly runs: number;
+  /** Steps per run (per phase, where a check has phases). */
+  readonly steps: number;
+}
+
+/** One problem per message, with where it first happened. */
+class Problems {
+  private readonly first = new Map<string, string>();
+  add(message: string, where?: string): void {
+    if (!this.first.has(message)) this.first.set(message, where ?? '');
+  }
+  list(): string[] {
+    return [...this.first].map(([m, w]) => (w ? `${m} (first at ${w})` : m));
+  }
+}
+
+const fmt = (v: Values) => JSON.stringify(v);
+
+/** The first observable that differs between two runs, or a snapshot difference. */
+function difference(
+  engine: AnyEngine,
+  a: { state: unknown; params: Values },
+  b: { state: unknown; params: Values },
+): string | undefined {
+  const oa = observe(engine, a.state, a.params);
+  const ob = observe(engine, b.state, b.params);
+  for (const k of new Set([...Object.keys(oa), ...Object.keys(ob)]))
+    if (!Object.is(oa[k], ob[k])) return `observable "${k}" is ${oa[k]} against ${ob[k]}`;
+  const sa = engine.snapshot?.(a.state);
+  const sb = engine.snapshot?.(b.state);
+  if (sa && sb) {
+    if (sa.length !== sb.length) return `snapshot lengths ${sa.length} and ${sb.length}`;
+    for (let i = 0; i < sa.length; i++)
+      if (!Object.is(sa[i], sb[i])) return `snapshot element ${i} is ${sa[i]} against ${sb[i]}`;
+  }
+  return undefined;
+}
+
+interface Live {
+  state: unknown;
+  readonly rng: Rng;
+}
+
+function start(engine: AnyEngine, params: Values, seed: number): Live {
+  const rng = createRng(seed >>> 0);
+  return { state: engine.init(params, rng), rng };
+}
+
+function advance(engine: AnyEngine, run: Live, params: Values, dt: number, n: number): void {
+  for (let i = 0; i < n; i++) engine.step(run.state, params, dt, run.rng);
+}
+
+/**
+ * Determinism on one thread: each case run twice, with another run in between, gives
+ * identical traces. Catches unseeded randomness and state kept outside `state`.
+ */
+export function checkDeterminism(
+  engine: AnyEngine,
+  cases: readonly RunCase[],
+  seed: number,
+): string[] {
+  const out: string[] = [];
+  cases.forEach((c, i) => {
+    const first = traceCase(engine, c, seed);
+    traceCase(engine, cases[(i + 1) % cases.length]!, seed + 1);
+    const step = firstDifference(first, traceCase(engine, c, seed));
+    if (step !== undefined)
+      out.push(`case "${c.name}", seed ${seed}: a second run first differs at step ${step}`);
+  });
+  return out;
+}
+
+/**
+ * Observables against their declarations, at every checkpoint of every case: each declared
+ * key present, no undeclared key, every value finite. `measure` likewise for the interval
+ * observables.
+ */
+export function checkObservables(
+  engine: AnyEngineV2,
+  cases: readonly RunCase[],
+  seed: number,
+): string[] {
+  const problems = new Problems();
+  const specs = engine.manifest.observables;
+  const keys = (kinds: (k: string) => boolean) => {
+    const out = new Set<string>();
+    for (const o of specs)
+      if (kinds(o.kind)) {
+        out.add(o.key);
+        if (o.se) out.add(`${o.key}.se`);
+      }
+    return out;
+  };
+  const fromObserve = keys((k) => k !== 'interval');
+  const fromMeasure = keys((k) => k === 'interval');
+  const check = (fn: string, got: Observables, want: Set<string>, where: string) => {
+    for (const k of want)
+      if (!(k in got)) problems.add(`${fn} lacks the declared observable "${k}"`, where);
+    for (const [k, v] of Object.entries(got)) {
+      if (!want.has(k)) problems.add(`${fn} returns "${k}", which is not declared`, where);
+      else if (!Number.isFinite(v)) problems.add(`${fn} returns ${v} for "${k}"`, where);
+    }
+  };
+  for (const c of cases) {
+    let prev: Observables | undefined;
+    simulate(engine, c, seed, ({ step, state, params }) => {
+      const where = `"${c.name}", step ${step}`;
+      const o = observe(engine, state, params);
+      check('observe()', o, fromObserve, where);
+      if (engine.measure && prev) check('measure()', engine.measure(prev, o), fromMeasure, where);
+      prev = o;
+    });
+  }
+  return problems.list();
+}
+
+/** Every snapshot decodes against the declared layout, and its header values are finite. */
+export function checkSnapshots(
+  engine: AnyEngineV2,
+  cases: readonly RunCase[],
+  seed: number,
+): string[] {
+  const layout = engine.manifest.snapshot;
+  if (!layout || !engine.snapshot) return [];
+  const problems = new Problems();
+  for (const c of cases)
+    simulate(engine, c, seed, ({ step, state }) => {
+      const where = `"${c.name}", step ${step}`;
+      try {
+        const d = decodeSnapshot(layout, engine.snapshot!(state));
+        for (const [k, v] of Object.entries(d.header))
+          if (!Number.isFinite(v)) problems.add(`snapshot header field "${k}" is ${v}`, where);
+      } catch (err) {
+        problems.add(`snapshot does not match its layout: ${(err as Error).message}`, where);
+      }
+    });
+  return problems.list();
+}
+
+/**
+ * Params: the defaults are valid values, clamping is idempotent, and a param that
+ * `reconfigure` changes in place, changed there and back, leaves the run exactly as it was.
+ */
+export function checkParams(engine: AnyEngine, opts: RandomRuns): string[] {
+  const problems = new Problems();
+  const specs = engine.params as Readonly<Record<string, ParamSpec>>;
+  const keys = Object.keys(specs);
+  const defaults = defaultParams(engine.params) as Values;
+  const clamped = clampParams(engine.params, defaults) as Values;
+  for (const k of keys)
+    if (!Object.is(defaults[k], clamped[k]))
+      problems.add(
+        `param "${k}": the default ${defaults[k]} is not a valid value (clamping makes it ${clamped[k]})`,
+      );
+
+  const rng = createRng(opts.seed >>> 0);
+  for (let r = 0; r < opts.runs; r++) {
+    const raw: Record<string, number> = {};
+    for (const k of keys) {
+      const { min, max } = specs[k]!;
+      const span = max - min || 1;
+      raw[k] = rng.next() < 0.1 ? Number.NaN : rng.uniform(min - span, max + span);
+    }
+    const once = clampParams(engine.params, raw) as Values;
+    const twice = clampParams(engine.params, once) as Values;
+    for (const k of keys)
+      if (!Object.is(once[k], twice[k]))
+        problems.add(
+          `param "${k}": clamping ${raw[k]} gives ${once[k]}, and clamping again gives ${twice[k]}`,
+        );
+  }
+
+  if (!engine.reconfigure) return problems.list();
+  for (let r = 0; r < Math.max(opts.runs, keys.length); r++) {
+    const key = keys[r % keys.length]!;
+    const p = sampleParams(engine, rng);
+    const q = sampleParamChange(engine, rng, p, key);
+    if (q === p) continue;
+    const seed = opts.seed + r;
+    const a = start(engine, p, seed);
+    const b = start(engine, p, seed);
+    const dt = engine.timestep(p);
+    advance(engine, a, p, dt, opts.steps);
+    advance(engine, b, p, dt, opts.steps);
+    if (!engine.reconfigure(b.state, p, q, b.rng)) continue; // a fresh init: nothing to compare
+    if (!engine.reconfigure(b.state, q, p, b.rng)) {
+      problems.add(
+        `reconfigure keeps the state when "${key}" goes from ${p[key]} to ${q[key]}, but not back`,
+      );
+      continue;
+    }
+    advance(engine, a, p, dt, opts.steps);
+    advance(engine, b, p, dt, opts.steps);
+    const diff = difference(engine, { state: a.state, params: p }, { state: b.state, params: p });
+    if (diff)
+      problems.add(
+        `changing "${key}" in place and back changes the run: ${diff}`,
+        `${p[key]} → ${q[key]} → ${p[key]}, seed ${seed}, params ${fmt(p)}`,
+      );
+  }
+  return problems.list();
+}
+
+/**
+ * Inputs against reconfigure (P2-D3): for each input that mirrors a param, `applyInputs` with a
+ * new value then `step` is bit-identical to `reconfigure` to that value then `step`. The param
+ * must not change the timestep, since a host recomputes it for params but not for inputs. And
+ * applying unchanged inputs before every step changes nothing.
+ */
+export function checkInputs(engine: AnyEngineV2, opts: RandomRuns): string[] {
+  const problems = new Problems();
+  const apply = engine.applyInputs;
+  if (!apply) return [];
+  const rng = createRng(opts.seed >>> 0);
+  const mirrored = (engine.manifest.inputs ?? []).filter((i) => i.param !== undefined);
+  for (const spec of mirrored) {
+    const param = spec.param!;
+    for (let r = 0; r < opts.runs; r++) {
+      const p = sampleParams(engine, rng);
+      const q = sampleParamChange(engine, rng, p, param);
+      const v = q[param]!;
+      if (q === p) continue;
+      const inputs0 = startInputs(engine, p);
+      const inputs1 = clampInputs(engine.manifest, { ...inputs0, [spec.key]: v });
+      if (inputs1[spec.key] !== v) continue; // the param allows values the input does not
+      const seed = opts.seed + r;
+      const [a, b, c, d] = [0, 1, 2, 3].map(() => start(engine, p, seed)) as [
+        Live,
+        Live,
+        Live,
+        Live,
+      ];
+      const dtP = engine.timestep(p);
+      for (const run of [a, b, c, d]) advance(engine, run, p, dtP, opts.steps);
+      const where = `${param} ${p[param]} → ${v}, seed ${seed}, params ${fmt(p)}`;
+      if (!(engine.reconfigure?.(b.state, p, q, b.rng) ?? false)) {
+        problems.add(
+          `input "${spec.key}" mirrors param "${param}", but reconfigure re-initialises when it changes`,
+          where,
+        );
+        continue;
+      }
+      const dtQ = engine.timestep(q);
+      if (!Object.is(dtP, dtQ)) {
+        problems.add(
+          `input "${spec.key}" mirrors param "${param}", but changing it changes the timestep, which a host does not recompute for an input`,
+          `${where}, dt ${dtP} → ${dtQ}`,
+        );
+        continue;
+      }
+      for (let i = 0; i < opts.steps; i++) {
+        apply.call(engine, a.state, inputs1, p);
+        engine.step(a.state, p, dtP, a.rng);
+        engine.step(b.state, q, dtP, b.rng);
+        apply.call(engine, c.state, inputs0, p);
+        engine.step(c.state, p, dtP, c.rng);
+        engine.step(d.state, p, dtP, d.rng);
+      }
+      const diff = difference(engine, { state: a.state, params: p }, { state: b.state, params: q });
+      if (diff)
+        problems.add(
+          `applyInputs then step differs from reconfigure then step for "${spec.key}": ${diff}`,
+          where,
+        );
+      const same = difference(engine, { state: c.state, params: p }, { state: d.state, params: p });
+      if (same)
+        problems.add(`applying unchanged inputs before each step changes the run: ${same}`, where);
+    }
+  }
+  return problems.list();
+}
+
+interface LedgerRun {
+  /** Worst |residual| / allowed over the checkpoints, per ledger, with where. */
+  readonly worst: Map<string, { ratio: number; residual: number; step: number }>;
+  /** |residual| and its allowed size after the last step, per ledger. */
+  readonly last: Map<string, { residual: number; allowed: number }>;
+}
+
+function runLedgers(
+  engine: AnyEngineV2,
+  params: Values,
+  inputs: Values | undefined,
+  seed: number,
+  dt: number,
+  steps: number,
+): LedgerRun {
+  const ledgers = engine.manifest.ledgers ?? [];
+  const run = start(engine, params, seed);
+  const worst = new Map<string, { ratio: number; residual: number; step: number }>();
+  const last = new Map<string, { residual: number; allowed: number }>();
+  const every = Math.max(1, Math.floor(steps / 10));
+  for (let i = 1; i <= steps; i++) {
+    if (inputs) engine.applyInputs!.call(engine, run.state, inputs, params);
+    engine.step(run.state, params, dt, run.rng);
+    if (i % every !== 0 && i !== steps) continue;
+    const o = observe(engine, run.state, params);
+    for (const l of ledgers) {
+      const residual = Math.abs(o[l.residual]!);
+      const allowed = l.tolerance.bound * (l.tolerance.scale ? Math.abs(o[l.tolerance.scale]!) : 1);
+      const ratio = residual === 0 ? 0 : residual / allowed;
+      if (!(ratio <= (worst.get(l.id)?.ratio ?? -1)) || Number.isNaN(ratio))
+        worst.set(l.id, { ratio: Number.isNaN(ratio) ? Infinity : ratio, residual, step: i });
+      if (i === steps) last.set(l.id, { residual, allowed });
+    }
+  }
+  return { worst, last };
+}
+
+/**
+ * Ledgers close over random runs inside the envelope: every residual stays within its bound at
+ * every checkpoint. For a ledger of class `order`, halving the timestep also shrinks the
+ * residual by about 2ᵒʳᵈᵉʳ (checked on the first three runs).
+ */
+export function checkLedgers(engine: AnyEngineV2, opts: RandomRuns): string[] {
+  const ledgers = engine.manifest.ledgers ?? [];
+  if (!ledgers.length) return [];
+  const problems = new Problems();
+  const rng = createRng(opts.seed >>> 0);
+  const hasInputs = !!engine.applyInputs && !!engine.manifest.inputs?.length;
+  for (let r = 0; r < opts.runs; r++) {
+    const seed = opts.seed + r;
+    const p = sampleParams(engine, rng);
+    const inputs = hasInputs ? sampleInputs(engine, rng) : undefined;
+    const where = `seed ${seed}, params ${fmt(p)}${inputs ? `, inputs ${fmt(inputs)}` : ''}`;
+    const dt = engine.timestep(p);
+    const full = runLedgers(engine, p, inputs, seed, dt, opts.steps);
+    for (const l of ledgers) {
+      const w = full.worst.get(l.id)!;
+      if (w.ratio > 1)
+        problems.add(
+          `ledger "${l.id}" does not close: |${l.residual}| reached ${w.residual.toExponential(3)}, ${w.ratio.toPrecision(3)} times its bound`,
+          `${where}, step ${w.step}`,
+        );
+    }
+    if (r >= 3) continue;
+    const orderLedgers = ledgers.filter((l) => l.tolerance.class === 'order');
+    if (!orderLedgers.length) continue;
+    const half = runLedgers(engine, p, inputs, seed, dt / 2, 2 * opts.steps);
+    for (const l of orderLedgers) {
+      const t = l.tolerance as { order: number; bound: number };
+      const { residual: r1, allowed } = full.last.get(l.id)!;
+      const r2 = half.last.get(l.id)!.residual;
+      // Only meaningful when the residual is well above rounding.
+      if (r1 > 1e-3 * allowed && r2 > r1 * 2 ** -t.order * 1.5)
+        problems.add(
+          `ledger "${l.id}" does not shrink as dt^${t.order}: |${l.residual}| is ${r1.toExponential(3)} at dt and ${r2.toExponential(3)} at dt/2`,
+          where,
+        );
+    }
+  }
+  return problems.list();
+}
