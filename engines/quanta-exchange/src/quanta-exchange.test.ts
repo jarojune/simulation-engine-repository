@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createRng } from '../numerics/rng';
-import { defaultParams } from './engine';
+import { createRng } from '@simengr/kernel';
+import { defaultParams } from '@simengr/kernel';
 import {
   CONTACT,
   QUANTA_MODES,
@@ -9,11 +9,15 @@ import {
   einsteinTemperature,
   quantaExchange as qx,
 } from './quanta-exchange';
-import { lnMultiplicity, multiplicity, sharedQuanta } from '../models/einstein-solid';
-import { boltzmannQuanta, reservoirBoltzmannFactor } from '../models/stat-mech';
-import { chiSquaredTest } from '../numerics/stats';
-import { boltzmannEntropy } from '../equations/unit2-laws';
-import { k_B as K_B } from '../constants/constants';
+import {
+  lnMultiplicity,
+  multiplicity,
+  sharedQuanta,
+} from '@simengr/equations/models/einstein-solid';
+import { boltzmannQuanta, reservoirBoltzmannFactor } from '@simengr/equations/models/stat-mech';
+import { chiSquaredTest } from '@simengr/kernel';
+import { boltzmannEntropy } from '@simengr/equations';
+import { k_B as K_B } from '@simengr/kernel/constants';
 
 const k_B = K_B.value;
 

@@ -24,14 +24,14 @@
  * public parameters and observables are SI.
  */
 
-import { type Engine, type ParamSchema } from './engine';
-import { ARGON, reducedUnits } from '../units/unit-system';
-import { DIM, dim } from '../units/dimension';
-import type { Rng } from '../numerics/rng';
-import { WCA_CUTOFF, wcaSecondVirial2d } from '../models/virial';
-import { ljPotential, ljSecondVirial } from '../models/real-gas';
-import { idealGasLaw2d } from '../equations/unit1-kinetic';
-import { m_u } from '../constants/constants';
+import { type Engine, type ParamSchema } from '@simengr/kernel';
+import { ARGON, reducedUnits } from '@simengr/kernel';
+import { DIM, dim } from '@simengr/kernel';
+import type { Rng } from '@simengr/kernel';
+import { WCA_CUTOFF, wcaSecondVirial2d } from '@simengr/equations/models/virial';
+import { ljPotential, ljSecondVirial } from '@simengr/equations/models/real-gas';
+import { idealGasLaw2d } from '@simengr/equations';
+import { m_u } from '@simengr/kernel/constants';
 
 export const PARTICLE_LAB_UNITS = reducedUnits(ARGON);
 const U = PARTICLE_LAB_UNITS;

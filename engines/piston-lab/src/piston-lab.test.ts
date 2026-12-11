@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createRng } from '../numerics/rng';
-import { defaultParams } from './engine';
+import { createRng } from '@simengr/kernel';
+import { defaultParams } from '@simengr/kernel';
 import {
   PARTITION,
   PISTON_LAB_WIDTH,
@@ -10,9 +10,9 @@ import {
   decodePistonSnapshot,
   pistonLab as lab,
 } from './piston-lab';
-import { ARGON, reducedUnits } from '../units/unit-system';
-import { DIM } from '../units/dimension';
-import { k_B } from '../constants/constants';
+import { ARGON, reducedUnits } from '@simengr/kernel';
+import { DIM } from '@simengr/kernel';
+import { k_B } from '@simengr/kernel/constants';
 
 // Molecular dynamics runs of a few hundred thousand steps: seconds each, not milliseconds.
 vi.setConfig({ testTimeout: 30_000 });

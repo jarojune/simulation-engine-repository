@@ -11,8 +11,8 @@ import {
   sweep,
   totals,
 } from './monte-carlo';
-import { defaultParams } from './engine';
-import { createRng } from '../numerics/rng';
+import { defaultParams } from '@simengr/kernel';
+import { createRng } from '@simengr/kernel';
 import {
   ISING_TC,
   isingDensityOfStates,
@@ -20,7 +20,7 @@ import {
   isingExact,
   isingSpontaneousMagnetization,
   paramagnet,
-} from '../models/stat-mech';
+} from '@simengr/equations/models/stat-mech';
 
 const RUNS = { seed: 20261210, numRuns: 60, endOnFailure: true };
 

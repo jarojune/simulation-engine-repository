@@ -29,12 +29,12 @@
  * Lab's, for a rectangle and with pairs on opposite sides of a closed partition skipped.
  */
 
-import type { Engine, ParamSchema } from './engine';
-import { ARGON, reducedUnits } from '../units/unit-system';
-import { DIM, dim } from '../units/dimension';
-import type { Rng } from '../numerics/rng';
-import { WCA_CUTOFF } from '../models/virial';
-import { k_B, m_u } from '../constants/constants';
+import type { Engine, ParamSchema } from '@simengr/kernel';
+import { ARGON, reducedUnits } from '@simengr/kernel';
+import { DIM, dim } from '@simengr/kernel';
+import type { Rng } from '@simengr/kernel';
+import { WCA_CUTOFF } from '@simengr/equations/models/virial';
+import { k_B, m_u } from '@simengr/kernel/constants';
 
 const U = reducedUnits(ARGON);
 const KB = k_B.value;
