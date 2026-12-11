@@ -16,10 +16,10 @@
  * Time is counted in steps (one hop attempt per step, timestep 1).
  */
 
-import type { Engine, ParamSchema } from './engine';
-import { lnMultiplicity, sharedQuanta } from '../models/einstein-solid';
-import { lnBinomial } from '../numerics/special';
-import { k_B as K_B } from '../constants/constants';
+import type { Engine, ParamSchema } from '@simengr/kernel';
+import { lnMultiplicity, sharedQuanta } from '@simengr/equations/models/einstein-solid';
+import { lnBinomial } from '@simengr/kernel';
+import { k_B as K_B } from '@simengr/kernel/constants';
 
 const k_B = K_B.value;
 const EV = 1.602_176_634e-19;

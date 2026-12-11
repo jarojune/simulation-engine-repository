@@ -14,8 +14,8 @@
  * balance, so the chain samples the Boltzmann distribution e^{−E/k_BT}/Z.
  */
 
-import type { Engine, ParamSchema } from './engine';
-import type { Rng } from '../numerics/rng';
+import type { Engine, ParamSchema } from '@simengr/kernel';
+import type { Rng } from '@simengr/kernel';
 
 export const MC_MODELS = { paramagnet: 0, ising: 1 } as const;
 export const MC_START = { random: 0, up: 1 } as const;

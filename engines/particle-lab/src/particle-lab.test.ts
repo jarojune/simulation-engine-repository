@@ -20,15 +20,15 @@ import {
   SNAPSHOT_HEADER,
   WALLS,
 } from './particle-lab';
-import { defaultParams } from './engine';
-import { createRng } from '../numerics/rng';
-import { blockAverage, ksTest, variance } from '../numerics/stats';
-import { DIM } from '../units/dimension';
-import { speedCdf } from '../models/maxwell-boltzmann';
-import { ARGON } from '../units/unit-system';
-import { k_B, m_u } from '../constants/constants';
-import { barometricBins, barometricMeanHeight } from '../models/stat-mech';
-import { ljBoyleTemperature } from '../models/real-gas';
+import { defaultParams } from '@simengr/kernel';
+import { createRng } from '@simengr/kernel';
+import { blockAverage, ksTest, variance } from '@simengr/kernel';
+import { DIM } from '@simengr/kernel';
+import { speedCdf } from '@simengr/equations/models/maxwell-boltzmann';
+import { ARGON } from '@simengr/kernel';
+import { k_B, m_u } from '@simengr/kernel/constants';
+import { barometricBins, barometricMeanHeight } from '@simengr/equations/models/stat-mech';
+import { ljBoyleTemperature } from '@simengr/equations/models/real-gas';
 
 const U = PARTICLE_LAB_UNITS;
 
