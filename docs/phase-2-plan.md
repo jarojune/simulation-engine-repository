@@ -313,7 +313,8 @@ units name a registry quantity. Mode params such as `scene`, `material`, `nx`, `
   `verification.json`. A page that cannot be generated fails the build. Hosting per P2-D8.
 
 **Done (2026-12-11).** [ADR 0014](adr/0014-gallery.md) records the design, and
-[`docs/deploy.md`](deploy.md) the deployment.
+[`docs/deploy.md`](deploy.md) the deployment. The owner accepted both on the step 5 pull
+request (section 7, item 8).
 
 - **One template.** `apps/gallery` (`@simengr/gallery`, private) builds one page per engine
   package from a single template. `src/engines.ts` lists the packages, one line each, and a
@@ -425,7 +426,7 @@ units name a registry quantity. Mode params such as `scene`, `material`, `nx`, `
 ## 7. Owner's answers
 
 Answered on 2026-12-11: 1–3 on the pull request that proposed this plan, 4–6 during steps 1
-and 2, and 7 on the pull request for steps 3 and 4.
+and 2, 7 on the pull request for steps 3 and 4, and 8 on the pull request for step 5.
 
 1. **P2-D8, gallery.** A gallery without live demos is acceptable for phase 2. It is hosted
    on Cloudflare Pages.
@@ -446,5 +447,8 @@ and 2, and 7 on the pull request for steps 3 and 4.
      `T0`;
    - Heat Grid's entropy bound of 0.5 × `SgenTotal`;
    - absolute bounds for both energy ledgers.
+
+8. **Step 5.** ADR 0014 (the gallery) accepted as written. The Cloudflare secrets are added,
+   so CI deploys the gallery.
 
 No open questions remain for phase 2. The physics review (P2-D10) is still to come.

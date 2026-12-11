@@ -1,7 +1,7 @@
 # ADR 0014: The gallery is a static site built from manifests, on Cloudflare Pages
 
-- **Status:** proposed. The owner decided the scope and the host (P2-D8, plan section 7,
-  item 1). The rest is for review with the step 5 pull request.
+- **Status:** accepted by the owner on 2026-12-11. The owner decided the scope and the host
+  (P2-D8, plan section 7, item 1), and accepted the rest on the step 5 pull request.
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 5
 

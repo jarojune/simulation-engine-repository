@@ -18,4 +18,4 @@ never edited to change a decision: a later record supersedes them.
 | [0011](0011-engine-contract-v2.md)            | Engine contract v2 extends v1 with a manifest of plain data            | accepted                  |
 | [0012](0012-snapshot-layouts.md)              | Snapshot layouts are declared as data, and one decoder reads them all  | accepted                  |
 | [0013](0013-conformance-suite.md)             | The conformance suite is a Node-only entry point of @simengr/verify    | accepted                  |
-| [0014](0014-gallery.md)                       | The gallery is a static site built from manifests, on Cloudflare Pages | proposed                  |
+| [0014](0014-gallery.md)                       | The gallery is a static site built from manifests, on Cloudflare Pages | accepted                  |
