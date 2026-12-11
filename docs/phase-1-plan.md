@@ -239,6 +239,14 @@ Checks on the result of steps 1b–4, against the step 0 baseline:
   are pending, or else publishes every version not yet on npm, tags it
   (`@simengr/<name>@<version>`) and creates a GitHub release. The first releases use the
   `NPM_TOKEN` secret; trusted publishing replaces it once the packages exist.
+- Release, 2026-12-11: `@simengr/kernel@0.1.0` and `@simengr/verify@0.1.0` are published
+  with provenance, tagged and released. `@simengr/equations@0.1.0` failed four times:
+  npm records provenance in Sigstore's transparency log before uploading, and the log was
+  failing uploads intermittently during a
+  [Sigstore incident](https://status.sigstore.dev/incident/701149). The release workflow
+  now runs `changeset publish` through `tools/retry-publish.ts`, which retries it after
+  transparency-log 5xx and 429 errors only (up to five attempts, with growing pauses);
+  versions already on npm are skipped.
 
 ### Step 6: switch thermo-explore to the packages
 
