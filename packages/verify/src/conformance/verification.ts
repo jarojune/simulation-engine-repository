@@ -52,6 +52,8 @@ export interface Verification {
     readonly claimsPassed: number;
     readonly checks: number;
     readonly checksPassed: number;
+    /** Checks that do not apply to this engine, e.g. inputs for an engine that declares none. */
+    readonly checksSkipped: number;
   };
 }
 
@@ -109,6 +111,7 @@ export function buildVerification(report: VitestJsonReport, meta: VerificationMe
       claimsPassed: claims.filter((c) => c.status === 'passed').length,
       checks: conformance.length,
       checksPassed: conformance.filter((c) => c.status === 'passed').length,
+      checksSkipped: conformance.filter((c) => c.status === 'skipped').length,
     },
   };
 }

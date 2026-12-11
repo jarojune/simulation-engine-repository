@@ -116,6 +116,7 @@ export interface EngineV2<P, I, S, O> extends Engine<P, S, O> {
     envelope: Envelope; // where the verification claims hold
     cost: CostModel; // measured, e.g. '≈ 0.4 µs per cell per substep'
     references: Citation[]; // keys into a shared bibliography, with chapter or section
+    presets?: Preset[]; // named starting points for demos, the gallery and tests
   };
   /** Live inputs, applied before each step. Never forces a re-init. */
   applyInputs?(state: S, inputs: I, params: P): void;

@@ -30,6 +30,11 @@ The suite checks the manifest, determinism on one thread and in a `worker_thread
 the allocation budget for `step`, observables and snapshots against their declarations,
 params (valid defaults, clamping, in-place changes undone exactly), inputs against
 `reconfigure`, ledger closure over random runs inside the envelope, and golden traces.
+By default it runs each of the manifest's presets.
+
+`writeVerification` turns the Vitest JSON report into `verification.json`. `checkModelCard`
+keeps an engine's `MODEL.md` in step with its manifest and claims (`claimIdsIn` collects the
+claim ids from test sources).
 
 Takes `@simengr/kernel` as a peer dependency, and `vitest` for the conformance entry point.
 Loading TypeScript engines in the worker check needs `tsx`.

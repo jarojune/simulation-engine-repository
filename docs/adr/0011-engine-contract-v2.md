@@ -57,3 +57,34 @@ costs and where the physics comes from ([concept](../concept.md#engine-contract-
   conformance suite and on real engines first, and may still adjust them.
 - The concept's sketch of `EngineV2` had `applyInputs(state, inputs)`; the params argument is
   the one deliberate difference.
+
+## Amendment: step 4 (2026-12-11)
+
+Moving the two engines onto v2 changed three things above. The owner accepted them as they
+are on the step 4 pull request, on 2026-12-11.
+
+- **Presets in the manifest.** The manifest gains an optional `presets` field: named param
+  overrides, each with an id, a label and a description. The phase 2 gate asks for gallery
+  pages built from the manifest "with at least two presets", so the presets belong in the
+  data the gallery reads, rather than in a separate `presets/` folder as the plan first
+  said. `checkManifest` rejects:
+  - duplicate ids, and ids that are not lower-case words joined by hyphens;
+  - empty labels;
+  - unknown params;
+  - values a param would clamp or round.
+
+  The conformance suite runs each preset by default.
+
+- **Some existing lines changed.** The prediction under Consequences did not hold for two
+  changes. Both leave every golden trace from step 0 bit-identical, which the conformance
+  suite checks.
+  - **Thermal Network's `step` allocated about 1.25 KB per call**, which contract v1 already
+    forbids. Its RK4 stage views are now made once in `init`. Its `[i, j]` contact pairs are
+    read by index, because destructuring an array allocates an iterator.
+  - **Heat Grid's state records the convection coefficient in effect** (`hconv`). The edge
+    conductances are built from it, and `reconfigure` sets it. Without it, painting after
+    an `hconv` input would rebuild the grid from the param and silently drop the input.
+- **Some ledger bounds are absolute.** Heat Grid's and Thermal Network's energy ledgers have
+  an absolute bound (J/m and J), measured over the envelope. They have no observable for the
+  total energy to scale by, and adding one would change the golden traces, which hash every
+  observable. The tight relative figures are stated by claims instead.

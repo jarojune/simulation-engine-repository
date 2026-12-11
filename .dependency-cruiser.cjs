@@ -3,6 +3,7 @@
  *   kernel    → nothing
  *   equations → kernel (verify in tests only)
  *   verify    → kernel
+ *   engines   → kernel (their tests may also use equations and verify)
  * No package has third-party or Node built-in runtime dependencies, and packages reach
  * each other only through their package names. The one exception is
  * @simengr/verify/conformance, which runs only in Node under Vitest: it may use Node built-ins
@@ -40,12 +41,25 @@ module.exports = {
       to: { path: '^packages/(?!verify/|kernel/)' },
     },
     {
+      name: 'engines-only-kernel',
+      comment: 'An engine depends only on the kernel. Its tests may also use equations and verify.',
+      severity: 'error',
+      from: { path: '^engines/([^/]+)/', pathNot: '\\.test\\.ts$' },
+      to: { path: '^(packages/(?!kernel/)|engines/(?!$1/))' },
+    },
+    {
+      name: 'engine-tests-only-kernel-equations-verify',
+      severity: 'error',
+      from: { path: '^engines/([^/]+)/.+\\.test\\.ts$' },
+      to: { path: '^(packages/(?!kernel/|equations/|verify/)|engines/(?!$1/))' },
+    },
+    {
       name: 'cross-package-by-name',
       comment:
         'Import another package by its name (@simengr/...), never by a relative path into its folder.',
       severity: 'error',
-      from: { path: '^packages/([^/]+)/' },
-      to: { path: '^packages/', pathNot: '^packages/$1/', dependencyTypes: ['local'] },
+      from: { path: '^(packages|engines)/([^/]+)/' },
+      to: { path: '^(packages|engines)/', pathNot: '^$1/$2/', dependencyTypes: ['local'] },
     },
     {
       name: 'no-runtime-deps',
@@ -53,7 +67,7 @@ module.exports = {
         'Package sources must not import third-party packages or Node built-ins, so they run unchanged in Node, a Web Worker or a browser. Tests may.',
       severity: 'error',
       from: {
-        path: '^packages/[^/]+/src/',
+        path: '^(packages|engines)/[^/]+/src/',
         pathNot: ['\\.test\\.ts$', '^packages/verify/src/conformance/'],
       },
       to: {
@@ -66,7 +80,7 @@ module.exports = {
           'npm-no-pkg',
           'npm-unknown',
         ],
-        pathNot: '^packages/',
+        pathNot: '^(packages|engines)/',
       },
     },
     {
@@ -103,7 +117,7 @@ module.exports = {
   options: {
     doNotFollow: { path: 'node_modules' },
     // Not node_modules: excluding it would hide third-party imports from no-runtime-deps.
-    exclude: { path: '^packages/[^/]+/(dist|verification)/' },
+    exclude: { path: '^(packages|engines)/[^/]+/(dist|verification)/' },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: 'tsconfig.base.json' },
     enhancedResolveOptions: {

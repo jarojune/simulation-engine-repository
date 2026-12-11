@@ -8,3 +8,4 @@ coverage/
 .env.*
 # Vitest JSON reports, written by `pnpm test` and shipped in each package's tarball (P1-D5).
 packages/*/verification/
+engines/*/verification/
