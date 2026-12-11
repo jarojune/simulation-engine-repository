@@ -8,7 +8,7 @@ Pull the engines out of thermo-explore into their own repository, where each eng
 
 The thermo-explore engines are already most of the way there: pure TypeScript, seeded, SI at the boundary, and tested against conservation laws, convergence orders, exact solutions and statistics. What is missing is everything a *stranger* to the site needs: a machine-readable description of each engine, declared observables with uncertainties, a host-agnostic runtime, a uniform conformance suite, and a published verification record per version.
 
-Working name in this doc: **sim-engines** (npm scope `@simeng/*`). The name is open.
+Name: **simulation-engine-repository**. The npm scope is not chosen yet; `@simeng/*` is a placeholder.
 
 ## The methodology carried over from thermo-explore
 
@@ -51,7 +51,7 @@ Four layers, each importing only the layer below, enforced with dependency-cruis
 `@simeng/verify` is the one dev-only package: every engine's tests import it, and no runtime code does.
 
 ```
-sim-engines/
+simulation-engine-repository/
 ├─ packages/
 │  ├─ kernel/        contract v2, ParamSpec, units, quantities, constants, numerics, snapshot decoder
 │  ├─ equations/     equation registry + analytic models (ideal gas, vdW, Planck …)
@@ -219,7 +219,7 @@ Each has a recommended default in the style of thermo-explore's `decisions.md`. 
 | E3 | Language | TypeScript only; WASM for a hot engine only if a spike shows the need; other languages through the protocol |  |
 | E4 | Equations registry | Its own package (`@simeng/equations`), so the kernel stays small and engines that need no equations skip it |  |
 | E5 | thermo-explore's role | Port it: thermo-explore becomes the first consumer, depends on the published packages and keeps only teaching content | **decided** |
-| E6 | Visibility and licence | Public, MIT for code (as thermo-explore); CC BY 4.0 for model cards | **needs input** |
-| E7 | Name | Something short that says verified engines; `sim-engines` is a placeholder | **needs input** |
+| E6 | Visibility and licence | Same as thermo-explore: MIT for code; CC BY 4.0 for documents and model cards | **decided** |
+| E7 | Name | simulation-engine-repository; npm scope still to choose (see the phase 1 plan, P1-D1) | **decided** |
 | E8 | Error estimates in `measure` | Value plus standard error as paired keys (`P2`, `P2.se`), not objects, to keep the hot path allocation-free |  |
 | E9 | Coupling | Out of scope for v1; designed for through inputs and observables |  |
