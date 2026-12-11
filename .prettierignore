@@ -4,3 +4,5 @@ coverage/
 node_modules/
 verification/
 packages/equations/src/models/data/
+# Written by pnpm golden; compared as data, not as text.
+docs/spikes/phase2-baseline/golden/

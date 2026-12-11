@@ -1,8 +1,9 @@
 # Phase 2 plan: deterministic engines on contract v2
 
-**Status: draft for review.** Nothing in this plan has started. The owner decided P2-D1,
-P2-D4, P2-D8 and P2-D10 on 2026-12-11 (section 7). The rest are recommendations to confirm
-or change.
+**Status: in progress.** Step 0 is done (2026-12-11): the
+[baseline](spikes/phase2-baseline/README.md) is recorded. The owner decided P2-D1, P2-D4,
+P2-D8 and P2-D10 on 2026-12-11 (section 7). The rest are recommendations to confirm or
+change.
 
 **Goal.** Define engine contract v2 and its conformance suite. Then move thermo-explore's two
 deterministic engines, Heat Grid and Thermal Network, into this repository as the first
@@ -121,6 +122,11 @@ thermo-explore.
 - Record the two engines' test inventory and tags (25 tests) from the phase 1 baseline tools.
 - Measure cost per step on a stated machine: µs per cell per substep for Heat Grid at several
   grid sizes, and µs per step for Thermal Network. Write it up in `docs/spikes/phase2-baseline/`.
+
+**Done (2026-12-11).** [`docs/spikes/phase2-baseline/`](spikes/phase2-baseline/README.md) has
+60 golden traces (20 cases × 3 seeds), the 25 tests and their tags, and the cost: about
+20–35 ns per cell per substep for Heat Grid and 0.5–1.1 µs per step for Thermal Network. A
+`golden` job in CI checks the traces against thermo-explore at `d6d551c` on every push.
 
 ### Step 1: contract v2 in the kernel
 
