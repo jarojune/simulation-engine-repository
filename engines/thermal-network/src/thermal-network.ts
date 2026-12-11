@@ -57,6 +57,14 @@ export interface ThermalNetworkState {
   readonly k: Float64Array;
   readonly tmp: Float64Array;
   readonly qk: Float64Array;
+  /** Views into `k` and `qk`, one per RK4 stage, made once so `step` allocates nothing. */
+  readonly dT: readonly [Float64Array, Float64Array, Float64Array, Float64Array];
+  readonly q: readonly [Float64Array, Float64Array, Float64Array, Float64Array];
+}
+
+/** The four 3-element stage views into a 12-element scratch array. */
+function stages(a: Float64Array): [Float64Array, Float64Array, Float64Array, Float64Array] {
+  return [a.subarray(0, 3), a.subarray(3, 6), a.subarray(6, 9), a.subarray(9, 12)];
 }
 
 export interface ThermalNetworkObservables extends Record<string, number> {
@@ -200,7 +208,8 @@ function setLinks(s: ThermalNetworkState): void {
 /** Heat flow through each active link at temperatures T, into `out` (W). */
 function flows(s: ThermalNetworkState, G: number, T: Float64Array, out: Float64Array): void {
   for (let l = 0; l < 3; l++) {
-    const [i, j] = LINKS[l]!;
+    const i = LINKS[l]![0];
+    const j = LINKS[l]![1];
     out[l] = s.active[l] ? G * (T[i]! - T[j]!) : 0;
   }
 }
@@ -216,7 +225,8 @@ function derivative(
   flows(s, G, T, q);
   dT.fill(0);
   for (let l = 0; l < 3; l++) {
-    const [i, j] = LINKS[l]!;
+    const i = LINKS[l]![0];
+    const j = LINKS[l]![1];
     dT[i]! -= q[l]! / s.C[i]!;
     dT[j]! += q[l]! / s.C[j]!;
   }
@@ -245,6 +255,8 @@ export const thermalNetwork: Engine<
   params,
 
   init(p) {
+    const k = new Float64Array(12);
+    const qk = new Float64Array(12);
     const s: ThermalNetworkState = {
       T: Float64Array.of(p.TA, p.TB, p.TC),
       T0: Float64Array.of(p.TA, p.TB, p.TC),
@@ -255,9 +267,11 @@ export const thermalNetwork: Engine<
       thermoAt: 0,
       layout: p.layout,
       t: 0,
-      k: new Float64Array(12),
+      k,
       tmp: new Float64Array(3),
-      qk: new Float64Array(12),
+      qk,
+      dT: stages(k),
+      q: stages(qk),
     };
     setLinks(s);
     flows(s, p.G, s.T, s.flow);
@@ -274,16 +288,17 @@ export const thermalNetwork: Engine<
   },
 
   step(s, p, dt) {
-    const { T, k, tmp, qk } = s;
+    const { T, tmp } = s;
     const G = p.G;
-    const dT1 = k.subarray(0, 3),
-      dT2 = k.subarray(3, 6),
-      dT3 = k.subarray(6, 9),
-      dT4 = k.subarray(9, 12);
-    const q1 = qk.subarray(0, 3),
-      q2 = qk.subarray(3, 6),
-      q3 = qk.subarray(6, 9),
-      q4 = qk.subarray(9, 12);
+    // Indexing, not destructuring: destructuring an array allocates an iterator.
+    const dT1 = s.dT[0],
+      dT2 = s.dT[1],
+      dT3 = s.dT[2],
+      dT4 = s.dT[3];
+    const q1 = s.q[0],
+      q2 = s.q[1],
+      q3 = s.q[2],
+      q4 = s.q[3];
     derivative(s, G, T, dT1, q1);
     for (let i = 0; i < 3; i++) tmp[i] = T[i]! + 0.5 * dt * dT1[i]!;
     derivative(s, G, tmp, dT2, q2);
@@ -295,7 +310,8 @@ export const thermalNetwork: Engine<
     for (let l = 0; l < 3; l++) {
       const dq = (dt / 6) * (q1[l]! + 2 * q2[l]! + 2 * q3[l]! + q4[l]!);
       s.Q[l]! += dq;
-      const [i, j] = LINKS[l]!;
+      const i = LINKS[l]![0];
+      const j = LINKS[l]![1];
       T[i]! -= dq / s.C[i]!;
       T[j]! += dq / s.C[j]!;
     }
