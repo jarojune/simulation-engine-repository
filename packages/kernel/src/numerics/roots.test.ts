@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RootError, bracketRoot, brent } from './roots';
+import { RootError, bracketRoot, brent } from './roots.js';
 
 describe('Brent root finder', () => {
   it('solves cos x = x (Dottie number)', () => {

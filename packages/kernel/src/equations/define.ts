@@ -4,12 +4,13 @@
  * An equation is a *relation* among quantities, defined once and used everywhere: rendered
  * on the page, evaluated by calculators and simulation overlays, used to compute exercise
  * answers, and checked by auto-generated contract tests (testing/contracts.ts).
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { type Constant, getConstant } from '../constants/constants';
-import { type Quantity, getQuantity } from '../quantities/quantities';
-import { bracketRoot, brent } from '../numerics/roots';
-import type { Rng } from '../numerics/rng';
+import { type Constant, getConstant } from '../constants/constants.js';
+import { type Quantity, getQuantity } from '../quantities/quantities.js';
+import { bracketRoot, brent } from '../numerics/roots.js';
+import type { Rng } from '../numerics/rng.js';
 
 export type Values = Readonly<Record<string, number>>;
 export type Solver = (vars: Values, constants: Values) => number;

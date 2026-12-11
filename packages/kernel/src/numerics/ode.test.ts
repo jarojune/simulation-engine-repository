@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { integrateRK4, integrateRK45 } from './ode';
+import { integrateRK4, integrateRK45 } from './ode.js';
 
 describe('RK4', () => {
   it('has fourth-order convergence on y′ = y', () => {

@@ -7,8 +7,8 @@ import {
   ksTest,
   mean,
   variance,
-} from './stats';
-import { createRng } from './rng';
+} from './stats.js';
+import { createRng } from './rng.js';
 
 describe('RunningStats', () => {
   it('matches two-pass mean and variance', () => {

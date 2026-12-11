@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createRng, rngFromState } from './rng';
-import { ksTest } from './stats';
-import { erf } from './special';
+import { createRng, rngFromState } from './rng.js';
+import { ksTest } from './stats.js';
+import { erf } from './special.js';
 
 describe('seeded RNG (xoshiro128**)', () => {
   it('is reproducible from a seed', () => {

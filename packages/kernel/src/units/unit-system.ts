@@ -4,10 +4,11 @@
  *
  * A unit system fixes one SI value for each base dimension. Converting any quantity then
  * only needs its dimension, which every quantity and constant carries.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { type Dimension, dimensionScale } from './dimension';
-import { k_B, m_u } from '../constants/constants';
+import { type Dimension, dimensionScale } from './dimension.js';
+import { k_B, m_u } from '../constants/constants.js';
 
 export interface UnitSystem {
   readonly name: string;

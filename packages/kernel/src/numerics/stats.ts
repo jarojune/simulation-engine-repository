@@ -1,6 +1,6 @@
 /** Statistics for simulation measurements and statistical tests. */
 
-import { gammaQ } from './special';
+import { gammaQ } from './special.js';
 
 /** Welford's online mean and variance. */
 export class RunningStats {

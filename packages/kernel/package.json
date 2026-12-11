@@ -12,6 +12,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./constants": "./src/constants/constants.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -25,6 +26,10 @@
       ".": {
         "types": "./dist/index.d.ts",
         "import": "./dist/index.js"
+      },
+      "./constants": {
+        "types": "./dist/constants/constants.d.ts",
+        "import": "./dist/constants/constants.js"
       },
       "./package.json": "./package.json"
     }

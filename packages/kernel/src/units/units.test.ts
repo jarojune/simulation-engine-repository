@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DIM, dim, dimEquals, formatDimension } from './dimension';
-import { UnitError, convert, parseQuantity, parseUnit, toSI } from './units';
+import { DIM, dim, dimEquals, formatDimension } from './dimension.js';
+import { UnitError, convert, parseQuantity, parseUnit, toSI } from './units.js';
 
 describe('dimensions', () => {
   it('formats SI dimensions', () => {

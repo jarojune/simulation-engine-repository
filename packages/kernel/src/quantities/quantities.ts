@@ -2,9 +2,10 @@
  * The quantity registry: one definition per physical quantity used anywhere on the site,
  * so notation stays consistent across every page (architecture §3.1). The glossary, symbol
  * tooltips, axis labels and generated controls all read from here.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { type Dimension, DIM, DIMENSIONLESS, dim } from '../units/dimension';
+import { type Dimension, DIM, DIMENSIONLESS, dim } from '../units/dimension.js';
 
 export interface Quantity {
   readonly id: string;

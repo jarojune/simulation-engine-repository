@@ -2,6 +2,7 @@
  * Seeded pseudo-random numbers: xoshiro128** seeded through splitmix32.
  * Everything stochastic in the project draws from an Rng so that a seed reproduces a run
  * exactly (architecture §7). Math.random is banned in packages/core by lint.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
 export interface Rng {

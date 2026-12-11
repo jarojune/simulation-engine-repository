@@ -7,8 +7,8 @@
  * CODATA 2022 recommended value.
  */
 
-import { type Dimension, DIM, dim } from '../units/dimension';
-import { brent } from '../numerics/roots';
+import { type Dimension, DIM, dim } from '../units/dimension.js';
+import { brent } from '../numerics/roots.js';
 
 export interface Constant {
   readonly id: string;

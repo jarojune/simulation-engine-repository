@@ -12,6 +12,7 @@
  *   atom    := number | name | name '(' expr ')' | '(' expr ')'
  * Functions: sqrt, exp, ln, log, sin, cos, tan. Names are symbols from the table you pass,
  * or constants (k_B, N_A, R, h, c, …), or `pi`.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
 import {
@@ -23,9 +24,9 @@ import {
   dimPow,
   formatDimension,
   isDimensionless,
-} from './dimension';
-import { getConstant } from '../constants/constants';
-import { requireQuantity } from '../quantities/quantities';
+} from './dimension.js';
+import { getConstant } from '../constants/constants.js';
+import { requireQuantity } from '../quantities/quantities.js';
 
 export class FormulaError extends Error {
   override name = 'FormulaError';

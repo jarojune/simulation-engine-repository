@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adaptiveSimpson, gaussLegendre, trapezoid } from './quadrature';
+import { adaptiveSimpson, gaussLegendre, trapezoid } from './quadrature.js';
 
 describe('quadrature', () => {
   it('∫₀^π sin x dx = 2', () => {

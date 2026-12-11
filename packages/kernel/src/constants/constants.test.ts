@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CONSTANTS, R, b_Wien, hbar, sigma_SB } from './constants';
-import { dimEquals, dimMul } from '../units/dimension';
+import { CONSTANTS, R, b_Wien, hbar, sigma_SB } from './constants.js';
+import { dimEquals, dimMul } from '../units/dimension.js';
 
 // CODATA 2022 recommended values (all exact here, because they follow from the SI defining constants).
 describe('derived constants agree with CODATA 2022', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ARGON, SI, createUnitSystem, reducedUnits } from './unit-system';
-import { DIM } from './dimension';
-import { CONSTANTS } from '../constants/constants';
+import { ARGON, SI, createUnitSystem, reducedUnits } from './unit-system.js';
+import { DIM } from './dimension.js';
+import { CONSTANTS } from '../constants/constants.js';
 
 describe('unit systems', () => {
   const lj = reducedUnits(ARGON);

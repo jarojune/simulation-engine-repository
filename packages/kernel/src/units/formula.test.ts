@@ -5,8 +5,8 @@ import {
   checkFormula,
   dimensionOf,
   quantitySymbols,
-} from './formula';
-import { DIM, dim, dimEquals } from './dimension';
+} from './formula.js';
+import { DIM, dim, dimEquals } from './dimension.js';
 
 describe('formula dimension checker @concept:quantities-and-units', () => {
   const s = quantitySymbols({ v: 'v', T: 'T', m: 'm', t: 't', L: 'L' });

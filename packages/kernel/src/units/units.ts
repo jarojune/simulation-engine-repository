@@ -4,6 +4,7 @@
  * A unit maps a value to SI by `si = value * factor + offset`. Only the temperature
  * scales °C and °F have an offset; they are "affine" units and may not appear inside
  * compound units like J/(kg·°C). For temperature *differences* use K.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
 import {
@@ -15,7 +16,7 @@ import {
   dimMul,
   dimPow,
   formatDimension,
-} from './dimension';
+} from './dimension.js';
 
 export interface Unit {
   readonly symbol: string;

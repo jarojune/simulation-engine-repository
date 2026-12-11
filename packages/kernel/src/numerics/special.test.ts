@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { binomialBig, erf, gammaQ, lnBinomial, lnFactorial, lnGamma } from './special';
+import { binomialBig, erf, gammaQ, lnBinomial, lnFactorial, lnGamma } from './special.js';
 
 describe('special functions', () => {
   it('lnGamma matches known values', () => {

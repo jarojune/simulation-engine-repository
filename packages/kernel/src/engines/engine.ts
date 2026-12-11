@@ -1,9 +1,10 @@
 /**
  * Contracts for time-stepped engines (architecture §3.4, §4). Engines live in core because
  * they are pure: they run unchanged in Node tests, on the main thread, or in a Web Worker.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import type { Rng } from '../numerics/rng';
+import type { Rng } from '../numerics/rng.js';
 
 /** One choice of a discrete parameter (e.g. a wall mode): its value and what to call it. */
 export interface ParamOption {
