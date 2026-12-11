@@ -1,8 +1,9 @@
 # Phase 2 plan: deterministic engines on contract v2
 
-**Status: in progress.** Steps 0–3 are done (2026-12-11): the
+**Status: in progress.** Steps 0–4 are done (2026-12-11): the
 [baseline](spikes/phase2-baseline/README.md) is recorded, contract v2 is in the kernel, the
-conformance suite is in verify, and the two engines are in `engines/` with their history. The owner decided P2-D1 to P2-D4,
+conformance suite is in verify, and the two engines are in `engines/` with their history,
+on contract v2 with their model cards. The owner decided P2-D1 to P2-D4,
 P2-D7, P2-D8 and P2-D10 on 2026-12-11 (section 7, ADRs 0011 to 0013). The rest are recommendations to confirm or
 change.
 
@@ -215,6 +216,96 @@ so the release workflow cannot publish them early. Each has a copy of its golden
   (P2-D9).
 - Admission checklist for both, except the physics review (step 8).
 
+**Done (2026-12-11), not yet released.** Both engines are contract v2 engines and pass the
+whole conformance suite in Node and in `worker_threads`, golden traces included. The
+measurements behind their manifests are in
+[`docs/spikes/phase2-step4/`](spikes/phase2-step4/README.md). Where step 4 departs from the
+wording above or from ADR 0011, the [amendment to ADR 0011](adr/0011-engine-contract-v2.md)
+records it for the owner to review.
+
+**Manifests.**
+
+- **Heat Grid's ledgers.**
+  - Energy: rounding, 1 × 10⁻³ J/m.
+  - Entropy: first order, 0.5 × `SgenTotal`. The worst measured was 0.28, in the first
+    steps after a sharp start.
+- **Thermal Network's ledger.** Energy: rounding, 1 × 10⁻⁴ J.
+- **Absolute energy bounds.** No observable holds a total energy to scale them by, and adding
+  one would change every golden trace.
+- **Heat Grid's envelope.** Temperatures from 250 K to 400 K, where room-temperature material
+  properties hold. It bounds the inputs and also the params `Thot` and `T0`, which set
+  starting temperatures. Thermal Network's envelope restricts nothing.
+- **Presets.** The manifest gained an optional `presets` field (5 for Heat Grid, 4 for Thermal
+  Network). The gallery reads them, and the conformance suite runs them by default. This
+  replaces the `presets/` folder in section 1.
+
+**Engines.**
+
+- **Heat Grid.** `applyInputs` makes the same changes as `reconfigure`. Its state now
+  records the convection coefficient in effect, so an `hconv` input survives painting.
+  `diagnostics` reports:
+  - temperatures outside the envelope;
+  - more than 10 substeps per step;
+  - a ledger past its bound.
+- **Thermal Network.** `diagnostics` reports energy-ledger drift.
+- **Thermal Network's allocation fix.** `step` allocated about 1.25 KB per call. 8 typed-array
+  views are now made in `init`, and contact pairs are read by index instead of destructured.
+  It now allocates nothing and runs 2–4 times faster (0.18–0.32 µs per step).
+- **The golden traces still match.** Both changes touch existing lines, against the
+  prediction of P2-D2 and ADR 0011, and all 60 traces are bit for bit as before.
+
+**Claims.** Tests carry `@claim:<engine>/<id>` tags next to their `@concept:` tags. Each
+tag's `claim()` records the measured error against the tolerance the test already asserted;
+no tolerance or seed changed.
+
+- **The 25 tests from thermo-explore** match the step 0 inventory once the tags are stripped.
+- **Two new claims** cover classes that apply but had none, in `src/claims.test.ts` (not
+  `claims/` as in section 1):
+  - `heat-grid/material-properties` (reference data): copper, aluminium, water and air are
+    within 5 % of Incropera's tables at 300 K.
+  - `thermal-network/fourth-order` (convergence): measured order 4.06 and 4.03.
+- **Totals.** Heat Grid has 15 claims and Thermal Network 9. Statistical claims apply to
+  neither; reference data does not apply to Thermal Network.
+- **`verification.json`** is written by each engine's `test` script
+  ([`tools/verification.ts`](../tools/verification.ts)) and ships in the package. CI keeps it
+  as an artifact.
+
+**Model cards and bibliography.**
+
+- **`MODEL.md` in each engine.** A test (`checkModelCard`, in verify) keeps each card in step
+  with its manifest and tests: required sections, version, presets, claims and references.
+- **[`bibliography/`](../bibliography/references.ts).** It has 11 entries:
+  - 9 copied unchanged from thermo-explore;
+  - 2 new, `patankar` and `hairer-norsett-wanner`, both books, so there is no DOI to check.
+
+  `pnpm check:bibliography` (in `pnpm verify` and CI) checks that every citation resolves,
+  that each engine cites at least two entries, and that every entry is cited.
+  `pnpm check:references` is the copied Crossref DOI check, run by hand.
+
+**Admission checklist** ([concept](concept.md#admission-criteria-definition-of-done-for-an-engine)):
+
+| Item                             | Heat Grid                   | Thermal Network           |
+| -------------------------------- | --------------------------- | ------------------------- |
+| Pure and self-contained          | ✓ (layering and lint rules) | ✓                         |
+| Manifest complete                | ✓ (1)                       | ✓ (1)                     |
+| Conformance in Node and a worker | ✓                           | ✓ (inputs not applicable) |
+| Claims dossier                   | ✓ 15 claims, 5 classes      | ✓ 9 claims, 4 classes     |
+| Spike recorded                   | ✓ baseline and step 4       | ✓                         |
+| Model card                       | ✓ 7 references              | ✓ 5 references            |
+| Golden traces, 3 seeds           | ✓ 39 traces                 | ✓ 21 traces               |
+| Gallery page builds              | step 5                      | step 5                    |
+| Physics review                   | step 8 (JRJune)             | step 8 (JRJune)           |
+
+(1) Every observable, input and snapshot field declares a quantity or a dimension. Params with
+units name a registry quantity. Mode params such as `scene`, `material`, `nx`, `boundary` and
+`layout` are pure numbers, which v1's `ParamSpec` has no field to declare.
+
+**For the physics review.**
+
+- **Five of Heat Grid's materials are typical values, not claimed:** foam, wood, brick, glass
+  and steel. Their properties vary by tens of percent between sources.
+- **The two new bibliography entries** need their locators checked against the books.
+
 ### Step 5: gallery
 
 - `apps/gallery`: an Astro site, one page per engine, generated from the manifest and
@@ -225,6 +316,12 @@ so the release workflow cannot publish them early. Each has a copy of its golden
 - Dry run as in phase 1: pack everything, install the tarballs into a thermo-explore branch
   and run step 7 there.
 - Then publish kernel 0.2.0, verify 0.2.0, heat-grid 0.1.0 and thermal-network 0.1.0 from CI.
+- Before the dry run, make the engines publishable:
+  - move their kernel peer range to `>=0.2.0 <1.0.0`, since they use v2 and
+    `envelopeDiagnostics`; pnpm accepts it only once the workspace kernel is 0.2.0;
+  - remove `private`, and add their changesets;
+  - extend `pnpm check:pack` to `engines/`, including `verification.json` and `MODEL.md` in
+    the tarballs.
 
 ### Step 7: switch thermo-explore to the engine packages
 

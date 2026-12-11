@@ -24,7 +24,9 @@
  * convection with coefficient h to air at T₀ (half cell and film in series).
  */
 
-import type { Engine, ParamSchema } from '@simengr/kernel';
+import { envelopeDiagnostics } from '@simengr/kernel';
+import type { Diagnostic, EngineV2, ParamSchema } from '@simengr/kernel';
+import { HEAT_GRID_MANIFEST, HEAVY_SUBSTEPS } from './manifest.js';
 
 export interface Material {
   readonly id: string;
@@ -88,6 +90,19 @@ export interface HeatGridParams extends Record<string, number> {
   hconv: number;
 }
 
+/**
+ * Live inputs (contract v2): the params `reconfigure` already changes in place, which a host
+ * may now drive between steps (P2-D3). Each mirrors the param of the same key; while both
+ * exist, the input wins.
+ */
+export interface HeatGridInputs extends Record<string, number> {
+  Thot: number;
+  Tcold: number;
+  /** Ambient temperature for held and convective edges (the starting temperature stays). */
+  T0: number;
+  hconv: number;
+}
+
 export interface HeatGridState {
   readonly nx: number;
   readonly ny: number;
@@ -118,6 +133,8 @@ export interface HeatGridState {
   Thot: number;
   Tcold: number;
   Tamb: number;
+  /** Convection coefficient the edge conductances were built with, W/(m²·K). */
+  hconv: number;
   /** Heat delivered by hot cells, absorbed by cold cells, lost through the edges (J/m, cumulative). */
   Qhot: number;
   Qcold: number;
@@ -306,9 +323,9 @@ function faceG(a: Material, b: Material): number {
 }
 
 /** Conductance from a cell's centre to the outside through one edge face (per metre of depth). */
-function edgeG(m: Material, p: HeatGridParams, h: number): number {
+function edgeG(m: Material, p: HeatGridParams, hconv: number, h: number): number {
   if (p.boundary === HEAT_BOUNDARY.held) return 2 * m.k;
-  if (p.boundary === HEAT_BOUNDARY.convection) return 1 / (1 / (2 * m.k) + 1 / (p.hconv * h));
+  if (p.boundary === HEAT_BOUNDARY.convection) return 1 / (1 / (2 * m.k) + 1 / (hconv * h));
   return 0;
 }
 
@@ -334,7 +351,7 @@ export function rebuildGrid(s: HeatGridState, p: HeatGridParams): void {
       const c = j * nx + i;
       const faces =
         (i === 0 ? 1 : 0) + (i === nx - 1 ? 1 : 0) + (j === 0 ? 1 : 0) + (j === ny - 1 ? 1 : 0);
-      s.gEdge[c] = faces * edgeG(HEAT_MATERIALS[s.mat[c]!]!, p, h);
+      s.gEdge[c] = faces * edgeG(HEAT_MATERIALS[s.mat[c]!]!, p, s.hconv, h);
     }
   // Positivity (and stability) of forward Euler: dt ΣG_i / C_i ≤ 1 for every free cell.
   let rate = 0;
@@ -453,6 +470,7 @@ export function createHeatGrid(p: HeatGridParams): HeatGridState {
     Thot: p.Thot,
     Tcold: p.Tcold,
     Tamb: p.T0,
+    hconv: p.hconv,
     Qhot: 0,
     Qcold: 0,
     Qbnd: 0,
@@ -644,10 +662,74 @@ export function observeHeatGrid(s: HeatGridState): HeatGridObservables {
 
 export const HEAT_SNAPSHOT_HEADER = 8;
 
-export const heatGrid: Engine<HeatGridParams, HeatGridState, HeatGridObservables> = {
+/**
+ * Apply live inputs (P2-D3): the same changes `reconfigure` makes for these params, so the run
+ * is bit-identical to changing the params in place. Unchanged values cost nothing, and nothing
+ * is allocated.
+ */
+export function applyHeatGridInputs(
+  s: HeatGridState,
+  inputs: HeatGridInputs,
+  p: HeatGridParams,
+): void {
+  if (inputs.Thot !== s.Thot || inputs.Tcold !== s.Tcold) {
+    s.Thot = inputs.Thot;
+    s.Tcold = inputs.Tcold;
+    for (let c = 0; c < s.T.length; c++) {
+      if (s.kind[c] === CELL.hot) s.T[c] = inputs.Thot;
+      else if (s.kind[c] === CELL.cold) s.T[c] = inputs.Tcold;
+    }
+  }
+  s.Tamb = inputs.T0;
+  if (inputs.hconv !== s.hconv) {
+    s.hconv = inputs.hconv;
+    rebuildGrid(s, p);
+  }
+}
+
+/**
+ * What a host should know (contract v2): temperatures outside the verified envelope (from the
+ * values in effect, so inputs and params alike), heavy substepping, and a ledger past its bound.
+ */
+export function heatGridDiagnostics(s: HeatGridState, p: HeatGridParams): Diagnostic[] {
+  const out = envelopeDiagnostics(HEAT_GRID_MANIFEST, p, {
+    Thot: s.Thot,
+    Tcold: s.Tcold,
+    T0: s.Tamb,
+    hconv: s.hconv,
+  });
+  if (s.substeps > HEAVY_SUBSTEPS)
+    out.push({
+      code: 'heavy-substepping',
+      severity: 'info',
+      key: 'substeps',
+      message: `each step takes ${s.substeps} substeps: a painted material conducts heat much faster than the scene's, so the stable substep is short. Results stay accurate; steps are ${s.substeps} times slower.`,
+    });
+  const o = observeHeatGrid(s);
+  for (const l of HEAT_GRID_MANIFEST.ledgers ?? []) {
+    const scale = l.tolerance.scale ? Math.abs(o[l.tolerance.scale]!) : 1;
+    const residual = Math.abs(o[l.residual]!);
+    if (residual > l.tolerance.bound * scale)
+      out.push({
+        code: 'ledger-drift',
+        severity: 'warning',
+        key: l.residual,
+        message: `the ${l.id} ledger is open by ${residual.toPrecision(3)}, past its bound of ${(l.tolerance.bound * scale).toPrecision(3)}`,
+      });
+  }
+  return out;
+}
+
+export const heatGrid: EngineV2<
+  HeatGridParams,
+  HeatGridInputs,
+  HeatGridState,
+  HeatGridObservables
+> = {
   id: 'heat-grid',
   title: 'Heat Grid',
   params,
+  manifest: HEAT_GRID_MANIFEST,
   init: (p) => createHeatGrid(p),
   timestep(p) {
     const h = p.size / Math.round(p.nx);
@@ -668,6 +750,7 @@ export const heatGrid: Engine<HeatGridParams, HeatGridState, HeatGridObservables
     s.Thot = next.Thot;
     s.Tcold = next.Tcold;
     s.Tamb = next.T0;
+    s.hconv = next.hconv;
     for (let c = 0; c < s.T.length; c++) {
       if (s.kind[c] === CELL.hot) s.T[c] = next.Thot;
       else if (s.kind[c] === CELL.cold) s.T[c] = next.Tcold;
@@ -675,6 +758,8 @@ export const heatGrid: Engine<HeatGridParams, HeatGridState, HeatGridObservables
     rebuildGrid(s, next);
     return true;
   },
+  applyInputs: (s, inputs, p) => applyHeatGridInputs(s, inputs, p),
+  diagnostics: (s, p) => heatGridDiagnostics(s, p),
   cumulative: ['Qhot', 'Qcold', 'Qbnd', 'SgenTotal', 'SexpTotal'],
   actions: {
     paint: (s, p, _rng, args) => paintHeatGrid(s, p, args ?? []),

@@ -1,3 +1,4 @@
+import { claim } from '@simengr/verify/conformance';
 import { describe, expect, it } from 'vitest';
 import { createRng } from '@simengr/kernel';
 import { defaultParams } from '@simengr/kernel';
@@ -46,7 +47,7 @@ function runToSteady(s: HeatGridState, dt: number, maxSteps = 400_000): void {
 }
 
 describe('Heat Grid: conservation and stability', () => {
-  it('conserves energy exactly on an insulated plate with mixed materials @concept:conduction', () => {
+  it('conserves energy exactly on an insulated plate with mixed materials @claim:heat-grid/energy-conservation @concept:conduction', (ctx) => {
     const { p, s, dt } = setup({ scene: HEAT_SCENES.blank, material: MAT.wood!, nx: 32 });
     const rng = createRng(3);
     for (let c = 0; c < s.T.length; c++) s.T[c] = 250 + 200 * rng.next();
@@ -60,13 +61,14 @@ describe('Heat Grid: conservation and stability', () => {
     expect(s.substeps).toBeGreaterThan(100);
     const U1 = s.T.reduce((u, T, c) => u + s.C[c]! * T, 0);
     expect(rel(U1, U0)).toBeLessThan(1e-13);
+    claim(ctx, { measured: rel(U1, U0), tolerance: 1e-13 });
     // Maximum principle: no new extremes.
     expect(Math.min(...s.T)).toBeGreaterThanOrEqual(lo - 1e-9);
     expect(Math.max(...s.T)).toBeLessThanOrEqual(hi + 1e-9);
     expect(Math.abs(observeHeatGrid(s).balance)).toBeLessThan(1e-9 * U0);
   });
 
-  it('balances heat from heaters, coolers and edges @concept:conduction', () => {
+  it('balances heat from heaters, coolers and edges @claim:heat-grid/energy-balance @concept:conduction', (ctx) => {
     const { s, dt } = setup({
       scene: HEAT_SCENES.series,
       nx: 32,
@@ -79,11 +81,12 @@ describe('Heat Grid: conservation and stability', () => {
     expect(o.Qbnd).not.toBe(0);
     const U = s.T.reduce((u, T, c) => (s.kind[c] === CELL.free ? u + s.C[c]! * T : u), 0);
     expect(Math.abs(o.balance)).toBeLessThan(1e-11 * U);
+    claim(ctx, { measured: Math.abs(o.balance) / U, tolerance: 1e-11 });
   });
 });
 
 describe('Heat Grid: accuracy', () => {
-  it('converges at second order (a cosine mode on an insulated plate) @concept:conduction', () => {
+  it('converges at second order (a cosine mode on an insulated plate) @claim:heat-grid/second-order @concept:conduction', (ctx) => {
     const errors: number[] = [];
     for (const nx of [16, 32, 64]) {
       const { s, dt } = setup({ scene: HEAT_SCENES.blank, material: MAT.steel!, nx, size: 0.2 });
@@ -114,9 +117,11 @@ describe('Heat Grid: accuracy', () => {
     expect(order2).toBeGreaterThan(1.9);
     expect(order2).toBeLessThan(2.1);
     expect(errors[2]!).toBeLessThan(2e-3);
+    claim(ctx, { measured: order1 - 2, tolerance: 0.1, note: 'order from 16 to 32 cells' });
+    claim(ctx, { measured: order2 - 2, tolerance: 0.1, note: 'order from 32 to 64 cells' });
   });
 
-  it('a Gaussian hot spot spreads with variance σ₀² + 2αt and keeps its heat @concept:conduction', () => {
+  it('a Gaussian hot spot spreads with variance σ₀² + 2αt and keeps its heat @claim:heat-grid/gaussian-spread @concept:conduction', (ctx) => {
     const { s, dt } = setup({ scene: HEAT_SCENES.blank, material: MAT.copper!, nx: 96 });
     const alpha = diffusivity(HEAT_MATERIALS[MAT.copper!]!);
     const h = s.h;
@@ -137,12 +142,13 @@ describe('Heat Grid: accuracy', () => {
     const o = observeHeatGrid(s);
     // The second moment of the discrete heat equation grows exactly as 2αt (far from edges).
     expect(rel(o.spread2 - v0, 2 * alpha * s.t)).toBeLessThan(1e-6);
+    claim(ctx, { measured: rel(o.spread2 - v0, 2 * alpha * s.t), tolerance: 1e-6 });
     // Peak height falls as σ₀²/(σ₀² + 2αt) (2D).
     const peak = s.T[cj * s.nx + ci]! - 293.15;
     expect(rel(peak, (50 * s0 * s0) / (s0 * s0 + 2 * alpha * s.t))).toBeLessThan(0.02);
   });
 
-  it('a slab between a heater and a cooler settles into a straight line @concept:conduction', () => {
+  it('a slab between a heater and a cooler settles into a straight line @claim:heat-grid/slab-steady-state @concept:conduction', (ctx) => {
     const { s, dt, p } = setup({ scene: HEAT_SCENES.slab, material: MAT.steel!, nx: 32 });
     runToSteady(s, dt);
     const { nx, ny, h } = s;
@@ -158,9 +164,10 @@ describe('Heat Grid: accuracy', () => {
       A: ny * h,
     });
     expect(rel(s.flowHot, (p.Thot - p.Tcold) / R)).toBeLessThan(1e-8);
+    claim(ctx, { measured: rel(s.flowHot, (p.Thot - p.Tcold) / R), tolerance: 1e-8 });
   });
 
-  it('brick and foam in series: resistances add @concept:conduction', () => {
+  it('brick and foam in series: resistances add @claim:heat-grid/series-resistance @concept:conduction', (ctx) => {
     const { s, dt, p } = setup({ scene: HEAT_SCENES.series, nx: 32 });
     runToSteady(s, dt);
     const { h, ny } = s;
@@ -174,11 +181,12 @@ describe('Heat Grid: accuracy', () => {
       ny * h,
     );
     expect(rel(s.flowHot, wall.Qdot)).toBeLessThan(1e-8);
+    claim(ctx, { measured: rel(s.flowHot, wall.Qdot), tolerance: 1e-8 });
     // The interface sits close to the hot side: the foam takes almost all the drop.
     expect(wall.temps[1]! - p.Tcold).toBeGreaterThan(0.95 * (p.Thot - p.Tcold));
   });
 
-  it('aluminium and steel side by side: conductances add @concept:conduction', () => {
+  it('aluminium and steel side by side: conductances add @claim:heat-grid/parallel-resistance @concept:conduction', (ctx) => {
     const { s, dt, p } = setup({ scene: HEAT_SCENES.parallel, nx: 32 });
     runToSteady(s, dt, 1_500_000);
     const { h, nx, ny } = s;
@@ -188,9 +196,10 @@ describe('Heat Grid: accuracy', () => {
       slabResistance(L, HEAT_MATERIALS[MAT.steel!]!.k, (ny / 2) * h),
     ]);
     expect(rel(s.flowHot, (p.Thot - p.Tcold) / R)).toBeLessThan(1e-8);
+    claim(ctx, { measured: rel(s.flowHot, (p.Thot - p.Tcold) / R), tolerance: 1e-8 });
   });
 
-  it('a copper plate cooled at its edges follows Newton’s law (tiny Biot number) @concept:convection-and-lumped-cooling', () => {
+  it('a copper plate cooled at its edges follows Newton’s law (tiny Biot number) @claim:heat-grid/lumped-cooling @concept:convection-and-lumped-cooling', (ctx) => {
     const hconv = 25;
     const { s, dt, p } = setup({
       scene: HEAT_SCENES.blank,
@@ -213,11 +222,12 @@ describe('Heat Grid: accuracy', () => {
     const o = observeHeatGrid(s);
     const lumped = newtonCooling(s.t, 373.15, p.T0, tau);
     expect(Math.abs(o.Tmean - lumped)).toBeLessThan(0.005 * (373.15 - p.T0));
+    claim(ctx, { measured: Math.abs(o.Tmean - lumped) / (373.15 - p.T0), tolerance: 0.005 });
     // Nearly uniform inside.
     expect(o.Tmax - o.Tmin).toBeLessThan(0.01 * (o.Tmean - p.T0));
   });
 
-  it('edges held at T₀ pull the whole plate to T₀ @concept:conduction', () => {
+  it('edges held at T₀ pull the whole plate to T₀ @claim:heat-grid/held-edges @concept:conduction', (ctx) => {
     const { s, dt, p } = setup({
       scene: HEAT_SCENES.pulse,
       material: MAT.aluminium!,
@@ -227,6 +237,7 @@ describe('Heat Grid: accuracy', () => {
     for (let n = 0; n < 20_000; n++) stepHeatGrid(s, dt);
     const o = observeHeatGrid(s);
     expect(o.Tmax - p.T0).toBeLessThan(1e-6);
+    claim(ctx, { measured: o.Tmax - p.T0, tolerance: 1e-6, note: 'K' });
     const U = s.T.reduce((u, T, c) => u + s.C[c]! * T, 0);
     expect(Math.abs(o.balance)).toBeLessThan(1e-11 * U);
   });
@@ -259,7 +270,7 @@ describe('Heat Grid: engine plumbing', () => {
 });
 
 describe('Heat Grid: entropy production @concept:entropy-production', () => {
-  it('a steady slab makes entropy at exactly Q̇(1/T_c − 1/T_h) and exports all of it', () => {
+  it('a steady slab makes entropy at exactly Q̇(1/T_c − 1/T_h) and exports all of it @claim:heat-grid/steady-entropy-production', (ctx) => {
     const { s, dt, p } = setup({ scene: HEAT_SCENES.slab, material: MAT.steel!, nx: 32 });
     runToSteady(s, dt);
     const o = observeHeatGrid(s);
@@ -267,10 +278,12 @@ describe('Heat Grid: entropy production @concept:entropy-production', () => {
     // the faces telescope: Σ F(1/T_{i+1} − 1/T_i) = F(1/T_c − 1/T_h) along each row
     expect(rel(o.Sgen, expected)).toBeLessThan(1e-8);
     expect(rel(o.Sexport, o.Sgen)).toBeLessThan(1e-8);
+    claim(ctx, { measured: rel(o.Sgen, expected), tolerance: 1e-8 });
+    claim(ctx, { measured: rel(o.Sexport, o.Sgen), tolerance: 1e-8, note: 'export' });
     expect(o.Sgen).toBeGreaterThan(0);
   });
 
-  it('an isolated plate relaxing to uniform temperature only gains entropy', () => {
+  it('an isolated plate relaxing to uniform temperature only gains entropy @claim:heat-grid/second-law', () => {
     const { s, dt } = setup({ scene: HEAT_SCENES.pulse, nx: 32 });
     let last = 0;
     for (let n = 0; n < 4000; n++) {
@@ -285,7 +298,7 @@ describe('Heat Grid: entropy production @concept:entropy-production', () => {
     expect(observeHeatGrid(s).SgenTotal).toBeGreaterThan(0);
   });
 
-  it('the entropy ledger closes as the step shrinks (first order in the step)', () => {
+  it('the entropy ledger closes as the step shrinks (first order in the step) @claim:heat-grid/entropy-ledger-order', (ctx) => {
     // Forward Euler moves T linearly, but ln T is concave: each step raises Σ C ln T by less
     // than the entropy produced, by about C(ΔT/T)²/2. The shortfall per unit time ∝ dt.
     const residual = (fraction: number) => {
@@ -302,9 +315,11 @@ describe('Heat Grid: entropy production @concept:entropy-production', () => {
     expect(coarse / fine).toBeGreaterThan(3);
     expect(coarse / fine).toBeLessThan(5);
     expect(Math.abs(fine)).toBeLessThan(0.05);
+    claim(ctx, { measured: coarse / fine - 4, tolerance: 1, note: 'residual ratio for a 4× step' });
+    claim(ctx, { measured: fine, tolerance: 0.05, note: 'residual at 0.1 of the stable step' });
   });
 
-  it('with cooled edges the ledger closes: ΔS = S_gen − S_export', () => {
+  it('with cooled edges the ledger closes: ΔS = S_gen − S_export @claim:heat-grid/entropy-balance', (ctx) => {
     const { s, dt } = setup({
       scene: HEAT_SCENES.block,
       nx: 32,
@@ -315,9 +330,10 @@ describe('Heat Grid: entropy production @concept:entropy-production', () => {
     const o = observeHeatGrid(s);
     expect(o.SexpTotal).toBeGreaterThan(0);
     expect(Math.abs(o.entropyBalance)).toBeLessThan(0.01 * o.SgenTotal);
+    claim(ctx, { measured: o.entropyBalance / o.SgenTotal, tolerance: 0.01 });
   });
 
-  it('the local map adds up to the total on an insulated plate', () => {
+  it('the local map adds up to the total on an insulated plate @claim:heat-grid/entropy-map', (ctx) => {
     const { s, dt } = setup({ scene: HEAT_SCENES.series, nx: 32 });
     for (let n = 0; n < 3000; n++) stepHeatGrid(s, dt);
     const snap = decodeHeatGridSnapshot(heatGrid.snapshot!(s));
@@ -325,6 +341,7 @@ describe('Heat Grid: entropy production @concept:entropy-production', () => {
     const total = map.reduce((a, b) => a + b, 0) * snap.h * snap.h;
     // the snapshot rounds temperatures to single precision
     expect(rel(total, s.Sgen)).toBeLessThan(1e-3);
+    claim(ctx, { measured: rel(total, s.Sgen), tolerance: 1e-3 });
     expect(Math.min(...map)).toBeGreaterThanOrEqual(0);
   });
 });

@@ -8,7 +8,10 @@
  * in both; Thermal Network per step. `observe` and `snapshot` are timed separately (hosts
  * call them once per frame, not per step).
  *
- * Usage: pnpm cost <thermo-explore checkout>
+ * Usage: pnpm cost [<thermo-explore checkout>]
+ *
+ * With no argument it measures this repository's engines (engines/), which is where each
+ * manifest's `cost` comes from from step 4 on.
  */
 
 import { cpus, release } from 'node:os';
@@ -19,16 +22,16 @@ import type { Engine, Observables } from '../packages/kernel/src/index.js';
 
 type AnyEngine = Engine<Record<string, number>, unknown, Observables>;
 
-const checkout = resolve(process.argv[2] ?? '');
-if (!process.argv[2]) {
-  console.error('Usage: pnpm cost <thermo-explore checkout>');
-  process.exit(2);
-}
-const dir = join(checkout, 'packages/core/src/engines');
-const { heatGrid } = (await import(pathToFileURL(join(dir, 'heat-grid.ts')).href)) as {
+const checkout = process.argv[2] ? resolve(process.argv[2]) : undefined;
+const here = join(import.meta.dirname, '..', 'engines');
+const file = (id: string) =>
+  checkout
+    ? join(checkout, 'packages/core/src/engines', `${id}.ts`)
+    : join(here, id, 'src', `${id}.ts`);
+const { heatGrid } = (await import(pathToFileURL(file('heat-grid')).href)) as {
   heatGrid: AnyEngine;
 };
-const { thermalNetwork } = (await import(pathToFileURL(join(dir, 'thermal-network.ts')).href)) as {
+const { thermalNetwork } = (await import(pathToFileURL(file('thermal-network')).href)) as {
   thermalNetwork: AnyEngine;
 };
 
@@ -69,7 +72,7 @@ const out = (l = '') => console.log(l);
 out(
   `Machine: ${cpus()[0]?.model ?? '?'} × ${cpus().length}, Linux ${release()}, Node ${process.version}`,
 );
-out(`Source:  ${checkout}`);
+out(`Source:  ${checkout ?? 'engines/ in this repository'}`);
 out();
 out(
   'Heat Grid, step                                        cells  substeps   µs/step  ns/(cell·substep)',

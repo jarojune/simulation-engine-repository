@@ -36,6 +36,8 @@ jobs:
         run: pnpm typecheck
       - name: Layering rules
         run: pnpm check:deps
+      - name: Bibliography (citations resolve; DOIs are checked by hand)
+        run: pnpm check:bibliography
       - name: Unit, property and contract tests
         run: pnpm test
       - name: Build
@@ -46,7 +48,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: verification
-          path: packages/*/verification
+          path: |
+            packages/*/verification
+            engines/*/verification
           retention-days: 30
 
   golden:

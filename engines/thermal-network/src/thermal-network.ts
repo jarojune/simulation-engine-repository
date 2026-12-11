@@ -17,7 +17,8 @@
  * Entropy needs no tally: with constant C, ΔS_i = C_i ln(T_i / T_i0) exactly.
  */
 
-import type { Engine, ParamSchema } from '@simengr/kernel';
+import type { Diagnostic, EngineV2, ParamSchema } from '@simengr/kernel';
+import { THERMAL_NETWORK_MANIFEST } from './manifest.js';
 
 export const LAYOUTS = { pair: 0, chain: 1, thermometer: 2, triangle: 3 } as const;
 
@@ -245,14 +246,36 @@ function componentOfA(s: ThermalNetworkState): number {
   return mask;
 }
 
-export const thermalNetwork: Engine<
+/** What a host should know (contract v2): the energy ledger past its bound. */
+export function thermalNetworkDiagnostics(s: ThermalNetworkState): Diagnostic[] {
+  let dU = 0;
+  for (let i = 0; i < 3; i++) dU += s.C[i]! * (s.T[i]! - s.T0[i]!);
+  const bound = THERMAL_NETWORK_MANIFEST.ledgers![0]!.tolerance.bound;
+  if (!(Math.abs(dU) > bound)) return [];
+  return [
+    {
+      code: 'ledger-drift',
+      severity: 'warning',
+      key: 'dU',
+      message: `the energy ledger is open by ${Math.abs(dU).toPrecision(3)} J, past its bound of ${bound} J`,
+    },
+  ];
+}
+
+/** No inputs in phase 2 (P2-D3): G is the only candidate, and the timestep depends on it. */
+export type ThermalNetworkInputs = Record<string, never>;
+
+export const thermalNetwork: EngineV2<
   ThermalNetworkParams,
+  ThermalNetworkInputs,
   ThermalNetworkState,
   ThermalNetworkObservables
 > = {
   id: 'thermal-network',
   title: 'Thermal Network',
   params,
+  manifest: THERMAL_NETWORK_MANIFEST,
+  diagnostics: (s) => thermalNetworkDiagnostics(s),
 
   init(p) {
     const k = new Float64Array(12);
