@@ -82,7 +82,7 @@ export interface EngineV2<P, I, S> extends Engine<P, S> {
     snapshot?: SnapshotLayout;
     envelope: Envelope;       // where the verification claims hold
     cost: CostModel;          // measured, e.g. '≈ 0.4 µs per cell per substep'
-    references: Citation[];
+    references: Citation[];   // keys into a shared bibliography, with chapter or section
   };
   /** Live inputs, applied before each step. Never forces a re-init. */
   applyInputs?(state: S, inputs: I): void;
@@ -193,7 +193,7 @@ An engine is published only when every box below is ticked. This adapts thermo-e
 - [ ] **Conformance suite passes** in Node and in a worker.
 - [ ] **Claims dossier.** At least one claim from each class that applies (conservation, convergence, analytic limit, statistical, independent routes, reference data), each with tolerance and seeds.
 - [ ] **Spike recorded.** Cost per step measured on a stated machine, and the choices it drove written down (as in `docs/spikes`).
-- [ ] **Model card.** Equations solved, discretisation, assumptions, units mapping (reduced to SI), known limitations, references.
+- [ ] **Model card.** Equations solved, discretisation, assumptions, units mapping (reduced to SI), known limitations, and at least two references from the shared bibliography. The bibliography follows thermo-explore's format (`apps/site/src/references.ts`), and every article DOI is checked against Crossref, as its `check:references` tool does.
 - [ ] **Golden traces** recorded for at least three seeds.
 - [ ] **Gallery page builds** from the manifest, with at least two presets.
 - [ ] **Physics review** signed off by someone other than the author, with cited references.

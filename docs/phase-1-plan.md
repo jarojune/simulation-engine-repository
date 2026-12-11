@@ -13,8 +13,9 @@ No physics changes in this phase. Nothing is renamed, no engine moves, and contr
 is not started. Phase 1 changes only where code lives and how it is built and
 published.
 
-Baseline: thermo-explore at `2c75cac` ("Draw adiabats as vertical lines on the T–S
-diagram"). The npm scope `@simeng` is a placeholder until decision P1-D1 is made. The
+Baseline: thermo-explore at `4d11e58` ("Add references to every concept page"). Its
+`packages/core` is identical to the one at `2c75cac`, where this plan was first drafted;
+the two commits since changed only the site and its tooling. The npm scope `@simeng` is a placeholder until decision P1-D1 is made. The
 overall design is in the [repository concept](concept.md).
 
 ---
@@ -216,6 +217,9 @@ Record what "unchanged" means before anything moves.
   (phases 3 and 4).
 - The gallery site (phase 2 onwards).
 - Renaming equation files or exports by domain (later, with aliases).
+- The bibliography. thermo-explore's `apps/site/src/references.ts` and its Crossref DOI
+  check (`tools/check-references.ts`) stay in the site, because nothing that moves in
+  phase 1 cites it. They are the model for model-card references in phase 2.
 
 ## 7. Open questions
 
