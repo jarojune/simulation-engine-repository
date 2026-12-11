@@ -254,11 +254,11 @@ Each has a recommended default in the style of thermo-explore's `decisions.md`. 
 | #   | Decision                     | Recommendation                                                                                                         | Input       |
 | --- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- |
 | E1  | Scope                        | Physics only at first (thermal, mechanical, statistical); the contract stays general enough to add other domains later | **decided** |
-| E2  | Repository shape             | One pnpm monorepo, one npm package per engine, versioned independently with Changesets                                 |             |
+| E2  | Repository shape             | One pnpm monorepo, one npm package per engine, versioned independently with Changesets                                 | **decided** |
 | E3  | Language                     | TypeScript only; WASM for a hot engine only if a spike shows the need; other languages through the protocol            |             |
 | E4  | Equations registry           | Its own package (`@simengr/equations`), so the kernel stays small and engines that need no equations skip it           |             |
 | E5  | thermo-explore's role        | Port it: thermo-explore becomes the first consumer, depends on the published packages and keeps only teaching content  | **decided** |
 | E6  | Visibility and licence       | Same as thermo-explore: MIT for code; CC BY 4.0 for documents and model cards                                          | **decided** |
 | E7  | Name                         | simulation-engine-repository; npm scope `@simengr`                                                                     | **decided** |
-| E8  | Error estimates in `measure` | Value plus standard error as paired keys (`P2`, `P2.se`), not objects, to keep the hot path allocation-free            |             |
+| E8  | Error estimates in `measure` | Value plus standard error as paired keys (`P2`, `P2.se`), not objects, to keep the hot path allocation-free            | **decided** |
 | E9  | Coupling                     | Out of scope for v1; designed for through inputs and observables                                                       |             |
