@@ -30,7 +30,7 @@ are kept general enough to add other domains later.
 
 ## Planned packages
 
-The npm scope is not chosen yet; `@simeng/*` is a placeholder.
+Packages publish under the `@simeng` scope on npm.
 
 | Package             | Contents                                                                                    | Phase |
 | ------------------- | ------------------------------------------------------------------------------------------- | ----- |
