@@ -18,6 +18,8 @@
     "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm check:deps && pnpm test && pnpm build && pnpm check:pack",
     "changeset": "changeset",
     "baseline": "tsx tools/phase1-baseline.ts",
+    "golden": "tsx tools/phase2-golden.ts",
+    "cost": "tsx tools/phase2-cost.ts",
     "release": "tsx tools/retry-publish.ts pnpm changeset publish"
   },
   "devDependencies": {

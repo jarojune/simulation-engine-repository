@@ -48,3 +48,31 @@ jobs:
           name: verification
           path: packages/*/verification
           retention-days: 30
+
+  golden:
+    # Phase 2, step 0: the recorded traces must come out of thermo-explore's engines in CI too,
+    # not only on the machine that recorded them (docs/phase-2-plan.md, risks).
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check out thermo-explore at the commit the traces were recorded from
+        uses: actions/checkout@v5
+        with:
+          repository: jarojune/thermo-explore
+          ref: d6d551c104f470b5ade3abf26f71a1175aaa7c39
+          path: .thermo-explore
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Golden traces match thermo-explore's own engines
+        run: pnpm golden .thermo-explore docs/spikes/phase2-baseline --check

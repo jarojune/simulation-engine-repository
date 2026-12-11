@@ -1,0 +1,4709 @@
+{
+ "engine": "heat-grid",
+ "source": "jarojune/thermo-explore@d6d551c104f470b5ade3abf26f71a1175aaa7c39",
+ "node": "v22.23.5",
+ "hash": "sha256",
+ "traces": [
+  {
+   "name": "pulse, steel",
+   "seed": 1,
+   "params": {
+    "scene": 0,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "3fb7c5ff64372eae080f062297ba153e41346109bfc50d549a9aac9fbc04ebb6",
+     "snapshot": "6d179dd69a35d29b91f54b3f2381d2abc9a88f16c7e9a9b5fe9a1b3c4fd1172f"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "3d02b56629b31be91dc4f5aaccef90d6d01a790eba722911e32fef78f1a8101c",
+     "snapshot": "f9d78184c537954fa843c0cd7f17229acc0de1288413dedc7d1ec478400a7ce8"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "2557880710cb80ce955586381cba2b64ea6e3c49de31751dbf58ddca904e91ff",
+     "snapshot": "eb3d702273a5010b12756210bf1d1df9066e1cded01929fd7b0c651312287ff0"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "ec3c672947e41a0524d0ac9a752326451567d4186fbc469b4f7b9f13bc0217bb",
+     "snapshot": "6306958fed959629dcd9732450751ec6274792e024fdb96739cdeec7e7fcc779"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "20eeae6de5420f182e3f0d8ff2aca6e34bbdebe9fb80b950af4cd178649a45c0",
+     "snapshot": "a63b49ecc6599a482526e84f5d566c3776a3565d9613d4c3fdf68981c511f93a"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "4f995306e3f909fcdc12b4883b43ad2dbaeead6a489a13d8c3e8d71b1f26eaf7",
+     "snapshot": "624ff4ea9b7fc7dc2c912a1e5bda10c7a7868717943814b973ed74fe1ff258b9"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "37a45133c58b8f18577610ae4fcea46a050b23090ac1db250e21aa50d78ff3c6",
+     "snapshot": "948b4571c4f4d16777ff49223353efa51a50d061edf43f931d40b52f1ae9a20e"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "209ec705e99abf769381ac20f44a848ae1e6f49e25980ce026c2c7571028161a",
+     "snapshot": "e277a36cff86231a58fde8d2eb46886a2a1faf51ed3cb477e995616fb8ed109e"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "7e96e3a3377ff38096ebe44c680d6c7957d8e9d64914554e37acb4bf6e0c750f",
+     "snapshot": "32f71f6dd4d95cca99e35d72e0c015f12ca5708f9aea88df3906abc15edc8615"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "b40cb4428d35e6ca1744e4ad59b6443921342fb8d818f716fce606af69752296",
+     "snapshot": "60ea5595f67951a8f541a7d4fec6e93f090c3a053667efc0dc49b8ed5c67fd05"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "544e4ada8fba86fd5550c0ab262c638d4360b01927e30b42c6e1690e2abe3d76",
+     "snapshot": "f8129c81d9a2197ddd40e710fee0f857d8bfcc6877a5f105207b9de354c13a6e"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "e5549fceb5e59adbb00f13eaec2888e736791ed7beedbcc581b8f349efa411db",
+     "snapshot": "430f6e1016b3e70ef638b96ca8a918e28af40b097bbc6f97e92e2f040540f0d8"
+    }
+   ],
+   "final": {
+    "t": 360.30273437500847,
+    "Tmean": 294.1499999999996,
+    "Tmin": 294.12416211520406,
+    "Tmax": 294.17583947830536,
+    "Tc": 294.17583947830536,
+    "flowHot": 0,
+    "flowCold": 0,
+    "flowBnd": 0,
+    "Qhot": 0,
+    "Qcold": 0,
+    "Qbnd": 0,
+    "balance": -3.725290298461914e-8,
+    "Sgen": 0.000004293375466110614,
+    "Sexport": 0,
+    "SgenTotal": 38.48046650882492,
+    "SexpTotal": 0,
+    "entropyBalance": -2.580227733060326,
+    "spread2": 0.0022907114671907765,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "pulse, steel",
+   "seed": 2,
+   "params": {
+    "scene": 0,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "3fb7c5ff64372eae080f062297ba153e41346109bfc50d549a9aac9fbc04ebb6",
+     "snapshot": "6d179dd69a35d29b91f54b3f2381d2abc9a88f16c7e9a9b5fe9a1b3c4fd1172f"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "3d02b56629b31be91dc4f5aaccef90d6d01a790eba722911e32fef78f1a8101c",
+     "snapshot": "f9d78184c537954fa843c0cd7f17229acc0de1288413dedc7d1ec478400a7ce8"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "2557880710cb80ce955586381cba2b64ea6e3c49de31751dbf58ddca904e91ff",
+     "snapshot": "eb3d702273a5010b12756210bf1d1df9066e1cded01929fd7b0c651312287ff0"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "ec3c672947e41a0524d0ac9a752326451567d4186fbc469b4f7b9f13bc0217bb",
+     "snapshot": "6306958fed959629dcd9732450751ec6274792e024fdb96739cdeec7e7fcc779"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "20eeae6de5420f182e3f0d8ff2aca6e34bbdebe9fb80b950af4cd178649a45c0",
+     "snapshot": "a63b49ecc6599a482526e84f5d566c3776a3565d9613d4c3fdf68981c511f93a"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "4f995306e3f909fcdc12b4883b43ad2dbaeead6a489a13d8c3e8d71b1f26eaf7",
+     "snapshot": "624ff4ea9b7fc7dc2c912a1e5bda10c7a7868717943814b973ed74fe1ff258b9"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "37a45133c58b8f18577610ae4fcea46a050b23090ac1db250e21aa50d78ff3c6",
+     "snapshot": "948b4571c4f4d16777ff49223353efa51a50d061edf43f931d40b52f1ae9a20e"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "209ec705e99abf769381ac20f44a848ae1e6f49e25980ce026c2c7571028161a",
+     "snapshot": "e277a36cff86231a58fde8d2eb46886a2a1faf51ed3cb477e995616fb8ed109e"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "7e96e3a3377ff38096ebe44c680d6c7957d8e9d64914554e37acb4bf6e0c750f",
+     "snapshot": "32f71f6dd4d95cca99e35d72e0c015f12ca5708f9aea88df3906abc15edc8615"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "b40cb4428d35e6ca1744e4ad59b6443921342fb8d818f716fce606af69752296",
+     "snapshot": "60ea5595f67951a8f541a7d4fec6e93f090c3a053667efc0dc49b8ed5c67fd05"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "544e4ada8fba86fd5550c0ab262c638d4360b01927e30b42c6e1690e2abe3d76",
+     "snapshot": "f8129c81d9a2197ddd40e710fee0f857d8bfcc6877a5f105207b9de354c13a6e"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "e5549fceb5e59adbb00f13eaec2888e736791ed7beedbcc581b8f349efa411db",
+     "snapshot": "430f6e1016b3e70ef638b96ca8a918e28af40b097bbc6f97e92e2f040540f0d8"
+    }
+   ],
+   "final": {
+    "t": 360.30273437500847,
+    "Tmean": 294.1499999999996,
+    "Tmin": 294.12416211520406,
+    "Tmax": 294.17583947830536,
+    "Tc": 294.17583947830536,
+    "flowHot": 0,
+    "flowCold": 0,
+    "flowBnd": 0,
+    "Qhot": 0,
+    "Qcold": 0,
+    "Qbnd": 0,
+    "balance": -3.725290298461914e-8,
+    "Sgen": 0.000004293375466110614,
+    "Sexport": 0,
+    "SgenTotal": 38.48046650882492,
+    "SexpTotal": 0,
+    "entropyBalance": -2.580227733060326,
+    "spread2": 0.0022907114671907765,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "pulse, steel",
+   "seed": 3,
+   "params": {
+    "scene": 0,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "3fb7c5ff64372eae080f062297ba153e41346109bfc50d549a9aac9fbc04ebb6",
+     "snapshot": "6d179dd69a35d29b91f54b3f2381d2abc9a88f16c7e9a9b5fe9a1b3c4fd1172f"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "3d02b56629b31be91dc4f5aaccef90d6d01a790eba722911e32fef78f1a8101c",
+     "snapshot": "f9d78184c537954fa843c0cd7f17229acc0de1288413dedc7d1ec478400a7ce8"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "2557880710cb80ce955586381cba2b64ea6e3c49de31751dbf58ddca904e91ff",
+     "snapshot": "eb3d702273a5010b12756210bf1d1df9066e1cded01929fd7b0c651312287ff0"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "ec3c672947e41a0524d0ac9a752326451567d4186fbc469b4f7b9f13bc0217bb",
+     "snapshot": "6306958fed959629dcd9732450751ec6274792e024fdb96739cdeec7e7fcc779"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "20eeae6de5420f182e3f0d8ff2aca6e34bbdebe9fb80b950af4cd178649a45c0",
+     "snapshot": "a63b49ecc6599a482526e84f5d566c3776a3565d9613d4c3fdf68981c511f93a"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "4f995306e3f909fcdc12b4883b43ad2dbaeead6a489a13d8c3e8d71b1f26eaf7",
+     "snapshot": "624ff4ea9b7fc7dc2c912a1e5bda10c7a7868717943814b973ed74fe1ff258b9"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "37a45133c58b8f18577610ae4fcea46a050b23090ac1db250e21aa50d78ff3c6",
+     "snapshot": "948b4571c4f4d16777ff49223353efa51a50d061edf43f931d40b52f1ae9a20e"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "209ec705e99abf769381ac20f44a848ae1e6f49e25980ce026c2c7571028161a",
+     "snapshot": "e277a36cff86231a58fde8d2eb46886a2a1faf51ed3cb477e995616fb8ed109e"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "7e96e3a3377ff38096ebe44c680d6c7957d8e9d64914554e37acb4bf6e0c750f",
+     "snapshot": "32f71f6dd4d95cca99e35d72e0c015f12ca5708f9aea88df3906abc15edc8615"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "b40cb4428d35e6ca1744e4ad59b6443921342fb8d818f716fce606af69752296",
+     "snapshot": "60ea5595f67951a8f541a7d4fec6e93f090c3a053667efc0dc49b8ed5c67fd05"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "544e4ada8fba86fd5550c0ab262c638d4360b01927e30b42c6e1690e2abe3d76",
+     "snapshot": "f8129c81d9a2197ddd40e710fee0f857d8bfcc6877a5f105207b9de354c13a6e"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "e5549fceb5e59adbb00f13eaec2888e736791ed7beedbcc581b8f349efa411db",
+     "snapshot": "430f6e1016b3e70ef638b96ca8a918e28af40b097bbc6f97e92e2f040540f0d8"
+    }
+   ],
+   "final": {
+    "t": 360.30273437500847,
+    "Tmean": 294.1499999999996,
+    "Tmin": 294.12416211520406,
+    "Tmax": 294.17583947830536,
+    "Tc": 294.17583947830536,
+    "flowHot": 0,
+    "flowCold": 0,
+    "flowBnd": 0,
+    "Qhot": 0,
+    "Qcold": 0,
+    "Qbnd": 0,
+    "balance": -3.725290298461914e-8,
+    "Sgen": 0.000004293375466110614,
+    "Sexport": 0,
+    "SgenTotal": 38.48046650882492,
+    "SexpTotal": 0,
+    "entropyBalance": -2.580227733060326,
+    "spread2": 0.0022907114671907765,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "pulse, copper",
+   "seed": 1,
+   "params": {
+    "scene": 0,
+    "material": 8,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "366bdad73526f4b603833cb0ecea05b7283cacff4fc3e651bd0a71834bce74dd",
+     "snapshot": "29275e29a7d79f505d5b3fee733c4ccf128a08c12415162a5da72d238f8f8159"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "393b8dbd13d2fdf062b500ffbf28729cda68ebbf70b7ef7e097bcd3c24f8adca",
+     "snapshot": "ccd7678bcbd15b59e60b86399a7015c7bfc8f81d8b46ef365bca7fdcfe0516fa"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "f9e0bdb8c7c3bff62b30f7260d0a0986495629fe1558ecb33322dbc0b341de8d",
+     "snapshot": "585f7e63c00fa52572e8faa5c9053e04ab2212bb1a73f351fed012f9fff0b206"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "ad03a5623a55a6132784e6b40b9c11c3688f7a0c0a0fe8139a68cb0d0e27a247",
+     "snapshot": "79cc817f39df736aab02c44b22829b2b902f8b9757332303ac6760bf85d57ced"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "4bf2391a4f42510b3cca7e565dc663d7593d78a8ac0bade628912eaf75287593",
+     "snapshot": "30d2fedc76b0c9fdac361f3e511d1e43a1185d4ce5b531c923f39be6be3c37c3"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "d2ded59c1711877e847e11c26d7c49a3d6b2cb459045ccfb0f98a43a0bc2eba0",
+     "snapshot": "be5130a1e0e252d479edf4eb9ad0a69a2116c73a8fe385cc298ff5623c87d31c"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "b142aa9e104ae088a35d0e47d0dd629e6bbf7ad0189de6358dbe6f35c9e6091d",
+     "snapshot": "36dc38fb798bf1c0d9642f042014057a761c08d7f76c62afddc2a712856e8ae8"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "c9cd6822bc355ab02fb1d0ed8a4bddbf6b284fbdeb148380317f04e793435130",
+     "snapshot": "90ce00e8fbc9370abb8b7ad22f53617deeb4a29c3188e8573d05c2b64716ea2a"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "0c83f6606ffbf1865ee457c539a00b2e1482322e7ada0b5a8c0e4a89efddf723",
+     "snapshot": "f0a87cdf7cbb03f9341ab39b2bdba7e0412540ead81726994697f66871fbf448"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "3109cf2f9e84e47112a7477bc6cb6ecf3377d20f937d16ef673c77416722b074",
+     "snapshot": "2aa5ce277511f71b61beb39369f94a1ef0186078c0836cf58c13d76fd2b67361"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "bf1c3c8b656365f39fa53bea3159e128cd7400567cd331a3a1f18bfce1c559d5",
+     "snapshot": "96c29c384f00674a55368143eccc047bebce353387845ca9b1f86000e799b527"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "eca559a36c20e972dcdceaf1e9750deffba29eb3d02cf4ce4a702f057212809a",
+     "snapshot": "b77c3642ce3c49b2dacf3c4733329403f33d1f218cda385402fce15dd7771559"
+    }
+   ],
+   "final": {
+    "t": 37.8039276807983,
+    "Tmean": 294.15000000000106,
+    "Tmin": 294.12416211520406,
+    "Tmax": 294.17583947830536,
+    "Tc": 294.17583947830536,
+    "flowHot": 0,
+    "flowCold": 0,
+    "flowBnd": 0,
+    "Qhot": 0,
+    "Qcold": 0,
+    "Qbnd": 0,
+    "balance": -7.636845111846924e-7,
+    "Sgen": 0.00003825874582023013,
+    "Sexport": 0,
+    "SgenTotal": 35.97837573352572,
+    "SexpTotal": 0,
+    "entropyBalance": -2.4124552956067475,
+    "spread2": 0.002290711467190712,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "pulse, copper",
+   "seed": 2,
+   "params": {
+    "scene": 0,
+    "material": 8,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "366bdad73526f4b603833cb0ecea05b7283cacff4fc3e651bd0a71834bce74dd",
+     "snapshot": "29275e29a7d79f505d5b3fee733c4ccf128a08c12415162a5da72d238f8f8159"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "393b8dbd13d2fdf062b500ffbf28729cda68ebbf70b7ef7e097bcd3c24f8adca",
+     "snapshot": "ccd7678bcbd15b59e60b86399a7015c7bfc8f81d8b46ef365bca7fdcfe0516fa"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "f9e0bdb8c7c3bff62b30f7260d0a0986495629fe1558ecb33322dbc0b341de8d",
+     "snapshot": "585f7e63c00fa52572e8faa5c9053e04ab2212bb1a73f351fed012f9fff0b206"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "ad03a5623a55a6132784e6b40b9c11c3688f7a0c0a0fe8139a68cb0d0e27a247",
+     "snapshot": "79cc817f39df736aab02c44b22829b2b902f8b9757332303ac6760bf85d57ced"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "4bf2391a4f42510b3cca7e565dc663d7593d78a8ac0bade628912eaf75287593",
+     "snapshot": "30d2fedc76b0c9fdac361f3e511d1e43a1185d4ce5b531c923f39be6be3c37c3"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "d2ded59c1711877e847e11c26d7c49a3d6b2cb459045ccfb0f98a43a0bc2eba0",
+     "snapshot": "be5130a1e0e252d479edf4eb9ad0a69a2116c73a8fe385cc298ff5623c87d31c"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "b142aa9e104ae088a35d0e47d0dd629e6bbf7ad0189de6358dbe6f35c9e6091d",
+     "snapshot": "36dc38fb798bf1c0d9642f042014057a761c08d7f76c62afddc2a712856e8ae8"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "c9cd6822bc355ab02fb1d0ed8a4bddbf6b284fbdeb148380317f04e793435130",
+     "snapshot": "90ce00e8fbc9370abb8b7ad22f53617deeb4a29c3188e8573d05c2b64716ea2a"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "0c83f6606ffbf1865ee457c539a00b2e1482322e7ada0b5a8c0e4a89efddf723",
+     "snapshot": "f0a87cdf7cbb03f9341ab39b2bdba7e0412540ead81726994697f66871fbf448"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "3109cf2f9e84e47112a7477bc6cb6ecf3377d20f937d16ef673c77416722b074",
+     "snapshot": "2aa5ce277511f71b61beb39369f94a1ef0186078c0836cf58c13d76fd2b67361"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "bf1c3c8b656365f39fa53bea3159e128cd7400567cd331a3a1f18bfce1c559d5",
+     "snapshot": "96c29c384f00674a55368143eccc047bebce353387845ca9b1f86000e799b527"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "eca559a36c20e972dcdceaf1e9750deffba29eb3d02cf4ce4a702f057212809a",
+     "snapshot": "b77c3642ce3c49b2dacf3c4733329403f33d1f218cda385402fce15dd7771559"
+    }
+   ],
+   "final": {
+    "t": 37.8039276807983,
+    "Tmean": 294.15000000000106,
+    "Tmin": 294.12416211520406,
+    "Tmax": 294.17583947830536,
+    "Tc": 294.17583947830536,
+    "flowHot": 0,
+    "flowCold": 0,
+    "flowBnd": 0,
+    "Qhot": 0,
+    "Qcold": 0,
+    "Qbnd": 0,
+    "balance": -7.636845111846924e-7,
+    "Sgen": 0.00003825874582023013,
+    "Sexport": 0,
+    "SgenTotal": 35.97837573352572,
+    "SexpTotal": 0,
+    "entropyBalance": -2.4124552956067475,
+    "spread2": 0.002290711467190712,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "pulse, copper",
+   "seed": 3,
+   "params": {
+    "scene": 0,
+    "material": 8,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "366bdad73526f4b603833cb0ecea05b7283cacff4fc3e651bd0a71834bce74dd",
+     "snapshot": "29275e29a7d79f505d5b3fee733c4ccf128a08c12415162a5da72d238f8f8159"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "393b8dbd13d2fdf062b500ffbf28729cda68ebbf70b7ef7e097bcd3c24f8adca",
+     "snapshot": "ccd7678bcbd15b59e60b86399a7015c7bfc8f81d8b46ef365bca7fdcfe0516fa"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "f9e0bdb8c7c3bff62b30f7260d0a0986495629fe1558ecb33322dbc0b341de8d",
+     "snapshot": "585f7e63c00fa52572e8faa5c9053e04ab2212bb1a73f351fed012f9fff0b206"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "ad03a5623a55a6132784e6b40b9c11c3688f7a0c0a0fe8139a68cb0d0e27a247",
+     "snapshot": "79cc817f39df736aab02c44b22829b2b902f8b9757332303ac6760bf85d57ced"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "4bf2391a4f42510b3cca7e565dc663d7593d78a8ac0bade628912eaf75287593",
+     "snapshot": "30d2fedc76b0c9fdac361f3e511d1e43a1185d4ce5b531c923f39be6be3c37c3"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "d2ded59c1711877e847e11c26d7c49a3d6b2cb459045ccfb0f98a43a0bc2eba0",
+     "snapshot": "be5130a1e0e252d479edf4eb9ad0a69a2116c73a8fe385cc298ff5623c87d31c"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "b142aa9e104ae088a35d0e47d0dd629e6bbf7ad0189de6358dbe6f35c9e6091d",
+     "snapshot": "36dc38fb798bf1c0d9642f042014057a761c08d7f76c62afddc2a712856e8ae8"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "c9cd6822bc355ab02fb1d0ed8a4bddbf6b284fbdeb148380317f04e793435130",
+     "snapshot": "90ce00e8fbc9370abb8b7ad22f53617deeb4a29c3188e8573d05c2b64716ea2a"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "0c83f6606ffbf1865ee457c539a00b2e1482322e7ada0b5a8c0e4a89efddf723",
+     "snapshot": "f0a87cdf7cbb03f9341ab39b2bdba7e0412540ead81726994697f66871fbf448"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "3109cf2f9e84e47112a7477bc6cb6ecf3377d20f937d16ef673c77416722b074",
+     "snapshot": "2aa5ce277511f71b61beb39369f94a1ef0186078c0836cf58c13d76fd2b67361"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "bf1c3c8b656365f39fa53bea3159e128cd7400567cd331a3a1f18bfce1c559d5",
+     "snapshot": "96c29c384f00674a55368143eccc047bebce353387845ca9b1f86000e799b527"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "eca559a36c20e972dcdceaf1e9750deffba29eb3d02cf4ce4a702f057212809a",
+     "snapshot": "b77c3642ce3c49b2dacf3c4733329403f33d1f218cda385402fce15dd7771559"
+    }
+   ],
+   "final": {
+    "t": 37.8039276807983,
+    "Tmean": 294.15000000000106,
+    "Tmin": 294.12416211520406,
+    "Tmax": 294.17583947830536,
+    "Tc": 294.17583947830536,
+    "flowHot": 0,
+    "flowCold": 0,
+    "flowBnd": 0,
+    "Qhot": 0,
+    "Qcold": 0,
+    "Qbnd": 0,
+    "balance": -7.636845111846924e-7,
+    "Sgen": 0.00003825874582023013,
+    "Sexport": 0,
+    "SgenTotal": 35.97837573352572,
+    "SexpTotal": 0,
+    "entropyBalance": -2.4124552956067475,
+    "spread2": 0.002290711467190712,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, steel",
+   "seed": 1,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "51869adbb147dbb279afc640f04caa86854f364515ab8212ae0c7f2410e5a800",
+     "snapshot": "bea2d1d2d4d47aed937c43b2a18ea0e01e57f93fdc7488665020b3f84777a4ed"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "1a98b597db532ebc292375df52ca9e394a898d75b9e3635440b9299041601ecc",
+     "snapshot": "1b9c8d532144128404924c1166a6a376e9a25e13386e961f1721dba9edc57bed"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "f1d5ac027e19b6efbe14b8e0d7faf8e3bc17bb0d7805d2dd6ffdf7f125226456",
+     "snapshot": "645f033250a9d112d3fd917454618d81206e2f22cb57d7315f591367e25f574f"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "c30cd6c46155388100650506b0dcfa5098059f711fea2135d13409a382205a0b",
+     "snapshot": "5294049be4ad286217a1000321096c94690a19bef07848b3f95e618fec56257b"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "b21a04e68c76d56a732d29f48fab29c61c031f6cc91c5322087f1eb64270ce9e",
+     "snapshot": "c24f8bc947ad002435ebdef032609e3de1d2e161546be0772e60b0554774a588"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "48348bca9616013fa7375892c661cc63da4872a233728625d5e54b3d7567a937",
+     "snapshot": "8e0b89373e88829da06e7c76a435e70b608d9ca8ba989d1f41634f7581b0255d"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "dad63040b3544351248adc6e95de1fbfd2da8d8c668b8bb2c8545b809c9389d3",
+     "snapshot": "d92cab12e6a6709a8058880e15b871082b07a979a61deea4857d4e44efce1ff7"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "535f7d8b908fa44ebdfd91f24e0ce28a309ee31b6d3b5215db1e05011fa49ff8",
+     "snapshot": "5d6e8c4b0cd1c44e89467e99fd35b300674924a405b4730467732d5160c2b23c"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "12bf179145932f4490ff15ca638deb1b320cb3f35392c0b2ffc7818aea9ae098",
+     "snapshot": "e988caa36c20baf708872635b49e56f88559a0ae3bb289e26b5c887343eca716"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "a47926b9d36b856ba6a4609162ba9943be0e2d73f024e4498bc882c106895b05",
+     "snapshot": "d8e078fcb439a6d7992723113b0c79614812dcf1c33177abc951fd7c0e411f0d"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "045337a3a0e3e9c369521ff6786154cd96ac7c361ac17849c1f54d90d372798a",
+     "snapshot": "6e8bb44a9dc8c6ac254664ba0be185ae2f9ac82548c4a4c370d7e969ba87e426"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "653ce2118e81772c9ea7971e92756827dd20a9d2bb918793ffb2602253e263a3",
+     "snapshot": "3c76e78c1d2c98b7686aa6cffa04fd144d22f65c0f01630e062261ec803a8715"
+    }
+   ],
+   "final": {
+    "t": 360.30273437500847,
+    "Tmean": 315.08285379521135,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 309.9056997495157,
+    "flowHot": 4041.805739374266,
+    "flowCold": 1802.4414873302605,
+    "flowBnd": 0,
+    "Qhot": 2725101.8134709103,
+    "Qcold": 765289.9490955251,
+    "Qbnd": 0,
+    "balance": -7.334165275096893e-8,
+    "Sgen": 2.882409031241504,
+    "Sexport": -4.2328603571166505,
+    "SgenTotal": 1590.7718073871306,
+    "SexpTotal": -4501.245655584678,
+    "entropyBalance": -4.13094714890758,
+    "spread2": -0.00013275807933527714,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, steel",
+   "seed": 2,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "51869adbb147dbb279afc640f04caa86854f364515ab8212ae0c7f2410e5a800",
+     "snapshot": "bea2d1d2d4d47aed937c43b2a18ea0e01e57f93fdc7488665020b3f84777a4ed"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "1a98b597db532ebc292375df52ca9e394a898d75b9e3635440b9299041601ecc",
+     "snapshot": "1b9c8d532144128404924c1166a6a376e9a25e13386e961f1721dba9edc57bed"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "f1d5ac027e19b6efbe14b8e0d7faf8e3bc17bb0d7805d2dd6ffdf7f125226456",
+     "snapshot": "645f033250a9d112d3fd917454618d81206e2f22cb57d7315f591367e25f574f"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "c30cd6c46155388100650506b0dcfa5098059f711fea2135d13409a382205a0b",
+     "snapshot": "5294049be4ad286217a1000321096c94690a19bef07848b3f95e618fec56257b"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "b21a04e68c76d56a732d29f48fab29c61c031f6cc91c5322087f1eb64270ce9e",
+     "snapshot": "c24f8bc947ad002435ebdef032609e3de1d2e161546be0772e60b0554774a588"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "48348bca9616013fa7375892c661cc63da4872a233728625d5e54b3d7567a937",
+     "snapshot": "8e0b89373e88829da06e7c76a435e70b608d9ca8ba989d1f41634f7581b0255d"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "dad63040b3544351248adc6e95de1fbfd2da8d8c668b8bb2c8545b809c9389d3",
+     "snapshot": "d92cab12e6a6709a8058880e15b871082b07a979a61deea4857d4e44efce1ff7"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "535f7d8b908fa44ebdfd91f24e0ce28a309ee31b6d3b5215db1e05011fa49ff8",
+     "snapshot": "5d6e8c4b0cd1c44e89467e99fd35b300674924a405b4730467732d5160c2b23c"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "12bf179145932f4490ff15ca638deb1b320cb3f35392c0b2ffc7818aea9ae098",
+     "snapshot": "e988caa36c20baf708872635b49e56f88559a0ae3bb289e26b5c887343eca716"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "a47926b9d36b856ba6a4609162ba9943be0e2d73f024e4498bc882c106895b05",
+     "snapshot": "d8e078fcb439a6d7992723113b0c79614812dcf1c33177abc951fd7c0e411f0d"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "045337a3a0e3e9c369521ff6786154cd96ac7c361ac17849c1f54d90d372798a",
+     "snapshot": "6e8bb44a9dc8c6ac254664ba0be185ae2f9ac82548c4a4c370d7e969ba87e426"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "653ce2118e81772c9ea7971e92756827dd20a9d2bb918793ffb2602253e263a3",
+     "snapshot": "3c76e78c1d2c98b7686aa6cffa04fd144d22f65c0f01630e062261ec803a8715"
+    }
+   ],
+   "final": {
+    "t": 360.30273437500847,
+    "Tmean": 315.08285379521135,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 309.9056997495157,
+    "flowHot": 4041.805739374266,
+    "flowCold": 1802.4414873302605,
+    "flowBnd": 0,
+    "Qhot": 2725101.8134709103,
+    "Qcold": 765289.9490955251,
+    "Qbnd": 0,
+    "balance": -7.334165275096893e-8,
+    "Sgen": 2.882409031241504,
+    "Sexport": -4.2328603571166505,
+    "SgenTotal": 1590.7718073871306,
+    "SexpTotal": -4501.245655584678,
+    "entropyBalance": -4.13094714890758,
+    "spread2": -0.00013275807933527714,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, steel",
+   "seed": 3,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "51869adbb147dbb279afc640f04caa86854f364515ab8212ae0c7f2410e5a800",
+     "snapshot": "bea2d1d2d4d47aed937c43b2a18ea0e01e57f93fdc7488665020b3f84777a4ed"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "1a98b597db532ebc292375df52ca9e394a898d75b9e3635440b9299041601ecc",
+     "snapshot": "1b9c8d532144128404924c1166a6a376e9a25e13386e961f1721dba9edc57bed"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "f1d5ac027e19b6efbe14b8e0d7faf8e3bc17bb0d7805d2dd6ffdf7f125226456",
+     "snapshot": "645f033250a9d112d3fd917454618d81206e2f22cb57d7315f591367e25f574f"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "c30cd6c46155388100650506b0dcfa5098059f711fea2135d13409a382205a0b",
+     "snapshot": "5294049be4ad286217a1000321096c94690a19bef07848b3f95e618fec56257b"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "b21a04e68c76d56a732d29f48fab29c61c031f6cc91c5322087f1eb64270ce9e",
+     "snapshot": "c24f8bc947ad002435ebdef032609e3de1d2e161546be0772e60b0554774a588"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "48348bca9616013fa7375892c661cc63da4872a233728625d5e54b3d7567a937",
+     "snapshot": "8e0b89373e88829da06e7c76a435e70b608d9ca8ba989d1f41634f7581b0255d"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "dad63040b3544351248adc6e95de1fbfd2da8d8c668b8bb2c8545b809c9389d3",
+     "snapshot": "d92cab12e6a6709a8058880e15b871082b07a979a61deea4857d4e44efce1ff7"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "535f7d8b908fa44ebdfd91f24e0ce28a309ee31b6d3b5215db1e05011fa49ff8",
+     "snapshot": "5d6e8c4b0cd1c44e89467e99fd35b300674924a405b4730467732d5160c2b23c"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "12bf179145932f4490ff15ca638deb1b320cb3f35392c0b2ffc7818aea9ae098",
+     "snapshot": "e988caa36c20baf708872635b49e56f88559a0ae3bb289e26b5c887343eca716"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "a47926b9d36b856ba6a4609162ba9943be0e2d73f024e4498bc882c106895b05",
+     "snapshot": "d8e078fcb439a6d7992723113b0c79614812dcf1c33177abc951fd7c0e411f0d"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "045337a3a0e3e9c369521ff6786154cd96ac7c361ac17849c1f54d90d372798a",
+     "snapshot": "6e8bb44a9dc8c6ac254664ba0be185ae2f9ac82548c4a4c370d7e969ba87e426"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "653ce2118e81772c9ea7971e92756827dd20a9d2bb918793ffb2602253e263a3",
+     "snapshot": "3c76e78c1d2c98b7686aa6cffa04fd144d22f65c0f01630e062261ec803a8715"
+    }
+   ],
+   "final": {
+    "t": 360.30273437500847,
+    "Tmean": 315.08285379521135,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 309.9056997495157,
+    "flowHot": 4041.805739374266,
+    "flowCold": 1802.4414873302605,
+    "flowBnd": 0,
+    "Qhot": 2725101.8134709103,
+    "Qcold": 765289.9490955251,
+    "Qbnd": 0,
+    "balance": -7.334165275096893e-8,
+    "Sgen": 2.882409031241504,
+    "Sexport": -4.2328603571166505,
+    "SgenTotal": 1590.7718073871306,
+    "SexpTotal": -4501.245655584678,
+    "entropyBalance": -4.13094714890758,
+    "spread2": -0.00013275807933527714,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, edges held at T0",
+   "seed": 1,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 1,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "c89610106cbd9ba5355d062b0651b7ade870c6f2978cf808462dcab934ca7172",
+     "snapshot": "cde31d71452bd20be6e2db2e7842e4312a803e8936f905704085033ad3c41564"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "27f90995eb7622b54576d2b937bb6b6683b9332d9e8208fd74930c057ff8f1d3",
+     "snapshot": "14733a5ed7b3b9cbd6ac7019a3ea9e24c265332b009e72e20974d0d14c443a1e"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "ec478a07416a27830d9ba2f0b3df5ac956c1c2b901d7b170088adddd4d5f4152",
+     "snapshot": "33ba4a7dd9da97aef4b451ed9e988cfafbcbc3ef507043ca47c9e94386d410b8"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "e6f9148ea440a1815ef7160040d88daca811637ca9456addba6a562664bf8bad",
+     "snapshot": "d3a1adc0258dfc9ffa3f6142a7b1d7e03073c6d83bfb2f462375aaa56da2ee56"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "04805d4697d2befd5d6df4202510f238b5ea9eb5d5933da7117159adf73ba3ad",
+     "snapshot": "5402d6feac0d1e9b9f22e4be01013b9ca3cfb29a46f38e0b136f282c49898e14"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "5a56185c29da456603434108f30b387de29681a0deaafda18c0c54f7ca7d38de",
+     "snapshot": "50c3a4aa7a0a28e610843611a0241d0586dd81704246264bcaf3465e260997f6"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "47b8e3d6d057d7e74a9c17cdcd0a3c373c77ecd41f1c6ca16f5b7d863dfeee0a",
+     "snapshot": "86bd30c1a1f9aa6105ba35401cb7aafe35d8c8f8b42afcc3bed7766357a19a22"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "833a8249292273d08103248993c88e534dbecd81421d0499ba121dc7cffb2542",
+     "snapshot": "6b2ffcb83110673cc52f83a76c4e3e208fbc15c8a85722a17161a260f3b706b9"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "03cd68ece16dad7110bfa3d79483c27399dbb351eadfb17eb81057d92ba8a469",
+     "snapshot": "57f563d02b15951e3b34f015d511a68ab4bfe9e6a730b825ac56875012ec59f4"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "483b37369039cbff2523bc6537fb061992b1e9badf5a8ea71536f2edee4f7f54",
+     "snapshot": "ffa4d9c0967cbbe55684149f62617ba93bb017f7325885ac6ab16852846e7c66"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "24bde21f5c129aff338aa9dfa213276d90cfb1b82b3ee98016053096cac9c7b3",
+     "snapshot": "7f68bce96ebe8aa6f056b20c8acd6c0fcc8a493e3fe8e2ba691bbc19983acaec"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "24413d8d58b622e6bbe2d156080379779e3d5aa4ee0133deaa41957a28aaefc9",
+     "snapshot": "4b2f2bd78e72c74bf64aefb8a7218c3081368b66131a49d6cb33a6cd3cc7e709"
+    }
+   ],
+   "final": {
+    "t": 360.30273437500847,
+    "Tmean": 302.95135068495233,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 298.83023204481145,
+    "flowHot": 321102.81236039125,
+    "flowCold": 80379.33467845173,
+    "flowBnd": 240610.3351540139,
+    "Qhot": 116249799.4566372,
+    "Qcold": 29077029.111229166,
+    "Qbnd": 86296969.88922323,
+    "balance": -3.688037395477295e-7,
+    "Sgen": 254.89809070149576,
+    "Sexport": 254.52420715879748,
+    "SgenTotal": 92036.44784120716,
+    "SexpTotal": 89292.59859876937,
+    "entropyBalance": -3.7485130418644985,
+    "spread2": -0.002337345452542152,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, edges held at T0",
+   "seed": 2,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 1,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "c89610106cbd9ba5355d062b0651b7ade870c6f2978cf808462dcab934ca7172",
+     "snapshot": "cde31d71452bd20be6e2db2e7842e4312a803e8936f905704085033ad3c41564"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "27f90995eb7622b54576d2b937bb6b6683b9332d9e8208fd74930c057ff8f1d3",
+     "snapshot": "14733a5ed7b3b9cbd6ac7019a3ea9e24c265332b009e72e20974d0d14c443a1e"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "ec478a07416a27830d9ba2f0b3df5ac956c1c2b901d7b170088adddd4d5f4152",
+     "snapshot": "33ba4a7dd9da97aef4b451ed9e988cfafbcbc3ef507043ca47c9e94386d410b8"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "e6f9148ea440a1815ef7160040d88daca811637ca9456addba6a562664bf8bad",
+     "snapshot": "d3a1adc0258dfc9ffa3f6142a7b1d7e03073c6d83bfb2f462375aaa56da2ee56"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "04805d4697d2befd5d6df4202510f238b5ea9eb5d5933da7117159adf73ba3ad",
+     "snapshot": "5402d6feac0d1e9b9f22e4be01013b9ca3cfb29a46f38e0b136f282c49898e14"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "5a56185c29da456603434108f30b387de29681a0deaafda18c0c54f7ca7d38de",
+     "snapshot": "50c3a4aa7a0a28e610843611a0241d0586dd81704246264bcaf3465e260997f6"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "47b8e3d6d057d7e74a9c17cdcd0a3c373c77ecd41f1c6ca16f5b7d863dfeee0a",
+     "snapshot": "86bd30c1a1f9aa6105ba35401cb7aafe35d8c8f8b42afcc3bed7766357a19a22"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "833a8249292273d08103248993c88e534dbecd81421d0499ba121dc7cffb2542",
+     "snapshot": "6b2ffcb83110673cc52f83a76c4e3e208fbc15c8a85722a17161a260f3b706b9"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "03cd68ece16dad7110bfa3d79483c27399dbb351eadfb17eb81057d92ba8a469",
+     "snapshot": "57f563d02b15951e3b34f015d511a68ab4bfe9e6a730b825ac56875012ec59f4"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "483b37369039cbff2523bc6537fb061992b1e9badf5a8ea71536f2edee4f7f54",
+     "snapshot": "ffa4d9c0967cbbe55684149f62617ba93bb017f7325885ac6ab16852846e7c66"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "24bde21f5c129aff338aa9dfa213276d90cfb1b82b3ee98016053096cac9c7b3",
+     "snapshot": "7f68bce96ebe8aa6f056b20c8acd6c0fcc8a493e3fe8e2ba691bbc19983acaec"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "24413d8d58b622e6bbe2d156080379779e3d5aa4ee0133deaa41957a28aaefc9",
+     "snapshot": "4b2f2bd78e72c74bf64aefb8a7218c3081368b66131a49d6cb33a6cd3cc7e709"
+    }
+   ],
+   "final": {
+    "t": 360.30273437500847,
+    "Tmean": 302.95135068495233,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 298.83023204481145,
+    "flowHot": 321102.81236039125,
+    "flowCold": 80379.33467845173,
+    "flowBnd": 240610.3351540139,
+    "Qhot": 116249799.4566372,
+    "Qcold": 29077029.111229166,
+    "Qbnd": 86296969.88922323,
+    "balance": -3.688037395477295e-7,
+    "Sgen": 254.89809070149576,
+    "Sexport": 254.52420715879748,
+    "SgenTotal": 92036.44784120716,
+    "SexpTotal": 89292.59859876937,
+    "entropyBalance": -3.7485130418644985,
+    "spread2": -0.002337345452542152,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, edges held at T0",
+   "seed": 3,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 1,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "c89610106cbd9ba5355d062b0651b7ade870c6f2978cf808462dcab934ca7172",
+     "snapshot": "cde31d71452bd20be6e2db2e7842e4312a803e8936f905704085033ad3c41564"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "27f90995eb7622b54576d2b937bb6b6683b9332d9e8208fd74930c057ff8f1d3",
+     "snapshot": "14733a5ed7b3b9cbd6ac7019a3ea9e24c265332b009e72e20974d0d14c443a1e"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "ec478a07416a27830d9ba2f0b3df5ac956c1c2b901d7b170088adddd4d5f4152",
+     "snapshot": "33ba4a7dd9da97aef4b451ed9e988cfafbcbc3ef507043ca47c9e94386d410b8"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "e6f9148ea440a1815ef7160040d88daca811637ca9456addba6a562664bf8bad",
+     "snapshot": "d3a1adc0258dfc9ffa3f6142a7b1d7e03073c6d83bfb2f462375aaa56da2ee56"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "04805d4697d2befd5d6df4202510f238b5ea9eb5d5933da7117159adf73ba3ad",
+     "snapshot": "5402d6feac0d1e9b9f22e4be01013b9ca3cfb29a46f38e0b136f282c49898e14"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "5a56185c29da456603434108f30b387de29681a0deaafda18c0c54f7ca7d38de",
+     "snapshot": "50c3a4aa7a0a28e610843611a0241d0586dd81704246264bcaf3465e260997f6"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "47b8e3d6d057d7e74a9c17cdcd0a3c373c77ecd41f1c6ca16f5b7d863dfeee0a",
+     "snapshot": "86bd30c1a1f9aa6105ba35401cb7aafe35d8c8f8b42afcc3bed7766357a19a22"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "833a8249292273d08103248993c88e534dbecd81421d0499ba121dc7cffb2542",
+     "snapshot": "6b2ffcb83110673cc52f83a76c4e3e208fbc15c8a85722a17161a260f3b706b9"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "03cd68ece16dad7110bfa3d79483c27399dbb351eadfb17eb81057d92ba8a469",
+     "snapshot": "57f563d02b15951e3b34f015d511a68ab4bfe9e6a730b825ac56875012ec59f4"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "483b37369039cbff2523bc6537fb061992b1e9badf5a8ea71536f2edee4f7f54",
+     "snapshot": "ffa4d9c0967cbbe55684149f62617ba93bb017f7325885ac6ab16852846e7c66"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "24bde21f5c129aff338aa9dfa213276d90cfb1b82b3ee98016053096cac9c7b3",
+     "snapshot": "7f68bce96ebe8aa6f056b20c8acd6c0fcc8a493e3fe8e2ba691bbc19983acaec"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "24413d8d58b622e6bbe2d156080379779e3d5aa4ee0133deaa41957a28aaefc9",
+     "snapshot": "4b2f2bd78e72c74bf64aefb8a7218c3081368b66131a49d6cb33a6cd3cc7e709"
+    }
+   ],
+   "final": {
+    "t": 360.30273437500847,
+    "Tmean": 302.95135068495233,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 298.83023204481145,
+    "flowHot": 321102.81236039125,
+    "flowCold": 80379.33467845173,
+    "flowBnd": 240610.3351540139,
+    "Qhot": 116249799.4566372,
+    "Qcold": 29077029.111229166,
+    "Qbnd": 86296969.88922323,
+    "balance": -3.688037395477295e-7,
+    "Sgen": 254.89809070149576,
+    "Sexport": 254.52420715879748,
+    "SgenTotal": 92036.44784120716,
+    "SexpTotal": 89292.59859876937,
+    "entropyBalance": -3.7485130418644985,
+    "spread2": -0.002337345452542152,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "series: brick and foam",
+   "seed": 1,
+   "params": {
+    "scene": 2,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "8d8cf0629fd716247a31bfb1ee366d24e02af8d1fd16e045f5f23dec77c7147e",
+     "snapshot": "49d981909802d2b85dd115802f0b1a085af5bad674d91dd97363439f13c3de7a"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "f8db766f048da4f807ffc33d027aeb433a0e92a40697eb90ce315e799e3f991a",
+     "snapshot": "ba2d9c388afe3fbd46baadb9f14baaf9fe6be34ba9eed3c3064a102b81a126f7"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "c3fb100f94eea73686bf931971e5f18579574e29cfb4ecb9fe48f4ea8cd74deb",
+     "snapshot": "937c8c2f63a898337ea28b77486f5bb68dad336ed7af79e13f6f4e0b891683b0"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "019f1256eaabf5dfb69bee1ea88c125207b8a4a5b47fc9680b7942b116a1e32d",
+     "snapshot": "5db2badeb0a4b5ae622ccec70226645e694264487292086d97237f4c9615a251"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "dbc06c39d62e960b557a17deb297bef3b85a3950ccd9362ad2a354558bb6f458",
+     "snapshot": "65794eecc52f973c97947f93ec657de1a3be4b874fbc271cbf51caf539e9b3c7"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "01ffb9009f5c9ccedc411044c2473db853d8b751c38513a549f6e1a3ea78d886",
+     "snapshot": "42e24812469ba267122db0991c1236035069bd12f0b2e2f5d9c2e04b8cf592a7"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "714cc922b8d6465545ec6e5257ed820d3f434e02ac69eeacd03d646ecac98214",
+     "snapshot": "6822d601c73a4dc6bc266eb93f43c3e2e6bbbe7305ad6b7025e9b8c4f83244e9"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "75d13bf91db4a598472e41bc12b017837a4b60d7e1d3f7b44910aa45a8d7a6a6",
+     "snapshot": "72dd4e429fa4722990b1bcadcecd23545eae42dc7fead4754e4ee0d44bf703bd"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "35a2723f1e30d5de7f5163a054abc83a36ec1cdac5ba0c10aafd2636bec20d47",
+     "snapshot": "e1dd92f491659cce9973ff52bd8610cfca1b3390d36da7d1323a563be2bec405"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "73760495fed43956e3b083d3d2d87703cd1577930470ef563454535dc4ede04d",
+     "snapshot": "cd79d4945a2e114984a66310b4cda64d05fb188611cf5cf7e92cdfcb5df02fd7"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "42425e79e8b5add4b790c7e67a14816c80284bdc64f576ece8ef6f920302abd9",
+     "snapshot": "898fcc6749c2abcd1942113e735ad7709ba795b165366e0ac5c9a50da3b065b4"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "ecfd91192efc896e3db3048ab597a5261f958ca7ad3f151c2c2c20dd1d6d38ff",
+     "snapshot": "c9402ae6d3ab6b30cad66c0ea292c67bf972abbfb9708907a7c626ad7ee8fccf"
+    }
+   ],
+   "final": {
+    "t": 6152.343750000001,
+    "Tmean": 341.4155173067793,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 324.1101084728866,
+    "flowHot": 74.83788964770247,
+    "flowCold": 1.46928999745137,
+    "flowBnd": 0,
+    "Qhot": 966395.3444530006,
+    "Qcold": 9041.26718591145,
+    "Qbnd": 0,
+    "balance": -4.21423465013504e-8,
+    "Sgen": 0.02381437225744896,
+    "Sexport": -0.19517806174107427,
+    "SgenTotal": 445.45844239061705,
+    "SexpTotal": -2556.7307422399226,
+    "entropyBalance": -1.1486960702486613,
+    "spread2": 0.0010161053637036293,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "series: brick and foam",
+   "seed": 2,
+   "params": {
+    "scene": 2,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "8d8cf0629fd716247a31bfb1ee366d24e02af8d1fd16e045f5f23dec77c7147e",
+     "snapshot": "49d981909802d2b85dd115802f0b1a085af5bad674d91dd97363439f13c3de7a"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "f8db766f048da4f807ffc33d027aeb433a0e92a40697eb90ce315e799e3f991a",
+     "snapshot": "ba2d9c388afe3fbd46baadb9f14baaf9fe6be34ba9eed3c3064a102b81a126f7"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "c3fb100f94eea73686bf931971e5f18579574e29cfb4ecb9fe48f4ea8cd74deb",
+     "snapshot": "937c8c2f63a898337ea28b77486f5bb68dad336ed7af79e13f6f4e0b891683b0"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "019f1256eaabf5dfb69bee1ea88c125207b8a4a5b47fc9680b7942b116a1e32d",
+     "snapshot": "5db2badeb0a4b5ae622ccec70226645e694264487292086d97237f4c9615a251"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "dbc06c39d62e960b557a17deb297bef3b85a3950ccd9362ad2a354558bb6f458",
+     "snapshot": "65794eecc52f973c97947f93ec657de1a3be4b874fbc271cbf51caf539e9b3c7"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "01ffb9009f5c9ccedc411044c2473db853d8b751c38513a549f6e1a3ea78d886",
+     "snapshot": "42e24812469ba267122db0991c1236035069bd12f0b2e2f5d9c2e04b8cf592a7"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "714cc922b8d6465545ec6e5257ed820d3f434e02ac69eeacd03d646ecac98214",
+     "snapshot": "6822d601c73a4dc6bc266eb93f43c3e2e6bbbe7305ad6b7025e9b8c4f83244e9"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "75d13bf91db4a598472e41bc12b017837a4b60d7e1d3f7b44910aa45a8d7a6a6",
+     "snapshot": "72dd4e429fa4722990b1bcadcecd23545eae42dc7fead4754e4ee0d44bf703bd"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "35a2723f1e30d5de7f5163a054abc83a36ec1cdac5ba0c10aafd2636bec20d47",
+     "snapshot": "e1dd92f491659cce9973ff52bd8610cfca1b3390d36da7d1323a563be2bec405"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "73760495fed43956e3b083d3d2d87703cd1577930470ef563454535dc4ede04d",
+     "snapshot": "cd79d4945a2e114984a66310b4cda64d05fb188611cf5cf7e92cdfcb5df02fd7"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "42425e79e8b5add4b790c7e67a14816c80284bdc64f576ece8ef6f920302abd9",
+     "snapshot": "898fcc6749c2abcd1942113e735ad7709ba795b165366e0ac5c9a50da3b065b4"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "ecfd91192efc896e3db3048ab597a5261f958ca7ad3f151c2c2c20dd1d6d38ff",
+     "snapshot": "c9402ae6d3ab6b30cad66c0ea292c67bf972abbfb9708907a7c626ad7ee8fccf"
+    }
+   ],
+   "final": {
+    "t": 6152.343750000001,
+    "Tmean": 341.4155173067793,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 324.1101084728866,
+    "flowHot": 74.83788964770247,
+    "flowCold": 1.46928999745137,
+    "flowBnd": 0,
+    "Qhot": 966395.3444530006,
+    "Qcold": 9041.26718591145,
+    "Qbnd": 0,
+    "balance": -4.21423465013504e-8,
+    "Sgen": 0.02381437225744896,
+    "Sexport": -0.19517806174107427,
+    "SgenTotal": 445.45844239061705,
+    "SexpTotal": -2556.7307422399226,
+    "entropyBalance": -1.1486960702486613,
+    "spread2": 0.0010161053637036293,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "series: brick and foam",
+   "seed": 3,
+   "params": {
+    "scene": 2,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "8d8cf0629fd716247a31bfb1ee366d24e02af8d1fd16e045f5f23dec77c7147e",
+     "snapshot": "49d981909802d2b85dd115802f0b1a085af5bad674d91dd97363439f13c3de7a"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "f8db766f048da4f807ffc33d027aeb433a0e92a40697eb90ce315e799e3f991a",
+     "snapshot": "ba2d9c388afe3fbd46baadb9f14baaf9fe6be34ba9eed3c3064a102b81a126f7"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "c3fb100f94eea73686bf931971e5f18579574e29cfb4ecb9fe48f4ea8cd74deb",
+     "snapshot": "937c8c2f63a898337ea28b77486f5bb68dad336ed7af79e13f6f4e0b891683b0"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "019f1256eaabf5dfb69bee1ea88c125207b8a4a5b47fc9680b7942b116a1e32d",
+     "snapshot": "5db2badeb0a4b5ae622ccec70226645e694264487292086d97237f4c9615a251"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "dbc06c39d62e960b557a17deb297bef3b85a3950ccd9362ad2a354558bb6f458",
+     "snapshot": "65794eecc52f973c97947f93ec657de1a3be4b874fbc271cbf51caf539e9b3c7"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "01ffb9009f5c9ccedc411044c2473db853d8b751c38513a549f6e1a3ea78d886",
+     "snapshot": "42e24812469ba267122db0991c1236035069bd12f0b2e2f5d9c2e04b8cf592a7"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "714cc922b8d6465545ec6e5257ed820d3f434e02ac69eeacd03d646ecac98214",
+     "snapshot": "6822d601c73a4dc6bc266eb93f43c3e2e6bbbe7305ad6b7025e9b8c4f83244e9"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "75d13bf91db4a598472e41bc12b017837a4b60d7e1d3f7b44910aa45a8d7a6a6",
+     "snapshot": "72dd4e429fa4722990b1bcadcecd23545eae42dc7fead4754e4ee0d44bf703bd"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "35a2723f1e30d5de7f5163a054abc83a36ec1cdac5ba0c10aafd2636bec20d47",
+     "snapshot": "e1dd92f491659cce9973ff52bd8610cfca1b3390d36da7d1323a563be2bec405"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "73760495fed43956e3b083d3d2d87703cd1577930470ef563454535dc4ede04d",
+     "snapshot": "cd79d4945a2e114984a66310b4cda64d05fb188611cf5cf7e92cdfcb5df02fd7"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "42425e79e8b5add4b790c7e67a14816c80284bdc64f576ece8ef6f920302abd9",
+     "snapshot": "898fcc6749c2abcd1942113e735ad7709ba795b165366e0ac5c9a50da3b065b4"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "ecfd91192efc896e3db3048ab597a5261f958ca7ad3f151c2c2c20dd1d6d38ff",
+     "snapshot": "c9402ae6d3ab6b30cad66c0ea292c67bf972abbfb9708907a7c626ad7ee8fccf"
+    }
+   ],
+   "final": {
+    "t": 6152.343750000001,
+    "Tmean": 341.4155173067793,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 324.1101084728866,
+    "flowHot": 74.83788964770247,
+    "flowCold": 1.46928999745137,
+    "flowBnd": 0,
+    "Qhot": 966395.3444530006,
+    "Qcold": 9041.26718591145,
+    "Qbnd": 0,
+    "balance": -4.21423465013504e-8,
+    "Sgen": 0.02381437225744896,
+    "Sexport": -0.19517806174107427,
+    "SgenTotal": 445.45844239061705,
+    "SexpTotal": -2556.7307422399226,
+    "entropyBalance": -1.1486960702486613,
+    "spread2": 0.0010161053637036293,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "parallel: aluminium and steel",
+   "seed": 1,
+   "params": {
+    "scene": 3,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "597c180754761155a0c2a051975b6c023edf181067364146345bc885203a0ca1",
+     "snapshot": "84653f29685e8904e8472826f2b5bcda11471e111069a4a41a277b041e81291f"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "4dcf9750766e299d06e28cbb542ba2a38f4d16c17acff9fc7b8154e569cb5465",
+     "snapshot": "96aa49f53b78d92a5c5fbb77e200a28de098bcc1bacad140ca47435091d66835"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "f4ef20fa73509b84914e1ea32c991b22bad7fa7d0c07ee563c64efdd77a0ce21",
+     "snapshot": "6d17713df20fb6b1a96fd7caf1d8e6ad51555d94cdbd884edbf3a7391d49786f"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "73f1024dbe55c06d544bbaeb0e22582d4c6f9977e5519bf7bd1f6fe6bf5f90b6",
+     "snapshot": "56b87f49edb947d50427233e35f89eaa488e563dbccefd709536d875f950c07a"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "ed58291a0616d224dc9f21d4d69603585cb6f2e595cbf91ab339e0c8a6419b42",
+     "snapshot": "85dbf9eafe07791c45bc14930282931a9ec25297783fd1b79e010a3a4cbfb058"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "9fddca40ec7ac629c662468fbb993997050311b340b0a980dba545cd7b57fc6a",
+     "snapshot": "ecadec8f1a979406b77bdf5d3ea31956baf6b7d38facc17906f2a63d3e4a0bc6"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "bea649da6d74724303459087e7d5fc057c726a10b6eedf2ea812dffbca215f5a",
+     "snapshot": "85cae140d43d284dbddb75b4c1dae973a0c22da9355982e138400f8f37d9c3d5"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "8a5605c2e28a045c74923a74419c5af121bdd58ff85d51800d782ee2621ad441",
+     "snapshot": "ecb8a5773b1b67b5eec5d768a42681e1ae6ccd43a158a079c5b306094c6567c5"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "4ba01498faf81d1a17ed29615b213877fba6b51531ea9563e72319fd3f6ff236",
+     "snapshot": "8cf0c1c7c3459b26211e54fc47903b2707bff02aa2888d7c67f3f4aaf354a859"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "982c04fd689886aad65fa0e9b27b9a1eee085555da4963206f4fb319720ead8e",
+     "snapshot": "8906ad98087997c3f67f46e61c83d7466b450bb737b29800e435abd8225aef45"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "7e7c56e1b2c8955f221cd02ab3d5ede0ebab0c2a4c7004708da406d708bcae40",
+     "snapshot": "2b9cf828a3a40234f2d4a43226f8932d1e64d9cda4b757f600e9b07047f0856f"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "72eed83d1ba47a057ca0b673beb754f537bb3ec2eb51f3fcf5c14b6a1e5f5850",
+     "snapshot": "cd08351930a910482489966e1ab565d3c03ac97a27240db1a20957b2545a9917"
+    }
+   ],
+   "final": {
+    "t": 44.90765921677006,
+    "Tmean": 307.1958317099786,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 303.07579609532934,
+    "flowHot": 17151.849453872142,
+    "flowCold": 5636.525033964253,
+    "flowBnd": 0,
+    "Qhot": 1409476.998553437,
+    "Qcold": 370011.9308646864,
+    "Qbnd": 0,
+    "balance": -1.7369166016578674e-7,
+    "Sgen": 10.787974354089936,
+    "Sexport": -25.329752221780627,
+    "SgenTotal": 803.0453588148908,
+    "SexpTotal": -2422.6289455728424,
+    "entropyBalance": -1.585214554183949,
+    "spread2": -0.0014582695188285848,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "parallel: aluminium and steel",
+   "seed": 2,
+   "params": {
+    "scene": 3,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "597c180754761155a0c2a051975b6c023edf181067364146345bc885203a0ca1",
+     "snapshot": "84653f29685e8904e8472826f2b5bcda11471e111069a4a41a277b041e81291f"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "4dcf9750766e299d06e28cbb542ba2a38f4d16c17acff9fc7b8154e569cb5465",
+     "snapshot": "96aa49f53b78d92a5c5fbb77e200a28de098bcc1bacad140ca47435091d66835"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "f4ef20fa73509b84914e1ea32c991b22bad7fa7d0c07ee563c64efdd77a0ce21",
+     "snapshot": "6d17713df20fb6b1a96fd7caf1d8e6ad51555d94cdbd884edbf3a7391d49786f"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "73f1024dbe55c06d544bbaeb0e22582d4c6f9977e5519bf7bd1f6fe6bf5f90b6",
+     "snapshot": "56b87f49edb947d50427233e35f89eaa488e563dbccefd709536d875f950c07a"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "ed58291a0616d224dc9f21d4d69603585cb6f2e595cbf91ab339e0c8a6419b42",
+     "snapshot": "85dbf9eafe07791c45bc14930282931a9ec25297783fd1b79e010a3a4cbfb058"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "9fddca40ec7ac629c662468fbb993997050311b340b0a980dba545cd7b57fc6a",
+     "snapshot": "ecadec8f1a979406b77bdf5d3ea31956baf6b7d38facc17906f2a63d3e4a0bc6"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "bea649da6d74724303459087e7d5fc057c726a10b6eedf2ea812dffbca215f5a",
+     "snapshot": "85cae140d43d284dbddb75b4c1dae973a0c22da9355982e138400f8f37d9c3d5"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "8a5605c2e28a045c74923a74419c5af121bdd58ff85d51800d782ee2621ad441",
+     "snapshot": "ecb8a5773b1b67b5eec5d768a42681e1ae6ccd43a158a079c5b306094c6567c5"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "4ba01498faf81d1a17ed29615b213877fba6b51531ea9563e72319fd3f6ff236",
+     "snapshot": "8cf0c1c7c3459b26211e54fc47903b2707bff02aa2888d7c67f3f4aaf354a859"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "982c04fd689886aad65fa0e9b27b9a1eee085555da4963206f4fb319720ead8e",
+     "snapshot": "8906ad98087997c3f67f46e61c83d7466b450bb737b29800e435abd8225aef45"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "7e7c56e1b2c8955f221cd02ab3d5ede0ebab0c2a4c7004708da406d708bcae40",
+     "snapshot": "2b9cf828a3a40234f2d4a43226f8932d1e64d9cda4b757f600e9b07047f0856f"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "72eed83d1ba47a057ca0b673beb754f537bb3ec2eb51f3fcf5c14b6a1e5f5850",
+     "snapshot": "cd08351930a910482489966e1ab565d3c03ac97a27240db1a20957b2545a9917"
+    }
+   ],
+   "final": {
+    "t": 44.90765921677006,
+    "Tmean": 307.1958317099786,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 303.07579609532934,
+    "flowHot": 17151.849453872142,
+    "flowCold": 5636.525033964253,
+    "flowBnd": 0,
+    "Qhot": 1409476.998553437,
+    "Qcold": 370011.9308646864,
+    "Qbnd": 0,
+    "balance": -1.7369166016578674e-7,
+    "Sgen": 10.787974354089936,
+    "Sexport": -25.329752221780627,
+    "SgenTotal": 803.0453588148908,
+    "SexpTotal": -2422.6289455728424,
+    "entropyBalance": -1.585214554183949,
+    "spread2": -0.0014582695188285848,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "parallel: aluminium and steel",
+   "seed": 3,
+   "params": {
+    "scene": 3,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "597c180754761155a0c2a051975b6c023edf181067364146345bc885203a0ca1",
+     "snapshot": "84653f29685e8904e8472826f2b5bcda11471e111069a4a41a277b041e81291f"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "4dcf9750766e299d06e28cbb542ba2a38f4d16c17acff9fc7b8154e569cb5465",
+     "snapshot": "96aa49f53b78d92a5c5fbb77e200a28de098bcc1bacad140ca47435091d66835"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "f4ef20fa73509b84914e1ea32c991b22bad7fa7d0c07ee563c64efdd77a0ce21",
+     "snapshot": "6d17713df20fb6b1a96fd7caf1d8e6ad51555d94cdbd884edbf3a7391d49786f"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "73f1024dbe55c06d544bbaeb0e22582d4c6f9977e5519bf7bd1f6fe6bf5f90b6",
+     "snapshot": "56b87f49edb947d50427233e35f89eaa488e563dbccefd709536d875f950c07a"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "ed58291a0616d224dc9f21d4d69603585cb6f2e595cbf91ab339e0c8a6419b42",
+     "snapshot": "85dbf9eafe07791c45bc14930282931a9ec25297783fd1b79e010a3a4cbfb058"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "9fddca40ec7ac629c662468fbb993997050311b340b0a980dba545cd7b57fc6a",
+     "snapshot": "ecadec8f1a979406b77bdf5d3ea31956baf6b7d38facc17906f2a63d3e4a0bc6"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "bea649da6d74724303459087e7d5fc057c726a10b6eedf2ea812dffbca215f5a",
+     "snapshot": "85cae140d43d284dbddb75b4c1dae973a0c22da9355982e138400f8f37d9c3d5"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "8a5605c2e28a045c74923a74419c5af121bdd58ff85d51800d782ee2621ad441",
+     "snapshot": "ecb8a5773b1b67b5eec5d768a42681e1ae6ccd43a158a079c5b306094c6567c5"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "4ba01498faf81d1a17ed29615b213877fba6b51531ea9563e72319fd3f6ff236",
+     "snapshot": "8cf0c1c7c3459b26211e54fc47903b2707bff02aa2888d7c67f3f4aaf354a859"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "982c04fd689886aad65fa0e9b27b9a1eee085555da4963206f4fb319720ead8e",
+     "snapshot": "8906ad98087997c3f67f46e61c83d7466b450bb737b29800e435abd8225aef45"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "7e7c56e1b2c8955f221cd02ab3d5ede0ebab0c2a4c7004708da406d708bcae40",
+     "snapshot": "2b9cf828a3a40234f2d4a43226f8932d1e64d9cda4b757f600e9b07047f0856f"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "72eed83d1ba47a057ca0b673beb754f537bb3ec2eb51f3fcf5c14b6a1e5f5850",
+     "snapshot": "cd08351930a910482489966e1ab565d3c03ac97a27240db1a20957b2545a9917"
+    }
+   ],
+   "final": {
+    "t": 44.90765921677006,
+    "Tmean": 307.1958317099786,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 303.07579609532934,
+    "flowHot": 17151.849453872142,
+    "flowCold": 5636.525033964253,
+    "flowBnd": 0,
+    "Qhot": 1409476.998553437,
+    "Qcold": 370011.9308646864,
+    "Qbnd": 0,
+    "balance": -1.7369166016578674e-7,
+    "Sgen": 10.787974354089936,
+    "Sexport": -25.329752221780627,
+    "SgenTotal": 803.0453588148908,
+    "SexpTotal": -2422.6289455728424,
+    "entropyBalance": -1.585214554183949,
+    "spread2": -0.0014582695188285848,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "block in air, convection edges",
+   "seed": 1,
+   "params": {
+    "scene": 4,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 2,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "666f9f66a08d7405847fc7bc1e6890cd157a259b667b116294e3eb06f90f0605",
+     "snapshot": "892e6133d850793f6d9f3f801b0d49ef56ec0723a297635872bfd9921bdf55f8"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "16a2f655a47d2c19faaab8e229cec581052488aaf58b129199ee29e2d16a10dc",
+     "snapshot": "b5fb58dd0fe307be31f4ee961a9d94835239e161ff5ebc6f9510cf6176d2c843"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "1b10d8d6bd6da24597849ad4e25b7094cf6570410e270d5d4685f3a1684da8cb",
+     "snapshot": "eb7a3a8f205d83940e8ffc87422659f4cc9ec2f73dcf7d925a16fae31b6f438c"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "78bc388282c8682d7645d948c806cb433205349ac83cdcf7222ec773dc1e5ac6",
+     "snapshot": "64e78c243685a009a5fc0121f5b166c3ed269913291fbfa9a801aa8f2c8e6d28"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "69d8817223530c32fa212557af6555cb70086d337f23af7f9a63e43cff95efd5",
+     "snapshot": "5c0cdba4e18c34f42d7acbf2dc1a810bcb6e9e103005adcdce698e18b1e47a9a"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "e524786f2ab2529b02911cd206ad1fcf961340d829d3bd4d2e7d1f7d7061e3fa",
+     "snapshot": "fdce6fb789d5236bf3c9182901cf21766f7bdacc59a875719668250a03c25575"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "8a8eebd2517e4154d48d7d137e3152a66030424d19b140a2d380ef567b7f9e9c",
+     "snapshot": "e0dff3891d35a93d6742fb693594f3c88ee98b975b33b773c4f1052e93b42c5f"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "bf23229d48fcad5d7b23c751550b7245f0bf204dce35ebe6b51a92b222050045",
+     "snapshot": "94e6ae47167ab07528b9b0f65b837a0dea3a7a426a0d63dd08b33f15d568ab07"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "d9e9e23ce9a87a724e8286f4f28f190d2a6b33afecc55477e1325317dd66b1d8",
+     "snapshot": "518b07d4482de2bfffeb4e28df8617d33ad3de033f2f4915f66402aa18d421bc"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "81e26550b066c7e3a40b559d0f117ca19d01daab1ada12928eebb80c6da16c95",
+     "snapshot": "dfa8205764113be71caa6b6e989f6e3d726c36bfb79e3d85f36379942669a6de"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "7513e9ed45c3b867d85c80dfed712983861fed3155bc96a96d335f276eccc36f",
+     "snapshot": "021fdc66f60790c091b45eaa569a9bb015b6e9f73acd417f2516ab1e83cd997a"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "f120077abf79a5c3aabd8b50f9b8aa850372384ce8e206a459fb48482180cb83",
+     "snapshot": "384765378da3ac9283d60dbb630ac47ade77a90fc7d6e10d8fb0a53e2b13e42f"
+    }
+   ],
+   "final": {
+    "t": 44.90765921677006,
+    "Tmean": 372.64959940017894,
+    "Tmin": 293.21392523923396,
+    "Tmax": 372.9809527218299,
+    "Tc": 372.9809527218299,
+    "flowHot": 0,
+    "flowCold": 0,
+    "flowBnd": 10.100480037284642,
+    "Qhot": 0,
+    "Qcold": 0,
+    "Qbnd": 259.54918518539137,
+    "balance": 6.279526587604778e-8,
+    "Sgen": 0.008662516029195011,
+    "Sexport": 0.03445498904071173,
+    "SgenTotal": 0.493968873175655,
+    "SexpTotal": 0.8853801302588832,
+    "entropyBalance": -0.0007372635505538683,
+    "spread2": 0.00017378393245963365,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "block in air, convection edges",
+   "seed": 2,
+   "params": {
+    "scene": 4,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 2,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "666f9f66a08d7405847fc7bc1e6890cd157a259b667b116294e3eb06f90f0605",
+     "snapshot": "892e6133d850793f6d9f3f801b0d49ef56ec0723a297635872bfd9921bdf55f8"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "16a2f655a47d2c19faaab8e229cec581052488aaf58b129199ee29e2d16a10dc",
+     "snapshot": "b5fb58dd0fe307be31f4ee961a9d94835239e161ff5ebc6f9510cf6176d2c843"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "1b10d8d6bd6da24597849ad4e25b7094cf6570410e270d5d4685f3a1684da8cb",
+     "snapshot": "eb7a3a8f205d83940e8ffc87422659f4cc9ec2f73dcf7d925a16fae31b6f438c"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "78bc388282c8682d7645d948c806cb433205349ac83cdcf7222ec773dc1e5ac6",
+     "snapshot": "64e78c243685a009a5fc0121f5b166c3ed269913291fbfa9a801aa8f2c8e6d28"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "69d8817223530c32fa212557af6555cb70086d337f23af7f9a63e43cff95efd5",
+     "snapshot": "5c0cdba4e18c34f42d7acbf2dc1a810bcb6e9e103005adcdce698e18b1e47a9a"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "e524786f2ab2529b02911cd206ad1fcf961340d829d3bd4d2e7d1f7d7061e3fa",
+     "snapshot": "fdce6fb789d5236bf3c9182901cf21766f7bdacc59a875719668250a03c25575"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "8a8eebd2517e4154d48d7d137e3152a66030424d19b140a2d380ef567b7f9e9c",
+     "snapshot": "e0dff3891d35a93d6742fb693594f3c88ee98b975b33b773c4f1052e93b42c5f"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "bf23229d48fcad5d7b23c751550b7245f0bf204dce35ebe6b51a92b222050045",
+     "snapshot": "94e6ae47167ab07528b9b0f65b837a0dea3a7a426a0d63dd08b33f15d568ab07"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "d9e9e23ce9a87a724e8286f4f28f190d2a6b33afecc55477e1325317dd66b1d8",
+     "snapshot": "518b07d4482de2bfffeb4e28df8617d33ad3de033f2f4915f66402aa18d421bc"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "81e26550b066c7e3a40b559d0f117ca19d01daab1ada12928eebb80c6da16c95",
+     "snapshot": "dfa8205764113be71caa6b6e989f6e3d726c36bfb79e3d85f36379942669a6de"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "7513e9ed45c3b867d85c80dfed712983861fed3155bc96a96d335f276eccc36f",
+     "snapshot": "021fdc66f60790c091b45eaa569a9bb015b6e9f73acd417f2516ab1e83cd997a"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "f120077abf79a5c3aabd8b50f9b8aa850372384ce8e206a459fb48482180cb83",
+     "snapshot": "384765378da3ac9283d60dbb630ac47ade77a90fc7d6e10d8fb0a53e2b13e42f"
+    }
+   ],
+   "final": {
+    "t": 44.90765921677006,
+    "Tmean": 372.64959940017894,
+    "Tmin": 293.21392523923396,
+    "Tmax": 372.9809527218299,
+    "Tc": 372.9809527218299,
+    "flowHot": 0,
+    "flowCold": 0,
+    "flowBnd": 10.100480037284642,
+    "Qhot": 0,
+    "Qcold": 0,
+    "Qbnd": 259.54918518539137,
+    "balance": 6.279526587604778e-8,
+    "Sgen": 0.008662516029195011,
+    "Sexport": 0.03445498904071173,
+    "SgenTotal": 0.493968873175655,
+    "SexpTotal": 0.8853801302588832,
+    "entropyBalance": -0.0007372635505538683,
+    "spread2": 0.00017378393245963365,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "block in air, convection edges",
+   "seed": 3,
+   "params": {
+    "scene": 4,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 2,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "666f9f66a08d7405847fc7bc1e6890cd157a259b667b116294e3eb06f90f0605",
+     "snapshot": "892e6133d850793f6d9f3f801b0d49ef56ec0723a297635872bfd9921bdf55f8"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "16a2f655a47d2c19faaab8e229cec581052488aaf58b129199ee29e2d16a10dc",
+     "snapshot": "b5fb58dd0fe307be31f4ee961a9d94835239e161ff5ebc6f9510cf6176d2c843"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "1b10d8d6bd6da24597849ad4e25b7094cf6570410e270d5d4685f3a1684da8cb",
+     "snapshot": "eb7a3a8f205d83940e8ffc87422659f4cc9ec2f73dcf7d925a16fae31b6f438c"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "78bc388282c8682d7645d948c806cb433205349ac83cdcf7222ec773dc1e5ac6",
+     "snapshot": "64e78c243685a009a5fc0121f5b166c3ed269913291fbfa9a801aa8f2c8e6d28"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "69d8817223530c32fa212557af6555cb70086d337f23af7f9a63e43cff95efd5",
+     "snapshot": "5c0cdba4e18c34f42d7acbf2dc1a810bcb6e9e103005adcdce698e18b1e47a9a"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "e524786f2ab2529b02911cd206ad1fcf961340d829d3bd4d2e7d1f7d7061e3fa",
+     "snapshot": "fdce6fb789d5236bf3c9182901cf21766f7bdacc59a875719668250a03c25575"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "8a8eebd2517e4154d48d7d137e3152a66030424d19b140a2d380ef567b7f9e9c",
+     "snapshot": "e0dff3891d35a93d6742fb693594f3c88ee98b975b33b773c4f1052e93b42c5f"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "bf23229d48fcad5d7b23c751550b7245f0bf204dce35ebe6b51a92b222050045",
+     "snapshot": "94e6ae47167ab07528b9b0f65b837a0dea3a7a426a0d63dd08b33f15d568ab07"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "d9e9e23ce9a87a724e8286f4f28f190d2a6b33afecc55477e1325317dd66b1d8",
+     "snapshot": "518b07d4482de2bfffeb4e28df8617d33ad3de033f2f4915f66402aa18d421bc"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "81e26550b066c7e3a40b559d0f117ca19d01daab1ada12928eebb80c6da16c95",
+     "snapshot": "dfa8205764113be71caa6b6e989f6e3d726c36bfb79e3d85f36379942669a6de"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "7513e9ed45c3b867d85c80dfed712983861fed3155bc96a96d335f276eccc36f",
+     "snapshot": "021fdc66f60790c091b45eaa569a9bb015b6e9f73acd417f2516ab1e83cd997a"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "f120077abf79a5c3aabd8b50f9b8aa850372384ce8e206a459fb48482180cb83",
+     "snapshot": "384765378da3ac9283d60dbb630ac47ade77a90fc7d6e10d8fb0a53e2b13e42f"
+    }
+   ],
+   "final": {
+    "t": 44.90765921677006,
+    "Tmean": 372.64959940017894,
+    "Tmin": 293.21392523923396,
+    "Tmax": 372.9809527218299,
+    "Tc": 372.9809527218299,
+    "flowHot": 0,
+    "flowCold": 0,
+    "flowBnd": 10.100480037284642,
+    "Qhot": 0,
+    "Qcold": 0,
+    "Qbnd": 259.54918518539137,
+    "balance": 6.279526587604778e-8,
+    "Sgen": 0.008662516029195011,
+    "Sexport": 0.03445498904071173,
+    "SgenTotal": 0.493968873175655,
+    "SexpTotal": 0.8853801302588832,
+    "entropyBalance": -0.0007372635505538683,
+    "spread2": 0.00017378393245963365,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, 16 cells",
+   "seed": 1,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 16,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "ef92dad93fa8438c9357ec619439f54fc9382237031ed104db2976d2f6de33ab",
+     "snapshot": "588c8a96216e9d74b93a1b20471473914d7ff2ee4d1b8d223d8b4ecec3ade6f3"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "db86a44609e2a5eab5842d05b204736cc271b92db09b3e9218bab782c709ca6e",
+     "snapshot": "51e212e297c16659f9ce363998c361e3a56887d18be6f835911742266c260231"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "678722c8d5adc48a52d94e0ec18c628cec60cb72304e7800f3ca6cee5b7b8640",
+     "snapshot": "916a83ba0786c8a4b4091d8486cae9da02caff7ccc56b824f400ab98e58c4a16"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "9c8bdc27901b87806feff24c79a4826b6da23895bab2877af82af15836e4828b",
+     "snapshot": "6a082448796bb20802e85f2ad3158a6c35552b23d77fe74358cb5285da45dbce"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "0f6581db991e5ab2c04e273580bc39f865c9ed6c2af2437e27ee49a501726d18",
+     "snapshot": "b5bf274a695803c4e9e45322fe69f7c4991ff5d72d8cd8e84502e9bdb5b082ab"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "0656eef90d8af45343b102ac5efab2b909b0aa2d5fe990909a1716cd9ce4e390",
+     "snapshot": "f42a98c1d2d93b7f572ef347feb878fb6357e08b9e86ad9ddb62f9caf38cf1cb"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "9c2ff89eea8eb5dfdef1613ac6ce768e0ad0e4fe044c79c33623bcc02ea32d4c",
+     "snapshot": "16d3c4c43a5d804eae608f12d98a934609887b693b0c869241b5ded7d69a1627"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "1615a0f5a197909292fb4922f77db2def4722ca8343cd65e5cd08f125334cd99",
+     "snapshot": "39c6de2cb7eb98ddf9379519b60407a64061754b06ab1035d76b2460938391f7"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "6806caaa4250cf556f758935e256edffa45b3b6668e0d46f9f0e86238be61f42",
+     "snapshot": "5e30344d72b6f76874c680e9f4fa96cef1db057822e695cfc0f7b03be4d1d723"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "130d4cf90e9106862d154b25685e583cef9ad90267a0e5151e6c889db1a88760",
+     "snapshot": "ee7f9dd3d102487b4e6eda8a69525ba5bcf20306add50cd2057fd1be78a28b27"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "eef239dabb90aad1a973038a8bf73f8cb3e7d49b3542c2133b65e17cecbce805",
+     "snapshot": "ccf5df8b3c7ede73a9b07b3282a0e2e488103884e22684d02ba76938dab8c696"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "6558f196773a51d569372093d0a15c78b859c30a5f3e6b4c7a29fe373d608967",
+     "snapshot": "63d53ebe591ddbe7d34ccf0a9ab59c1976dd6aa9795c57880740bc4f6b093732"
+    }
+   ],
+   "final": {
+    "t": 5764.8437500001355,
+    "Tmean": 323.14999993030017,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 319.8166665646678,
+    "flowHot": 3000.0000096589197,
+    "flowCold": 2999.999990341072,
+    "flowBnd": 0,
+    "Qhot": 19088038.19163174,
+    "Qcold": 16666803.822257157,
+    "Qbnd": 0,
+    "balance": 9.313225746154785e-8,
+    "Sgen": 2.943314051222022,
+    "Sexport": 2.9433139911727295,
+    "SgenTotal": 17461.373200573762,
+    "SexpTotal": 9863.243712422947,
+    "entropyBalance": -15.42553459211922,
+    "spread2": 0.0008953028512502235,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, 16 cells",
+   "seed": 2,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 16,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "ef92dad93fa8438c9357ec619439f54fc9382237031ed104db2976d2f6de33ab",
+     "snapshot": "588c8a96216e9d74b93a1b20471473914d7ff2ee4d1b8d223d8b4ecec3ade6f3"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "db86a44609e2a5eab5842d05b204736cc271b92db09b3e9218bab782c709ca6e",
+     "snapshot": "51e212e297c16659f9ce363998c361e3a56887d18be6f835911742266c260231"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "678722c8d5adc48a52d94e0ec18c628cec60cb72304e7800f3ca6cee5b7b8640",
+     "snapshot": "916a83ba0786c8a4b4091d8486cae9da02caff7ccc56b824f400ab98e58c4a16"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "9c8bdc27901b87806feff24c79a4826b6da23895bab2877af82af15836e4828b",
+     "snapshot": "6a082448796bb20802e85f2ad3158a6c35552b23d77fe74358cb5285da45dbce"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "0f6581db991e5ab2c04e273580bc39f865c9ed6c2af2437e27ee49a501726d18",
+     "snapshot": "b5bf274a695803c4e9e45322fe69f7c4991ff5d72d8cd8e84502e9bdb5b082ab"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "0656eef90d8af45343b102ac5efab2b909b0aa2d5fe990909a1716cd9ce4e390",
+     "snapshot": "f42a98c1d2d93b7f572ef347feb878fb6357e08b9e86ad9ddb62f9caf38cf1cb"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "9c2ff89eea8eb5dfdef1613ac6ce768e0ad0e4fe044c79c33623bcc02ea32d4c",
+     "snapshot": "16d3c4c43a5d804eae608f12d98a934609887b693b0c869241b5ded7d69a1627"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "1615a0f5a197909292fb4922f77db2def4722ca8343cd65e5cd08f125334cd99",
+     "snapshot": "39c6de2cb7eb98ddf9379519b60407a64061754b06ab1035d76b2460938391f7"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "6806caaa4250cf556f758935e256edffa45b3b6668e0d46f9f0e86238be61f42",
+     "snapshot": "5e30344d72b6f76874c680e9f4fa96cef1db057822e695cfc0f7b03be4d1d723"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "130d4cf90e9106862d154b25685e583cef9ad90267a0e5151e6c889db1a88760",
+     "snapshot": "ee7f9dd3d102487b4e6eda8a69525ba5bcf20306add50cd2057fd1be78a28b27"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "eef239dabb90aad1a973038a8bf73f8cb3e7d49b3542c2133b65e17cecbce805",
+     "snapshot": "ccf5df8b3c7ede73a9b07b3282a0e2e488103884e22684d02ba76938dab8c696"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "6558f196773a51d569372093d0a15c78b859c30a5f3e6b4c7a29fe373d608967",
+     "snapshot": "63d53ebe591ddbe7d34ccf0a9ab59c1976dd6aa9795c57880740bc4f6b093732"
+    }
+   ],
+   "final": {
+    "t": 5764.8437500001355,
+    "Tmean": 323.14999993030017,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 319.8166665646678,
+    "flowHot": 3000.0000096589197,
+    "flowCold": 2999.999990341072,
+    "flowBnd": 0,
+    "Qhot": 19088038.19163174,
+    "Qcold": 16666803.822257157,
+    "Qbnd": 0,
+    "balance": 9.313225746154785e-8,
+    "Sgen": 2.943314051222022,
+    "Sexport": 2.9433139911727295,
+    "SgenTotal": 17461.373200573762,
+    "SexpTotal": 9863.243712422947,
+    "entropyBalance": -15.42553459211922,
+    "spread2": 0.0008953028512502235,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, 16 cells",
+   "seed": 3,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 16,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "ef92dad93fa8438c9357ec619439f54fc9382237031ed104db2976d2f6de33ab",
+     "snapshot": "588c8a96216e9d74b93a1b20471473914d7ff2ee4d1b8d223d8b4ecec3ade6f3"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "db86a44609e2a5eab5842d05b204736cc271b92db09b3e9218bab782c709ca6e",
+     "snapshot": "51e212e297c16659f9ce363998c361e3a56887d18be6f835911742266c260231"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "678722c8d5adc48a52d94e0ec18c628cec60cb72304e7800f3ca6cee5b7b8640",
+     "snapshot": "916a83ba0786c8a4b4091d8486cae9da02caff7ccc56b824f400ab98e58c4a16"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "9c8bdc27901b87806feff24c79a4826b6da23895bab2877af82af15836e4828b",
+     "snapshot": "6a082448796bb20802e85f2ad3158a6c35552b23d77fe74358cb5285da45dbce"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "0f6581db991e5ab2c04e273580bc39f865c9ed6c2af2437e27ee49a501726d18",
+     "snapshot": "b5bf274a695803c4e9e45322fe69f7c4991ff5d72d8cd8e84502e9bdb5b082ab"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "0656eef90d8af45343b102ac5efab2b909b0aa2d5fe990909a1716cd9ce4e390",
+     "snapshot": "f42a98c1d2d93b7f572ef347feb878fb6357e08b9e86ad9ddb62f9caf38cf1cb"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "9c2ff89eea8eb5dfdef1613ac6ce768e0ad0e4fe044c79c33623bcc02ea32d4c",
+     "snapshot": "16d3c4c43a5d804eae608f12d98a934609887b693b0c869241b5ded7d69a1627"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "1615a0f5a197909292fb4922f77db2def4722ca8343cd65e5cd08f125334cd99",
+     "snapshot": "39c6de2cb7eb98ddf9379519b60407a64061754b06ab1035d76b2460938391f7"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "6806caaa4250cf556f758935e256edffa45b3b6668e0d46f9f0e86238be61f42",
+     "snapshot": "5e30344d72b6f76874c680e9f4fa96cef1db057822e695cfc0f7b03be4d1d723"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "130d4cf90e9106862d154b25685e583cef9ad90267a0e5151e6c889db1a88760",
+     "snapshot": "ee7f9dd3d102487b4e6eda8a69525ba5bcf20306add50cd2057fd1be78a28b27"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "eef239dabb90aad1a973038a8bf73f8cb3e7d49b3542c2133b65e17cecbce805",
+     "snapshot": "ccf5df8b3c7ede73a9b07b3282a0e2e488103884e22684d02ba76938dab8c696"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "6558f196773a51d569372093d0a15c78b859c30a5f3e6b4c7a29fe373d608967",
+     "snapshot": "63d53ebe591ddbe7d34ccf0a9ab59c1976dd6aa9795c57880740bc4f6b093732"
+    }
+   ],
+   "final": {
+    "t": 5764.8437500001355,
+    "Tmean": 323.14999993030017,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 319.8166665646678,
+    "flowHot": 3000.0000096589197,
+    "flowCold": 2999.999990341072,
+    "flowBnd": 0,
+    "Qhot": 19088038.19163174,
+    "Qcold": 16666803.822257157,
+    "Qbnd": 0,
+    "balance": 9.313225746154785e-8,
+    "Sgen": 2.943314051222022,
+    "Sexport": 2.9433139911727295,
+    "SgenTotal": 17461.373200573762,
+    "SexpTotal": 9863.243712422947,
+    "entropyBalance": -15.42553459211922,
+    "spread2": 0.0008953028512502235,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, 96 cells",
+   "seed": 1,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 96,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "5d64edb788f66d786561d2a643562af2fcdf6d4d690135c52b4ae166b4f49baf",
+     "snapshot": "154e36f9b58b97c5414cdd97fbab536ff0f028b4207e3ca7eaf2e7835777e085"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "825c53564a410a71a40d47398b9a8b12a29b844b6dabaa66e15b634f2d8234bd",
+     "snapshot": "d8101106d3d30357928999924ac77f0db63110558b0c26c0a228a79fb560f7af"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "3b11037af9221b7265ce250f8d71a6242748117b3ca0834b4c173b5184346aab",
+     "snapshot": "4f34983e5e074f5246b229b7f19cf54e12944c07191e80a0d9bb02da60495132"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "5d33cb38e3519f337716f12b54305a06b0b145b668a8e427e7a9df0f76c91af7",
+     "snapshot": "f9cabf659e467042e367a9ba7fe5ffc7ba15747e67dae14b8627cef9928a3439"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "17a5b0e52f6ee59a260517b9dcd87c595aa28daad5fea518a61186491e1f768d",
+     "snapshot": "cb3cdc3cfd31e3bdcf2c15cceaa96223bf1a55f32dd9375a5461d9c2d55605c4"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "6698aebbd8395a1653509416e37596fb69bc5c1dbff73fd81006cba0924e53c8",
+     "snapshot": "8c0cf3c5e4d91cf9011455118f6f7f55d165dbda650b3b68510106c93889240c"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "4695887956e60aa6a0d6a427fb88b091bd8f172287ab990d56d56a410f91b270",
+     "snapshot": "ff32c9512e28a01138656211eaf361eba255a827f6003728c7c3f0d7a3853518"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "b8443caea8803ce927d6557edb3bc41ced13f4556aef75d0acac54bea6e9291f",
+     "snapshot": "5b32bdc93e2aacc1496ccb359ed2bb21c6ac580978739a97adb3222adbc61875"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "8d772b4ca3cb6ee812c0e75af3f162e726db516b22cdabbb9504eb5812fb7751",
+     "snapshot": "f5320492eb5e920d312d79a2d550b4e0c66cbf0a225ec25d96bb52c1bdec53ef"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "fcb8f46dfba05d6a6416829df4f5d7be072a47a9b58ed0501bbfd19280493d65",
+     "snapshot": "330cdc4fb7a0a13c0df3554a4f94b8a23694cb37b0744745b1b6cd58f042acf9"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "ea166babb10e96ea30006a626d97d8a93f241e14643fe3c7a992da5a83971c5f",
+     "snapshot": "64b57961acd104b80988155c1d01a26b73305e0644d19d18fdf9b0ff52d9cb4c"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "72775a9123f2c5b75b9b52232aabb21b7cf5c8da13cea853a7d5aee2d03f3b01",
+     "snapshot": "62c045992bedcac359a677603dea2f41180f5f6a0c226bc679dd85957868fe99"
+    }
+   ],
+   "final": {
+    "t": 160.13454861111882,
+    "Tmean": 308.09615537886344,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 299.57580584409067,
+    "flowHot": 5763.320280669449,
+    "flowCold": 1512.4925738208651,
+    "flowBnd": 0,
+    "Qhot": 1802256.361665572,
+    "Qcold": 452381.10505097156,
+    "Qbnd": 0,
+    "balance": -0.0000025045592337846756,
+    "Sgen": 3.3635969199357127,
+    "Sexport": -9.907826252380538,
+    "SgenTotal": 984.3804294812588,
+    "SexpTotal": -3173.6805309677734,
+    "entropyBalance": -2.76650206062277,
+    "spread2": -0.0019403458991403945,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, 96 cells",
+   "seed": 2,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 96,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "5d64edb788f66d786561d2a643562af2fcdf6d4d690135c52b4ae166b4f49baf",
+     "snapshot": "154e36f9b58b97c5414cdd97fbab536ff0f028b4207e3ca7eaf2e7835777e085"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "825c53564a410a71a40d47398b9a8b12a29b844b6dabaa66e15b634f2d8234bd",
+     "snapshot": "d8101106d3d30357928999924ac77f0db63110558b0c26c0a228a79fb560f7af"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "3b11037af9221b7265ce250f8d71a6242748117b3ca0834b4c173b5184346aab",
+     "snapshot": "4f34983e5e074f5246b229b7f19cf54e12944c07191e80a0d9bb02da60495132"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "5d33cb38e3519f337716f12b54305a06b0b145b668a8e427e7a9df0f76c91af7",
+     "snapshot": "f9cabf659e467042e367a9ba7fe5ffc7ba15747e67dae14b8627cef9928a3439"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "17a5b0e52f6ee59a260517b9dcd87c595aa28daad5fea518a61186491e1f768d",
+     "snapshot": "cb3cdc3cfd31e3bdcf2c15cceaa96223bf1a55f32dd9375a5461d9c2d55605c4"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "6698aebbd8395a1653509416e37596fb69bc5c1dbff73fd81006cba0924e53c8",
+     "snapshot": "8c0cf3c5e4d91cf9011455118f6f7f55d165dbda650b3b68510106c93889240c"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "4695887956e60aa6a0d6a427fb88b091bd8f172287ab990d56d56a410f91b270",
+     "snapshot": "ff32c9512e28a01138656211eaf361eba255a827f6003728c7c3f0d7a3853518"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "b8443caea8803ce927d6557edb3bc41ced13f4556aef75d0acac54bea6e9291f",
+     "snapshot": "5b32bdc93e2aacc1496ccb359ed2bb21c6ac580978739a97adb3222adbc61875"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "8d772b4ca3cb6ee812c0e75af3f162e726db516b22cdabbb9504eb5812fb7751",
+     "snapshot": "f5320492eb5e920d312d79a2d550b4e0c66cbf0a225ec25d96bb52c1bdec53ef"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "fcb8f46dfba05d6a6416829df4f5d7be072a47a9b58ed0501bbfd19280493d65",
+     "snapshot": "330cdc4fb7a0a13c0df3554a4f94b8a23694cb37b0744745b1b6cd58f042acf9"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "ea166babb10e96ea30006a626d97d8a93f241e14643fe3c7a992da5a83971c5f",
+     "snapshot": "64b57961acd104b80988155c1d01a26b73305e0644d19d18fdf9b0ff52d9cb4c"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "72775a9123f2c5b75b9b52232aabb21b7cf5c8da13cea853a7d5aee2d03f3b01",
+     "snapshot": "62c045992bedcac359a677603dea2f41180f5f6a0c226bc679dd85957868fe99"
+    }
+   ],
+   "final": {
+    "t": 160.13454861111882,
+    "Tmean": 308.09615537886344,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 299.57580584409067,
+    "flowHot": 5763.320280669449,
+    "flowCold": 1512.4925738208651,
+    "flowBnd": 0,
+    "Qhot": 1802256.361665572,
+    "Qcold": 452381.10505097156,
+    "Qbnd": 0,
+    "balance": -0.0000025045592337846756,
+    "Sgen": 3.3635969199357127,
+    "Sexport": -9.907826252380538,
+    "SgenTotal": 984.3804294812588,
+    "SexpTotal": -3173.6805309677734,
+    "entropyBalance": -2.76650206062277,
+    "spread2": -0.0019403458991403945,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, 96 cells",
+   "seed": 3,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 96,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "5d64edb788f66d786561d2a643562af2fcdf6d4d690135c52b4ae166b4f49baf",
+     "snapshot": "154e36f9b58b97c5414cdd97fbab536ff0f028b4207e3ca7eaf2e7835777e085"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "825c53564a410a71a40d47398b9a8b12a29b844b6dabaa66e15b634f2d8234bd",
+     "snapshot": "d8101106d3d30357928999924ac77f0db63110558b0c26c0a228a79fb560f7af"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "3b11037af9221b7265ce250f8d71a6242748117b3ca0834b4c173b5184346aab",
+     "snapshot": "4f34983e5e074f5246b229b7f19cf54e12944c07191e80a0d9bb02da60495132"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "5d33cb38e3519f337716f12b54305a06b0b145b668a8e427e7a9df0f76c91af7",
+     "snapshot": "f9cabf659e467042e367a9ba7fe5ffc7ba15747e67dae14b8627cef9928a3439"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "17a5b0e52f6ee59a260517b9dcd87c595aa28daad5fea518a61186491e1f768d",
+     "snapshot": "cb3cdc3cfd31e3bdcf2c15cceaa96223bf1a55f32dd9375a5461d9c2d55605c4"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "6698aebbd8395a1653509416e37596fb69bc5c1dbff73fd81006cba0924e53c8",
+     "snapshot": "8c0cf3c5e4d91cf9011455118f6f7f55d165dbda650b3b68510106c93889240c"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "4695887956e60aa6a0d6a427fb88b091bd8f172287ab990d56d56a410f91b270",
+     "snapshot": "ff32c9512e28a01138656211eaf361eba255a827f6003728c7c3f0d7a3853518"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "b8443caea8803ce927d6557edb3bc41ced13f4556aef75d0acac54bea6e9291f",
+     "snapshot": "5b32bdc93e2aacc1496ccb359ed2bb21c6ac580978739a97adb3222adbc61875"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "8d772b4ca3cb6ee812c0e75af3f162e726db516b22cdabbb9504eb5812fb7751",
+     "snapshot": "f5320492eb5e920d312d79a2d550b4e0c66cbf0a225ec25d96bb52c1bdec53ef"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "fcb8f46dfba05d6a6416829df4f5d7be072a47a9b58ed0501bbfd19280493d65",
+     "snapshot": "330cdc4fb7a0a13c0df3554a4f94b8a23694cb37b0744745b1b6cd58f042acf9"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "ea166babb10e96ea30006a626d97d8a93f241e14643fe3c7a992da5a83971c5f",
+     "snapshot": "64b57961acd104b80988155c1d01a26b73305e0644d19d18fdf9b0ff52d9cb4c"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "72775a9123f2c5b75b9b52232aabb21b7cf5c8da13cea853a7d5aee2d03f3b01",
+     "snapshot": "62c045992bedcac359a677603dea2f41180f5f6a0c226bc679dd85957868fe99"
+    }
+   ],
+   "final": {
+    "t": 160.13454861111882,
+    "Tmean": 308.09615537886344,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 299.57580584409067,
+    "flowHot": 5763.320280669449,
+    "flowCold": 1512.4925738208651,
+    "flowBnd": 0,
+    "Qhot": 1802256.361665572,
+    "Qcold": 452381.10505097156,
+    "Qbnd": 0,
+    "balance": -0.0000025045592337846756,
+    "Sgen": 3.3635969199357127,
+    "Sexport": -9.907826252380538,
+    "SgenTotal": 984.3804294812588,
+    "SexpTotal": -3173.6805309677734,
+    "entropyBalance": -2.76650206062277,
+    "spread2": -0.0019403458991403945,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, 1 cm plate",
+   "seed": 1,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.01,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "c5d52cab8ea91bb1fe730a9fc3b2d4b1996dd02c7968ff17343d8ca531589818",
+     "snapshot": "bdc9371b9555776145a2a10b628d675e182f7c3217000ca3aacec910d7a0b4cc"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "511efe2c35c96c79d0ec89fbabaa8249dfc73703d2c47989cf4a3122c544b9a7",
+     "snapshot": "39e35666ec112ed0e912dfb662978e2e1e4c41d2fb44eff508162d6985e786e8"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "fcc0f3d65fafad813a8fc3ef45e314c1749a285aae426cf3cff43422e42177ce",
+     "snapshot": "79630ff7d43f77fb10260e9341f731734d613dace5f4cf416f0280c6e1492cc9"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "efee9ae737f1387ee1862e785845a2f2605583926bfea0250ebfa1d76c53473b",
+     "snapshot": "7b76e83964e1a9f3e04134cf2e35c814fefd551f2bf199232691605b0b7ae5db"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "175fd6f192c803aa1df618c5daa07fe9e41514c5546462ea6ac95f4b9803887f",
+     "snapshot": "a1d0eb884a63afea040616cfa59ab22d8b8dcad5288c85b5adf800f493eaa590"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "87c94e1fc6bcd9ea28fff80ec65a88027b637683fbc2165db9b3b429fa90f055",
+     "snapshot": "5a029f8bad19c9f87ea38770b22a77a7f6363bc31795c466848f76b3cc96ea83"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "7f529ecfd2c21820d31e8862406cc8193937b040b59bdb894db7b0b7eabec1bd",
+     "snapshot": "02f982ef0aa22fd980bfba0744b928713e33d731cf696ba5159836110451233a"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "d0ee5a40bec28f040207e4edf6ee65f35be028faa0cd16b9c1b1e7e007508612",
+     "snapshot": "3db77640bbf2296270d2f552e3b209343ab4092500a5f4501571903a907a02ae"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "eb61c95356d9129318df5c1483b1db8266b52a3b095dd81520f072567b79b9ba",
+     "snapshot": "0d8d0e55d40bbbf1c7e2b55971f0033763301bd757af339e068cc8ee0cd62cf9"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "7a4f846e47c63307d72cd3ec0b8dde6da7895945b1a3882e41495be8dd044bcf",
+     "snapshot": "d67bdf519f08a4d9b58159f4f037bbff50a08936127c42e0da4d633bc191f612"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "490274d989cea65b05f22782dc4bc1f216b34749f6efa0eda844f2ddd3c6109d",
+     "snapshot": "979f5aa6fee45a1e29e6ffa2aa802036d88267bea20c8aa6da7b1037e2e015e7"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "0d732ddc3a2ad9369431cd52c6e1952dd20e680e1475ed3c465a008fbcda7adc",
+     "snapshot": "c4397dcfd5a679d5df7a8719897c88ba82368b59d6d8aa02fc632110b0bdc25b"
+    }
+   ],
+   "final": {
+    "t": 0.9007568359374896,
+    "Tmean": 315.08285379522647,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 309.9056997495159,
+    "flowHot": 4041.805739374266,
+    "flowCold": 1802.4414873303613,
+    "flowBnd": 0,
+    "Qhot": 6812.754533677246,
+    "Qcold": 1913.2248727388155,
+    "Qbnd": 0,
+    "balance": 2.321030478924513e-9,
+    "Sgen": 2.8824090312415063,
+    "Sexport": -4.232860357116282,
+    "SgenTotal": 3.9769295184678075,
+    "SexpTotal": -11.253114138961601,
+    "entropyBalance": -0.010327367908306684,
+    "spread2": -3.318951983380791e-7,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, 1 cm plate",
+   "seed": 2,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.01,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "c5d52cab8ea91bb1fe730a9fc3b2d4b1996dd02c7968ff17343d8ca531589818",
+     "snapshot": "bdc9371b9555776145a2a10b628d675e182f7c3217000ca3aacec910d7a0b4cc"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "511efe2c35c96c79d0ec89fbabaa8249dfc73703d2c47989cf4a3122c544b9a7",
+     "snapshot": "39e35666ec112ed0e912dfb662978e2e1e4c41d2fb44eff508162d6985e786e8"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "fcc0f3d65fafad813a8fc3ef45e314c1749a285aae426cf3cff43422e42177ce",
+     "snapshot": "79630ff7d43f77fb10260e9341f731734d613dace5f4cf416f0280c6e1492cc9"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "efee9ae737f1387ee1862e785845a2f2605583926bfea0250ebfa1d76c53473b",
+     "snapshot": "7b76e83964e1a9f3e04134cf2e35c814fefd551f2bf199232691605b0b7ae5db"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "175fd6f192c803aa1df618c5daa07fe9e41514c5546462ea6ac95f4b9803887f",
+     "snapshot": "a1d0eb884a63afea040616cfa59ab22d8b8dcad5288c85b5adf800f493eaa590"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "87c94e1fc6bcd9ea28fff80ec65a88027b637683fbc2165db9b3b429fa90f055",
+     "snapshot": "5a029f8bad19c9f87ea38770b22a77a7f6363bc31795c466848f76b3cc96ea83"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "7f529ecfd2c21820d31e8862406cc8193937b040b59bdb894db7b0b7eabec1bd",
+     "snapshot": "02f982ef0aa22fd980bfba0744b928713e33d731cf696ba5159836110451233a"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "d0ee5a40bec28f040207e4edf6ee65f35be028faa0cd16b9c1b1e7e007508612",
+     "snapshot": "3db77640bbf2296270d2f552e3b209343ab4092500a5f4501571903a907a02ae"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "eb61c95356d9129318df5c1483b1db8266b52a3b095dd81520f072567b79b9ba",
+     "snapshot": "0d8d0e55d40bbbf1c7e2b55971f0033763301bd757af339e068cc8ee0cd62cf9"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "7a4f846e47c63307d72cd3ec0b8dde6da7895945b1a3882e41495be8dd044bcf",
+     "snapshot": "d67bdf519f08a4d9b58159f4f037bbff50a08936127c42e0da4d633bc191f612"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "490274d989cea65b05f22782dc4bc1f216b34749f6efa0eda844f2ddd3c6109d",
+     "snapshot": "979f5aa6fee45a1e29e6ffa2aa802036d88267bea20c8aa6da7b1037e2e015e7"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "0d732ddc3a2ad9369431cd52c6e1952dd20e680e1475ed3c465a008fbcda7adc",
+     "snapshot": "c4397dcfd5a679d5df7a8719897c88ba82368b59d6d8aa02fc632110b0bdc25b"
+    }
+   ],
+   "final": {
+    "t": 0.9007568359374896,
+    "Tmean": 315.08285379522647,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 309.9056997495159,
+    "flowHot": 4041.805739374266,
+    "flowCold": 1802.4414873303613,
+    "flowBnd": 0,
+    "Qhot": 6812.754533677246,
+    "Qcold": 1913.2248727388155,
+    "Qbnd": 0,
+    "balance": 2.321030478924513e-9,
+    "Sgen": 2.8824090312415063,
+    "Sexport": -4.232860357116282,
+    "SgenTotal": 3.9769295184678075,
+    "SexpTotal": -11.253114138961601,
+    "entropyBalance": -0.010327367908306684,
+    "spread2": -3.318951983380791e-7,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, 1 cm plate",
+   "seed": 3,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.01,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "c5d52cab8ea91bb1fe730a9fc3b2d4b1996dd02c7968ff17343d8ca531589818",
+     "snapshot": "bdc9371b9555776145a2a10b628d675e182f7c3217000ca3aacec910d7a0b4cc"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "511efe2c35c96c79d0ec89fbabaa8249dfc73703d2c47989cf4a3122c544b9a7",
+     "snapshot": "39e35666ec112ed0e912dfb662978e2e1e4c41d2fb44eff508162d6985e786e8"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "fcc0f3d65fafad813a8fc3ef45e314c1749a285aae426cf3cff43422e42177ce",
+     "snapshot": "79630ff7d43f77fb10260e9341f731734d613dace5f4cf416f0280c6e1492cc9"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "efee9ae737f1387ee1862e785845a2f2605583926bfea0250ebfa1d76c53473b",
+     "snapshot": "7b76e83964e1a9f3e04134cf2e35c814fefd551f2bf199232691605b0b7ae5db"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "175fd6f192c803aa1df618c5daa07fe9e41514c5546462ea6ac95f4b9803887f",
+     "snapshot": "a1d0eb884a63afea040616cfa59ab22d8b8dcad5288c85b5adf800f493eaa590"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "87c94e1fc6bcd9ea28fff80ec65a88027b637683fbc2165db9b3b429fa90f055",
+     "snapshot": "5a029f8bad19c9f87ea38770b22a77a7f6363bc31795c466848f76b3cc96ea83"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "7f529ecfd2c21820d31e8862406cc8193937b040b59bdb894db7b0b7eabec1bd",
+     "snapshot": "02f982ef0aa22fd980bfba0744b928713e33d731cf696ba5159836110451233a"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "d0ee5a40bec28f040207e4edf6ee65f35be028faa0cd16b9c1b1e7e007508612",
+     "snapshot": "3db77640bbf2296270d2f552e3b209343ab4092500a5f4501571903a907a02ae"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "eb61c95356d9129318df5c1483b1db8266b52a3b095dd81520f072567b79b9ba",
+     "snapshot": "0d8d0e55d40bbbf1c7e2b55971f0033763301bd757af339e068cc8ee0cd62cf9"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "7a4f846e47c63307d72cd3ec0b8dde6da7895945b1a3882e41495be8dd044bcf",
+     "snapshot": "d67bdf519f08a4d9b58159f4f037bbff50a08936127c42e0da4d633bc191f612"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "490274d989cea65b05f22782dc4bc1f216b34749f6efa0eda844f2ddd3c6109d",
+     "snapshot": "979f5aa6fee45a1e29e6ffa2aa802036d88267bea20c8aa6da7b1037e2e015e7"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "0d732ddc3a2ad9369431cd52c6e1952dd20e680e1475ed3c465a008fbcda7adc",
+     "snapshot": "c4397dcfd5a679d5df7a8719897c88ba82368b59d6d8aa02fc632110b0bdc25b"
+    }
+   ],
+   "final": {
+    "t": 0.9007568359374896,
+    "Tmean": 315.08285379522647,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 309.9056997495159,
+    "flowHot": 4041.805739374266,
+    "flowCold": 1802.4414873303613,
+    "flowBnd": 0,
+    "Qhot": 6812.754533677246,
+    "Qcold": 1913.2248727388155,
+    "Qbnd": 0,
+    "balance": 2.321030478924513e-9,
+    "Sgen": 2.8824090312415063,
+    "Sexport": -4.232860357116282,
+    "SgenTotal": 3.9769295184678075,
+    "SexpTotal": -11.253114138961601,
+    "entropyBalance": -0.010327367908306684,
+    "spread2": -3.318951983380791e-7,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "blank wood plate, painted (glass forces substeps)",
+   "seed": 1,
+   "params": {
+    "scene": 5,
+    "material": 2,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [
+    {
+     "at": 0,
+     "action": "paint",
+     "args": [
+      20,
+      12,
+      4,
+      0,
+      5
+     ]
+    },
+    {
+     "at": 0,
+     "action": "paint",
+     "args": [
+      8,
+      8,
+      2,
+      1,
+      0
+     ]
+    },
+    {
+     "at": 0,
+     "action": "paint",
+     "args": [
+      55,
+      30,
+      2,
+      2,
+      0
+     ]
+    },
+    {
+     "at": 750,
+     "action": "paint",
+     "args": [
+      32,
+      20,
+      3,
+      4,
+      600
+     ]
+    },
+    {
+     "at": 1500,
+     "action": "paint",
+     "args": [
+      8,
+      8,
+      2,
+      3,
+      0
+     ]
+    },
+    {
+     "at": 2250,
+     "action": "equalize"
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "61c46a5559166f1c735e220e879afd683ef190974823f317d00f9833bad968fd",
+     "snapshot": "407350a558d1a93490531295c6b7a74395156ff1f09c4429a5948f292cfd5ad7"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "3b12a39376102a3f7a464f81aec08d51e45a354a2245f1841e95eb49008f7de6",
+     "snapshot": "2fa9afa7a9acb8fe4549add39c9c1553b0f0b18cf08c5a115460ce55f0519fa4"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "2075725062ea6fe5fd62229ba6f6eb6f371460b3406e246cb1c8879c275fa62a",
+     "snapshot": "d442f8f3adce6643f0b93e9047062e3ea652e856a1dee8722c0b85bc19c572cc"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "40bdedf9980f2a2a64a86eced66d9b8876474fb31b9bb6a40aa478a1a3790213",
+     "snapshot": "b4afb2f520751cdc5dc3302645ea8c94d543cd64e0b6f6a3ae6bec2916edf9a5"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "39c568b4b50a3437ed8967ada4158c4b7b0c744a3b4465db215638d357245470",
+     "snapshot": "f3e9fe080b35605ddfc5f0190c35e34ab7afb27c0a9cd7297a707356dd9beb27"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "0b57e67b16552efd55af151d1bb63933f46f553d71afe4659f5db2b7452751ea",
+     "snapshot": "ac550c47f941d7a384ceee94fcf9de72b1b6cd1ba0059923f2141a2dd5aac174"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "5a4298b762e924d8ce0fcf2fe92f6104acdadb8d4b6d6f32cd0b3453524a0a96",
+     "snapshot": "0926f5e873c4f0a84ca64874fe0839d1200729003f5cebf722bbee6e671a5bea"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "74ded31390bf7dbd9e12f7d6b4a5f684e78d8cb0e4895fd84fa8275376345bf8",
+     "snapshot": "4918dd072c8fe720a48686bdca14735b33b9e2770ffdb99dd84d5d26f519fc8c"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "20daa05b5fc7369bb57c79be27687a968f2b6e6c770e2e3f04493000e82c2b57",
+     "snapshot": "6a66b54973794dd33a9be8c40db3c988423c53be3a4bd1844eb21d4a8cc98f90"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "82c06eea9e79619d0aa2af67c5d0d75229e7df09378122efcdf637c6e1d07d7b",
+     "snapshot": "4d9f7369fa9f9d682b57c77ca5b5e6766484fc1538ddbed17e3bc0b0e863dfa8"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "2d2052f178314528c1dd8be93ff8e75aec7c525e6d7ab921ea352f8da90fa45e",
+     "snapshot": "82df05abb841fcb764c9cac730ebe52f57939353b266f5370f71addb24709723"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "014239faa60dee7da2fd8e6d2f1be1814ce835e873a2411bd53b67e1f6a33ffc",
+     "snapshot": "37503af42cabf37c705e8bb0ffe82833ff943d18fad51f20c076db3db32cc5d0"
+    }
+   ],
+   "final": {
+    "t": 31127.92968750402,
+    "Tmean": 290.65956160112904,
+    "Tmin": 273.15,
+    "Tmax": 293.1491024568708,
+    "Tc": 292.26807215392154,
+    "flowHot": 0,
+    "flowCold": 4.289856775846913,
+    "flowBnd": 0,
+    "Qhot": 331902.73715901957,
+    "Qcold": 173733.1516419778,
+    "Qbnd": 0,
+    "balance": 2.663000486791134e-8,
+    "Sgen": 0.0008115275784626915,
+    "Sexport": 0.01570513189034199,
+    "SgenTotal": 315.57957393772443,
+    "SexpTotal": -253.4262774985672,
+    "entropyBalance": -0.009753613763564317,
+    "spread2": 0.000758031597549991,
+    "substeps": 3
+   }
+  },
+  {
+   "name": "blank wood plate, painted (glass forces substeps)",
+   "seed": 2,
+   "params": {
+    "scene": 5,
+    "material": 2,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [
+    {
+     "at": 0,
+     "action": "paint",
+     "args": [
+      20,
+      12,
+      4,
+      0,
+      5
+     ]
+    },
+    {
+     "at": 0,
+     "action": "paint",
+     "args": [
+      8,
+      8,
+      2,
+      1,
+      0
+     ]
+    },
+    {
+     "at": 0,
+     "action": "paint",
+     "args": [
+      55,
+      30,
+      2,
+      2,
+      0
+     ]
+    },
+    {
+     "at": 750,
+     "action": "paint",
+     "args": [
+      32,
+      20,
+      3,
+      4,
+      600
+     ]
+    },
+    {
+     "at": 1500,
+     "action": "paint",
+     "args": [
+      8,
+      8,
+      2,
+      3,
+      0
+     ]
+    },
+    {
+     "at": 2250,
+     "action": "equalize"
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "61c46a5559166f1c735e220e879afd683ef190974823f317d00f9833bad968fd",
+     "snapshot": "407350a558d1a93490531295c6b7a74395156ff1f09c4429a5948f292cfd5ad7"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "3b12a39376102a3f7a464f81aec08d51e45a354a2245f1841e95eb49008f7de6",
+     "snapshot": "2fa9afa7a9acb8fe4549add39c9c1553b0f0b18cf08c5a115460ce55f0519fa4"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "2075725062ea6fe5fd62229ba6f6eb6f371460b3406e246cb1c8879c275fa62a",
+     "snapshot": "d442f8f3adce6643f0b93e9047062e3ea652e856a1dee8722c0b85bc19c572cc"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "40bdedf9980f2a2a64a86eced66d9b8876474fb31b9bb6a40aa478a1a3790213",
+     "snapshot": "b4afb2f520751cdc5dc3302645ea8c94d543cd64e0b6f6a3ae6bec2916edf9a5"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "39c568b4b50a3437ed8967ada4158c4b7b0c744a3b4465db215638d357245470",
+     "snapshot": "f3e9fe080b35605ddfc5f0190c35e34ab7afb27c0a9cd7297a707356dd9beb27"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "0b57e67b16552efd55af151d1bb63933f46f553d71afe4659f5db2b7452751ea",
+     "snapshot": "ac550c47f941d7a384ceee94fcf9de72b1b6cd1ba0059923f2141a2dd5aac174"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "5a4298b762e924d8ce0fcf2fe92f6104acdadb8d4b6d6f32cd0b3453524a0a96",
+     "snapshot": "0926f5e873c4f0a84ca64874fe0839d1200729003f5cebf722bbee6e671a5bea"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "74ded31390bf7dbd9e12f7d6b4a5f684e78d8cb0e4895fd84fa8275376345bf8",
+     "snapshot": "4918dd072c8fe720a48686bdca14735b33b9e2770ffdb99dd84d5d26f519fc8c"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "20daa05b5fc7369bb57c79be27687a968f2b6e6c770e2e3f04493000e82c2b57",
+     "snapshot": "6a66b54973794dd33a9be8c40db3c988423c53be3a4bd1844eb21d4a8cc98f90"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "82c06eea9e79619d0aa2af67c5d0d75229e7df09378122efcdf637c6e1d07d7b",
+     "snapshot": "4d9f7369fa9f9d682b57c77ca5b5e6766484fc1538ddbed17e3bc0b0e863dfa8"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "2d2052f178314528c1dd8be93ff8e75aec7c525e6d7ab921ea352f8da90fa45e",
+     "snapshot": "82df05abb841fcb764c9cac730ebe52f57939353b266f5370f71addb24709723"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "014239faa60dee7da2fd8e6d2f1be1814ce835e873a2411bd53b67e1f6a33ffc",
+     "snapshot": "37503af42cabf37c705e8bb0ffe82833ff943d18fad51f20c076db3db32cc5d0"
+    }
+   ],
+   "final": {
+    "t": 31127.92968750402,
+    "Tmean": 290.65956160112904,
+    "Tmin": 273.15,
+    "Tmax": 293.1491024568708,
+    "Tc": 292.26807215392154,
+    "flowHot": 0,
+    "flowCold": 4.289856775846913,
+    "flowBnd": 0,
+    "Qhot": 331902.73715901957,
+    "Qcold": 173733.1516419778,
+    "Qbnd": 0,
+    "balance": 2.663000486791134e-8,
+    "Sgen": 0.0008115275784626915,
+    "Sexport": 0.01570513189034199,
+    "SgenTotal": 315.57957393772443,
+    "SexpTotal": -253.4262774985672,
+    "entropyBalance": -0.009753613763564317,
+    "spread2": 0.000758031597549991,
+    "substeps": 3
+   }
+  },
+  {
+   "name": "blank wood plate, painted (glass forces substeps)",
+   "seed": 3,
+   "params": {
+    "scene": 5,
+    "material": 2,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [
+    {
+     "at": 0,
+     "action": "paint",
+     "args": [
+      20,
+      12,
+      4,
+      0,
+      5
+     ]
+    },
+    {
+     "at": 0,
+     "action": "paint",
+     "args": [
+      8,
+      8,
+      2,
+      1,
+      0
+     ]
+    },
+    {
+     "at": 0,
+     "action": "paint",
+     "args": [
+      55,
+      30,
+      2,
+      2,
+      0
+     ]
+    },
+    {
+     "at": 750,
+     "action": "paint",
+     "args": [
+      32,
+      20,
+      3,
+      4,
+      600
+     ]
+    },
+    {
+     "at": 1500,
+     "action": "paint",
+     "args": [
+      8,
+      8,
+      2,
+      3,
+      0
+     ]
+    },
+    {
+     "at": 2250,
+     "action": "equalize"
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "61c46a5559166f1c735e220e879afd683ef190974823f317d00f9833bad968fd",
+     "snapshot": "407350a558d1a93490531295c6b7a74395156ff1f09c4429a5948f292cfd5ad7"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "3b12a39376102a3f7a464f81aec08d51e45a354a2245f1841e95eb49008f7de6",
+     "snapshot": "2fa9afa7a9acb8fe4549add39c9c1553b0f0b18cf08c5a115460ce55f0519fa4"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "2075725062ea6fe5fd62229ba6f6eb6f371460b3406e246cb1c8879c275fa62a",
+     "snapshot": "d442f8f3adce6643f0b93e9047062e3ea652e856a1dee8722c0b85bc19c572cc"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "40bdedf9980f2a2a64a86eced66d9b8876474fb31b9bb6a40aa478a1a3790213",
+     "snapshot": "b4afb2f520751cdc5dc3302645ea8c94d543cd64e0b6f6a3ae6bec2916edf9a5"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "39c568b4b50a3437ed8967ada4158c4b7b0c744a3b4465db215638d357245470",
+     "snapshot": "f3e9fe080b35605ddfc5f0190c35e34ab7afb27c0a9cd7297a707356dd9beb27"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "0b57e67b16552efd55af151d1bb63933f46f553d71afe4659f5db2b7452751ea",
+     "snapshot": "ac550c47f941d7a384ceee94fcf9de72b1b6cd1ba0059923f2141a2dd5aac174"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "5a4298b762e924d8ce0fcf2fe92f6104acdadb8d4b6d6f32cd0b3453524a0a96",
+     "snapshot": "0926f5e873c4f0a84ca64874fe0839d1200729003f5cebf722bbee6e671a5bea"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "74ded31390bf7dbd9e12f7d6b4a5f684e78d8cb0e4895fd84fa8275376345bf8",
+     "snapshot": "4918dd072c8fe720a48686bdca14735b33b9e2770ffdb99dd84d5d26f519fc8c"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "20daa05b5fc7369bb57c79be27687a968f2b6e6c770e2e3f04493000e82c2b57",
+     "snapshot": "6a66b54973794dd33a9be8c40db3c988423c53be3a4bd1844eb21d4a8cc98f90"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "82c06eea9e79619d0aa2af67c5d0d75229e7df09378122efcdf637c6e1d07d7b",
+     "snapshot": "4d9f7369fa9f9d682b57c77ca5b5e6766484fc1538ddbed17e3bc0b0e863dfa8"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "2d2052f178314528c1dd8be93ff8e75aec7c525e6d7ab921ea352f8da90fa45e",
+     "snapshot": "82df05abb841fcb764c9cac730ebe52f57939353b266f5370f71addb24709723"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "014239faa60dee7da2fd8e6d2f1be1814ce835e873a2411bd53b67e1f6a33ffc",
+     "snapshot": "37503af42cabf37c705e8bb0ffe82833ff943d18fad51f20c076db3db32cc5d0"
+    }
+   ],
+   "final": {
+    "t": 31127.92968750402,
+    "Tmean": 290.65956160112904,
+    "Tmin": 273.15,
+    "Tmax": 293.1491024568708,
+    "Tc": 292.26807215392154,
+    "flowHot": 0,
+    "flowCold": 4.289856775846913,
+    "flowBnd": 0,
+    "Qhot": 331902.73715901957,
+    "Qcold": 173733.1516419778,
+    "Qbnd": 0,
+    "balance": 2.663000486791134e-8,
+    "Sgen": 0.0008115275784626915,
+    "Sexport": 0.01570513189034199,
+    "SgenTotal": 315.57957393772443,
+    "SexpTotal": -253.4262774985672,
+    "entropyBalance": -0.009753613763564317,
+    "spread2": 0.000758031597549991,
+    "substeps": 3
+   }
+  },
+  {
+   "name": "slab with convection, changed in place (future inputs)",
+   "seed": 1,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 2,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [
+    {
+     "at": 500,
+     "params": {
+      "Thot": 500
+     }
+    },
+    {
+     "at": 1000,
+     "params": {
+      "Tcold": 250
+     }
+    },
+    {
+     "at": 1500,
+     "params": {
+      "T0": 310
+     }
+    },
+    {
+     "at": 2000,
+     "params": {
+      "hconv": 100
+     }
+    },
+    {
+     "at": 2500,
+     "params": {
+      "boundary": 1
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "04aee75f4823f9285ae26b15808fbd76bd298412a5f8eff764e09ba6194d3ab4",
+     "snapshot": "2cf759d50a8c83e89bb2e0935fb800e32942d9b41886e80ac6c106f1506e99e0"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "6a2aa6e6407d251b5c7dc6038d26cdabd18d0d846d449a9d8d2867259b822158",
+     "snapshot": "1401ef8030dbac95c15e016eccc62138f18c19ea89de3689f1d8562101876932"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "1fd1d46abcdf7110f7dc5b20275dce48fce989035e49ad26fa1fd6f1a96ab599",
+     "snapshot": "2eb8afaeee13fa84d7a4ca272512a61f9a7b66f4711e94733be98fee4e38c712"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "f4bbdeef445a418159880b3a902b2c97415d4722a26dd1a56a9cda8531169d7d",
+     "snapshot": "c53c045cdc9d53289f5fed29eab2b432aa6d82e9dbeceedf8cbfd18806790259"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "936cc4c6847ad3b1b4f4cc2b9981a75b21d8a7826f62c01546dc0edab1efda05",
+     "snapshot": "b5b64e25ed689504335655e145474138a9baad83e87730daee7e6884c32a53d9"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "41308222a6c9d8dda0d0fcb7ac0258857ddc6977c985206f1ce617cc2877c643",
+     "snapshot": "f4d0dc827afa56bb9bfc6ef19974b4e173e5728d34bff48eace30a3c8c1cabcf"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "7d7c626798af855345c99448d54087c132e1ba7241fcceaf77c9a79c74c42813",
+     "snapshot": "c56fb5f051c5ce1378547e6d68d4ed53368b790da3240b294ec726742cfefe9d"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "46bea4b4ddd529d715d2c268ffbe4e15c57676ea4e103b7afaa54276f2b7766e",
+     "snapshot": "e2a81b79c314b001014398005e86bb161af2cb376f8be52fefc75a9734931e78"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "95346b621820306b31df939dd2511191d22b5621adaf2066d1a90026c54e3151",
+     "snapshot": "ca5c9b1a36003dcef9bc4c8c772cae324f2a2d7dab7293da129a4743cade5539"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "75ea57b15c2ec2f9a41f92ccbf4eef5e17a4304f130463cf9baccfe19f37aa0d",
+     "snapshot": "546447a7b6b0125747553d49ff93cf45a28a6b7ddbe5c06e331945e63f390dbe"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "a5d05ca0c66d8d1b63c7c2109ed946e8c6f0df4855d5dd575e600d03338d1909",
+     "snapshot": "3906e7d1708abc65a832d5729b11b5d2aff93650a2778e000d4a9e0daa2c4020"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "979fa362e2efea82178d8b8b093b04734c2abecafd63026c1054424e28e54c5c",
+     "snapshot": "0fd4a90ca057366cd2414de5980e99d391261b0e59b1ecf8a2da8d1e56d8cd8e"
+    }
+   ],
+   "final": {
+    "t": 360.30273437500847,
+    "Tmean": 335.270154170691,
+    "Tmin": 250,
+    "Tmax": 500,
+    "Tc": 330.14343301229206,
+    "flowHot": 760757.4959461791,
+    "flowCold": 240580.86395943887,
+    "flowBnd": 524242.4213362937,
+    "Qhot": 51808563.77221188,
+    "Qcold": 15711209.070957843,
+    "Qbnd": 32333705.034694865,
+    "balance": -3.725290298461914e-8,
+    "Sgen": 1122.5277047029433,
+    "Sexport": 1131.9130489011834,
+    "SgenTotal": 73615.68434787224,
+    "SexpTotal": 62678.59443581338,
+    "entropyBalance": -24.764752571492863,
+    "spread2": -0.0030890138945985322,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab with convection, changed in place (future inputs)",
+   "seed": 2,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 2,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [
+    {
+     "at": 500,
+     "params": {
+      "Thot": 500
+     }
+    },
+    {
+     "at": 1000,
+     "params": {
+      "Tcold": 250
+     }
+    },
+    {
+     "at": 1500,
+     "params": {
+      "T0": 310
+     }
+    },
+    {
+     "at": 2000,
+     "params": {
+      "hconv": 100
+     }
+    },
+    {
+     "at": 2500,
+     "params": {
+      "boundary": 1
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "04aee75f4823f9285ae26b15808fbd76bd298412a5f8eff764e09ba6194d3ab4",
+     "snapshot": "2cf759d50a8c83e89bb2e0935fb800e32942d9b41886e80ac6c106f1506e99e0"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "6a2aa6e6407d251b5c7dc6038d26cdabd18d0d846d449a9d8d2867259b822158",
+     "snapshot": "1401ef8030dbac95c15e016eccc62138f18c19ea89de3689f1d8562101876932"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "1fd1d46abcdf7110f7dc5b20275dce48fce989035e49ad26fa1fd6f1a96ab599",
+     "snapshot": "2eb8afaeee13fa84d7a4ca272512a61f9a7b66f4711e94733be98fee4e38c712"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "f4bbdeef445a418159880b3a902b2c97415d4722a26dd1a56a9cda8531169d7d",
+     "snapshot": "c53c045cdc9d53289f5fed29eab2b432aa6d82e9dbeceedf8cbfd18806790259"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "936cc4c6847ad3b1b4f4cc2b9981a75b21d8a7826f62c01546dc0edab1efda05",
+     "snapshot": "b5b64e25ed689504335655e145474138a9baad83e87730daee7e6884c32a53d9"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "41308222a6c9d8dda0d0fcb7ac0258857ddc6977c985206f1ce617cc2877c643",
+     "snapshot": "f4d0dc827afa56bb9bfc6ef19974b4e173e5728d34bff48eace30a3c8c1cabcf"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "7d7c626798af855345c99448d54087c132e1ba7241fcceaf77c9a79c74c42813",
+     "snapshot": "c56fb5f051c5ce1378547e6d68d4ed53368b790da3240b294ec726742cfefe9d"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "46bea4b4ddd529d715d2c268ffbe4e15c57676ea4e103b7afaa54276f2b7766e",
+     "snapshot": "e2a81b79c314b001014398005e86bb161af2cb376f8be52fefc75a9734931e78"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "95346b621820306b31df939dd2511191d22b5621adaf2066d1a90026c54e3151",
+     "snapshot": "ca5c9b1a36003dcef9bc4c8c772cae324f2a2d7dab7293da129a4743cade5539"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "75ea57b15c2ec2f9a41f92ccbf4eef5e17a4304f130463cf9baccfe19f37aa0d",
+     "snapshot": "546447a7b6b0125747553d49ff93cf45a28a6b7ddbe5c06e331945e63f390dbe"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "a5d05ca0c66d8d1b63c7c2109ed946e8c6f0df4855d5dd575e600d03338d1909",
+     "snapshot": "3906e7d1708abc65a832d5729b11b5d2aff93650a2778e000d4a9e0daa2c4020"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "979fa362e2efea82178d8b8b093b04734c2abecafd63026c1054424e28e54c5c",
+     "snapshot": "0fd4a90ca057366cd2414de5980e99d391261b0e59b1ecf8a2da8d1e56d8cd8e"
+    }
+   ],
+   "final": {
+    "t": 360.30273437500847,
+    "Tmean": 335.270154170691,
+    "Tmin": 250,
+    "Tmax": 500,
+    "Tc": 330.14343301229206,
+    "flowHot": 760757.4959461791,
+    "flowCold": 240580.86395943887,
+    "flowBnd": 524242.4213362937,
+    "Qhot": 51808563.77221188,
+    "Qcold": 15711209.070957843,
+    "Qbnd": 32333705.034694865,
+    "balance": -3.725290298461914e-8,
+    "Sgen": 1122.5277047029433,
+    "Sexport": 1131.9130489011834,
+    "SgenTotal": 73615.68434787224,
+    "SexpTotal": 62678.59443581338,
+    "entropyBalance": -24.764752571492863,
+    "spread2": -0.0030890138945985322,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab with convection, changed in place (future inputs)",
+   "seed": 3,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 2,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [
+    {
+     "at": 500,
+     "params": {
+      "Thot": 500
+     }
+    },
+    {
+     "at": 1000,
+     "params": {
+      "Tcold": 250
+     }
+    },
+    {
+     "at": 1500,
+     "params": {
+      "T0": 310
+     }
+    },
+    {
+     "at": 2000,
+     "params": {
+      "hconv": 100
+     }
+    },
+    {
+     "at": 2500,
+     "params": {
+      "boundary": 1
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "04aee75f4823f9285ae26b15808fbd76bd298412a5f8eff764e09ba6194d3ab4",
+     "snapshot": "2cf759d50a8c83e89bb2e0935fb800e32942d9b41886e80ac6c106f1506e99e0"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "6a2aa6e6407d251b5c7dc6038d26cdabd18d0d846d449a9d8d2867259b822158",
+     "snapshot": "1401ef8030dbac95c15e016eccc62138f18c19ea89de3689f1d8562101876932"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "1fd1d46abcdf7110f7dc5b20275dce48fce989035e49ad26fa1fd6f1a96ab599",
+     "snapshot": "2eb8afaeee13fa84d7a4ca272512a61f9a7b66f4711e94733be98fee4e38c712"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "f4bbdeef445a418159880b3a902b2c97415d4722a26dd1a56a9cda8531169d7d",
+     "snapshot": "c53c045cdc9d53289f5fed29eab2b432aa6d82e9dbeceedf8cbfd18806790259"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "936cc4c6847ad3b1b4f4cc2b9981a75b21d8a7826f62c01546dc0edab1efda05",
+     "snapshot": "b5b64e25ed689504335655e145474138a9baad83e87730daee7e6884c32a53d9"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "41308222a6c9d8dda0d0fcb7ac0258857ddc6977c985206f1ce617cc2877c643",
+     "snapshot": "f4d0dc827afa56bb9bfc6ef19974b4e173e5728d34bff48eace30a3c8c1cabcf"
+    },
+    {
+     "step": 1750,
+     "epoch": 1,
+     "obs": "7d7c626798af855345c99448d54087c132e1ba7241fcceaf77c9a79c74c42813",
+     "snapshot": "c56fb5f051c5ce1378547e6d68d4ed53368b790da3240b294ec726742cfefe9d"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "46bea4b4ddd529d715d2c268ffbe4e15c57676ea4e103b7afaa54276f2b7766e",
+     "snapshot": "e2a81b79c314b001014398005e86bb161af2cb376f8be52fefc75a9734931e78"
+    },
+    {
+     "step": 2250,
+     "epoch": 1,
+     "obs": "95346b621820306b31df939dd2511191d22b5621adaf2066d1a90026c54e3151",
+     "snapshot": "ca5c9b1a36003dcef9bc4c8c772cae324f2a2d7dab7293da129a4743cade5539"
+    },
+    {
+     "step": 2500,
+     "epoch": 1,
+     "obs": "75ea57b15c2ec2f9a41f92ccbf4eef5e17a4304f130463cf9baccfe19f37aa0d",
+     "snapshot": "546447a7b6b0125747553d49ff93cf45a28a6b7ddbe5c06e331945e63f390dbe"
+    },
+    {
+     "step": 2750,
+     "epoch": 1,
+     "obs": "a5d05ca0c66d8d1b63c7c2109ed946e8c6f0df4855d5dd575e600d03338d1909",
+     "snapshot": "3906e7d1708abc65a832d5729b11b5d2aff93650a2778e000d4a9e0daa2c4020"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "979fa362e2efea82178d8b8b093b04734c2abecafd63026c1054424e28e54c5c",
+     "snapshot": "0fd4a90ca057366cd2414de5980e99d391261b0e59b1ecf8a2da8d1e56d8cd8e"
+    }
+   ],
+   "final": {
+    "t": 360.30273437500847,
+    "Tmean": 335.270154170691,
+    "Tmin": 250,
+    "Tmax": 500,
+    "Tc": 330.14343301229206,
+    "flowHot": 760757.4959461791,
+    "flowCold": 240580.86395943887,
+    "flowBnd": 524242.4213362937,
+    "Qhot": 51808563.77221188,
+    "Qcold": 15711209.070957843,
+    "Qbnd": 32333705.034694865,
+    "balance": -3.725290298461914e-8,
+    "Sgen": 1122.5277047029433,
+    "Sexport": 1131.9130489011834,
+    "SgenTotal": 73615.68434787224,
+    "SexpTotal": 62678.59443581338,
+    "entropyBalance": -24.764752571492863,
+    "spread2": -0.0030890138945985322,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, grid changed mid-run (fresh init)",
+   "seed": 1,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [
+    {
+     "at": 1500,
+     "params": {
+      "nx": 32
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "51869adbb147dbb279afc640f04caa86854f364515ab8212ae0c7f2410e5a800",
+     "snapshot": "bea2d1d2d4d47aed937c43b2a18ea0e01e57f93fdc7488665020b3f84777a4ed"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "1a98b597db532ebc292375df52ca9e394a898d75b9e3635440b9299041601ecc",
+     "snapshot": "1b9c8d532144128404924c1166a6a376e9a25e13386e961f1721dba9edc57bed"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "f1d5ac027e19b6efbe14b8e0d7faf8e3bc17bb0d7805d2dd6ffdf7f125226456",
+     "snapshot": "645f033250a9d112d3fd917454618d81206e2f22cb57d7315f591367e25f574f"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "c30cd6c46155388100650506b0dcfa5098059f711fea2135d13409a382205a0b",
+     "snapshot": "5294049be4ad286217a1000321096c94690a19bef07848b3f95e618fec56257b"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "b21a04e68c76d56a732d29f48fab29c61c031f6cc91c5322087f1eb64270ce9e",
+     "snapshot": "c24f8bc947ad002435ebdef032609e3de1d2e161546be0772e60b0554774a588"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "48348bca9616013fa7375892c661cc63da4872a233728625d5e54b3d7567a937",
+     "snapshot": "8e0b89373e88829da06e7c76a435e70b608d9ca8ba989d1f41634f7581b0255d"
+    },
+    {
+     "step": 1750,
+     "epoch": 2,
+     "obs": "a74893081a3562ad168f129dc45524b3150b13238b5a3d6c40d8e110df217ae8",
+     "snapshot": "e7949d52515f38db0bce0fe6cf09db85b7867d50e98cd8bd53631379103fff93"
+    },
+    {
+     "step": 2000,
+     "epoch": 2,
+     "obs": "449e0b60e5e9357da4e4697705f6253207349c79c59928df7e455f98f3e2d1c3",
+     "snapshot": "c14291c68a9b57a495be851be95a6198759419c2dee5b2d53c09a570ca21bdb1"
+    },
+    {
+     "step": 2250,
+     "epoch": 2,
+     "obs": "9b90174379849bb9906ee40d7bc9dca2c4da33be897a314db75c4e8739186d93",
+     "snapshot": "dee61790975f1afc89f1b31160322094843323776738f6d19862c8c2a757ae03"
+    },
+    {
+     "step": 2500,
+     "epoch": 2,
+     "obs": "9813131ac595f4d1a99fefa89b8c2d6fe366ef38827d9523738af7684b90ad4d",
+     "snapshot": "c0be0d68f3a192cf268de23da0951ecbd4a28e330317179d6ae8c3423feee8f2"
+    },
+    {
+     "step": 2750,
+     "epoch": 2,
+     "obs": "928333012d3b56564de70786a11b3c77dfc803f7e9ead872a10a33631e441a0c",
+     "snapshot": "438790cbeb2d381a7ddeb1f6ded1bbbd5ab8b8c406658f539056a6457be55739"
+    },
+    {
+     "step": 3000,
+     "epoch": 2,
+     "obs": "8eaaa088af60c4198d7b784614268118f0a8b516f8716cabf81d4a3eea57453b",
+     "snapshot": "ee33c37de877073c4a0218b3216be49e0684abeb201cf7962a5cc54fdce7bc9b"
+    }
+   ],
+   "final": {
+    "t": 720.6054687500113,
+    "Tmean": 320.6615174652309,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 317.7562211978796,
+    "flowHot": 3249.0438013091143,
+    "flowCold": 2558.5306024809242,
+    "flowBnd": 0,
+    "Qhot": 3955648.5353124333,
+    "Qcold": 1576654.542625659,
+    "Qbnd": 0,
+    "balance": 3.725290298461914e-9,
+    "Sgen": 2.825806381977097,
+    "Sexport": 0.6596887066503854,
+    "SgenTotal": 2607.7651233574907,
+    "SexpTotal": -4828.5729750429755,
+    "entropyBalance": -8.091307784973651,
+    "spread2": 0.0006579964176020925,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, grid changed mid-run (fresh init)",
+   "seed": 2,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [
+    {
+     "at": 1500,
+     "params": {
+      "nx": 32
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "51869adbb147dbb279afc640f04caa86854f364515ab8212ae0c7f2410e5a800",
+     "snapshot": "bea2d1d2d4d47aed937c43b2a18ea0e01e57f93fdc7488665020b3f84777a4ed"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "1a98b597db532ebc292375df52ca9e394a898d75b9e3635440b9299041601ecc",
+     "snapshot": "1b9c8d532144128404924c1166a6a376e9a25e13386e961f1721dba9edc57bed"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "f1d5ac027e19b6efbe14b8e0d7faf8e3bc17bb0d7805d2dd6ffdf7f125226456",
+     "snapshot": "645f033250a9d112d3fd917454618d81206e2f22cb57d7315f591367e25f574f"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "c30cd6c46155388100650506b0dcfa5098059f711fea2135d13409a382205a0b",
+     "snapshot": "5294049be4ad286217a1000321096c94690a19bef07848b3f95e618fec56257b"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "b21a04e68c76d56a732d29f48fab29c61c031f6cc91c5322087f1eb64270ce9e",
+     "snapshot": "c24f8bc947ad002435ebdef032609e3de1d2e161546be0772e60b0554774a588"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "48348bca9616013fa7375892c661cc63da4872a233728625d5e54b3d7567a937",
+     "snapshot": "8e0b89373e88829da06e7c76a435e70b608d9ca8ba989d1f41634f7581b0255d"
+    },
+    {
+     "step": 1750,
+     "epoch": 2,
+     "obs": "a74893081a3562ad168f129dc45524b3150b13238b5a3d6c40d8e110df217ae8",
+     "snapshot": "e7949d52515f38db0bce0fe6cf09db85b7867d50e98cd8bd53631379103fff93"
+    },
+    {
+     "step": 2000,
+     "epoch": 2,
+     "obs": "449e0b60e5e9357da4e4697705f6253207349c79c59928df7e455f98f3e2d1c3",
+     "snapshot": "c14291c68a9b57a495be851be95a6198759419c2dee5b2d53c09a570ca21bdb1"
+    },
+    {
+     "step": 2250,
+     "epoch": 2,
+     "obs": "9b90174379849bb9906ee40d7bc9dca2c4da33be897a314db75c4e8739186d93",
+     "snapshot": "dee61790975f1afc89f1b31160322094843323776738f6d19862c8c2a757ae03"
+    },
+    {
+     "step": 2500,
+     "epoch": 2,
+     "obs": "9813131ac595f4d1a99fefa89b8c2d6fe366ef38827d9523738af7684b90ad4d",
+     "snapshot": "c0be0d68f3a192cf268de23da0951ecbd4a28e330317179d6ae8c3423feee8f2"
+    },
+    {
+     "step": 2750,
+     "epoch": 2,
+     "obs": "928333012d3b56564de70786a11b3c77dfc803f7e9ead872a10a33631e441a0c",
+     "snapshot": "438790cbeb2d381a7ddeb1f6ded1bbbd5ab8b8c406658f539056a6457be55739"
+    },
+    {
+     "step": 3000,
+     "epoch": 2,
+     "obs": "8eaaa088af60c4198d7b784614268118f0a8b516f8716cabf81d4a3eea57453b",
+     "snapshot": "ee33c37de877073c4a0218b3216be49e0684abeb201cf7962a5cc54fdce7bc9b"
+    }
+   ],
+   "final": {
+    "t": 720.6054687500113,
+    "Tmean": 320.6615174652309,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 317.7562211978796,
+    "flowHot": 3249.0438013091143,
+    "flowCold": 2558.5306024809242,
+    "flowBnd": 0,
+    "Qhot": 3955648.5353124333,
+    "Qcold": 1576654.542625659,
+    "Qbnd": 0,
+    "balance": 3.725290298461914e-9,
+    "Sgen": 2.825806381977097,
+    "Sexport": 0.6596887066503854,
+    "SgenTotal": 2607.7651233574907,
+    "SexpTotal": -4828.5729750429755,
+    "entropyBalance": -8.091307784973651,
+    "spread2": 0.0006579964176020925,
+    "substeps": 1
+   }
+  },
+  {
+   "name": "slab, grid changed mid-run (fresh init)",
+   "seed": 3,
+   "params": {
+    "scene": 1,
+    "material": 6,
+    "Thot": 373.15,
+    "Tcold": 273.15,
+    "T0": 293.15,
+    "size": 0.2,
+    "nx": 64,
+    "boundary": 0,
+    "hconv": 25
+   },
+   "steps": 3000,
+   "every": 250,
+   "events": [
+    {
+     "at": 1500,
+     "params": {
+      "nx": 32
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "51869adbb147dbb279afc640f04caa86854f364515ab8212ae0c7f2410e5a800",
+     "snapshot": "bea2d1d2d4d47aed937c43b2a18ea0e01e57f93fdc7488665020b3f84777a4ed"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "1a98b597db532ebc292375df52ca9e394a898d75b9e3635440b9299041601ecc",
+     "snapshot": "1b9c8d532144128404924c1166a6a376e9a25e13386e961f1721dba9edc57bed"
+    },
+    {
+     "step": 750,
+     "epoch": 1,
+     "obs": "f1d5ac027e19b6efbe14b8e0d7faf8e3bc17bb0d7805d2dd6ffdf7f125226456",
+     "snapshot": "645f033250a9d112d3fd917454618d81206e2f22cb57d7315f591367e25f574f"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "c30cd6c46155388100650506b0dcfa5098059f711fea2135d13409a382205a0b",
+     "snapshot": "5294049be4ad286217a1000321096c94690a19bef07848b3f95e618fec56257b"
+    },
+    {
+     "step": 1250,
+     "epoch": 1,
+     "obs": "b21a04e68c76d56a732d29f48fab29c61c031f6cc91c5322087f1eb64270ce9e",
+     "snapshot": "c24f8bc947ad002435ebdef032609e3de1d2e161546be0772e60b0554774a588"
+    },
+    {
+     "step": 1500,
+     "epoch": 1,
+     "obs": "48348bca9616013fa7375892c661cc63da4872a233728625d5e54b3d7567a937",
+     "snapshot": "8e0b89373e88829da06e7c76a435e70b608d9ca8ba989d1f41634f7581b0255d"
+    },
+    {
+     "step": 1750,
+     "epoch": 2,
+     "obs": "a74893081a3562ad168f129dc45524b3150b13238b5a3d6c40d8e110df217ae8",
+     "snapshot": "e7949d52515f38db0bce0fe6cf09db85b7867d50e98cd8bd53631379103fff93"
+    },
+    {
+     "step": 2000,
+     "epoch": 2,
+     "obs": "449e0b60e5e9357da4e4697705f6253207349c79c59928df7e455f98f3e2d1c3",
+     "snapshot": "c14291c68a9b57a495be851be95a6198759419c2dee5b2d53c09a570ca21bdb1"
+    },
+    {
+     "step": 2250,
+     "epoch": 2,
+     "obs": "9b90174379849bb9906ee40d7bc9dca2c4da33be897a314db75c4e8739186d93",
+     "snapshot": "dee61790975f1afc89f1b31160322094843323776738f6d19862c8c2a757ae03"
+    },
+    {
+     "step": 2500,
+     "epoch": 2,
+     "obs": "9813131ac595f4d1a99fefa89b8c2d6fe366ef38827d9523738af7684b90ad4d",
+     "snapshot": "c0be0d68f3a192cf268de23da0951ecbd4a28e330317179d6ae8c3423feee8f2"
+    },
+    {
+     "step": 2750,
+     "epoch": 2,
+     "obs": "928333012d3b56564de70786a11b3c77dfc803f7e9ead872a10a33631e441a0c",
+     "snapshot": "438790cbeb2d381a7ddeb1f6ded1bbbd5ab8b8c406658f539056a6457be55739"
+    },
+    {
+     "step": 3000,
+     "epoch": 2,
+     "obs": "8eaaa088af60c4198d7b784614268118f0a8b516f8716cabf81d4a3eea57453b",
+     "snapshot": "ee33c37de877073c4a0218b3216be49e0684abeb201cf7962a5cc54fdce7bc9b"
+    }
+   ],
+   "final": {
+    "t": 720.6054687500113,
+    "Tmean": 320.6615174652309,
+    "Tmin": 273.15,
+    "Tmax": 373.15,
+    "Tc": 317.7562211978796,
+    "flowHot": 3249.0438013091143,
+    "flowCold": 2558.5306024809242,
+    "flowBnd": 0,
+    "Qhot": 3955648.5353124333,
+    "Qcold": 1576654.542625659,
+    "Qbnd": 0,
+    "balance": 3.725290298461914e-9,
+    "Sgen": 2.825806381977097,
+    "Sexport": 0.6596887066503854,
+    "SgenTotal": 2607.7651233574907,
+    "SexpTotal": -4828.5729750429755,
+    "entropyBalance": -8.091307784973651,
+    "spread2": 0.0006579964176020925,
+    "substeps": 1
+   }
+  }
+ ]
+}

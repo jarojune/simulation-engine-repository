@@ -18,7 +18,7 @@ uses them.
 
 ## Status
 
-**Phase 1 done (2026-12-11); phase 2 is next.** The shared foundation moved out of
+**Phase 1 done (2026-12-11); phase 2 has started.** The shared foundation moved out of
 thermo-explore with its git history and is published on npm, with provenance, as
 `@simengr/kernel`, `@simengr/equations` and `@simengr/verify`. thermo-explore now
 installs them from npm, and every one of its 1316 tests passes unchanged.
@@ -27,6 +27,8 @@ installs them from npm, and every one of its 1316 tests passes unchanged.
   verification, and the five-phase migration.
 - [Phase 1 plan](docs/phase-1-plan.md) and [results](docs/spikes/phase1.md): what moved, and
   the gate check against thermo-explore's [baseline](docs/spikes/phase1-extract-baseline/README.md).
+- [Phase 2 plan](docs/phase-2-plan.md) and its [baseline](docs/spikes/phase2-baseline/README.md):
+  contract v2, and moving Heat Grid and Thermal Network into packages of their own.
 - [Decision records](docs/adr/README.md): the ADRs behind the packages, versioning and
   releases.
 

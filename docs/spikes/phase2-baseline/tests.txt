@@ -1,0 +1,25 @@
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: accuracy › a Gaussian hot spot spreads with variance σ₀² + 2αt and keeps its heat @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: accuracy › a copper plate cooled at its edges follows Newton’s law (tiny Biot number) @concept:convection-and-lumped-cooling	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: accuracy › a slab between a heater and a cooler settles into a straight line @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: accuracy › aluminium and steel side by side: conductances add @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: accuracy › brick and foam in series: resistances add @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: accuracy › converges at second order (a cosine mode on an insulated plate) @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: accuracy › edges held at T₀ pull the whole plate to T₀ @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: conservation and stability › balances heat from heaters, coolers and edges @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: conservation and stability › conserves energy exactly on an insulated plate with mixed materials @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: engine plumbing › paint, reconfigure and snapshot @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: entropy production @concept:entropy-production › a steady slab makes entropy at exactly Q̇(1/T_c − 1/T_h) and exports all of it	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: entropy production @concept:entropy-production › an isolated plate relaxing to uniform temperature only gains entropy	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: entropy production @concept:entropy-production › the entropy ledger closes as the step shrinks (first order in the step)	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: entropy production @concept:entropy-production › the local map adds up to the total on an insulated plate	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: entropy production @concept:entropy-production › with cooled edges the ledger closes: ΔS = S_gen − S_export	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine @concept:zeroth-law › a thermometer reads the same for two bodies at the same temperature, and disturbs neither much	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine @concept:zeroth-law › agrees with an independent adaptive integration of the same network	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine @concept:zeroth-law › conserves energy, and the heat through the contacts accounts for every body’s change	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine @concept:zeroth-law › every connected arrangement ends at one common temperature	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine @concept:zeroth-law › the temperature difference decays with the registry time constant @eq:thermal-relaxation-time	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine @concept:zeroth-law › two bodies settle at the registry equation’s final temperature @eq:equilibrium-temperature	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine plumbing › changing the arrangement keeps the temperatures; changing a start temperature restarts	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine plumbing › snapshots decode	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network: the second law @concept:entropy-and-irreversibility › the entropy produced on the way to equilibrium matches the closed form	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network: the second law @concept:entropy-and-irreversibility › total entropy never decreases, and heat only ever flows from hot to cold	passed

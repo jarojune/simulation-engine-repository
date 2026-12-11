@@ -1,0 +1,7 @@
+@concept:conduction	9
+@concept:convection-and-lumped-cooling	1
+@concept:entropy-and-irreversibility	2
+@concept:entropy-production	5
+@concept:zeroth-law	6
+@eq:equilibrium-temperature	1
+@eq:thermal-relaxation-time	1
