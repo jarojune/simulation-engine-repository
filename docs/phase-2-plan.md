@@ -1,8 +1,8 @@
 # Phase 2 plan: deterministic engines on contract v2
 
-**Status: in progress.** Steps 0–2 are done (2026-12-11): the
-[baseline](spikes/phase2-baseline/README.md) is recorded, contract v2 is in the kernel, and the
-conformance suite is in verify. The owner decided P2-D1 to P2-D4,
+**Status: in progress.** Steps 0–3 are done (2026-12-11): the
+[baseline](spikes/phase2-baseline/README.md) is recorded, contract v2 is in the kernel, the
+conformance suite is in verify, and the two engines are in `engines/` with their history. The owner decided P2-D1 to P2-D4,
 P2-D7, P2-D8 and P2-D10 on 2026-12-11 (section 7, ADRs 0011 to 0013). The rest are recommendations to confirm or
 change.
 
@@ -183,6 +183,22 @@ traces, and found three things for step 4:
   `engines/<id>/src/`. Merge with a merge commit.
 - Only import lines change. The 25 tests pass, and the golden traces from step 0 match bit
   for bit.
+
+**Done (2026-12-11).** The four files came in with the 7 thermo-explore commits that touched
+them, each with an `Imported-From` trailer. They were rewritten on a throwaway full clone at
+`d6d551c` and merged with `--allow-unrelated-histories`. No file was ever renamed, and
+`git log --follow` on each reaches the commit that first added it in thermo-explore.
+`engines/heat-grid/` and `engines/thermal-network/` are workspace packages, private until step 6
+so the release workflow cannot publish them early. Each has a copy of its golden recording in
+`golden/` and a test that reproduces it.
+
+- Two lines changed: the tests' `./heat-grid` and `./thermal-network` imports gained `.js`. The
+  engine sources are byte-identical to thermo-explore.
+- The 25 tests pass, with names and results identical to the step 0 inventory.
+- All 60 golden traces are reproduced bit for bit by the moved engines. A change in the tenth
+  digit of Heat Grid's timestep makes the test fail at step 250.
+- New layering rules: an engine depends only on the kernel, and its tests may also use
+  equations and verify. The purity lint rules cover engines too.
 
 ### Step 4: Heat Grid and Thermal Network on contract v2
 

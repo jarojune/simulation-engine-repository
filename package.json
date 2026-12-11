@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:deps": "depcruise packages",
+    "check:deps": "depcruise packages engines",
     "check:pack": "tsx tools/check-pack.ts",
     "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm check:deps && pnpm test && pnpm build && pnpm check:pack",
     "changeset": "changeset",

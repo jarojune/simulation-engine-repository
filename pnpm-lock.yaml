@@ -36,6 +36,39 @@ importers:
         specifier: ^8.75.0
         version: 8.75.0(eslint@10.16.0)(typescript@6.0.3)
 
+  engines/heat-grid:
+    devDependencies:
+      '@simengr/equations':
+        specifier: workspace:*
+        version: link:../../packages/equations
+      '@simengr/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel
+      '@simengr/verify':
+        specifier: workspace:*
+        version: link:../../packages/verify
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+
+  engines/thermal-network:
+    devDependencies:
+      '@simengr/equations':
+        specifier: workspace:*
+        version: link:../../packages/equations
+      '@simengr/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel
+      '@simengr/verify':
+        specifier: workspace:*
+        version: link:../../packages/verify
+      fast-check:
+        specifier: ^4.11.0
+        version: 4.11.0
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+
   packages/equations:
     devDependencies:
       '@cortex-js/compute-engine':

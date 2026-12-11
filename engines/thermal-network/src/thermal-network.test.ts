@@ -7,7 +7,7 @@ import {
   type ThermalNetworkParams,
   decodeNetworkSnapshot,
   thermalNetwork as net,
-} from './thermal-network';
+} from './thermal-network.js';
 import { equilibrationEntropy, evolveNetwork } from '@simengr/equations/models/thermal-contact';
 import { equilibriumTemperature, thermalRelaxationTime } from '@simengr/equations';
 

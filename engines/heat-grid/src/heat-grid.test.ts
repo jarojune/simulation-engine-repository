@@ -18,7 +18,7 @@ import {
   paintHeatGrid,
   rebaseline,
   stepHeatGrid,
-} from './heat-grid';
+} from './heat-grid.js';
 import { conductionResistance } from '@simengr/equations';
 import {
   entropyProductionRate,
