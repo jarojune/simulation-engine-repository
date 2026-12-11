@@ -6,7 +6,7 @@ Dec 10, 2026 · @James
 
 Pull the engines out of thermo-explore into their own repository, where each engine is a standalone package that any program can drive and that carries proof of its own correctness. A learning site, a game, an engineering tool, a notebook or a batch data job should all get the same engine, the same numbers, and the same evidence that the numbers are right.
 
-The thermo-explore engines are already most of the way there: pure TypeScript, seeded, SI at the boundary, and tested against conservation laws, convergence orders, exact solutions and statistics. What is missing is everything a *stranger* to the site needs: a machine-readable description of each engine, declared observables with uncertainties, a host-agnostic runtime, a uniform conformance suite, and a published verification record per version.
+The thermo-explore engines are already most of the way there: pure TypeScript, seeded, SI at the boundary, and tested against conservation laws, convergence orders, exact solutions and statistics. What is missing is everything a _stranger_ to the site needs: a machine-readable description of each engine, declared observables with uncertainties, a host-agnostic runtime, a uniform conformance suite, and a published verification record per version.
 
 Name: **simulation-engine-repository**. Packages publish under the `@simengr` npm scope.
 
@@ -14,33 +14,33 @@ Name: **simulation-engine-repository**. Packages publish under the `@simengr` np
 
 Ten practices in thermo-explore make its engines trustworthy. The new repository keeps all ten and makes each one a rule an engine must pass, not a habit.
 
-| # | Practice | Where it lives in thermo-explore today |
-| --- | --- | --- |
-| 1 | **Purity.** Physics code has no DOM, no timers, no runtime dependencies, so it runs unchanged in Node, a Web Worker or the main thread. | `packages/core`, enforced by dependency-cruiser and ESLint purity rules |
-| 2 | **One engine contract.** `init` (seeded) · `timestep` · `step` (in place, no allocation) · `observe` · `measure` · `reconfigure` · `actions` · `snapshot`. | `engines/engine.ts` |
-| 3 | **SI at the public face.** Reduced units inside (σ = ε = m = k\_B = 1), SI for params, timestep and observables. | Decision D8; Particle Lab maps reduced units to argon |
-| 4 | **Quantities, units and constants as registries.** Every parameter and observable names a quantity id with a dimension; derived constants are computed from the exact SI defining constants. | `quantities/`, `units/`, `constants/` |
-| 5 | **One equation definition, used everywhere.** Solvers, domain, validity, worked examples, `derivedFrom` lineage. | `equations/registry.ts` |
-| 6 | **Ledgers that close.** Heat and work are tallied where they cross a boundary, so ΔU = Q + W can be checked to integrator error, and a `balance` residual is exposed. | Piston Lab, Heat Grid (`balance` observable) |
-| 7 | **Verification by physics, not by snapshot.** Measured convergence order, conservation to rounding, maximum principle, exact solutions (Onsager), KS and χ² tests, reference data with citations, laws as property-based tests. | `*.test.ts`, `laws.test.ts` |
-| 8 | **Honest uncertainty.** Block-averaged error bars; two independent routes to one quantity that must agree (wall pressure vs virial pressure). | `runtime/recorder.ts`, spikes phase 0 and 1 |
-| 9 | **Reproducibility.** Same params + seed reproduce a run exactly; a URL reproduces a setup. Fixed seeds in CI, random seeds nightly. | `EngineDriver`, `url-state.ts` |
-| 10 | **Decisions and measurements written down.** Spikes record numbers before choices; ADRs record choices; tests are tagged and surfaced as Verified panels. | `docs/spikes`, `docs/adr`, `@concept:` tags, `build-test-report.ts` |
+| #   | Practice                                                                                                                                                                                                                        | Where it lives in thermo-explore today                                  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 1   | **Purity.** Physics code has no DOM, no timers, no runtime dependencies, so it runs unchanged in Node, a Web Worker or the main thread.                                                                                         | `packages/core`, enforced by dependency-cruiser and ESLint purity rules |
+| 2   | **One engine contract.** `init` (seeded) · `timestep` · `step` (in place, no allocation) · `observe` · `measure` · `reconfigure` · `actions` · `snapshot`.                                                                      | `engines/engine.ts`                                                     |
+| 3   | **SI at the public face.** Reduced units inside (σ = ε = m = k\_B = 1), SI for params, timestep and observables.                                                                                                                | Decision D8; Particle Lab maps reduced units to argon                   |
+| 4   | **Quantities, units and constants as registries.** Every parameter and observable names a quantity id with a dimension; derived constants are computed from the exact SI defining constants.                                    | `quantities/`, `units/`, `constants/`                                   |
+| 5   | **One equation definition, used everywhere.** Solvers, domain, validity, worked examples, `derivedFrom` lineage.                                                                                                                | `equations/registry.ts`                                                 |
+| 6   | **Ledgers that close.** Heat and work are tallied where they cross a boundary, so ΔU = Q + W can be checked to integrator error, and a `balance` residual is exposed.                                                           | Piston Lab, Heat Grid (`balance` observable)                            |
+| 7   | **Verification by physics, not by snapshot.** Measured convergence order, conservation to rounding, maximum principle, exact solutions (Onsager), KS and χ² tests, reference data with citations, laws as property-based tests. | `*.test.ts`, `laws.test.ts`                                             |
+| 8   | **Honest uncertainty.** Block-averaged error bars; two independent routes to one quantity that must agree (wall pressure vs virial pressure).                                                                                   | `runtime/recorder.ts`, spikes phase 0 and 1                             |
+| 9   | **Reproducibility.** Same params + seed reproduce a run exactly; a URL reproduces a setup. Fixed seeds in CI, random seeds nightly.                                                                                             | `EngineDriver`, `url-state.ts`                                          |
+| 10  | **Decisions and measurements written down.** Spikes record numbers before choices; ADRs record choices; tests are tagged and surfaced as Verified panels.                                                                       | `docs/spikes`, `docs/adr`, `@concept:` tags, `build-test-report.ts`     |
 
 ## Gaps between site engines and pluggable engines
 
 The engines were built for one consumer, the site, and a few assumptions leak out of that. Each gap below is small in code but decides whether an outside program can use an engine without reading its source.
 
-| Gap | What happens today | What a plug-in engine needs |
-| --- | --- | --- |
-| Observables are untyped | `Observables = Record<string, number>`; non-quantity keys are "documented by the engine" in comments | Every observable declared: key, quantity id or dimension, kind (instant, interval, cumulative), whether it carries an error estimate |
-| Uncertainty lives in the UI runtime | Block averaging is in `runtime/recorder.ts`, next to ring buffers for plots | Uncertainty estimation in a headless package, so a batch job gets the same error bars as the site |
-| Engines are found through a hard-coded map | `ENGINES` in core; `EngineDriver` looks engines up by id | Hosts receive the engine object; a registry is optional and lives outside the kernel |
-| Snapshot layouts are prose | Particle Lab's header and stride are described in `architecture.md` and decoded by hand-written helpers | A declared layout (header fields, stride, record types) so any host can decode it |
-| Parameters mix configuration and live input | Changing a heater temperature goes through `reconfigure`, same as changing the grid size | Separate *inputs* a host drives every step (heater power, piston force) from *params* that configure a run |
-| No cross-version guarantee | A refactor that shifts numerics changes outputs silently, unless a physics test catches it | Golden traces per seed, and a versioning rule for any change in outputs |
-| Verification is visible only on the site | Tests are tagged `@concept:<page>`; the report feeds Verified panels | Claims tagged by engine, published as a machine-readable record per release |
-| Validity is stated in docs, not enforced | Ranges in `ParamSpec`, validity notes in prose | A declared validity envelope; the engine flags runs outside it, and drift or substep warnings |
+| Gap                                         | What happens today                                                                                      | What a plug-in engine needs                                                                                                          |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Observables are untyped                     | `Observables = Record<string, number>`; non-quantity keys are "documented by the engine" in comments    | Every observable declared: key, quantity id or dimension, kind (instant, interval, cumulative), whether it carries an error estimate |
+| Uncertainty lives in the UI runtime         | Block averaging is in `runtime/recorder.ts`, next to ring buffers for plots                             | Uncertainty estimation in a headless package, so a batch job gets the same error bars as the site                                    |
+| Engines are found through a hard-coded map  | `ENGINES` in core; `EngineDriver` looks engines up by id                                                | Hosts receive the engine object; a registry is optional and lives outside the kernel                                                 |
+| Snapshot layouts are prose                  | Particle Lab's header and stride are described in `architecture.md` and decoded by hand-written helpers | A declared layout (header fields, stride, record types) so any host can decode it                                                    |
+| Parameters mix configuration and live input | Changing a heater temperature goes through `reconfigure`, same as changing the grid size                | Separate _inputs_ a host drives every step (heater power, piston force) from _params_ that configure a run                           |
+| No cross-version guarantee                  | A refactor that shifts numerics changes outputs silently, unless a physics test catches it              | Golden traces per seed, and a versioning rule for any change in outputs                                                              |
+| Verification is visible only on the site    | Tests are tagged `@concept:<page>`; the report feeds Verified panels                                    | Claims tagged by engine, published as a machine-readable record per release                                                          |
+| Validity is stated in docs, not enforced    | Ranges in `ParamSpec`, validity notes in prose                                                          | A declared validity envelope; the engine flags runs outside it, and drift or substep warnings                                        |
 
 ## Repository architecture
 
@@ -72,17 +72,17 @@ The v1 interface stays the hot path unchanged; v2 adds declarations around it. A
 ```ts
 export interface EngineV2<P, I, S> extends Engine<P, S> {
   readonly manifest: {
-    id: string;               // 'heat-grid'
-    version: string;          // semver, see Versioning
+    id: string; // 'heat-grid'
+    version: string; // semver, see Versioning
     contract: '2';
-    model: string;            // one-line physics: '2D finite-volume conduction, explicit, flux form'
+    model: string; // one-line physics: '2D finite-volume conduction, explicit, flux form'
     observables: ObservableSpec[];
-    inputs?: InputSpec[];     // live signals the host drives each step
-    ledgers?: LedgerSpec[];   // conserved totals and the flows that change them
+    inputs?: InputSpec[]; // live signals the host drives each step
+    ledgers?: LedgerSpec[]; // conserved totals and the flows that change them
     snapshot?: SnapshotLayout;
-    envelope: Envelope;       // where the verification claims hold
-    cost: CostModel;          // measured, e.g. '≈ 0.4 µs per cell per substep'
-    references: Citation[];   // keys into a shared bibliography, with chapter or section
+    envelope: Envelope; // where the verification claims hold
+    cost: CostModel; // measured, e.g. '≈ 0.4 µs per cell per substep'
+    references: Citation[]; // keys into a shared bibliography, with chapter or section
   };
   /** Live inputs, applied before each step. Never forces a re-init. */
   applyInputs?(state: S, inputs: I): void;
@@ -123,14 +123,14 @@ Every engine faces two layers of tests: a **conformance suite** generated from i
 
 A claim is a sentence a consumer can rely on, with its method, tolerance and test. Claims are tagged in test names as `@claim:<engine>/<id>`, the way thermo-explore tags `@concept:`.
 
-| Claim class | Example from the current engines | Required when |
-| --- | --- | --- |
-| Conservation | Heat Grid conserves energy to 1e-13 on an insulated plate with mixed materials | The engine has a ledger |
-| Convergence | Heat Grid error falls at second order (16 → 32 → 64 cells) | The engine discretises space or time |
-| Exact or analytic limit | Monte Carlo magnetisation collapses near Onsager's T\_c ≈ 2.269 J/k | A known solution exists in some limit |
-| Statistical | Particle Lab speeds pass a KS test against 2D Maxwell–Boltzmann | The engine is stochastic or chaotic |
-| Independent routes agree | Wall pressure and virial pressure agree within their error bars | Two estimators of one quantity exist |
-| Reference data | Material properties from CRC / Incropera; vdW critical constants | Real-world inputs or outputs are claimed |
+| Claim class              | Example from the current engines                                               | Required when                            |
+| ------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------- |
+| Conservation             | Heat Grid conserves energy to 1e-13 on an insulated plate with mixed materials | The engine has a ledger                  |
+| Convergence              | Heat Grid error falls at second order (16 → 32 → 64 cells)                     | The engine discretises space or time     |
+| Exact or analytic limit  | Monte Carlo magnetisation collapses near Onsager's T\_c ≈ 2.269 J/k            | A known solution exists in some limit    |
+| Statistical              | Particle Lab speeds pass a KS test against 2D Maxwell–Boltzmann                | The engine is stochastic or chaotic      |
+| Independent routes agree | Wall pressure and virial pressure agree within their error bars                | Two estimators of one quantity exist     |
+| Reference data           | Material properties from CRC / Incropera; vdW critical constants               | Real-world inputs or outputs are claimed |
 
 CI writes `verification.json` per engine version: each claim, its status, measured error against tolerance, seeds, and the commit. It ships inside the npm package, so a host can check at runtime which claims hold for the version it loaded. Nightly random-seed runs track each statistical claim's failure rate, as thermo-explore already plans.
 
@@ -138,12 +138,12 @@ CI writes `verification.json` per engine version: each claim, its status, measur
 
 A host chooses one of four ways to drive an engine; all four run the same `EngineDriver` loop, so results match across them.
 
-| Mode | API | Typical host |
-| --- | --- | --- |
-| Direct (synchronous) | `const d = createDriver(heatGrid, {params, seed}); d.setInputs({...}); d.advance(seconds)` | A game loop, a Node service, a test |
-| Worker (browser) | `SimHost` over `postMessage`, transferable snapshots | Interactive pages, including the gallery and thermo-explore |
-| Batch | `sweep(engine, {grid, seeds, until})` returns a table of measurements with standard errors | Design studies, dataset generation, notebooks |
-| Protocol (any language) | `simengr serve heat-grid` speaks newline-delimited JSON over stdio or WebSocket; snapshots as binary frames | Python, Rust, Unity, a spreadsheet add-in |
+| Mode                    | API                                                                                                         | Typical host                                                |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Direct (synchronous)    | `const d = createDriver(heatGrid, {params, seed}); d.setInputs({...}); d.advance(seconds)`                  | A game loop, a Node service, a test                         |
+| Worker (browser)        | `SimHost` over `postMessage`, transferable snapshots                                                        | Interactive pages, including the gallery and thermo-explore |
+| Batch                   | `sweep(engine, {grid, seeds, until})` returns a table of measurements with standard errors                  | Design studies, dataset generation, notebooks               |
+| Protocol (any language) | `simengr serve heat-grid` speaks newline-delimited JSON over stdio or WebSocket; snapshots as binary frames | Python, Rust, Unity, a spreadsheet add-in                   |
 
 Three helpers cover most needs beyond stepping:
 
@@ -162,7 +162,7 @@ sim.action('paint', [20, 10, 3, PAINT.material, MAT.brick]);
 
 function onGameTick(dtSeconds: number) {
   sim.setInputs({ T0: weather.outdoorKelvin });
-  const frame = sim.advance(dtSeconds);       // substeps as stability needs
+  const frame = sim.advance(dtSeconds); // substeps as stability needs
   ui.showIndoorTemp(frame.obs.Tmean);
   if (frame.diagnostics.length) log(frame.diagnostics);
 }
@@ -212,14 +212,14 @@ Heat Grid and Thermal Network go first because they are deterministic and conser
 
 Each has a recommended default in the style of thermo-explore's `decisions.md`. The ones marked **needs input** depend on what you want the repository to be.
 
-| # | Decision | Recommendation | Input |
-| --- | --- | --- | --- |
-| E1 | Scope | Physics only at first (thermal, mechanical, statistical); the contract stays general enough to add other domains later | **decided** |
-| E2 | Repository shape | One pnpm monorepo, one npm package per engine, versioned independently with Changesets |  |
-| E3 | Language | TypeScript only; WASM for a hot engine only if a spike shows the need; other languages through the protocol |  |
-| E4 | Equations registry | Its own package (`@simengr/equations`), so the kernel stays small and engines that need no equations skip it |  |
-| E5 | thermo-explore's role | Port it: thermo-explore becomes the first consumer, depends on the published packages and keeps only teaching content | **decided** |
-| E6 | Visibility and licence | Same as thermo-explore: MIT for code; CC BY 4.0 for documents and model cards | **decided** |
-| E7 | Name | simulation-engine-repository; npm scope `@simengr` | **decided** |
-| E8 | Error estimates in `measure` | Value plus standard error as paired keys (`P2`, `P2.se`), not objects, to keep the hot path allocation-free |  |
-| E9 | Coupling | Out of scope for v1; designed for through inputs and observables |  |
+| #   | Decision                     | Recommendation                                                                                                         | Input       |
+| --- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- |
+| E1  | Scope                        | Physics only at first (thermal, mechanical, statistical); the contract stays general enough to add other domains later | **decided** |
+| E2  | Repository shape             | One pnpm monorepo, one npm package per engine, versioned independently with Changesets                                 |             |
+| E3  | Language                     | TypeScript only; WASM for a hot engine only if a spike shows the need; other languages through the protocol            |             |
+| E4  | Equations registry           | Its own package (`@simengr/equations`), so the kernel stays small and engines that need no equations skip it           |             |
+| E5  | thermo-explore's role        | Port it: thermo-explore becomes the first consumer, depends on the published packages and keeps only teaching content  | **decided** |
+| E6  | Visibility and licence       | Same as thermo-explore: MIT for code; CC BY 4.0 for documents and model cards                                          | **decided** |
+| E7  | Name                         | simulation-engine-repository; npm scope `@simengr`                                                                     | **decided** |
+| E8  | Error estimates in `measure` | Value plus standard error as paired keys (`P2`, `P2.se`), not objects, to keep the hot path allocation-free            |             |
+| E9  | Coupling                     | Out of scope for v1; designed for through inputs and observables                                                       |             |
