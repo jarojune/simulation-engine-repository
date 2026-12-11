@@ -1,0 +1,98 @@
+---
+import type { EnginePage } from '../page.ts';
+
+interface Props {
+  page: EnginePage;
+}
+const { page } = Astro.props;
+const v = page.verified;
+const applicable = v.checks.length - v.checksSkipped;
+const date = v.generated.slice(0, 10);
+const short = v.commit.slice(0, 7);
+---
+
+<section aria-labelledby="verified">
+  <h2 id="verified">Verified</h2>
+  <p>
+    <strong>{v.claimsPassed} of {v.claims.length}</strong> claims and{' '}
+    <strong>{v.checksPassed} of {applicable}</strong> applicable conformance checks passed for
+    version {page.version}, at commit <a href={v.commitUrl}><code>{short}</code></a> on {date}.
+    This is the <code>verification/verification.json</code> that ships in the package.
+  </p>
+
+  <h3 id="claims">Claims</h3>
+  <p>
+    Each claim is a test that compares the engine with an exact result, a reference value or
+    itself. Measured is the worst error the test recorded, in the same terms as its tolerance.
+  </p>
+  <div class="table">
+    <table>
+      <thead>
+        <tr>
+          <th>Claim</th>
+          <th>Status</th>
+          <th>Measured</th>
+          <th>Tolerance</th>
+          <th>Used</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          v.claims.map((c) => (
+            <tr>
+              <td>
+                <code>{c.id}</code>
+                <span class="desc">
+                  <a href={c.testUrl}>{c.test}</a>
+                  {c.seeds && ` (seeds ${c.seeds})`}
+                </span>
+              </td>
+              <td>
+                <span class={`status ${c.status}`}>{c.status}</span>
+              </td>
+              <td class="num">{c.measured ?? '—'}</td>
+              <td class="num">{c.tolerance ?? '—'}</td>
+              <td class="num">
+                {c.ratio !== undefined ? (
+                  <span
+                    class={`meter${c.ratio > 1 ? ' over' : ''}`}
+                    role="img"
+                    aria-label={`${Math.round(c.ratio * 100)}% of the tolerance`}
+                  >
+                    <span style={`width: ${Math.min(100, Math.max(1, c.ratio * 100))}%`} />
+                  </span>
+                ) : (
+                  '—'
+                )}
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="conformance">Conformance</h3>
+  <p>
+    The contract v2 conformance suite from <code>@simengr/verify</code>, run on every preset.
+  </p>
+  <div class="table">
+    <table>
+      <thead><tr><th>Check</th><th>Status</th></tr></thead>
+      <tbody>
+        {
+          v.checks.map((c) => (
+            <tr>
+              <td>{c.check}</td>
+              <td>
+                <span class={`status ${c.status}`}>
+                  {c.status === 'skipped' ? 'not applicable' : c.status}
+                </span>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

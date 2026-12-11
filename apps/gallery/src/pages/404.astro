@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title="Not found · simengr engine gallery" description="Page not found." noindex>
+  <h1>Not found</h1>
+  <p>There is no page here. <a href={base}>See every engine.</a></p>
+</Base>

@@ -4,6 +4,7 @@
  *   equations → kernel (verify in tests only)
  *   verify    → kernel
  *   engines   → kernel (their tests may also use equations and verify)
+ *   apps      → anything; nothing depends on an app (the gallery, phase 2 step 5)
  * No package has third-party or Node built-in runtime dependencies, and packages reach
  * each other only through their package names. The one exception is
  * @simengr/verify/conformance, which runs only in Node under Vitest: it may use Node built-ins
@@ -102,6 +103,13 @@ module.exports = {
       },
     },
     {
+      name: 'nothing-depends-on-apps',
+      comment: 'Apps (the gallery) use the packages; no package or engine may use an app.',
+      severity: 'error',
+      from: { path: '^(packages|engines)/' },
+      to: { path: '^apps/' },
+    },
+    {
       name: 'no-circular',
       severity: 'error',
       from: {},
@@ -117,7 +125,12 @@ module.exports = {
   options: {
     doNotFollow: { path: 'node_modules' },
     // Not node_modules: excluding it would hide third-party imports from no-runtime-deps.
-    exclude: { path: '^(packages|engines)/[^/]+/(dist|verification)/' },
+    exclude: {
+      path: [
+        '^(packages|engines)/[^/]+/(dist|verification)/',
+        '^apps/[^/]+/(dist|\\.astro|\\.cache)/',
+      ],
+    },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: 'tsconfig.base.json' },
     enhancedResolveOptions: {

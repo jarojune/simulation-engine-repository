@@ -1,0 +1,321 @@
+---
+import type { EnginePage } from '../page.ts';
+
+interface Props {
+  page: EnginePage;
+}
+const { page } = Astro.props;
+---
+
+<section aria-labelledby="datasheet">
+  <h2 id="datasheet">Datasheet</h2>
+
+  <h3 id="presets">Presets</h3>
+  <p>Named starting points: overrides of the default params. The conformance suite runs each.</p>
+  <div class="table">
+    <table>
+      <thead><tr><th>Preset</th><th>Settings</th></tr></thead>
+      <tbody>
+        {
+          page.presets.map((p) => (
+            <tr>
+              <td>
+                <strong>{p.label}</strong> <code>{p.id}</code>
+                {p.description && <span class="desc">{p.description}</span>}
+              </td>
+              <td>
+                {p.settings.map((s, i) => (
+                  <span>
+                    {i > 0 && '; '}
+                    {s.label}: {s.value}
+                  </span>
+                ))}
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="params">Params</h3>
+  <p>Chosen when a run starts, and passed to every call.</p>
+  <div class="table">
+    <table>
+      <thead>
+        <tr><th>Key</th><th>Param</th><th>Unit</th><th>Range</th><th>Default</th></tr>
+      </thead>
+      <tbody>
+        {
+          page.params.map((p) => (
+            <tr>
+              <td><code>{p.key}</code></td>
+              <td>
+                {p.label}
+                {p.options && <span class="desc">{p.options.join(' · ')}</span>}
+              </td>
+              <td>{p.unit}</td>
+              <td class="num">{p.range}</td>
+              <td class="num">{p.default}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="inputs">Inputs</h3>
+  {
+    page.inputs.length === 0 ? (
+      <p>None: every change goes through the params.</p>
+    ) : (
+      <>
+        <p>
+          Live values a host may change between steps with <code>applyInputs</code>, without a
+          fresh <code>init</code>.
+        </p>
+        <div class="table">
+          <table>
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Input</th>
+                <th>Unit</th>
+                <th>Range</th>
+                <th>Default</th>
+                <th>Also a param</th>
+              </tr>
+            </thead>
+            <tbody>
+              {page.inputs.map((i) => (
+                <tr>
+                  <td>
+                    <code>{i.key}</code>
+                  </td>
+                  <td>
+                    {i.label}
+                    {i.description && <span class="desc">{i.description}</span>}
+                  </td>
+                  <td>{i.unit}</td>
+                  <td class="num">{i.range}</td>
+                  <td class="num">{i.default}</td>
+                  <td>{i.param && <code>{i.param}</code>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )
+  }
+
+  <h3 id="observables">Observables</h3>
+  <p>
+    What <code>observe</code> returns, in SI. Cumulative observables are running totals, never
+    averaged.
+  </p>
+  <div class="table">
+    <table>
+      <thead>
+        <tr><th>Key</th><th>Observable</th><th>Kind</th><th>Unit</th><th>Quantity</th></tr>
+      </thead>
+      <tbody>
+        {
+          page.observables.map((o) => (
+            <tr>
+              <td><code>{o.key}</code></td>
+              <td>
+                {o.label}
+                {o.description && <span class="desc">{o.description}</span>}
+              </td>
+              <td>
+                {o.kind}
+                {o.se && ', with standard error'}
+              </td>
+              <td>{o.unit}</td>
+              <td>{o.measure}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="ledgers">Ledgers</h3>
+  {
+    page.ledgers.length === 0 ? (
+      <p>None declared.</p>
+    ) : (
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Ledger</th>
+              <th>Balance</th>
+              <th>Residual</th>
+              <th>Flows</th>
+              <th>Closes to</th>
+            </tr>
+          </thead>
+          <tbody>
+            {page.ledgers.map((l) => (
+              <tr>
+                <td>
+                  <code>{l.id}</code>
+                </td>
+                <td>{l.equation}</td>
+                <td>
+                  <code>{l.residual}</code>
+                </td>
+                <td>
+                  {l.flows.length ? (
+                    l.flows.map((f, i) => (
+                      <span>
+                        {i > 0 && ', '}
+                        <code>{f}</code>
+                      </span>
+                    ))
+                  ) : (
+                    <span>none</span>
+                  )}
+                </td>
+                <td>{l.tolerance}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+
+  <h3 id="envelope">Verified envelope</h3>
+  <p>
+    Where the claims below hold. Running outside it is allowed, and{' '}
+    <code>diagnostics</code> reports it as unverified.
+  </p>
+  {
+    page.envelope.ranges.length > 0 && (
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Kind</th>
+              <th>Verified range</th>
+            </tr>
+          </thead>
+          <tbody>
+            {page.envelope.ranges.map((r) => (
+              <tr>
+                <td>
+                  <code>{r.key}</code>
+                </td>
+                <td>{r.what}</td>
+                <td class="num">{r.range}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+  {
+    page.envelope.ranges.length === 0 && (
+      <p>Every param and input is verified over its whole range.</p>
+    )
+  }
+  {
+    page.envelope.notes.length > 0 && (
+      <ul class="notes">
+        {page.envelope.notes.map((n) => (
+          <li>{n}</li>
+        ))}
+      </ul>
+    )
+  }
+
+  <h3 id="cost">Measured cost</h3>
+  <dl class="cost">
+    <dt>Per</dt><dd>{page.cost.per}</dd>
+    <dt>Time</dt><dd>{page.cost.ns}</dd>
+    <dt>Machine</dt><dd>{page.cost.machine}</dd>
+    <dt>Measured</dt><dd>{page.cost.measured}</dd>
+  </dl>
+  {page.cost.notes && <p>{page.cost.notes}</p>}
+
+  {
+    page.snapshot && (
+      <>
+        <h3 id="snapshot">Snapshot layout</h3>
+        <p>
+          <code>snapshot</code> returns a {page.snapshot.type} buffer: these header fields, then
+          the arrays, in this order. <code>decodeSnapshot</code> in{' '}
+          <code>@simengr/kernel</code> reads it from the manifest.
+        </p>
+        <div class="table">
+          <table>
+            <thead>
+              <tr>
+                <th>Header field</th>
+                <th>Unit</th>
+                <th>Quantity</th>
+              </tr>
+            </thead>
+            <tbody>
+              {page.snapshot.header.map((f) => (
+                <tr>
+                  <td>
+                    <code>{f.key}</code>
+                    {f.description && <span class="desc">{f.description}</span>}
+                  </td>
+                  <td>{f.unit}</td>
+                  <td>{f.measure}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {page.snapshot.arrays.length > 0 && (
+          <div class="table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Array</th>
+                  <th>Records</th>
+                  <th>Fields per record</th>
+                </tr>
+              </thead>
+              <tbody>
+                {page.snapshot.arrays.map((a) => (
+                  <tr>
+                    <td>
+                      <code>{a.key}</code>
+                      {a.description && <span class="desc">{a.description}</span>}
+                    </td>
+                    <td class="num">{a.count}</td>
+                    <td>{a.fields ? a.fields.join(', ') : '1'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </>
+    )
+  }
+
+  <h3 id="references">References</h3>
+  <ol>
+    {
+      page.references.map((r) => (
+        <li>
+          {r.authors}
+          {r.year !== undefined && ` (${r.year})`}.{' '}
+          {r.url ? <a href={r.url}><cite>{r.title}</cite></a> : <cite>{r.title}</cite>}
+          {r.source && `. ${r.source}`}.{r.locator && ` ${r.locator}.`}
+          {r.supports && <span class="desc">For {r.supports}.</span>}
+        </li>
+      ))
+    }
+  </ol>
+</section>

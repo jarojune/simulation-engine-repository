@@ -1,0 +1,181 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { ENGINE_PACKAGES } from './engines.ts';
+import { num, paramRange, paramValue, unitOf } from './format.ts';
+import {
+  type AnyEngineV2,
+  buildEnginePage,
+  type EngineSources,
+  GalleryError,
+  MIN_PRESETS,
+  parseChangelog,
+} from './page.ts';
+import { readEngineSources } from './sources.ts';
+
+const REPO = join(import.meta.dirname, '../../..');
+const real = ENGINE_PACKAGES.map(({ packageName, module }) =>
+  readEngineSources(packageName, module),
+);
+
+/** The sources with the engine's manifest edited. Everything else is shared, not copied. */
+function withManifest(
+  src: EngineSources,
+  edit: (m: Record<string, unknown>) => void,
+): EngineSources {
+  const [name, engine] = Object.entries(src.module).find(
+    ([, v]) => typeof v === 'object' && v !== null && 'manifest' in v,
+  ) as [string, AnyEngineV2];
+  const manifest = structuredClone(engine.manifest) as unknown as Record<string, unknown>;
+  edit(manifest);
+  return { ...src, module: { [name]: { ...engine, manifest } } };
+}
+
+function problems(src: EngineSources): readonly string[] {
+  try {
+    buildEnginePage(src);
+  } catch (e) {
+    if (e instanceof GalleryError) return e.problems;
+    throw e;
+  }
+  return [];
+}
+
+describe('gallery pages', () => {
+  it('lists every engine package in engines/', () => {
+    const dirs = readdirSync(join(REPO, 'engines'), { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map(
+        (d) =>
+          (
+            JSON.parse(readFileSync(join(REPO, 'engines', d.name, 'package.json'), 'utf8')) as {
+              name: string;
+            }
+          ).name,
+      );
+    expect(ENGINE_PACKAGES.map((e) => e.packageName).sort()).toEqual(dirs.sort());
+  });
+
+  describe.each(real.map((src) => [src.packageName, src] as const))('%s', (_, src) => {
+    const page = buildEnginePage(src);
+
+    it('builds from its manifest, with every section filled in', () => {
+      expect(page.id).toBe(src.packageName.replace('@simengr/', ''));
+      expect(page.presets.length).toBeGreaterThanOrEqual(MIN_PRESETS);
+      expect(page.observables.length).toBeGreaterThan(0);
+      expect(page.references.length).toBeGreaterThanOrEqual(2);
+      expect(page.verified.claims.length).toBeGreaterThan(0);
+      expect(page.verified.checks.length).toBeGreaterThan(0);
+      expect(page.changelog.golden?.traces).toBeGreaterThan(0);
+      expect(page.useIt.direct).toContain(`from '${src.packageName}'`);
+    });
+
+    it('shows every claim in verification.json, linked to its test at the commit', () => {
+      const v = src.verification as { commit: string; claims: { id: string }[] };
+      expect(page.verified.claims.map((c) => c.id)).toEqual(v.claims.map((c) => c.id));
+      for (const c of page.verified.claims) {
+        expect(c.testUrl).toMatch(
+          new RegExp(`^https://github\\.com/jarojune/simulation-engine-repository/blob/`),
+        );
+        expect(c.test).not.toMatch(/@claim:|@concept:/);
+      }
+    });
+
+    // The phase 2 gate: removing a required manifest field fails the build.
+    it.each([
+      'id',
+      'version',
+      'contract',
+      'model',
+      'observables',
+      'envelope',
+      'cost',
+      'references',
+      'presets',
+    ])('fails without the manifest field %s', (field) => {
+      const p = problems(withManifest(src, (m) => delete m[field]));
+      expect(p.join('\n')).toContain(`the manifest has no ${field}`);
+    });
+
+    it(`fails with fewer than ${MIN_PRESETS} presets`, () => {
+      const p = problems(
+        withManifest(src, (m) => (m.presets = (m.presets as unknown[]).slice(0, MIN_PRESETS - 1))),
+      );
+      expect(p.join('\n')).toContain(`at least ${MIN_PRESETS} presets`);
+    });
+
+    it('fails when the manifest is inconsistent (checkManifest)', () => {
+      const p = problems(
+        withManifest(src, (m) => ((m.cost as Record<string, unknown>).measured = 'yesterday')),
+      );
+      expect(p).toEqual(['manifest: cost: measured "yesterday" is not a date']);
+    });
+
+    it('fails when a citation is not in the bibliography', () => {
+      const p = problems(
+        withManifest(src, (m) => (m.references as unknown[]).push({ key: 'no-such-book' })),
+      );
+      expect(p).toContain('reference "no-such-book" is not in the bibliography');
+    });
+
+    it('fails without verification.json, or with one for another version', () => {
+      expect(problems({ ...src, verification: undefined }).join('\n')).toContain(
+        'verification.json is missing',
+      );
+      const stale = { ...(src.verification as object), version: '0.0.9' };
+      expect(problems({ ...src, verification: stale }).join('\n')).toContain(
+        'verification.json is for version 0.0.9',
+      );
+    });
+  });
+
+  it('fails for a module that exports no contract v2 engine', () => {
+    expect(problems({ ...real[0]!, module: { notAnEngine: 1 } })).toEqual([
+      'the package exports no contract v2 engine',
+    ]);
+  });
+});
+
+describe('formatting', () => {
+  it('writes numbers for a datasheet', () => {
+    expect(num(373.15)).toBe('373.15');
+    expect(num(25)).toBe('25');
+    expect(num(1e-13)).toBe('10⁻¹³');
+    expect(num(5.770077300807403e-15)).toBe('5.77 × 10⁻¹⁵');
+    expect(num(-0.00044347695525785306)).toBe('−4.43 × 10⁻⁴');
+    expect(num(0.4681159)).toBe('0.468116');
+  });
+
+  it('gives units from quantities and dimensions', () => {
+    expect(unitOf({ quantity: 'T' })).toBe('K');
+    expect(unitOf({ dimension: { kg: 1, m: 1, s: -3 } })).toBe('m·kg·s⁻³');
+    expect(unitOf({ dimension: {} })).toBe('');
+  });
+
+  it('shows SI params in their display unit', () => {
+    const size = { key: 'size', quantity: 'L', min: 0.01, max: 2, default: 0.2, unit: 'cm' };
+    expect(paramValue(size, 0.2)).toBe('20 cm');
+    expect(paramRange(size, size)).toBe('1 to 200 cm');
+  });
+
+  it('reads a Changesets changelog', () => {
+    const md = [
+      '# @simengr/heat-grid',
+      '',
+      '## 0.2.0',
+      '',
+      '### Minor Changes',
+      '',
+      '- 1a2b3c4: Add a preset.',
+      '  It is the sixth.',
+      '',
+      '## 0.1.0',
+      '',
+      '- First release.',
+    ].join('\n');
+    expect(parseChangelog(md)).toEqual([
+      { version: '0.2.0', changes: ['Add a preset. It is the sixth.'] },
+      { version: '0.1.0', changes: ['First release.'] },
+    ]);
+  });
+});

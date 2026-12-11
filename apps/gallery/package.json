@@ -1,0 +1,27 @@
+{
+  "name": "@simengr/gallery",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The engine gallery: a static site with one page per engine, generated from its manifest and verification.json (docs/phase-2-plan.md, step 5).",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "@simengr/heat-grid": "workspace:*",
+    "@simengr/kernel": "workspace:*",
+    "@simengr/thermal-network": "workspace:*",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@simengr/verify": "workspace:*",
+    "@types/node": "^22.20.7",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

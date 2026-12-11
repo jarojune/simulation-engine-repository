@@ -29,6 +29,9 @@ installs them from npm, and every one of its 1316 tests passes unchanged.
   the gate check against thermo-explore's [baseline](docs/spikes/phase1-extract-baseline/README.md).
 - [Phase 2 plan](docs/phase-2-plan.md) and its [baseline](docs/spikes/phase2-baseline/README.md):
   contract v2, and moving Heat Grid and Thermal Network into packages of their own.
+- [Engine gallery](apps/gallery/README.md): a static site with one page per engine,
+  generated from its manifest and verification record. It is deployed to Cloudflare Pages
+  from CI ([deploy](docs/deploy.md)).
 - [Decision records](docs/adr/README.md): the ADRs behind the packages, versioning and
   releases.
 
@@ -40,6 +43,7 @@ Needs Node 22.23 (`.nvmrc`) and pnpm 10.28 (`corepack enable` picks it up from
 ```bash
 pnpm install
 pnpm verify   # lint, format, typecheck, layering rules, tests, build, pack check
+pnpm --filter @simengr/gallery dev   # the gallery, after pnpm test
 ```
 
 Scope: physics simulations first (thermal, mechanical, statistical). The contracts

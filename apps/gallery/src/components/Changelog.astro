@@ -1,0 +1,51 @@
+---
+import type { EnginePage } from '../page.ts';
+
+interface Props {
+  page: EnginePage;
+}
+const { page } = Astro.props;
+const g = page.changelog.golden;
+---
+
+<section aria-labelledby="changelog">
+  <h2 id="changelog">Changelog</h2>
+  {
+    page.changelog.entries.length === 0 ? (
+      <p>
+        No releases yet. Version {page.version} is the first; this page shows what its tests
+        verified.
+      </p>
+    ) : (
+      page.changelog.entries.map((e) => (
+        <>
+          <h3>{e.version}</h3>
+          {e.changes.length ? (
+            <ul>
+              {e.changes.map((c) => (
+                <li>{c}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>No changes listed.</p>
+          )}
+        </>
+      ))
+    )
+  }
+
+  <h3 id="golden">Golden traces</h3>
+  {
+    g ? (
+      <p>
+        {g.traces} traces of {g.cases} cases over seeds {g.seeds.join(', ')}, recorded from{' '}
+        <code>{g.source}</code> on Node {g.node}. Every observable is hashed at every
+        checkpoint, and the conformance suite checks that this version reproduces them bit for
+        bit. <code>{g.file}</code> has SHA-256 <code>{g.sha256.slice(0, 16)}…</code> in this
+        version.
+      </p>
+    ) : (
+      <p>This package has no golden traces.</p>
+    )
+  }
+</section>

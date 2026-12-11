@@ -3,7 +3,15 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', '**/verification/**'],
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/coverage/**',
+      '**/verification/**',
+      // Astro's generated types and the gallery's generated snippets.
+      '**/.astro/**',
+      '**/.cache/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

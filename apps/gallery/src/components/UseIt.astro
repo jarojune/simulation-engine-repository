@@ -1,0 +1,34 @@
+---
+import type { EnginePage } from '../page.ts';
+
+interface Props {
+  page: EnginePage;
+}
+const { page } = Astro.props;
+---
+
+<section aria-labelledby="use-it">
+  <h2 id="use-it">Use it</h2>
+  {
+    !page.published && (
+      <p class="note">
+        This package is not on npm yet. Until it is, use it from the repository’s workspace.
+      </p>
+    )
+  }
+  <pre><code>{page.useIt.install}</code></pre>
+
+  <h3 id="direct">Directly</h3>
+  <p>
+    Runs the <code>{page.useIt.preset}</code> preset on the calling thread. Engines are pure, so
+    the same code runs in Node, a browser or a Web Worker. The gallery’s tests type-check and
+    run this snippet.
+  </p>
+  <pre><code>{page.useIt.direct}</code></pre>
+
+  <h3 id="hosts">In a worker, in batches, over a protocol</h3>
+  <p>
+    Not yet. A worker host that steps an engine off the main thread arrives in phase 3; batch
+    sweeps, run records and a JSON protocol for other languages in phase 4.
+  </p>
+</section>

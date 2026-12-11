@@ -3,18 +3,19 @@
 Each record states one decision, why it was made and what follows from it. Records are
 never edited to change a decision: a later record supersedes them.
 
-| ADR                                           | Decision                                                              | Status                    |
-| --------------------------------------------- | --------------------------------------------------------------------- | ------------------------- |
-| [0001](0001-npm-scope-and-registry.md)        | Publish public packages on npm under `@simengr`                       | accepted                  |
-| [0002](0002-equation-format-in-kernel.md)     | The equation format lives in the kernel                               | accepted                  |
-| [0003](0003-ship-built-javascript.md)         | Ship built JavaScript with an `exports` map                           | accepted                  |
-| [0004](0004-pure-move.md)                     | Phase 1 is a pure move                                                | accepted                  |
-| [0005](0005-test-tags-and-verified-panels.md) | Test tags travel with the tests; packages ship their test reports     | accepted                  |
-| [0006](0006-versioning.md)                    | Independent versions with Changesets; the kernel is a peer dependency | accepted; amended by 0010 |
-| [0007](0007-toolchain-parity.md)              | Same toolchain as thermo-explore                                      | accepted                  |
-| [0008](0008-facade-in-thermo-explore.md)      | `@thermo/core` stays as a facade over the packages                    | accepted                  |
-| [0009](0009-git-history.md)                   | Moved files keep their git history                                    | accepted                  |
-| [0010](0010-kernel-peer-range.md)             | Equations and verify accept any 0.x kernel from 0.1.0                 | accepted                  |
-| [0011](0011-engine-contract-v2.md)            | Engine contract v2 extends v1 with a manifest of plain data           | accepted                  |
-| [0012](0012-snapshot-layouts.md)              | Snapshot layouts are declared as data, and one decoder reads them all | accepted                  |
-| [0013](0013-conformance-suite.md)             | The conformance suite is a Node-only entry point of @simengr/verify   | accepted                  |
+| ADR                                           | Decision                                                               | Status                    |
+| --------------------------------------------- | ---------------------------------------------------------------------- | ------------------------- |
+| [0001](0001-npm-scope-and-registry.md)        | Publish public packages on npm under `@simengr`                        | accepted                  |
+| [0002](0002-equation-format-in-kernel.md)     | The equation format lives in the kernel                                | accepted                  |
+| [0003](0003-ship-built-javascript.md)         | Ship built JavaScript with an `exports` map                            | accepted                  |
+| [0004](0004-pure-move.md)                     | Phase 1 is a pure move                                                 | accepted                  |
+| [0005](0005-test-tags-and-verified-panels.md) | Test tags travel with the tests; packages ship their test reports      | accepted                  |
+| [0006](0006-versioning.md)                    | Independent versions with Changesets; the kernel is a peer dependency  | accepted; amended by 0010 |
+| [0007](0007-toolchain-parity.md)              | Same toolchain as thermo-explore                                       | accepted                  |
+| [0008](0008-facade-in-thermo-explore.md)      | `@thermo/core` stays as a facade over the packages                     | accepted                  |
+| [0009](0009-git-history.md)                   | Moved files keep their git history                                     | accepted                  |
+| [0010](0010-kernel-peer-range.md)             | Equations and verify accept any 0.x kernel from 0.1.0                  | accepted                  |
+| [0011](0011-engine-contract-v2.md)            | Engine contract v2 extends v1 with a manifest of plain data            | accepted                  |
+| [0012](0012-snapshot-layouts.md)              | Snapshot layouts are declared as data, and one decoder reads them all  | accepted                  |
+| [0013](0013-conformance-suite.md)             | The conformance suite is a Node-only entry point of @simengr/verify    | accepted                  |
+| [0014](0014-gallery.md)                       | The gallery is a static site built from manifests, on Cloudflare Pages | accepted                  |
