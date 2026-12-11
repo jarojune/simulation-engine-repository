@@ -60,8 +60,8 @@ costs and where the physics comes from ([concept](../concept.md#engine-contract-
 
 ## Amendment: step 4 (2026-12-11)
 
-Moving the two engines onto v2 changed three things above. The owner reviews them with the
-step 4 pull request.
+Moving the two engines onto v2 changed three things above. The owner accepted them as they
+are on the step 4 pull request, on 2026-12-11.
 
 - **Presets in the manifest.** The manifest gains an optional `presets` field: named param
   overrides, each with an id, a label and a description. The phase 2 gate asks for gallery

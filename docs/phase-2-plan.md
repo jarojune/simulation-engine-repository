@@ -221,7 +221,8 @@ whole conformance suite in Node and in `worker_threads`, golden traces included.
 measurements behind their manifests are in
 [`docs/spikes/phase2-step4/`](spikes/phase2-step4/README.md). Where step 4 departs from the
 wording above or from ADR 0011, the [amendment to ADR 0011](adr/0011-engine-contract-v2.md)
-records it for the owner to review.
+records it. The owner accepted it, and the choices below, on the step 4 pull request
+(section 7, item 7).
 
 **Manifests.**
 
@@ -385,7 +386,8 @@ units name a registry quantity. Mode params such as `scene`, `material`, `nx`, `
 
 ## 7. Owner's answers
 
-Answered on 2026-12-11: 1–3 on the pull request that proposed this plan, 4–6 during steps 1 and 2.
+Answered on 2026-12-11: 1–3 on the pull request that proposed this plan, 4–6 during steps 1
+and 2, and 7 on the pull request for steps 3 and 4.
 
 1. **P2-D8, gallery.** A gallery without live demos is acceptable for phase 2. It is hosted
    on Cloudflare Pages.
@@ -400,5 +402,11 @@ Answered on 2026-12-11: 1–3 on the pull request that proposed this plan, 4–6
    above.
 6. **P2-D3, Thermal Network.** It declares no inputs in phase 2: its timestep depends on `G`,
    which an input cannot change. Heat Grid's four inputs stand.
+7. **Step 4.** Accepted as they are:
+   - presets in the manifest (the amendment to ADR 0011);
+   - Heat Grid's envelope of 250–400 K, which bounds the inputs and the params `Thot` and
+     `T0`;
+   - Heat Grid's entropy bound of 0.5 × `SgenTotal`;
+   - absolute bounds for both energy ledgers.
 
-No open questions remain for phase 2.
+No open questions remain for phase 2. The physics review (P2-D10) is still to come.
