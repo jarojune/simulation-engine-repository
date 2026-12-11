@@ -46,7 +46,7 @@ function exportTargets(value: unknown): string[] {
 
 const work = mkdtempSync(join(tmpdir(), 'simengr-pack-'));
 try {
-  const tarballs: { name: string; file: string }[] = [];
+  const tarballs: { name: string; file: string; entries: string[] }[] = [];
 
   for (const dir of readdirSync(PACKAGES).sort()) {
     const pkgDir = join(PACKAGES, dir);
@@ -66,7 +66,6 @@ try {
       continue;
     }
     const tgz = join(work, file);
-    tarballs.push({ name: source.name, file: tgz });
 
     const entries = new Set(run('tar', ['-tzf', tgz], work).split('\n').filter(Boolean));
     const packed = JSON.parse(run('tar', ['-xzOf', tgz, 'package/package.json'], work)) as Manifest;
@@ -75,6 +74,11 @@ try {
     if (raw.includes('workspace:'))
       fail(source.name, 'packed manifest still has workspace: ranges');
     if (!packed.exports) fail(source.name, 'packed manifest has no exports map');
+    // Every entry point a consumer can import: the package itself and each subpath.
+    const specifiers = Object.keys(packed.exports ?? {})
+      .filter((key) => key !== './package.json')
+      .map((key) => (key === '.' ? source.name : `${source.name}/${key.slice(2)}`));
+    tarballs.push({ name: source.name, file: tgz, entries: specifiers });
     for (const target of exportTargets(packed.exports)) {
       if (target === './package.json') continue;
       if (!target.startsWith('./dist/')) fail(source.name, `export ${target} is not in dist/`);
@@ -111,7 +115,8 @@ try {
     run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--silent'], app);
 
     // Plain Node: no bundler and no TypeScript loader.
-    for (const { name } of tarballs) {
+    const specifiers = tarballs.flatMap((t) => t.entries);
+    for (const name of specifiers) {
       const script = `const m = await import(${JSON.stringify(name)}); console.log(Object.keys(m).length);`;
       try {
         const count = run(process.execPath, ['--input-type=module', '-e', script], app).trim();
@@ -124,7 +129,7 @@ try {
     // The shipped types resolve for a NodeNext consumer.
     writeFileSync(
       join(app, 'consumer.ts'),
-      tarballs.map((t, i) => `import * as m${i} from '${t.name}';\nvoid m${i};\n`).join(''),
+      specifiers.map((name, i) => `import * as m${i} from '${name}';\nvoid m${i};\n`).join(''),
     );
     writeFileSync(
       join(app, 'tsconfig.json'),
