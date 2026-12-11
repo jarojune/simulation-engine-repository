@@ -71,6 +71,8 @@ on the kernel. Nothing in this repository depends on thermo-explore.
 
 ## 2. Decisions to record as ADRs
 
+All nine are recorded, as [ADRs 0001–0009](adr/), and accepted.
+
 | #     | Decision                          | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                           | Input       |
 | ----- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | P1-D1 | npm scope and registry            | Public packages on npm under the `@simengr` organisation scope. GitHub Packages needs a token even for public installs, which gets in the way of CI and outside users.                                                                                                                                                                                                                                                                                   | **decided** |
@@ -249,9 +251,9 @@ Checks on the result of steps 1b–4, against the step 0 baseline:
   pauses); versions already on npm are skipped. With it, equations published on the first
   attempt.
 
-### Step 6: switch thermo-explore to the packages (done 2026-12-11, on a branch)
+### Step 6: switch thermo-explore to the packages (done 2026-12-11)
 
-Done on thermo-explore branch `claude/phase1-step6-simengr`, against the published 0.1.0
+Done in [jarojune/thermo-explore#1](https://github.com/jarojune/thermo-explore/pull/1) (merged as `d6d551c`), against the published 0.1.0
 packages, as planned below. Two additions there: the dependency-cruiser `exclude` no
 longer hides `node_modules` (it had made core-has-no-runtime-deps unable to fail), and
 `pnpm check:simengr` fails CI if `pnpm-lock.yaml` holds more than one version of any
@@ -270,7 +272,7 @@ longer hides `node_modules` (it had made core-has-no-runtime-deps unable to fail
 - Update dependency-cruiser: `@thermo/core` may import `@simengr/*` packages and nothing
   else from npm.
 
-### Step 7: Verified panels (done 2026-12-11, on the same branch)
+### Step 7: Verified panels (done 2026-12-11, in the same pull request)
 
 The report has 1316 tests, 605 of them from the three packages' reports. Concept and
 equation tags match the baseline, and the package tests link to their source at the
@@ -283,7 +285,10 @@ equation tags match the baseline, and the package tests link to their source at 
   tag of the installed version.
 - Compare the per-concept and per-equation counts against the step 0 baseline.
 
-### Step 8: gate check and write-up
+### Step 8: gate check and write-up (done 2026-12-11)
+
+The gate passes. Results are in [`docs/spikes/phase1.md`](spikes/phase1.md), and the
+decisions are recorded as [ADRs 0001–0009](adr/).
 
 - Run the gate checklist below.
 - Record the results in `docs/spikes/phase1.md` and the decisions as ADRs 0001–0009
@@ -293,22 +298,22 @@ equation tags match the baseline, and the package tests link to their source at 
 
 ## 4. Gate checklist
 
-- [ ] The test inventory, merged across both repositories, matches the step 0 baseline
+- [x] The test inventory, merged across both repositories, matches the step 0 baseline
       line for line. Only file paths differ; no test is missing, added or skipped.
-- [ ] No assertion, tolerance or seed changed. `git diff` of every moved test file shows
+- [x] No assertion, tolerance or seed changed. `git diff` of every moved test file shows
       import lines only.
-- [ ] thermo-explore `pnpm verify` passes, using `@simengr/*` 0.1.0 installed from the
+- [x] thermo-explore `pnpm verify` passes, using `@simengr/*` 0.1.0 installed from the
       registry, not linked.
-- [ ] thermo-explore end-to-end and axe tests pass.
-- [ ] Verified panels show the same per-concept and per-equation test counts as the
+- [x] thermo-explore end-to-end and axe tests pass.
+- [x] Verified panels show the same per-concept and per-equation test counts as the
       baseline, and their source links resolve.
-- [ ] Every concept page stays within its JS budget. Any size change against the baseline
+- [x] Every concept page stays within its JS budget. Any size change against the baseline
       is explained in `docs/spikes/phase1.md`.
-- [ ] Each package imports cleanly from a plain Node 22 script (no bundler) and passes
+- [x] Each package imports cleanly from a plain Node 22 script (no bundler) and passes
       the layering rules.
-- [ ] `git log --follow` on any moved file reaches its first thermo-explore commit, and
+- [x] `git log --follow` on any moved file reaches its first thermo-explore commit, and
       every imported commit carries an `Imported-From` trailer.
-- [ ] ADRs for P1-D1 to P1-D9 are written.
+- [x] ADRs for P1-D1 to P1-D9 are written.
 
 ---
 
