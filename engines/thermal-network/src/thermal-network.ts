@@ -17,7 +17,7 @@
  * Entropy needs no tally: with constant C, ΔS_i = C_i ln(T_i / T_i0) exactly.
  */
 
-import type { Engine, ParamSchema } from './engine';
+import type { Engine, ParamSchema } from '@simengr/kernel';
 
 export const LAYOUTS = { pair: 0, chain: 1, thermometer: 2, triangle: 3 } as const;
 
