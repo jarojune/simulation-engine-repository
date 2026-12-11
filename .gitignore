@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.log
+*.tgz
+.DS_Store
+.env
+.env.*
+# Vitest JSON reports, written by `pnpm test` and shipped in each package's tarball (P1-D5).
+packages/*/verification/

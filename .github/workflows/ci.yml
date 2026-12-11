@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+      - name: Formatting
+        run: pnpm format:check
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Layering rules
+        run: pnpm check:deps
+      - name: Unit, property and contract tests
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+      - name: Pack check (install the tarballs and import them from plain Node)
+        run: pnpm check:pack
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verification
+          path: packages/*/verification
+          retention-days: 30
