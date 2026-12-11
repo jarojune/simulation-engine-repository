@@ -1,6 +1,6 @@
 {
   "name": "@simengr/equations",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The equation registry and analytic models: ideal gas, real gases and fluids, statistical mechanics, heat transfer, radiation. Pure TypeScript.",
   "license": "MIT",
   "repository": {
@@ -13,11 +13,24 @@
   "exports": {
     ".": "./src/index.ts",
     "./real-fluids": "./src/models/real-fluids.ts",
+    "./models/collision": "./src/models/collision.ts",
+    "./models/einstein-solid": "./src/models/einstein-solid.ts",
+    "./models/fluctuations": "./src/models/fluctuations.ts",
+    "./models/heat-transfer": "./src/models/heat-transfer.ts",
+    "./models/ideal-gas-process": "./src/models/ideal-gas-process.ts",
+    "./models/information": "./src/models/information.ts",
+    "./models/maxwell-boltzmann": "./src/models/maxwell-boltzmann.ts",
+    "./models/real-fluids": "./src/models/real-fluids.ts",
+    "./models/real-gas": "./src/models/real-gas.ts",
+    "./models/stat-mech": "./src/models/stat-mech.ts",
+    "./models/thermal-contact": "./src/models/thermal-contact.ts",
+    "./models/virial": "./src/models/virial.ts",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
-    "verification"
+    "verification",
+    "CHANGELOG.md"
   ],
   "publishConfig": {
     "access": "public",
@@ -30,6 +43,54 @@
       "./real-fluids": {
         "types": "./dist/models/real-fluids.d.ts",
         "import": "./dist/models/real-fluids.js"
+      },
+      "./models/collision": {
+        "types": "./dist/models/collision.d.ts",
+        "import": "./dist/models/collision.js"
+      },
+      "./models/einstein-solid": {
+        "types": "./dist/models/einstein-solid.d.ts",
+        "import": "./dist/models/einstein-solid.js"
+      },
+      "./models/fluctuations": {
+        "types": "./dist/models/fluctuations.d.ts",
+        "import": "./dist/models/fluctuations.js"
+      },
+      "./models/heat-transfer": {
+        "types": "./dist/models/heat-transfer.d.ts",
+        "import": "./dist/models/heat-transfer.js"
+      },
+      "./models/ideal-gas-process": {
+        "types": "./dist/models/ideal-gas-process.d.ts",
+        "import": "./dist/models/ideal-gas-process.js"
+      },
+      "./models/information": {
+        "types": "./dist/models/information.d.ts",
+        "import": "./dist/models/information.js"
+      },
+      "./models/maxwell-boltzmann": {
+        "types": "./dist/models/maxwell-boltzmann.d.ts",
+        "import": "./dist/models/maxwell-boltzmann.js"
+      },
+      "./models/real-fluids": {
+        "types": "./dist/models/real-fluids.d.ts",
+        "import": "./dist/models/real-fluids.js"
+      },
+      "./models/real-gas": {
+        "types": "./dist/models/real-gas.d.ts",
+        "import": "./dist/models/real-gas.js"
+      },
+      "./models/stat-mech": {
+        "types": "./dist/models/stat-mech.d.ts",
+        "import": "./dist/models/stat-mech.js"
+      },
+      "./models/thermal-contact": {
+        "types": "./dist/models/thermal-contact.d.ts",
+        "import": "./dist/models/thermal-contact.js"
+      },
+      "./models/virial": {
+        "types": "./dist/models/virial.d.ts",
+        "import": "./dist/models/virial.js"
       },
       "./package.json": "./package.json"
     }
