@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import { enginePages } from '../pages-data.ts';
+
+const pages = enginePages();
+const base = import.meta.env.BASE_URL;
+---
+
+<Base
+  title="simengr engine gallery"
+  description="Simulation engines with their manifests, verified claims and measured costs."
+>
+  <h1>Engine gallery</h1>
+  <p class="lede">
+    Each page is a datasheet for one simulation engine: what it computes and in which units,
+    where its results are verified, what a step costs, and which claims its tests check, with
+    the measured errors. Every page is generated from the engine’s manifest and the
+    verification record its tests write.
+  </p>
+  <ul class="cards">
+    {
+      pages.map((p) => (
+        <li>
+          <h2>
+            <a href={`${base}${p.id}/`}>{p.title}</a>
+          </h2>
+          <p>{p.model}</p>
+          <ul class="facts">
+            <li>
+              <code>{p.packageName}</code> {p.version}
+            </li>
+            <li>
+              <strong>
+                {p.verified.claimsPassed}/{p.verified.claims.length}
+              </strong>{' '}
+              claims
+            </li>
+            <li>
+              <strong>{p.presets.length}</strong> presets
+            </li>
+          </ul>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="note">
+    No live demos yet: they need the worker host, which moves here in phase 3.
+  </p>
+</Base>

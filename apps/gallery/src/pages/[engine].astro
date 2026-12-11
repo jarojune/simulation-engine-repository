@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import Changelog from '../components/Changelog.astro';
+import Datasheet from '../components/Datasheet.astro';
+import UseIt from '../components/UseIt.astro';
+import Verified from '../components/Verified.astro';
+import type { EnginePage } from '../page.ts';
+import { enginePages } from '../pages-data.ts';
+
+export function getStaticPaths() {
+  return enginePages().map((page) => ({ params: { engine: page.id }, props: { page } }));
+}
+
+interface Props {
+  page: EnginePage;
+}
+
+const { page } = Astro.props;
+---
+
+<Base title={`${page.title} · simengr engine gallery`} description={page.model}>
+  <h1>{page.title}</h1>
+  <p class="lede">{page.model}.</p>
+  <ul class="facts">
+    <li><code>{page.packageName}</code> {page.version}</li>
+    <li>engine contract {page.contract}</li>
+    {page.license && <li>{page.license}</li>}
+    <li>
+      {
+        page.published ? (
+          <a href={page.links.npm}>npm</a>
+        ) : (
+          <span>not yet published</span>
+        )
+      }
+    </li>
+    <li><a href={page.links.modelCard}>Model card</a></li>
+    <li><a href={page.links.source}>Source</a></li>
+  </ul>
+
+  <nav class="sections" aria-label="Sections">
+    <a href="#datasheet">Datasheet</a>
+    <a href="#verified">Verified</a>
+    <a href="#use-it">Use it</a>
+    <a href="#changelog">Changelog</a>
+  </nav>
+
+  <Datasheet page={page} />
+  <Verified page={page} />
+  <UseIt page={page} />
+  <Changelog page={page} />
+</Base>

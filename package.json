@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:deps": "depcruise packages engines",
+    "check:deps": "depcruise packages engines apps",
     "check:pack": "tsx tools/check-pack.ts",
     "check:bibliography": "tsx tools/check-bibliography.ts",
     "check:references": "tsx tools/check-references.ts",

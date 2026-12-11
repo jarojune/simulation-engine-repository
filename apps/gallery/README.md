@@ -1,0 +1,17 @@
+# @simengr/gallery
+
+The engine gallery: a static site with one page per engine, generated from its manifest,
+its `verification/verification.json`, `CHANGELOG.md`, golden traces and the shared
+bibliography ([ADR 0014](../../docs/adr/0014-gallery.md)). Private: it is deployed, not
+published.
+
+- `src/engines.ts`: the engine packages, one line each. Nothing else is per engine.
+- `src/page.ts`: turns an engine package into a page, or fails with every problem it found.
+- `src/pages/[engine].astro`: the one page template.
+
+```bash
+pnpm test                               # the engines' tests write verification.json
+pnpm --filter @simengr/gallery dev      # or build, then preview
+```
+
+Deployment: [`docs/deploy.md`](../../docs/deploy.md).

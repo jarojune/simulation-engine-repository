@@ -1,9 +1,9 @@
 # Phase 2 plan: deterministic engines on contract v2
 
-**Status: in progress.** Steps 0–4 are done (2026-12-11): the
+**Status: in progress.** Steps 0–5 are done (2026-12-11): the
 [baseline](spikes/phase2-baseline/README.md) is recorded, contract v2 is in the kernel, the
-conformance suite is in verify, and the two engines are in `engines/` with their history,
-on contract v2 with their model cards. The owner decided P2-D1 to P2-D4,
+conformance suite is in verify, the two engines are in `engines/` with their history, on
+contract v2 with their model cards, and the gallery builds a page for each. The owner decided P2-D1 to P2-D4,
 P2-D7, P2-D8 and P2-D10 on 2026-12-11 (section 7, ADRs 0011 to 0013). The rest are recommendations to confirm or
 change.
 
@@ -294,7 +294,7 @@ no tolerance or seed changed.
 | Spike recorded                   | ✓ baseline and step 4       | ✓                         |
 | Model card                       | ✓ 7 references              | ✓ 5 references            |
 | Golden traces, 3 seeds           | ✓ 39 traces                 | ✓ 21 traces               |
-| Gallery page builds              | step 5                      | step 5                    |
+| Gallery page builds              | ✓ 5 presets                 | ✓ 4 presets               |
 | Physics review                   | step 8 (JRJune)             | step 8 (JRJune)           |
 
 (1) Every observable, input and snapshot field declares a quantity or a dimension. Params with
@@ -311,6 +311,44 @@ units name a registry quantity. Mode params such as `scene`, `material`, `nx`, `
 
 - `apps/gallery`: an Astro site, one page per engine, generated from the manifest and
   `verification.json`. A page that cannot be generated fails the build. Hosting per P2-D8.
+
+**Done (2026-12-11).** [ADR 0014](adr/0014-gallery.md) records the design, and
+[`docs/deploy.md`](deploy.md) the deployment.
+
+- **One template.** `apps/gallery` (`@simengr/gallery`, private) builds one page per engine
+  package from a single template. `src/engines.ts` lists the packages, one line each, and a
+  test checks that every package in `engines/` is there.
+- **What a page shows.**
+  - Datasheet: presets, params, inputs, observables, ledgers, envelope, cost, snapshot layout
+    and references.
+  - Verified: 15 of 15 claims and 10 of 10 checks for Heat Grid; 9 of 9 claims and 9 of 9
+    applicable checks for Thermal Network.
+  - Use it: a direct-use snippet for the first preset.
+  - Changelog: no releases yet, and the golden traces with their digest.
+
+  There is no live demo, as P2-D8 allows.
+
+- **What fails the build.** A page that cannot be built fails it with every problem listed:
+  - a missing required manifest field, or fewer than two presets;
+  - anything `checkManifest` reports;
+  - an unknown citation;
+  - a package name or version that disagrees with the manifest;
+  - a missing or stale `verification.json`.
+
+  The site therefore builds after the tests, as `pnpm verify` and CI already order it.
+
+- **Checks.**
+  - 39 gallery tests, including one per required field per engine that removes the field.
+  - Removing `model` from Heat Grid's real manifest makes `astro build` exit 1 with
+    "the manifest has no model".
+  - The snippets are type-checked against the real packages and run in the tests.
+  - axe (WCAG 2 A and AA, best practice) finds no violations on any page, in light and dark.
+    This was run by hand, not in CI.
+- **Deploys.** CI uploads the built site and deploys it to the Cloudflare Pages project
+  `simengr-gallery`, as thermo-explore does. The job skips itself until the
+  `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets are added to this repository.
+- **Layering.** A new dependency-cruiser rule stops any package or engine from importing an
+  app. `pnpm check:deps` now also covers `apps/`.
 
 ### Step 6: release
 

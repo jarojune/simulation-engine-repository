@@ -1,6 +1,7 @@
 packages:
   - packages/*
   - engines/*
+  - apps/*
 
 onlyBuiltDependencies:
   - esbuild
