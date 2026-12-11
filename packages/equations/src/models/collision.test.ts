@@ -9,7 +9,7 @@ import {
   kineticEnergy2d,
   momentum2d,
   timeToContact,
-} from './collision';
+} from './collision.js';
 
 const mass = fc.double({ min: 0.01, max: 100, noNaN: true });
 const vel = fc.double({ min: -100, max: 100, noNaN: true });

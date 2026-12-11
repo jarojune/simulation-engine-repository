@@ -1,9 +1,10 @@
 /**
  * Unit 0 (toolkit): the mechanics the Particle Lab is built from. Momentum, kinetic energy and
  * impulse are what a gas particle carries and what a wall receives.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { defineEquation } from './define';
+import { defineEquation } from '@simengr/kernel';
 
 const HAND = 'Hand calculation';
 

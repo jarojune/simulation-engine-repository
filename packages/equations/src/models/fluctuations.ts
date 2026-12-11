@@ -16,10 +16,11 @@
  * detailed balance, so both theorems hold exactly for the simulated process, with no
  * time-step bias; as steps → ∞ it becomes the continuous protocol. Units are reduced: any
  * consistent set (kT, γ, k, lengths) works.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import type { Rng } from '../numerics/rng';
-import { erf } from '../numerics/special';
+import type { Rng } from '@simengr/kernel';
+import { erf } from '@simengr/kernel';
 
 export type TrapProtocolKind = 'stiffness' | 'drag';
 

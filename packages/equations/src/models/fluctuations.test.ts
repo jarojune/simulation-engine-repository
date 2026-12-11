@@ -11,9 +11,9 @@ import {
   violationFraction,
   workStats,
   type TrapProtocol,
-} from './fluctuations';
-import { createRng } from '../numerics/rng';
-import { adaptiveSimpson } from '../numerics/quadrature';
+} from './fluctuations.js';
+import { createRng } from '@simengr/kernel';
+import { adaptiveSimpson } from '@simengr/kernel';
 
 const stiffen: TrapProtocol = { kind: 'stiffness', k0: 1, k1: 4, distance: 0, duration: 0.5 };
 const drag: TrapProtocol = { kind: 'drag', k0: 2, k1: 2, distance: 3, duration: 2 };

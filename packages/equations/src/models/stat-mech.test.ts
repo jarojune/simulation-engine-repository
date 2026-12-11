@@ -24,9 +24,9 @@ import {
   rotor,
   twoLevel,
   type Level,
-} from './stat-mech';
-import { sharedQuanta } from './einstein-solid';
-import { lnBinomial } from '../numerics/special';
+} from './stat-mech.js';
+import { sharedQuanta } from './einstein-solid.js';
+import { lnBinomial } from '@simengr/kernel';
 
 const RUNS = { seed: 20261210, numRuns: 100, endOnFailure: true };
 

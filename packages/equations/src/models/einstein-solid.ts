@@ -1,9 +1,10 @@
 /**
  * The Einstein solid (curriculum 2.6, 2.8, 3.1): N independent quantum oscillators sharing
  * q identical energy quanta ε. The smallest system where entropy can be counted exactly.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { binomialBig, lnBinomial } from '../numerics/special';
+import { binomialBig, lnBinomial } from '@simengr/kernel';
 
 /** Multiplicity Ω(N, q) = C(q + N − 1, q), exactly. */
 export function multiplicity(N: number, q: number): bigint {

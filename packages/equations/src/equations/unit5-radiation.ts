@@ -1,7 +1,10 @@
-/** Unit 5: Heat transfer, radiation and diffusion. */
+/**
+ * Unit 5: Heat transfer, radiation and diffusion.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
+ */
 
-import { defineEquation } from './define';
-import { brent } from '../numerics/roots';
+import { defineEquation } from '@simengr/kernel';
+import { brent } from '@simengr/kernel';
 
 const MPMATH = 'Computed independently with mpmath (40 digits) from CODATA 2022 / SI values';
 

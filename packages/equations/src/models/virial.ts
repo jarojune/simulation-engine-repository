@@ -7,7 +7,7 @@
  * "excluded-area correction" the Particle Lab overlay draws next to the ideal gas law.
  */
 
-import { adaptiveSimpson } from '../numerics/quadrature';
+import { adaptiveSimpson } from '@simengr/kernel';
 
 export const WCA_CUTOFF = Math.pow(2, 1 / 6);
 

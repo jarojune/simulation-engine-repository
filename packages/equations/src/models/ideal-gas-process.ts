@@ -3,9 +3,10 @@
  *
  * Every leg reports Q, W (on the gas), ΔU and ΔS computed from *independent* closed forms,
  * so the first law ΔU = Q + W is a genuine check rather than true by construction.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { R } from '../constants/constants';
+import { R } from '@simengr/kernel/constants';
 
 export interface GasState {
   /** Pa */ readonly P: number;

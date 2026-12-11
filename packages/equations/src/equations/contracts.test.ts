@@ -4,12 +4,13 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { allEquations, validateRegistry, type Equation } from './index';
-import { checkDimensions, checkExamples, checkRoundTrip } from '../testing/contracts';
-import { createRng } from '../numerics/rng';
-import * as unit1 from './unit1-kinetic';
-import * as unit2 from './unit2-laws';
-import * as unit5 from './unit5-radiation';
+import { allEquations, validateRegistry } from './index.js';
+import { type Equation } from '@simengr/kernel';
+import { checkDimensions, checkExamples, checkRoundTrip } from '@simengr/verify';
+import { createRng } from '@simengr/kernel';
+import * as unit1 from './unit1-kinetic.js';
+import * as unit2 from './unit2-laws.js';
+import * as unit5 from './unit5-radiation.js';
 
 describe('equation registry', () => {
   it('lists every exported equation', () => {

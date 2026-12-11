@@ -2,6 +2,7 @@
  * Elastic collisions (curriculum 0.2): the rule every Particle Lab collision obeys. Momentum
  * and kinetic energy are both conserved; for disks, only the velocity components along the
  * line of centres change.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
 /** Final velocities of a head-on (1D) elastic collision. */

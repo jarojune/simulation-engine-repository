@@ -9,12 +9,13 @@
  *   black body.
  * - Diffusion: lattice random walks and the Langevin equation, whose mean squared
  *   displacement follows Ornstein–Fürth and tends to 2dDt with D = k_B T / ζ (Einstein).
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { b_Wien, c as C_LIGHT, h as H_PLANCK, k_B, sigma_SB } from '../constants/constants';
-import { gaussLegendre } from '../numerics/quadrature';
-import { brent } from '../numerics/roots';
-import type { Rng } from '../numerics/rng';
+import { b_Wien, c as C_LIGHT, h as H_PLANCK, k_B, sigma_SB } from '@simengr/kernel/constants';
+import { gaussLegendre } from '@simengr/kernel';
+import { brent } from '@simengr/kernel';
+import type { Rng } from '@simengr/kernel';
 
 const SIGMA = sigma_SB.value;
 const KB = k_B.value;

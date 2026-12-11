@@ -18,11 +18,12 @@
  * Reference states are CoolProp's: water (IAPWS) u = s = 0 for the saturated liquid at the
  * triple point; R134a (IIR) h = 200 kJ/kg, s = 1 kJ/(kg·K) for the saturated liquid at 0 °C.
  * Only differences of h and s carry meaning.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { R134A_TABLE, WATER_TABLE, type FluidTableData } from './data/fluid-tables';
-import { brent } from '../numerics/roots';
-import { hermite, hermite2 } from '../numerics/interp';
+import { R134A_TABLE, WATER_TABLE, type FluidTableData } from './data/fluid-tables.js';
+import { brent } from '@simengr/kernel';
+import { hermite, hermite2 } from '@simengr/kernel';
 
 export type FluidId = 'water' | 'r134a';
 

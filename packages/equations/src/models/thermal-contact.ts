@@ -1,8 +1,9 @@
 /**
  * Thermal contact between bodies (curriculum 2.1, 2.5): the zeroth law and entropy production.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { integrateRK45 } from '../numerics/ode';
+import { integrateRK45 } from '@simengr/kernel';
 
 export interface Body {
   /** Heat capacity, J/K (constant). */

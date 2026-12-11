@@ -1,10 +1,11 @@
 /**
  * Unit 4: Potentials and phases. The thermodynamic potentials H, F and G, the van der Waals
  * model of a real gas, and the conditions for two phases to coexist.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { defineEquation } from './define';
-import { cubicRealRoots } from '../numerics/roots';
+import { defineEquation } from '@simengr/kernel';
+import { cubicRealRoots } from '@simengr/kernel';
 
 const MPMATH = 'Computed independently with mpmath (40 digits) from CODATA 2022 / SI values';
 const CRC = 'van der Waals constants from the CRC Handbook of Chemistry and Physics';

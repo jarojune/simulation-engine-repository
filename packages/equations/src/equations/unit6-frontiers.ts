@@ -1,7 +1,10 @@
-/** Unit 6: Frontiers — entropy production, fluctuations, information, real-fluid cycles. */
+/**
+ * Unit 6: Frontiers — entropy production, fluctuations, information, real-fluid cycles.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
+ */
 
-import { defineEquation } from './define';
-import { brent } from '../numerics/roots';
+import { defineEquation } from '@simengr/kernel';
+import { brent } from '@simengr/kernel';
 
 const MPMATH = 'Computed independently with mpmath (40 digits) from CODATA 2022 / SI values';
 const COOLPROP = 'Enthalpies from CoolProp 8.1 (IAPWS-95 water, R134a), rounded; ratio by hand';

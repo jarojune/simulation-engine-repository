@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { einsteinProperties, lnMultiplicity, multiplicity, sharedQuanta } from './einstein-solid';
+import {
+  einsteinProperties,
+  lnMultiplicity,
+  multiplicity,
+  sharedQuanta,
+} from './einstein-solid.js';
 
 /** Count microstates by brute force: ways to place q quanta in N oscillators. */
 function bruteForce(N: number, q: number): number {

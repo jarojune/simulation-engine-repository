@@ -10,8 +10,8 @@ import {
   szilardCycles,
   szilardMeanWork,
   szilardWork,
-} from './information';
-import { createRng } from '../numerics/rng';
+} from './information.js';
+import { createRng } from '@simengr/kernel';
 
 describe('information and thermodynamics @concept:information-and-thermodynamics', () => {
   it('Landauer: one bit at room temperature costs at least 2.87 zJ', () => {

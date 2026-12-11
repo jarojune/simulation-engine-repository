@@ -11,11 +11,11 @@
 
 import { describe, expect, it } from 'vitest';
 import { ComputeEngine } from '@cortex-js/compute-engine';
-import { allEquations } from './registry';
-import { type Equation, defineEquation } from './define';
-import { rewriteSymbols } from './latex';
-import { sampleConsistent } from '../testing/contracts';
-import { createRng } from '../numerics/rng';
+import { allEquations } from './registry.js';
+import { type Equation, defineEquation } from '@simengr/kernel';
+import { rewriteSymbols } from './latex.js';
+import { sampleConsistent } from '@simengr/verify';
+import { createRng } from '@simengr/kernel';
 
 const ce = new ComputeEngine();
 

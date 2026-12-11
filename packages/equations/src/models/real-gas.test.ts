@@ -31,9 +31,9 @@ import {
   vdwMolarVolumes,
   vdwPressure,
   vdwSecondVirial,
-} from './real-gas';
-import { cubicRealRoots } from '../numerics/roots';
-import { R as R_CONST } from '../constants/constants';
+} from './real-gas.js';
+import { cubicRealRoots } from '@simengr/kernel';
+import { R as R_CONST } from '@simengr/kernel/constants';
 
 const R = R_CONST.value;
 const RUNS = { seed: 20261211, numRuns: 100, endOnFailure: true };

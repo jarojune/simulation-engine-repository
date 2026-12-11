@@ -1,10 +1,11 @@
 /**
  * Unit 2: The laws of thermodynamics.
  * Sign convention (decisions D7): W is work done ON the system, so ΔU = Q + W.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { defineEquation } from './define';
-import { lnGamma } from '../numerics/special';
+import { defineEquation } from '@simengr/kernel';
+import { lnGamma } from '@simengr/kernel';
 
 const INDEPENDENT = 'Computed independently from the SI defining constants';
 

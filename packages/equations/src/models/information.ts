@@ -15,10 +15,11 @@
  *   erasures approach the Landauer bound; fast ones cost more.
  *
  * Energies are in units of kT and lengths in units of the well separation / 2 (reduced).
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { k_B } from '../constants/constants';
-import type { Rng } from '../numerics/rng';
+import { k_B } from '@simengr/kernel/constants';
+import type { Rng } from '@simengr/kernel';
 
 const kB = k_B.value;
 

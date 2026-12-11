@@ -14,11 +14,12 @@
  * Also here: the internal energy and entropy of the van der Waals fluid (monatomic, c_V = 3R/2),
  * so U, H, F and G and the four Maxwell relations can be checked numerically; second virial
  * coefficients for van der Waals and Lennard-Jones; and a numerical Legendre transform.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { R as R_CONST } from '../constants/constants';
-import { brent, cubicRealRoots } from '../numerics/roots';
-import { adaptiveSimpson } from '../numerics/quadrature';
+import { R as R_CONST } from '@simengr/kernel/constants';
+import { brent, cubicRealRoots } from '@simengr/kernel';
+import { adaptiveSimpson } from '@simengr/kernel';
 
 const R = R_CONST.value;
 

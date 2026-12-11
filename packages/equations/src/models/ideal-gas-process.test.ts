@@ -24,13 +24,13 @@ import {
   stateFromTVn,
   stirlingCycle,
   summarizeCycle,
-} from './ideal-gas-process';
+} from './ideal-gas-process.js';
 import {
   idealGasEntropyChange,
   idealGasInternalEnergy,
   mayerRelation,
-} from '../equations/unit2-laws';
-import { R } from '../constants/constants';
+} from '../equations/unit2-laws.js';
+import { R } from '@simengr/kernel/constants';
 
 const SEED = { seed: 20261209, numRuns: 150 };
 const gasArb = fc.constantFrom<Gas>(MONATOMIC, DIATOMIC);

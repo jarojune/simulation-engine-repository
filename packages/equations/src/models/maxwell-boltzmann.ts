@@ -1,11 +1,12 @@
 /**
  * Maxwell–Boltzmann speed distributions (curriculum 1.5) in two and three dimensions.
  * The 2D form is what the 2D Particle Lab's histogram is compared against.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { k_B } from '../constants/constants';
-import { erf } from '../numerics/special';
-import type { Rng } from '../numerics/rng';
+import { k_B } from '@simengr/kernel/constants';
+import { erf } from '@simengr/kernel';
+import type { Rng } from '@simengr/kernel';
 
 export type Dim = 2 | 3;
 

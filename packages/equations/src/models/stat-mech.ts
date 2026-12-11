@@ -5,11 +5,12 @@
  * two-level system, ħω for an oscillator, J for the Ising model, μB for a paramagnet). Heat
  * capacities and entropies come out in units of k_B. Multiply back by the energy unit (and by
  * k_B) at the edges.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { lnBinomial } from '../numerics/special';
-import { gaussLegendre } from '../numerics/quadrature';
-import { einsteinProperties } from './einstein-solid';
+import { lnBinomial } from '@simengr/kernel';
+import { gaussLegendre } from '@simengr/kernel';
+import { einsteinProperties } from './einstein-solid.js';
 
 // --- Any set of levels ---------------------------------------------------------------------
 

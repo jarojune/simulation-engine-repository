@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WCA_CUTOFF, wcaPotential, wcaSecondVirial2d } from './virial';
+import { WCA_CUTOFF, wcaPotential, wcaSecondVirial2d } from './virial.js';
 
 describe('WCA potential', () => {
   it('is zero (and smooth) at the cutoff and has minimum value 0', () => {

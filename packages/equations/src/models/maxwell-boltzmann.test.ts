@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { characteristicSpeeds, sampleSpeed, speedCdf, speedPdf } from './maxwell-boltzmann';
-import { adaptiveSimpson } from '../numerics/quadrature';
-import { createRng } from '../numerics/rng';
-import { ksTest } from '../numerics/stats';
-import { meanSpeed2d, mostProbableSpeed2d, rmsSpeed, rmsSpeed2d } from '../equations/unit1-kinetic';
+import { characteristicSpeeds, sampleSpeed, speedCdf, speedPdf } from './maxwell-boltzmann.js';
+import { adaptiveSimpson } from '@simengr/kernel';
+import { createRng } from '@simengr/kernel';
+import { ksTest } from '@simengr/kernel';
+import {
+  meanSpeed2d,
+  mostProbableSpeed2d,
+  rmsSpeed,
+  rmsSpeed2d,
+} from '../equations/unit1-kinetic.js';
 
 const T = 300;
 const m = 6.6335209e-26; // argon

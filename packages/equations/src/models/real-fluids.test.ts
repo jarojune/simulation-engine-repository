@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FLUID_REFERENCE } from './data/fluid-reference';
+import { FLUID_REFERENCE } from './data/fluid-reference.js';
 import {
   FLUIDS,
   R134A,
@@ -16,8 +16,8 @@ import {
   stateFromPS,
   vaporCompressionCycle,
   vapourState,
-} from './real-fluids';
-import { hermite, hermite2 } from '../numerics/interp';
+} from './real-fluids.js';
+import { hermite, hermite2 } from '@simengr/kernel';
 
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
 

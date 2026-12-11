@@ -4,7 +4,7 @@
  * evaluator unambiguous placeholders (latex.test.ts).
  */
 
-import type { Equation } from './define';
+import type { Equation } from '@simengr/kernel';
 
 /** LaTeX tokens: control words (\frac), control symbols (\,), or single characters. */
 export function tokenizeLatex(latex: string): string[] {

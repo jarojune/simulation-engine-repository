@@ -26,15 +26,15 @@ import {
   stateFromTVn,
   stirlingCycle,
   summarizeCycle,
-} from './models/ideal-gas-process';
+} from './models/ideal-gas-process.js';
 import {
   equilibrationEntropy,
   equilibriumTemperature,
   evolveNetwork,
   type Body,
   type Link,
-} from './models/thermal-contact';
-import { adaptiveSimpson } from './numerics/quadrature';
+} from './models/thermal-contact.js';
+import { adaptiveSimpson } from '@simengr/kernel';
 import {
   braytonEfficiency,
   carnotEfficiency,
@@ -43,8 +43,8 @@ import {
   heatPumpCop,
   ottoEfficiency,
   refrigeratorCop,
-} from './equations/unit2-laws';
-import { R } from './constants/constants';
+} from './equations/unit2-laws.js';
+import { R } from '@simengr/kernel/constants';
 
 const SEED = { seed: 20261209, numRuns: 200 };
 

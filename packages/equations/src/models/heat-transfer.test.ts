@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { b_Wien, k_B, sigma_SB } from '../constants/constants';
-import { adaptiveSimpson } from '../numerics/quadrature';
-import { createRng } from '../numerics/rng';
+import { b_Wien, k_B, sigma_SB } from '@simengr/kernel/constants';
+import { adaptiveSimpson } from '@simengr/kernel';
+import { createRng } from '@simengr/kernel';
 import {
   bandFraction,
   bandFractionBetween,
@@ -32,8 +32,8 @@ import {
   slabSolution,
   smallBodyExchange,
   stokesDrag,
-} from './heat-transfer';
-import * as heatTransfer from './heat-transfer';
+} from './heat-transfer.js';
+import * as heatTransfer from './heat-transfer.js';
 
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
 

@@ -7,14 +7,14 @@
  * A test fails if an exported equation is missing from the lists.
  */
 
-import { type Equation, EquationError } from './define';
-import { UNIT0_EQUATIONS } from './unit0-mechanics';
-import { UNIT1_EQUATIONS } from './unit1-kinetic';
-import { UNIT2_EQUATIONS } from './unit2-laws';
-import { UNIT3_EQUATIONS } from './unit3-statmech';
-import { UNIT4_EQUATIONS } from './unit4-potentials';
-import { UNIT5_EQUATIONS } from './unit5-radiation';
-import { UNIT6_EQUATIONS } from './unit6-frontiers';
+import { type Equation, EquationError } from '@simengr/kernel';
+import { UNIT0_EQUATIONS } from './unit0-mechanics.js';
+import { UNIT1_EQUATIONS } from './unit1-kinetic.js';
+import { UNIT2_EQUATIONS } from './unit2-laws.js';
+import { UNIT3_EQUATIONS } from './unit3-statmech.js';
+import { UNIT4_EQUATIONS } from './unit4-potentials.js';
+import { UNIT5_EQUATIONS } from './unit5-radiation.js';
+import { UNIT6_EQUATIONS } from './unit6-frontiers.js';
 
 /** Every equation, in curriculum order. */
 const ALL: readonly Equation[] = [

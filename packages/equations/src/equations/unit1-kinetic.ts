@@ -1,9 +1,10 @@
 /**
  * Unit 1: Matter in motion. Kinetic theory and the ideal gas law.
  * The 2D forms are what the 2D Particle Lab measures (decisions D5).
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { defineEquation } from './define';
+import { defineEquation } from '@simengr/kernel';
 
 const CODATA = 'CODATA 2022 (exact, from SI defining constants)';
 const INDEPENDENT = 'Computed independently from the SI defining constants';

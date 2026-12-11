@@ -2,10 +2,11 @@
  * Unit 3: Statistical mechanics. A system in contact with a heat bath at temperature T:
  * the Boltzmann distribution, the partition function, equipartition and its failure, the
  * two-state paramagnet and the Ising model.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { defineEquation } from './define';
-import { invertMonotonic } from '../numerics/roots';
+import { defineEquation } from '@simengr/kernel';
+import { invertMonotonic } from '@simengr/kernel';
 
 const MPMATH = 'Computed independently with mpmath (40 digits) from CODATA 2022 / SI values';
 
