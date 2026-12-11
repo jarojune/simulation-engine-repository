@@ -18,12 +18,25 @@ uses them.
 
 ## Status
 
-**Concept and phase 1 planning.** No packages are published yet.
+**Phase 1 in progress.** The workspace and the three phase 1 packages are scaffolded,
+and the baseline is recorded; the code has not moved yet. No packages are published yet.
 
 - [Repository concept](docs/concept.md): goals,
   architecture, the engine contract, verification, and the five-phase migration.
 - [Phase 1 plan](docs/phase-1-plan.md): moving the shared foundation out of
   thermo-explore.
+- [Phase 1 baseline](docs/spikes/phase1-extract-baseline/README.md): thermo-explore's
+  tests, tags and page sizes before anything moved.
+
+## Development
+
+Needs Node 22.23 (`.nvmrc`) and pnpm 10.28 (`corepack enable` picks it up from
+`package.json`).
+
+```bash
+pnpm install
+pnpm verify   # lint, format, typecheck, layering rules, tests, build, pack check
+```
 
 Scope: physics simulations first (thermal, mechanical, statistical). The contracts
 are kept general enough to add other domains later.
@@ -32,14 +45,14 @@ are kept general enough to add other domains later.
 
 Packages publish under the `@simengr` scope on npm.
 
-| Package             | Contents                                                                                    | Phase |
-| ------------------- | ------------------------------------------------------------------------------------------- | ----- |
-| `@simengr/kernel`    | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG   | 1     |
-| `@simengr/equations` | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid …)  | 1     |
-| `@simengr/verify`    | Contract checks and test helpers every engine and equation must pass (dev dependency)      | 1     |
-| One per engine      | `heat-grid`, `thermal-network`, `particle-lab`, `piston-lab`, `quanta-exchange`, `monte-carlo` | 2–3   |
-| `@simengr/runtime`   | Drivers: direct, Web Worker, batch sweeps; error-bar estimation; run records                 | 3–4   |
-| `@simengr/protocol`  | CLI and a JSON protocol, so other languages can drive an engine                              | 4     |
+| Package              | Contents                                                                                       | Phase |
+| -------------------- | ---------------------------------------------------------------------------------------------- | ----- |
+| `@simengr/kernel`    | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG      | 1     |
+| `@simengr/equations` | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid …)     | 1     |
+| `@simengr/verify`    | Contract checks and test helpers every engine and equation must pass (dev dependency)          | 1     |
+| One per engine       | `heat-grid`, `thermal-network`, `particle-lab`, `piston-lab`, `quanta-exchange`, `monte-carlo` | 2–3   |
+| `@simengr/runtime`   | Drivers: direct, Web Worker, batch sweeps; error-bar estimation; run records                   | 3–4   |
+| `@simengr/protocol`  | CLI and a JSON protocol, so other languages can drive an engine                                | 4     |
 
 ## Principles
 
