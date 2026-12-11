@@ -103,7 +103,7 @@ simulation-engine-repository/
 The v1 interface stays the hot path unchanged; v2 adds declarations around it. An engine is still a plain object with pure functions, so existing engines migrate by adding fields, not by rewriting physics.
 
 ```ts
-export interface EngineV2<P, I, S> extends Engine<P, S> {
+export interface EngineV2<P, I, S, O> extends Engine<P, S, O> {
   readonly manifest: {
     id: string; // 'heat-grid'
     version: string; // semver, see Versioning
@@ -118,7 +118,7 @@ export interface EngineV2<P, I, S> extends Engine<P, S> {
     references: Citation[]; // keys into a shared bibliography, with chapter or section
   };
   /** Live inputs, applied before each step. Never forces a re-init. */
-  applyInputs?(state: S, inputs: I): void;
+  applyInputs?(state: S, inputs: I, params: P): void;
   /** Problems a host should know about: out of envelope, drift past tolerance, heavy subcycling. */
   diagnostics?(state: S, params: P): Diagnostic[];
 }

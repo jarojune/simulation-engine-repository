@@ -1,0 +1,392 @@
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import type { Rng } from '../numerics/rng.js';
+import { createRng } from '../numerics/rng.js';
+import { checkManifest } from './check-manifest.js';
+import { type Engine, type ParamSchema, defaultParams } from './engine.js';
+import {
+  type EngineManifest,
+  type EngineV2,
+  clampInputs,
+  defaultInputs,
+  envelopeDiagnostics,
+  isEngineV2,
+} from './engine-v2.js';
+import { decodeSnapshot } from './snapshot-layout.js';
+
+// A small v2 engine for the tests: one lumped body cooling towards its surroundings
+// (Newton's law), with the ambient temperature as both a param and a live input (P2-D3).
+
+interface CoolingParams extends Record<string, number> {
+  T0: number;
+  Tamb: number;
+  C: number;
+  hA: number;
+}
+interface CoolingInputs extends Record<string, number> {
+  Tamb: number;
+}
+interface CoolingState {
+  T: number;
+  Tamb: number;
+  t: number;
+  Q: number;
+  U0: number;
+  C: number;
+}
+
+const params: ParamSchema<CoolingParams> = {
+  T0: { key: 'T0', quantity: 'T', min: 200, max: 1000, default: 400 },
+  Tamb: { key: 'Tamb', quantity: 'T', min: 200, max: 1000, default: 300 },
+  C: { key: 'C', min: 1, max: 1e6, default: 1000, scale: 'log' },
+  hA: { key: 'hA', min: 0.01, max: 100, default: 1, scale: 'log' },
+};
+
+const manifest: EngineManifest = {
+  id: 'cooling',
+  version: '0.1.0',
+  contract: '2',
+  model: "Lumped body, Newton's law of cooling, explicit Euler",
+  observables: [
+    { key: 't', quantity: 't', kind: 'instant' },
+    { key: 'T', quantity: 'T', kind: 'instant' },
+    { key: 'Q', dimension: { kg: 1, m: 2, s: -2 }, kind: 'cumulative', label: 'Heat received' },
+    { key: 'balance', dimension: { kg: 1, m: 2, s: -2 }, kind: 'instant' },
+    { key: 'U0', dimension: { kg: 1, m: 2, s: -2 }, kind: 'instant' },
+  ],
+  inputs: [{ key: 'Tamb', quantity: 'T', min: 200, max: 1000, default: 300, param: 'Tamb' }],
+  ledgers: [
+    {
+      id: 'energy',
+      equation: 'C(T − T₀) = Q',
+      residual: 'balance',
+      flows: ['Q'],
+      tolerance: { class: 'rounding', bound: 1e-12, scale: 'U0' },
+    },
+  ],
+  snapshot: { type: 'float32', header: [{ key: 'T', quantity: 'T' }, { key: 'Tamb' }] },
+  envelope: { params: { hA: { min: 0.01, max: 10 } }, inputs: { Tamb: { min: 250, max: 400 } } },
+  cost: { per: 'step', ns: [5, 20], machine: 'any', measured: '2026-12-11' },
+  references: [{ key: 'incropera-2007', locator: '§5.2', supports: 'lumped capacitance' }],
+};
+
+const cooling: EngineV2<CoolingParams, CoolingInputs, CoolingState> = {
+  id: 'cooling',
+  title: 'Cooling',
+  params,
+  manifest,
+  init: (p) => ({ T: p.T0, Tamb: p.Tamb, t: 0, Q: 0, U0: p.C * p.T0, C: p.C }),
+  timestep: (p) => (0.1 * p.C) / p.hA,
+  step(s, p, dt) {
+    const q = p.hA * (s.Tamb - s.T) * dt;
+    s.T += q / s.C;
+    s.Q += q;
+    s.t += dt;
+  },
+  observe: (s) => ({
+    t: s.t,
+    T: s.T,
+    Q: s.Q,
+    balance: s.C * s.T - s.U0 - s.Q,
+    U0: s.U0,
+  }),
+  reconfigure(s, prev, next) {
+    if (prev.T0 !== next.T0 || prev.C !== next.C) return false;
+    s.Tamb = next.Tamb;
+    return true;
+  },
+  applyInputs(s, inputs) {
+    s.Tamb = inputs.Tamb;
+  },
+  diagnostics: (s, p) => envelopeDiagnostics(manifest, p, { Tamb: s.Tamb }),
+  cumulative: ['Q'],
+  snapshot: (s) => Float32Array.of(s.T, s.Tamb),
+};
+
+/** A copy of the cooling engine with some members replaced (for the broken cases). */
+function variant(
+  change: Partial<Omit<EngineV2<CoolingParams, CoolingInputs, CoolingState>, 'manifest'>> & {
+    manifest?: Partial<EngineManifest>;
+  },
+): EngineV2<CoolingParams, CoolingInputs, CoolingState> {
+  return { ...cooling, ...change, manifest: { ...manifest, ...change.manifest } };
+}
+
+describe('contract v2 types', () => {
+  it('a v2 engine is a v1 engine (P2-D2)', () => {
+    expectTypeOf(cooling).toExtend<Engine<CoolingParams, CoolingState>>();
+    const v1: Engine<CoolingParams, CoolingState> = cooling;
+    const p = defaultParams(v1.params);
+    const rng: Rng = createRng(1);
+    const s = v1.init(p, rng);
+    v1.step(s, p, v1.timestep(p), rng);
+    expect(v1.observe(s, p).T).toBeLessThan(400);
+  });
+
+  it('isEngineV2 tells v2 engines from v1 ones', () => {
+    const { manifest: _m, applyInputs: _a, diagnostics: _d, ...v1 } = cooling;
+    expect(isEngineV2(cooling)).toBe(true);
+    expect(isEngineV2(v1)).toBe(false);
+  });
+
+  it('applyInputs then step matches reconfigure then step, bit for bit (the P2-D3 rule)', () => {
+    const p = defaultParams(params);
+    const rng = createRng(1);
+    const a = cooling.init(p, rng);
+    const b = cooling.init(p, rng);
+    const dt = cooling.timestep(p);
+    for (let i = 0; i < 50; i++) {
+      const Tamb = 250 + 3 * i;
+      cooling.applyInputs!(a, { Tamb }, p);
+      cooling.reconfigure!(b, p, { ...p, Tamb }, rng);
+      cooling.step(a, p, dt, rng);
+      cooling.step(b, p, dt, rng);
+    }
+    expect(cooling.observe(a, p)).toEqual(cooling.observe(b, p));
+  });
+
+  it('the cooling engine snapshot decodes against its layout', () => {
+    const s = cooling.init(defaultParams(params), createRng(1));
+    expect(decodeSnapshot(manifest.snapshot!, cooling.snapshot!(s)).header).toEqual({
+      T: 400,
+      Tamb: 300,
+    });
+  });
+});
+
+describe('inputs and envelope', () => {
+  it('defaultInputs and clampInputs follow the declared ranges', () => {
+    expect(defaultInputs(manifest)).toEqual({ Tamb: 300 });
+    expect(clampInputs(manifest, { Tamb: 5000 })).toEqual({ Tamb: 1000 });
+    expect(clampInputs(manifest, { Tamb: Number.NaN })).toEqual({ Tamb: 300 });
+    expect(clampInputs(manifest, {})).toEqual({ Tamb: 300 });
+  });
+
+  it('flags params and inputs outside the envelope, and nothing inside it', () => {
+    const p = defaultParams(params);
+    expect(envelopeDiagnostics(manifest, p, { Tamb: 300 })).toEqual([]);
+    const d = envelopeDiagnostics(manifest, { ...p, hA: 50 }, { Tamb: 500 });
+    expect(d.map((x) => [x.code, x.severity, x.key])).toEqual([
+      ['out-of-envelope', 'warning', 'hA'],
+      ['out-of-envelope', 'warning', 'Tamb'],
+    ]);
+    expect(d[0]!.message).toBe(
+      'param hA = 50 is outside the verified envelope (in [0.01, 10]): results are unverified',
+    );
+  });
+
+  it('discrete envelopes list their values', () => {
+    const m: EngineManifest = { ...manifest, envelope: { params: { C: { values: [10, 100] } } } };
+    expect(envelopeDiagnostics(m, { C: 100 })).toEqual([]);
+    expect(envelopeDiagnostics(m, { C: 50 })[0]!.message).toMatch(/one of 10, 100/);
+  });
+});
+
+describe('checkManifest', () => {
+  it('passes a consistent engine', () => {
+    expect(checkManifest(cooling)).toEqual([]);
+  });
+
+  // Each broken engine must give exactly the problem named.
+  const cases: [string, ReturnType<typeof variant>, string][] = [
+    [
+      'id mismatch',
+      variant({ manifest: { id: 'heating' } }),
+      'manifest id "heating" differs from engine id "cooling"',
+    ],
+    ['version', variant({ manifest: { version: '1.0' } }), 'version "1.0" is not semver'],
+    ['empty model', variant({ manifest: { model: ' ' } }), 'model is empty'],
+    [
+      'duplicate observable',
+      variant({
+        manifest: {
+          observables: [...manifest.observables, { key: 'T', quantity: 'T', kind: 'instant' }],
+        },
+      }),
+      'observable "T" is declared twice',
+    ],
+    [
+      'unknown quantity',
+      variant({
+        manifest: {
+          observables: [...manifest.observables, { key: 'x', quantity: 'nope', kind: 'instant' }],
+        },
+      }),
+      'observable "x": unknown quantity "nope"',
+    ],
+    [
+      'bad dimension',
+      variant({
+        manifest: {
+          observables: [
+            ...manifest.observables,
+            { key: 'x', dimension: { furlong: 1 } as never, kind: 'instant' },
+          ],
+        },
+      }),
+      'observable "x": dimension has "furlong: 1"',
+    ],
+    [
+      'separate .se key',
+      variant({
+        manifest: {
+          observables: [...manifest.observables, { key: 'T.se', quantity: 'T', kind: 'instant' }],
+        },
+      }),
+      'observable "T.se": declare standard errors with se: true on "T"',
+    ],
+    [
+      'interval without measure',
+      variant({
+        manifest: {
+          observables: [...manifest.observables, { key: 'P', quantity: 'P', kind: 'interval' }],
+        },
+      }),
+      'observable "P" is an interval measurement, but the engine has no measure()',
+    ],
+    [
+      'cumulative not in v1 list',
+      variant({ cumulative: [] }),
+      'observable "Q" is cumulative, but not in engine.cumulative',
+    ],
+    [
+      'v1 cumulative undeclared',
+      variant({ cumulative: ['Q', 'W'] }),
+      'engine.cumulative lists "W", which is not a declared observable',
+    ],
+    [
+      'v1 cumulative of another kind',
+      variant({ cumulative: ['Q', 'T'] }),
+      'engine.cumulative lists "T", but its kind is "instant"',
+    ],
+    [
+      'input default out of range',
+      variant({
+        manifest: { inputs: [{ key: 'Tamb', quantity: 'T', min: 200, max: 1000, default: 100 }] },
+      }),
+      'input "Tamb": default 100 is not in [200, 1000]',
+    ],
+    [
+      'input mirrors a missing param',
+      variant({
+        manifest: {
+          inputs: [
+            { key: 'Tamb', quantity: 'T', min: 200, max: 1000, default: 300, param: 'Tair' },
+          ],
+        },
+      }),
+      'input "Tamb" mirrors param "Tair", which the engine does not have',
+    ],
+    [
+      'inputs without applyInputs',
+      variant({ applyInputs: undefined }),
+      'inputs are declared, but there is no applyInputs()',
+    ],
+    [
+      'applyInputs without inputs',
+      variant({ manifest: { inputs: [], envelope: {} } }),
+      'applyInputs() exists, but no inputs are declared',
+    ],
+    [
+      'ledger residual undeclared',
+      variant({ manifest: { ledgers: [{ ...manifest.ledgers![0]!, residual: 'dU' }] } }),
+      'ledger "energy": residual "dU" is not a declared observable',
+    ],
+    [
+      'ledger flow not cumulative',
+      variant({ manifest: { ledgers: [{ ...manifest.ledgers![0]!, flows: ['T'] }] } }),
+      'ledger "energy": flow "T" is not cumulative',
+    ],
+    [
+      'ledger bound',
+      variant({
+        manifest: {
+          ledgers: [{ ...manifest.ledgers![0]!, tolerance: { class: 'rounding', bound: 0 } }],
+        },
+      }),
+      'ledger "energy": bound 0 is not positive',
+    ],
+    [
+      'ledger order',
+      variant({
+        manifest: {
+          ledgers: [
+            { ...manifest.ledgers![0]!, tolerance: { class: 'order', order: 0, bound: 1 } },
+          ],
+        },
+      }),
+      'ledger "energy": order 0 is not positive',
+    ],
+    [
+      'ledger scale undeclared',
+      variant({
+        manifest: {
+          ledgers: [
+            { ...manifest.ledgers![0]!, tolerance: { class: 'rounding', bound: 1, scale: 'U' } },
+          ],
+        },
+      }),
+      'ledger "energy": scale "U" is not a declared observable',
+    ],
+    [
+      'malformed snapshot layout',
+      variant({
+        manifest: { snapshot: { type: 'float32', header: [{ key: 'T' }, { key: 'T' }] } },
+      }),
+      'snapshot layout: duplicate key "T"',
+    ],
+    [
+      'layout without snapshot()',
+      variant({ snapshot: undefined }),
+      'a snapshot layout is declared, but there is no snapshot()',
+    ],
+    [
+      'snapshot() without layout',
+      variant({ manifest: { snapshot: undefined } }),
+      'snapshot() exists, but no snapshot layout is declared',
+    ],
+    [
+      'envelope names a missing param',
+      variant({ manifest: { envelope: { params: { size: { min: 0, max: 1 } } } } }),
+      'envelope: param "size" does not exist',
+    ],
+    [
+      'envelope wider than the param',
+      variant({ manifest: { envelope: { params: { hA: { min: 0.01, max: 1000 } } } } }),
+      'envelope param "hA": 1000 is outside the declared range [0.01, 100]',
+    ],
+    [
+      'envelope range inverted',
+      variant({ manifest: { envelope: { params: { hA: { min: 10, max: 1 } } } } }),
+      'envelope param "hA": min 10 is above max 1',
+    ],
+    [
+      'envelope with no values',
+      variant({ manifest: { envelope: { params: { hA: { values: [] } } } } }),
+      'envelope param "hA": no values',
+    ],
+    [
+      'envelope names an undeclared input',
+      variant({ manifest: { envelope: { inputs: { power: { min: 0, max: 1 } } } } }),
+      'envelope: input "power" is not declared',
+    ],
+    [
+      'cost range',
+      variant({ manifest: { cost: { ...manifest.cost, ns: [20, 5] } } }),
+      'cost: ns range [20, 5] is not positive and increasing',
+    ],
+    [
+      'cost date',
+      variant({ manifest: { cost: { ...manifest.cost, measured: 'December' } } }),
+      'cost: measured "December" is not a date',
+    ],
+    [
+      'reference cited twice',
+      variant({ manifest: { references: [...manifest.references, { key: 'incropera-2007' }] } }),
+      'reference "incropera-2007" is cited twice',
+    ],
+  ];
+
+  it.each(cases)('finds exactly the problem: %s', (_name, engine, problem) => {
+    expect(checkManifest(engine)).toEqual([problem]);
+  });
+});

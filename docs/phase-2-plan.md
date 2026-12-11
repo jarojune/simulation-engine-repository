@@ -1,7 +1,7 @@
 # Phase 2 plan: deterministic engines on contract v2
 
-**Status: in progress.** Step 0 is done (2026-12-11): the
-[baseline](spikes/phase2-baseline/README.md) is recorded. The owner decided P2-D1, P2-D4,
+**Status: in progress.** Steps 0 and 1 are done (2026-12-11): the
+[baseline](spikes/phase2-baseline/README.md) is recorded, and contract v2 is in the kernel. The owner decided P2-D1, P2-D4,
 P2-D8 and P2-D10 on 2026-12-11 (section 7). The rest are recommendations to confirm or
 change.
 
@@ -135,6 +135,14 @@ thermo-explore.
   `@simengr/kernel`, with the generic snapshot decoder and its tests.
 - No change to v1 types. Release as kernel 0.2.0. Equations and verify accept it without a
   new release ([ADR 0010](adr/0010-kernel-peer-range.md)).
+
+**Done (2026-12-11), not yet released.** The types, `decodeSnapshot`, `checkManifest`,
+`envelopeDiagnostics`, `defaultInputs` and `clampInputs` are in `packages/kernel/src/engines/`,
+with 50 tests, and are recorded in [ADR 0011](adr/0011-engine-contract-v2.md) and
+[ADR 0012](adr/0012-snapshot-layouts.md). The generic decoder reads 28 real Heat Grid and
+Thermal Network snapshots exactly as the engines' own decoders do. Kernel 0.2.0 is released
+with everything else in step 6, not now, so that steps 2 and 4 can still adjust the types once
+the conformance suite and the real engines use them. So no changeset yet.
 
 ### Step 2: the conformance suite in verify
 

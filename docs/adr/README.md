@@ -15,3 +15,5 @@ never edited to change a decision: a later record supersedes them.
 | [0008](0008-facade-in-thermo-explore.md)      | `@thermo/core` stays as a facade over the packages                    | accepted                  |
 | [0009](0009-git-history.md)                   | Moved files keep their git history                                    | accepted                  |
 | [0010](0010-kernel-peer-range.md)             | Equations and verify accept any 0.x kernel from 0.1.0                 | accepted                  |
+| [0011](0011-engine-contract-v2.md)            | Engine contract v2 extends v1 with a manifest of plain data           | proposed                  |
+| [0012](0012-snapshot-layouts.md)              | Snapshot layouts are declared as data, and one decoder reads them all | proposed                  |

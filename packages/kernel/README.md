@@ -1,8 +1,9 @@
 # @simengr/kernel
 
-Engine and equation contracts, units and dimensions, the quantity registry, physical
-constants and numerics (seeded RNG, roots, ODEs, quadrature, statistics, special functions,
-differentiation, interpolation). Pure TypeScript with no runtime dependencies: it runs
+Engine contracts (v1, and v2 with manifests, inputs, ledgers and snapshot layouts), the
+equation format, units and dimensions, the quantity registry, physical constants and numerics
+(seeded RNG, roots, ODEs, quadrature, statistics, special functions, differentiation,
+interpolation). Pure TypeScript with no runtime dependencies: it runs
 unchanged in Node, a Web Worker or a browser.
 
 ```ts
@@ -18,6 +19,6 @@ Entry points:
 
 Part of the [Simulation Engine Repository](https://github.com/jarojune/simulation-engine-repository).
 The code comes from [thermo-explore](https://github.com/jarojune/thermo-explore); its
-history was imported with it. Not yet published.
+history was imported with it. Published on npm with provenance; contract v2 arrives in 0.2.0.
 
 Licence: MIT.
