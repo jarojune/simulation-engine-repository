@@ -102,7 +102,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
-    "@simengr/kernel": "workspace:^"
+    "@simengr/kernel": "workspace:>=0.1.0 <1.0.0"
   },
   "devDependencies": {
     "@cortex-js/compute-engine": "^0.215.0",

@@ -1,6 +1,6 @@
 # ADR 0006: Independent versions with Changesets; the kernel is a peer dependency
 
-- **Status:** accepted
+- **Status:** accepted; the kernel peer range is amended by [ADR 0010](0010-kernel-peer-range.md)
 - **Date:** 2026-12-11
 - **Plan item:** P1-D6
 
@@ -29,11 +29,12 @@ quantities from one copy would not match units from the other.
 ## Consequences
 
 - The 0.1.0 versions were set by hand, without a changeset. From 0.0.0, a "minor" changeset
-  for the kernel would have released equations and verify as 1.0.0, because Changesets
-  bumps a dependent's major version when a peer dependency leaves its range.
-- The same thing will happen at kernel 0.2.0, which falls outside `^0.1.0`. Before that
-  release, widen the peer ranges (for example `>=0.1.0 <1.0.0`) and set
-  `onlyUpdatePeerDependentsWhenOutOfRange`, or accept the major bump.
+  for the kernel would have released equations and verify as 1.0.0. By default, Changesets
+  bumps a peer dependent's major version whenever the peer gets a minor or major bump, in
+  range or not. (Corrected 2026-12-11: this sentence first said "when a peer dependency
+  leaves its range".)
+- The same thing would happen at kernel 0.2.0. [ADR 0010](0010-kernel-peer-range.md) widens
+  the peer range and sets `onlyUpdatePeerDependentsWhenOutOfRange` to prevent it.
 - The version pull request is opened by GitHub Actions. For that, the repository setting
   "Allow GitHub Actions to create and approve pull requests" must be on.
 - Fixing an equation now means a release and an upgrade in thermo-explore. During
