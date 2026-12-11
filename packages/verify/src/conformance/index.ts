@@ -3,7 +3,7 @@
  * claims and verification.json (docs/phase-2-plan.md, step 2). Node only, for use in Vitest.
  */
 
-export { conformance, DEFAULT_CASE, type ConformanceOptions } from './suite.js';
+export { conformance, DEFAULT_CASE, defaultCases, type ConformanceOptions } from './suite.js';
 export {
   checkDeterminism,
   checkInputs,
@@ -49,3 +49,4 @@ export {
   type VitestJsonReport,
 } from './verification.js';
 export { suiteName } from './names.js';
+export { checkModelCard, claimIdsIn, MODEL_CARD_SECTIONS } from './model-card.js';

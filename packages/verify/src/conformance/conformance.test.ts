@@ -14,7 +14,8 @@ import { cooling, coolingManifest, coolingParams } from './fixtures/cooling.js';
 import { checkGolden, recordGolden } from './golden.js';
 import type { AnyEngineV2, RunCase } from './run.js';
 import { sampleInputs, sampleParams } from './sample.js';
-import { conformance } from './suite.js';
+import { DEFAULT_CASE, conformance, defaultCases } from './suite.js';
+import { MODEL_CARD_SECTIONS, checkModelCard, claimIdsIn } from './model-card.js';
 import { buildVerification } from './verification.js';
 import { checkWorkerDeterminism } from './worker-check.js';
 
@@ -257,6 +258,73 @@ describe('each check fails an engine that breaks its rule', () => {
   });
 });
 
+describe('default cases', () => {
+  it('run each preset, or the defaults when there are none', () => {
+    expect(defaultCases(cooling)).toEqual([DEFAULT_CASE]);
+    const presets = [
+      { id: 'warm', label: 'Warm', params: { T0: 350 } },
+      { id: 'hot', label: 'Hot', params: { T0: 900 } },
+    ];
+    expect(defaultCases(broken({ manifest: { presets } }))).toEqual([
+      { name: 'preset warm', params: { T0: 350 }, steps: 500, every: 50 },
+      { name: 'preset hot', params: { T0: 900 }, steps: 500, every: 50 },
+    ]);
+  });
+});
+
+describe('checkModelCard', () => {
+  const engine = broken({
+    manifest: {
+      presets: [
+        { id: 'warm', label: 'Warm', params: { T0: 350 } },
+        { id: 'hot', label: 'Hot', params: { T0: 900 } },
+      ],
+    },
+  });
+  const sections = MODEL_CARD_SECTIONS.filter(
+    (s) => !['Presets', 'Claims', 'References'].includes(s),
+  ).map((s) => `## ${s}\n\nText.\n`);
+  const card = (presets: string[], claims: string[], refs: string[], version = '0.1.0') =>
+    [
+      `# Cooling: model card\n\n\`cooling\` ${version} · engine contract 2\n`,
+      ...sections,
+      `## Presets\n\n| Preset | What |\n| --- | --- |\n${presets.map((p) => `| \`${p}\` | x |`).join('\n')}\n`,
+      `## Claims\n\n| Class | Claim | Statement |\n| --- | --- | --- |\n${claims.map((c) => `| X | \`${c}\` | x |`).join('\n')}\n`,
+      `## References\n\n${refs.map((r) => `- **${r}**: x`).join('\n')}\n`,
+    ].join('\n');
+  const refs = coolingManifest.references.map((r) => r.key);
+
+  it('finds the claim ids an engine tags in its tests', () => {
+    const src = `it('a @claim:cooling/energy test', …); it('b @claim:cooling/order @concept:x'); it('@claim:other/energy')`;
+    expect(claimIdsIn('cooling', [src, src])).toEqual(['energy', 'order']);
+  });
+
+  it('passes a card in step with the manifest', () => {
+    expect(checkModelCard(engine, card(['warm', 'hot'], ['energy'], refs), ['energy'])).toEqual([]);
+  });
+
+  it('finds each way a card falls out of step', () => {
+    expect(
+      checkModelCard(
+        engine,
+        card(['warm', 'cold'], ['energy', 'gone'], [...refs, 'extra'], '0.0.9').replace(
+          '## Units',
+          '## Unit',
+        ),
+        ['energy', 'order'],
+      ),
+    ).toEqual([
+      'the model card has no "## Units"',
+      'the model card does not name version 0.1.0 and contract 2',
+      'preset "hot" is not listed in the model card',
+      'the model card lists preset "cold", which the engine does not have',
+      'claim "order" is not listed in the model card',
+      'the model card lists claim "gone", which the engine does not have',
+      'the model card lists reference "extra", which the engine does not have',
+    ]);
+  });
+});
+
 describe('random runs stay inside the envelope', () => {
   it('params and inputs', () => {
     const rng = createRng(3);
@@ -384,7 +452,7 @@ describe('buildVerification', () => {
           status: 'passed',
         },
       ],
-      summary: { claims: 2, claimsPassed: 2, checks: 2, checksPassed: 1 },
+      summary: { claims: 2, claimsPassed: 2, checks: 2, checksPassed: 1, checksSkipped: 0 },
     });
   });
 });

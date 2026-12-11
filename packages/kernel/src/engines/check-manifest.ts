@@ -6,6 +6,7 @@
 
 import { getQuantity } from '../quantities/quantities.js';
 import { BASE_UNITS, type Dimension, dim, dimEquals, formatDimension } from '../units/dimension.js';
+import { clampParams, defaultParams } from './engine.js';
 import type { ParamSpec } from './engine.js';
 import type { EngineV2, EnvelopeRange } from './engine-v2.js';
 import type { Measures } from './measures.js';
@@ -13,6 +14,7 @@ import { checkSnapshotLayout } from './snapshot-layout.js';
 
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const PRESET_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
  * Problems with an engine's manifest, each as one sentence. Empty when the manifest is
@@ -167,6 +169,27 @@ export function checkManifest(engine: EngineV2<any, any, any, any>): string[] {
   for (const c of m.references) {
     if (seenRef.has(c.key)) out.push(`reference "${c.key}" is cited twice`);
     seenRef.add(c.key);
+  }
+
+  // Presets.
+  const seenPreset = new Set<string>();
+  for (const pr of m.presets ?? []) {
+    const where = `preset "${pr.id}"`;
+    if (seenPreset.has(pr.id)) out.push(`${where} is declared twice`);
+    seenPreset.add(pr.id);
+    if (!PRESET_ID.test(pr.id)) out.push(`${where}: id is not lower-case words joined by hyphens`);
+    if (!pr.label.trim()) out.push(`${where}: label is empty`);
+    for (const [k, v] of Object.entries(pr.params)) {
+      if (!params[k]) {
+        out.push(`${where}: param "${k}" does not exist`);
+        continue;
+      }
+      const clamped = clampParams(params, { ...defaultParams(params), [k]: v })[k];
+      if (!Object.is(clamped, v))
+        out.push(
+          `${where}: param "${k}" = ${v} is not a value it accepts (it would become ${clamped})`,
+        );
+    }
   }
 
   return out;

@@ -24,7 +24,8 @@ export interface ConformanceOptions {
   readonly module: EngineModule;
   /**
    * Runs for the determinism, observable and snapshot checks: they should cover the presets
-   * and the actions. Default: the default params, 500 steps, a checkpoint every 50.
+   * and the actions. Default: each of the manifest's presets (or, with none, the default
+   * params) for 500 steps, with a checkpoint every 50.
    */
   readonly cases?: readonly RunCase[];
   /** Golden traces to reproduce (P2-D5). */
@@ -42,8 +43,15 @@ export interface ConformanceOptions {
 
 export const DEFAULT_CASE: RunCase = { name: 'defaults', params: {}, steps: 500, every: 50 };
 
+/** The default cases: one per preset, run like `DEFAULT_CASE`; with no presets, `DEFAULT_CASE`. */
+export function defaultCases(engine: AnyEngineV2): RunCase[] {
+  const presets = engine.manifest.presets ?? [];
+  if (!presets.length) return [DEFAULT_CASE];
+  return presets.map((p) => ({ ...DEFAULT_CASE, name: `preset ${p.id}`, params: p.params }));
+}
+
 export function conformance(engine: AnyEngineV2, options: ConformanceOptions): void {
-  const cases = options.cases ?? [DEFAULT_CASE];
+  const cases = options.cases ?? defaultCases(engine);
   const seed = options.seed ?? 1;
   const random = { seed, runs: options.runs ?? 20, steps: options.steps ?? 200 };
   const opts = { timeout: options.timeout ?? 120_000 };

@@ -129,6 +129,19 @@ export interface Citation {
   readonly supports?: string;
 }
 
+/**
+ * A named starting point for demos, the gallery and tests: overrides of the default params.
+ * The gallery shows an engine's presets, and the conformance suite runs each one.
+ */
+export interface Preset {
+  /** Lower-case words joined by hyphens, unique within the engine: 'slab', 'block-in-air'. */
+  readonly id: string;
+  readonly label: string;
+  readonly description?: string;
+  /** Overrides of the default params; each value must be one the param accepts as it is. */
+  readonly params: Readonly<Record<string, number>>;
+}
+
 export interface EngineManifest {
   /** Same as `Engine.id`, e.g. 'heat-grid'. */
   readonly id: string;
@@ -144,6 +157,8 @@ export interface EngineManifest {
   readonly envelope: Envelope;
   readonly cost: CostModel;
   readonly references: readonly Citation[];
+  /** Named starting points (the gallery needs at least two). */
+  readonly presets?: readonly Preset[];
 }
 
 /**

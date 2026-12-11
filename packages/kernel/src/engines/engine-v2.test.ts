@@ -67,6 +67,10 @@ const manifest: EngineManifest = {
   envelope: { params: { hA: { min: 0.01, max: 10 } }, inputs: { Tamb: { min: 250, max: 400 } } },
   cost: { per: 'step', ns: [5, 20], machine: 'any', measured: '2026-12-11' },
   references: [{ key: 'incropera-2007', locator: '§5.2', supports: 'lumped capacitance' }],
+  presets: [
+    { id: 'coffee', label: 'A cup of coffee', params: { T0: 353.15, Tamb: 293.15 } },
+    { id: 'hot-iron', label: 'Hot iron in air', params: { T0: 900, C: 5000 } },
+  ],
 };
 
 const cooling: EngineV2<CoolingParams, CoolingInputs, CoolingState> = {
@@ -406,6 +410,31 @@ describe('checkManifest', () => {
       'reference cited twice',
       variant({ manifest: { references: [...manifest.references, { key: 'incropera-2007' }] } }),
       'reference "incropera-2007" is cited twice',
+    ],
+    [
+      'preset declared twice',
+      variant({ manifest: { presets: [manifest.presets![0]!, manifest.presets![0]!] } }),
+      'preset "coffee" is declared twice',
+    ],
+    [
+      'preset id not in hyphenated lower case',
+      variant({ manifest: { presets: [{ ...manifest.presets![0]!, id: 'Hot Coffee' }] } }),
+      'preset "Hot Coffee": id is not lower-case words joined by hyphens',
+    ],
+    [
+      'preset with an empty label',
+      variant({ manifest: { presets: [{ ...manifest.presets![0]!, label: '' }] } }),
+      'preset "coffee": label is empty',
+    ],
+    [
+      'preset with an unknown param',
+      variant({ manifest: { presets: [{ id: 'x', label: 'X', params: { mass: 1 } }] } }),
+      'preset "x": param "mass" does not exist',
+    ],
+    [
+      'preset with a value the param would clamp',
+      variant({ manifest: { presets: [{ id: 'x', label: 'X', params: { T0: 1500 } }] } }),
+      'preset "x": param "T0" = 1500 is not a value it accepts (it would become 1000)',
     ],
   ];
 
