@@ -3,7 +3,32 @@
  * numerics. Pure TypeScript: no DOM, no timers, no unseeded randomness, no runtime
  * dependencies.
  *
- * Scaffold only. The code arrives from thermo-explore in phase 1, step 2
- * (docs/phase-1-plan.md).
+ * Exports the same names @thermo/core exported for these modules (thermo-explore 4d11e58).
  */
-export {};
+
+export * from './units/dimension.js';
+export * from './units/units.js';
+export * from './units/unit-system.js';
+export * from './units/formula.js';
+
+export { type Constant, type ConstantId, CONSTANTS, getConstant } from './constants/constants.js';
+/** Individual constants: `constants.k_B`, `constants.R`, … Also `@simengr/kernel/constants`. */
+export * as constants from './constants/constants.js';
+
+export {
+  type Quantity,
+  defineQuantity,
+  getQuantity,
+  requireQuantity,
+  allQuantities,
+} from './quantities/quantities.js';
+/** Individual quantities: `quantities.T`, `quantities.P`, … */
+export * as quantities from './quantities/quantities.js';
+
+export * from './numerics/index.js';
+
+/** The equation format (P1-D2). The equations themselves are in @simengr/equations. */
+export * from './equations/define.js';
+
+/** Engine contract v1. */
+export * from './engines/engine.js';

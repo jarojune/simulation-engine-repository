@@ -38,6 +38,9 @@ importers:
 
   packages/equations:
     devDependencies:
+      '@cortex-js/compute-engine':
+        specifier: ^0.215.0
+        version: 0.215.0
       '@simengr/kernel':
         specifier: workspace:*
         version: link:../kernel
@@ -73,6 +76,9 @@ importers:
         version: 5.1.2(@types/node@22.20.8)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
 packages:
+
+  '@arnog/colors@0.8.2':
+    resolution: {integrity: sha512-BexrBWCRcPrFg4NhMeCG8B+rNLoeqJ9xoDQB50cfRNNTwcBUWpXJpahiJemFhP/XoxFJdQqniGs5f4SxbIAqyA==}
 
   '@babel/runtime@7.29.17':
     resolution: {integrity: sha512-CvlZdpED5dsu21yK0DfpXksJWt1zeW09lY49hp7P9cA5Qedx/QkwEs1PfluSJjijH9i94oT9LmtgGWlPY8ISzw==}
@@ -138,6 +144,11 @@ packages:
 
   '@changesets/write@0.4.0':
     resolution: {integrity: sha512-CdTLvIOPiCNuH71pyDu3rA+Q0n65cmAbXnwWH84rKGiFumFzkmHNT8KHTMEchcxN+Kl8I54xGUhJ7l3E7X396Q==}
+
+  '@cortex-js/compute-engine@0.215.0':
+    resolution: {integrity: sha512-ay9eAkWKqzjIYTQEHN7g7EhA/QkACy2Lpz+rF7y74DpwH2/STcKcs1MMlwKmMyWBY2CK4TQ43k7RDo0YwQEZcg==}
+    engines: {node: '>=26.13.0', npm: '>=10.5.0'}
+    hasBin: true
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -692,6 +703,9 @@ packages:
   commander@15.1.0:
     resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
     engines: {node: '>=22.12.0'}
+
+  complex.js@2.4.3:
+    resolution: {integrity: sha512-UrQVSUur14tNX6tiP4y8T4w4FeJAX3bi2cIv0pu/DTLFNxoq7z2Yh83Vfzztj6Px3X/lubqQ9IrPp7Bpn6p4MQ==}
 
   cross-spawn@7.1.2:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
@@ -1512,6 +1526,8 @@ packages:
 
 snapshots:
 
+  '@arnog/colors@0.8.2': {}
+
   '@babel/runtime@7.29.17': {}
 
   '@cacheable/memory@2.2.0':
@@ -1668,6 +1684,11 @@ snapshots:
       fs-extra: 7.0.1
       human-id: 4.2.2
       prettier: 2.8.8
+
+  '@cortex-js/compute-engine@0.215.0':
+    dependencies:
+      '@arnog/colors': 0.8.2
+      complex.js: 2.4.3
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
@@ -2109,6 +2130,8 @@ snapshots:
   color-name@1.1.4: {}
 
   commander@15.1.0: {}
+
+  complex.js@2.4.3: {}
 
   cross-spawn@7.1.2:
     dependencies:

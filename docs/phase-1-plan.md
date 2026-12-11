@@ -87,7 +87,7 @@ on the kernel. Nothing in this repository depends on thermo-explore.
 
 ## 3. Work breakdown
 
-Each step is one pull request. Steps 1–4 are in this repository; steps 6–7 are in
+Each step is one pull request, except that steps 1b–4 share one. Steps 1–4 are in this repository; steps 6–7 are in
 thermo-explore.
 
 ### Step 0: baseline (done 2026-12-11)
@@ -126,7 +126,7 @@ repository, by `tools/phase1-baseline.ts`, which also runs the comparison in ste
   dependencies" rule. This repository's config excludes only `dist/` and `verification/`,
   and the rule is checked against deliberate violations.
 
-### Step 1b: import the moved files with their history
+### Step 1b: import the moved files with their history (done 2026-12-11)
 
 Steps 2–4 start from files that arrive with their full thermo-explore history, not from
 copies.
@@ -161,7 +161,13 @@ copies.
 `git filter-repo` runs on a throwaway clone, so thermo-explore's own history is never
 rewritten. The files stay in thermo-explore until step 6 deletes them there.
 
-### Step 2: `@simengr/kernel`
+Result: 71 files and the 18 thermo-explore commits that touched them, each with its
+trailer. No moved file was ever renamed, so no earlier paths were needed. Every imported
+file is byte-identical to thermo-explore at `4d11e58`, and every commit keeps its original
+message, author and date. The imported files do not pass the type check, layering rules
+or tests until steps 2–4 fix their imports, so steps 1b–4 go into one pull request.
+
+### Step 2: `@simengr/kernel` (done 2026-12-11)
 
 - Start from the files imported in step 1b: `units/`, `constants/`, `quantities/`,
   `numerics/`, the contract part of `engines/engine.ts`, and `equations/define.ts`, with
@@ -172,15 +178,19 @@ rewritten. The files stay in thermo-explore until step 6 deletes them there.
 - Header comments that cite curriculum sections or `docs/architecture.md` keep their
   wording, with one added line naming thermo-explore as the source. Model cards replace
   these comments in phase 2.
+- Done as planned, plus one entry point: `@simengr/kernel/constants` exports the constants
+  individually (the same names as the `constants` namespace). Equations import `R`, `k_B`,
+  `c`, `h`, `sigma_SB` and `b_Wien` by name; without the subpath, they would have needed
+  code changes, not just import changes.
 
-### Step 3: `@simengr/verify`
+### Step 3: `@simengr/verify` (done 2026-12-11)
 
 - Start from `testing/contracts.ts` and its test, imported in step 1b. It now imports
   `Equation` from the kernel.
 - No new helpers in this phase. Shared helpers duplicated across engine tests (`rel`,
   `runToSteady`) are extracted in phase 2, when the engines arrive.
 
-### Step 4: `@simengr/equations`
+### Step 4: `@simengr/equations` (done 2026-12-11)
 
 - Start from the imported `equations/` (except `define.ts`) and `models/` (except `dice.ts`
   and `boundary.ts`), with `models/data/` and their tests, plus `laws.test.ts`.
@@ -190,6 +200,25 @@ rewritten. The files stay in thermo-explore until step 6 deletes them there.
   Keep its pinned CoolProp version, and check that the tables carry the attribution
   CoolProp asks for.
 - `@cortex-js/compute-engine` stays a dev dependency, used only by `latex.test.ts`.
+- Done as planned. `equations/index.ts` no longer re-exports `define.ts`, which is now in
+  the kernel (P1-D2), and `models/index.ts` no longer exports `dice` and `boundary`. One
+  test, `equations/contracts.test.ts`, took the `Equation` type through that re-export;
+  its import line now takes it from the kernel.
+- The generator writes to its new path, and regenerating with CoolProp 8.1.0 reproduces
+  both data files byte for byte. It now also writes the citation CoolProp asks for, and the
+  two equations of state the tables follow (IAPWS-95 for water, Tillner-Roth and Baehr 1994
+  for R134a), into both files. The equations README repeats it.
+
+Checks on the result of steps 1b–4, against the step 0 baseline:
+
+- The 605 moved tests (kernel 68, verify 4, equations 533) pass. Their names and statuses
+  match the baseline line for line; only paths differ.
+- All 25 moved test files differ from thermo-explore in import lines only.
+- The names exported by the kernel and equations together are exactly `@thermo/core`'s,
+  minus the engines, exercises, `dice` and `boundary`, with none exported twice.
+  `@simengr/equations/real-fluids` and `@simengr/verify` export the same names as
+  `@thermo/core/real-fluids` and `@thermo/core/testing`.
+- The pack check imports every entry point, subpaths included, from plain Node.
 
 ### Step 5: release 0.1.0
 

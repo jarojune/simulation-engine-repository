@@ -12,6 +12,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./real-fluids": "./src/models/real-fluids.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -26,6 +27,10 @@
         "types": "./dist/index.d.ts",
         "import": "./dist/index.js"
       },
+      "./real-fluids": {
+        "types": "./dist/models/real-fluids.d.ts",
+        "import": "./dist/models/real-fluids.js"
+      },
       "./package.json": "./package.json"
     }
   },
@@ -39,6 +44,7 @@
     "@simengr/kernel": "workspace:^"
   },
   "devDependencies": {
+    "@cortex-js/compute-engine": "^0.215.0",
     "@simengr/kernel": "workspace:*",
     "@simengr/verify": "workspace:*",
     "fast-check": "^4.11.0",

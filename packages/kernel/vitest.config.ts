@@ -7,7 +7,5 @@ export default defineConfig({
     reporters: ['default', 'json'],
     outputFile: { json: 'verification/vitest-kernel.json' },
     include: ['src/**/*.test.ts'],
-    // Scaffold only: remove once this package's tests arrive (phase 1, steps 2–4).
-    passWithNoTests: true,
   },
 });
