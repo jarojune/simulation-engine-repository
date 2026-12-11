@@ -4,11 +4,12 @@
  * These functions are framework-agnostic: they return lists of failures. The Vitest suite in
  * equations/contracts.test.ts runs them for every registered equation, so adding an equation
  * automatically adds its tests.
+ * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { BASE_UNITS, dimensionScale } from '../units/dimension';
-import type { Equation, Values } from '../equations/define';
-import type { Rng } from '../numerics/rng';
+import { BASE_UNITS, dimensionScale } from '@simengr/kernel';
+import type { Equation, Values } from '@simengr/kernel';
+import type { Rng } from '@simengr/kernel';
 
 /** Log-uniform (or uniform, if the range includes 0 or negatives) draw from [lo, hi]. */
 export function drawFromRange(rng: Rng, lo: number, hi: number): number {

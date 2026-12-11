@@ -1,7 +1,8 @@
 /**
- * @simengr/verify: contract checks every equation must pass. For use in tests.
+ * @simengr/verify: contract checks every equation must pass (worked examples, round trips,
+ * dimensional covariance). For use in tests.
  *
- * Scaffold only. The code arrives from thermo-explore in phase 1, step 3
- * (docs/phase-1-plan.md).
+ * Exports the same names `@thermo/core/testing` exported (thermo-explore 4d11e58).
  */
-export {};
+
+export * from './testing/index.js';

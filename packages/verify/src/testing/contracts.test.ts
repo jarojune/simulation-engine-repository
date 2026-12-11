@@ -3,9 +3,9 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { defineEquation } from '../equations/define';
-import { checkDimensions, checkExamples, checkRoundTrip } from './contracts';
-import { createRng } from '../numerics/rng';
+import { defineEquation } from '@simengr/kernel';
+import { checkDimensions, checkExamples, checkRoundTrip } from './contracts.js';
+import { createRng } from '@simengr/kernel';
 
 const base = {
   name: 'test',

@@ -1,10 +1,16 @@
 # @simengr/verify
 
-Contract checks every equation must pass: worked examples, round trips and dimensional covariance. Install it as a dev dependency and call it from your tests.
+Contract checks every equation must pass: worked examples, round trips between solvers,
+and dimensional covariance. Install it as a dev dependency and call it from your tests.
+
+```ts
+import { checkDimensions, checkExamples, checkRoundTrip } from '@simengr/verify';
+```
+
+Takes `@simengr/kernel` as a peer dependency.
 
 Part of the [Simulation Engine Repository](https://github.com/jarojune/simulation-engine-repository).
-Not yet published: the code moves here from
-[thermo-explore](https://github.com/jarojune/thermo-explore) in phase 1
-([plan](https://github.com/jarojune/simulation-engine-repository/blob/main/docs/phase-1-plan.md)).
+The code comes from [thermo-explore](https://github.com/jarojune/thermo-explore); its
+history was imported with it. Not yet published.
 
 Licence: MIT.
