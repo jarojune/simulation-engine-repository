@@ -1,6 +1,6 @@
 {
   "name": "@simengr/equations",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The equation registry and analytic models: ideal gas, real gases and fluids, statistical mechanics, heat transfer, radiation. Pure TypeScript.",
   "license": "MIT",
   "repository": {

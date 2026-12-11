@@ -1,6 +1,6 @@
 {
   "name": "@simengr/verify",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Contract checks every equation must pass: worked examples, round trips and dimensional covariance. For use in tests.",
   "license": "MIT",
   "repository": {
