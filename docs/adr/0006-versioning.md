@@ -1,0 +1,41 @@
+# ADR 0006: Independent versions with Changesets; the kernel is a peer dependency
+
+- **Status:** accepted
+- **Date:** 2026-12-11
+- **Plan item:** P1-D6
+
+## Context
+
+The three packages change at different rates. The equations change most often, and the
+kernel least. The quantity registry and unit system must exist only once in a host, or
+quantities from one copy would not match units from the other.
+
+## Decision
+
+- Changesets (2.31) manages versions. Each package is versioned independently, and all three
+  started at 0.1.0.
+- `@simengr/equations` and `@simengr/verify` declare `@simengr/kernel` as a peer dependency
+  (`workspace:^`, published as `^0.1.0`), so the host installs one kernel.
+- `.github/workflows/release.yml` runs on every push to main. It runs the tests, the build
+  and `check:pack`, then `changesets/action` either opens a "Release packages" pull
+  request, when changesets are pending, or publishes every version not yet on npm, tags it
+  and creates a GitHub release.
+- `changeset publish` runs through `tools/retry-publish.ts`. It retries only when npm reports
+  that Sigstore's transparency log returned a 5xx or 429, up to five attempts with growing
+  pauses. Versions already on npm are skipped.
+- thermo-explore's CI runs `pnpm check:simengr`, which fails if its lockfile holds more than
+  one version of any `@simengr` package.
+
+## Consequences
+
+- The 0.1.0 versions were set by hand, without a changeset. From 0.0.0, a "minor" changeset
+  for the kernel would have released equations and verify as 1.0.0, because Changesets
+  bumps a dependent's major version when a peer dependency leaves its range.
+- The same thing will happen at kernel 0.2.0, which falls outside `^0.1.0`. Before that
+  release, widen the peer ranges (for example `>=0.1.0 <1.0.0`) and set
+  `onlyUpdatePeerDependentsWhenOutOfRange`, or accept the major bump.
+- The version pull request is opened by GitHub Actions. For that, the repository setting
+  "Allow GitHub Actions to create and approve pull requests" must be on.
+- Fixing an equation now means a release and an upgrade in thermo-explore. During
+  development thermo-explore can `pnpm link` a checkout, but its CI always installs from
+  the registry.
