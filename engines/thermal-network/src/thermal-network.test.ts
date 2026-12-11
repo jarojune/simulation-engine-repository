@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { createRng } from '../numerics/rng';
-import { defaultParams } from './engine';
+import { createRng } from '@simengr/kernel';
+import { defaultParams } from '@simengr/kernel';
 import {
   LAYOUTS,
   type ThermalNetworkParams,
   decodeNetworkSnapshot,
   thermalNetwork as net,
 } from './thermal-network';
-import { equilibrationEntropy, evolveNetwork } from '../models/thermal-contact';
-import { equilibriumTemperature, thermalRelaxationTime } from '../equations/unit2-laws';
+import { equilibrationEntropy, evolveNetwork } from '@simengr/equations/models/thermal-contact';
+import { equilibriumTemperature, thermalRelaxationTime } from '@simengr/equations';
 
 function params(over: Partial<ThermalNetworkParams> = {}): ThermalNetworkParams {
   return { ...defaultParams(net.params), ...over } as ThermalNetworkParams;

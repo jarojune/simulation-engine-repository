@@ -24,7 +24,7 @@
  * convection with coefficient h to air at T₀ (half cell and film in series).
  */
 
-import type { Engine, ParamSchema } from './engine';
+import type { Engine, ParamSchema } from '@simengr/kernel';
 
 export interface Material {
   readonly id: string;

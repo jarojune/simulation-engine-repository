@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createRng } from '../numerics/rng';
-import { defaultParams } from './engine';
+import { createRng } from '@simengr/kernel';
+import { defaultParams } from '@simengr/kernel';
 import {
   CELL,
   HEAT_BOUNDARY,
@@ -19,14 +19,14 @@ import {
   rebaseline,
   stepHeatGrid,
 } from './heat-grid';
-import { conductionResistance } from '../equations/unit5-radiation';
+import { conductionResistance } from '@simengr/equations';
 import {
   entropyProductionRate,
   newtonCooling,
   parallelResistance,
   seriesWall,
   slabResistance,
-} from '../models/heat-transfer';
+} from '@simengr/equations/models/heat-transfer';
 
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
 
