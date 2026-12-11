@@ -9,7 +9,7 @@
  *   4. imports each package from a plain Node script (no bundler, no TypeScript loader);
  *   5. type checks a consumer file against the shipped .d.ts files with NodeNext resolution.
  *
- * Run `pnpm build` first. Run with `pnpm check:pack`.
+ * Run `pnpm test` and `pnpm build` first. Run with `pnpm check:pack`.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -90,6 +90,10 @@ try {
       if (/\.test\.(js|d\.ts|ts)$/.test(entry)) fail(source.name, `ships a test file: ${entry}`);
       if (entry.startsWith('package/src/')) fail(source.name, `ships source: ${entry}`);
     }
+    // The test report thermo-explore's Verified panels read (P1-D5). `pnpm test` writes it.
+    const report = `package/verification/vitest-${source.name.split('/')[1]}.json`;
+    if (!entries.has(report))
+      fail(source.name, `${report.slice(8)} is missing: run \`pnpm test\` first`);
     for (const required of ['package/LICENSE', 'package/README.md']) {
       if (!entries.has(required)) fail(source.name, `${required.slice(8)} is missing`);
     }
