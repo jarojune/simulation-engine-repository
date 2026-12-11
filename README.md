@@ -18,8 +18,8 @@ uses them.
 
 ## Status
 
-**Phase 1 in progress.** The workspace and the three phase 1 packages are scaffolded,
-and the baseline is recorded; the code has not moved yet. No packages are published yet.
+**Phase 1 in progress.** The three phase 1 packages hold the code moved from thermo-explore,
+with its history, and pass every test they passed there. No packages are published yet.
 
 - [Repository concept](docs/concept.md): goals,
   architecture, the engine contract, verification, and the five-phase migration.
