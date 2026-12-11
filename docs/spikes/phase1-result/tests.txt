@@ -1,0 +1,711 @@
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: accuracy › a Gaussian hot spot spreads with variance σ₀² + 2αt and keeps its heat @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: accuracy › a copper plate cooled at its edges follows Newton’s law (tiny Biot number) @concept:convection-and-lumped-cooling	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: accuracy › a slab between a heater and a cooler settles into a straight line @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: accuracy › aluminium and steel side by side: conductances add @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: accuracy › brick and foam in series: resistances add @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: accuracy › converges at second order (a cosine mode on an insulated plate) @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: accuracy › edges held at T₀ pull the whole plate to T₀ @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: conservation and stability › balances heat from heaters, coolers and edges @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: conservation and stability › conserves energy exactly on an insulated plate with mixed materials @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: engine plumbing › paint, reconfigure and snapshot @concept:conduction	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: entropy production @concept:entropy-production › a steady slab makes entropy at exactly Q̇(1/T_c − 1/T_h) and exports all of it	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: entropy production @concept:entropy-production › an isolated plate relaxing to uniform temperature only gains entropy	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: entropy production @concept:entropy-production › the entropy ledger closes as the step shrinks (first order in the step)	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: entropy production @concept:entropy-production › the local map adds up to the total on an insulated plate	passed
+packages/core/src/engines/heat-grid.test.ts › Heat Grid: entropy production @concept:entropy-production › with cooled edges the ledger closes: ΔS = S_gen − S_export	passed
+packages/core/src/engines/monte-carlo.test.ts › Ising model against Onsager @concept:ising-model › susceptibility and heat capacity peak near T_c	passed
+packages/core/src/engines/monte-carlo.test.ts › Ising model against Onsager @concept:ising-model › the energy per spin follows Onsager’s exact curve away from T_c	passed
+packages/core/src/engines/monte-carlo.test.ts › Ising model against Onsager @concept:ising-model › the magnetization collapses near T_c ≈ 2.269 J/k_B	passed
+packages/core/src/engines/monte-carlo.test.ts › Ising model against Onsager @concept:ising-model › well below T_c the magnetization matches Yang’s exact result	passed
+packages/core/src/engines/monte-carlo.test.ts › Metropolis sampling @concept:ising-model › a 4×4 lattice samples the exact Boltzmann averages	passed
+packages/core/src/engines/monte-carlo.test.ts › Metropolis sampling @concept:ising-model › every single-spin move satisfies detailed balance: π(a) P(a→b) = π(b) P(b→a)	passed
+packages/core/src/engines/monte-carlo.test.ts › Metropolis sampling @concept:ising-model › running energy and magnetization stay equal to a fresh count	passed
+packages/core/src/engines/monte-carlo.test.ts › Monte Carlo engine › actions set the cold and hot states, and flipping all spins keeps the zero-field energy	passed
+packages/core/src/engines/monte-carlo.test.ts › Monte Carlo engine › is reproducible from its seed and round-trips its snapshot	passed
+packages/core/src/engines/monte-carlo.test.ts › Monte Carlo engine › reconfigures temperature and field in place, but not the lattice size	passed
+packages/core/src/engines/monte-carlo.test.ts › Monte Carlo paramagnet @concept:paramagnet-and-negative-temperature › independent spins in a field reach ⟨m⟩ = tanh(μB/k_BT)	passed
+packages/core/src/engines/particle-lab.test.ts › Lennard-Jones attraction @concept:real-gases › cold walls condense the gas into clusters; without attraction it stays a gas @concept:phase-transitions	passed
+packages/core/src/engines/particle-lab.test.ts › Lennard-Jones attraction @concept:real-gases › conserves energy with the attractive tail switched on	passed
+packages/core/src/engines/particle-lab.test.ts › Lennard-Jones attraction @concept:real-gases › is off by default, so the Unit 1 gas is unchanged	passed
+packages/core/src/engines/particle-lab.test.ts › Lennard-Jones attraction @concept:real-gases › pressure falls below the ideal gas below the Boyle temperature and rises above it, as B₂ predicts @eq:compressibility-factor	passed
+packages/core/src/engines/particle-lab.test.ts › Lennard-Jones attraction @concept:real-gases › switching it on mid-run changes the potential energy, not the velocities, and shows in the snapshot	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: boundaries › heat from thermal walls accounts for the energy change (first law) @concept:temperature-kinetic-energy	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: boundaries › periodic boundaries conserve total momentum and energy, and wrap positions	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: boundaries › reflecting walls change momentum but not energy	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: boundaries › thermal walls bring the gas to the wall temperature @concept:temperature-kinetic-energy	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: kinetic theory › collisions relax a non-equilibrium start (equalSpeeds) to 2D Maxwell–Boltzmann @concept:maxwell-boltzmann	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: kinetic theory › collisions relax a non-equilibrium start (hotLeft) to 2D Maxwell–Boltzmann @concept:maxwell-boltzmann	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: kinetic theory › kinetic energy is shared equally between x and y motion @concept:temperature-kinetic-energy	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: kinetic theory › lighter particles move faster at the same temperature, as Maxwell–Boltzmann predicts @concept:maxwell-boltzmann	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: kinetic theory › measured pressure matches PA = Nk_BT with the excluded-area correction @concept:ideal-gas-law @concept:pressure-from-collisions	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: kinetic theory › pressure is inversely proportional to area at fixed N and T @concept:ideal-gas-law	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: kinetic theory › pressure is proportional to temperature at fixed N and A @concept:ideal-gas-law	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › changing the mass keeps the temperature and scales speeds as 1/√m	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › conserves total energy (velocity Verlet, elastic walls) @concept:particles-in-a-box	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › is reproducible from a seed	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › keeps every particle inside the box	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › reconfigures: heating sets T exactly, resizing keeps T, a new N needs a fresh start	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › scales the timestep with d√m, so light and large particles stay stable	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › smoothed impulse differs from the raw wall impulse by at most the momentum in flight	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › snapshots carry the header, (x, y, vx, vy) per particle and recent wall hits	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: pressure, three ways › bigger particles raise the pressure as B₂ ∝ d² predicts @concept:ideal-gas-law	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: pressure, three ways › pressure does not depend on particle mass at fixed N, T, A @concept:ideal-gas-law	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: pressure, three ways › the kinetic part is N m⟨v_x²⟩ / A; collisions add the excluded-area excess @concept:pressure-from-collisions	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: pressure, three ways › wall impulse and the virial theorem give the same pressure @concept:pressure-from-collisions	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: pressure, three ways › without walls, the virial pressure still matches the theory	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: tracer displacement (curriculum 5.4) › inside walls the displacement saturates at the size of the box @concept:diffusion-and-brownian-motion	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: tracer displacement (curriculum 5.4) › mean squared displacement is ballistic at first and grows linearly later @concept:diffusion-and-brownian-motion	passed
+packages/core/src/engines/particle-lab.test.ts › gravity @concept:boltzmann-distribution @eq:barometric-formula › acts only with walls, shows in the snapshot, and can be switched on mid-run	passed
+packages/core/src/engines/particle-lab.test.ts › gravity @concept:boltzmann-distribution @eq:barometric-formula › with reflecting walls the total energy, now including m g y, is conserved	passed
+packages/core/src/engines/particle-lab.test.ts › gravity @concept:boltzmann-distribution @eq:barometric-formula › with thermal walls the density falls with height as the barometric formula says	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab plumbing › snapshots decode, and moving the piston keeps the run going	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: Maxwell’s demon @concept:information-and-thermodynamics › runs reproduce from the seed, and a small gas is allowed	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: Maxwell’s demon @concept:information-and-thermodynamics › the door sorts fast from slow: the right warms, the left cools, and no work is done	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: Maxwell’s demon @concept:information-and-thermodynamics › the gas loses entropy, but less than the demon’s records cost to erase	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: chambers @concept:zeroth-law › an insulating partition keeps a hot and a cold gas apart; a conducting one brings them to one temperature	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: free expansion and mixing @concept:entropy-as-counting › free expansion: the gas spreads to fill the cylinder, with no work, no heat and (almost) no change in temperature	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: free expansion and mixing @concept:entropy-as-counting › mixing: two gases, once the partition goes, end up evenly spread	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: irreversibility @concept:entropy-and-irreversibility › a fast compression and expansion leaves the gas hotter; a slow one returns it (nearly) to where it started	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: processes @concept:processes-and-heat-capacities › isothermal compression with thermal walls: W approaches NkT ln(A₁/A₂) as the piston slows, and the heat leaves	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: processes @concept:processes-and-heat-capacities › slow adiabatic compression of the 2D gas follows T·A = constant (γ = 2)	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: the first law @concept:first-law › insulated cylinder: the gas energy changes by exactly the work the piston does @concept:heat-and-work	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: the first law @concept:first-law › the piston’s work equals −∫P dA, with P measured from the hits on the piston @concept:heat-and-work	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: the first law @concept:first-law › thermal walls and a moving piston: ΔE = Q + W	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange engine plumbing › gather puts everything back in A (or the left urn); contact and ε change live	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange engine plumbing › reproduces a run exactly from the same seed	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: counting microstates @concept:entropy-as-counting › S = k_B ln Ω for the whole, with ln Ω adding over the parts @eq:boltzmann-entropy	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: counting microstates @concept:entropy-as-counting › exchanges conserve energy: the quanta on the oscillators always add up to q	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: counting microstates @concept:entropy-as-counting › in the long run every microstate is equally likely: the q_A histogram matches exact counting	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: counting microstates @concept:entropy-as-counting › separated solids keep their own energy	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: the second law, from counting @concept:entropy-and-irreversibility › Ehrenfest urn: from all on the left, the mean decays as (N/2)(1 − 2/N)^t	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: the second law, from counting @concept:entropy-and-irreversibility › Ehrenfest urn: the long-run N_L distribution is binomial, C(N, N_L)/2^N	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: the second law, from counting @concept:entropy-and-irreversibility › from all-in-A, ln Ω climbs to within fluctuations of its maximum and stays there	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: the second law, from counting @concept:entropy-and-irreversibility › relative fluctuations shrink like 1/√N: big systems sit at the peak	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: the second law, from counting @concept:entropy-and-irreversibility › the most probable split is the one with equal temperatures	passed
+packages/core/src/engines/quanta-exchange.test.ts › a small solid in contact with a reservoir @concept:boltzmann-distribution @eq:boltzmann-probability › N_A = 1: the histogram of q_A passes χ² against g(q) e^{−qε/kT}	passed
+packages/core/src/engines/quanta-exchange.test.ts › a small solid in contact with a reservoir @concept:boltzmann-distribution @eq:boltzmann-probability › N_A = 3: the histogram of q_A passes χ² against g(q) e^{−qε/kT}	passed
+packages/core/src/engines/schemas.test.ts › engine parameter schemas › heat-grid: defaults and every option survive clamping	passed
+packages/core/src/engines/schemas.test.ts › engine parameter schemas › monte-carlo: defaults and every option survive clamping	passed
+packages/core/src/engines/schemas.test.ts › engine parameter schemas › particle-lab: defaults and every option survive clamping	passed
+packages/core/src/engines/schemas.test.ts › engine parameter schemas › piston-lab: defaults and every option survive clamping	passed
+packages/core/src/engines/schemas.test.ts › engine parameter schemas › quanta-exchange: defaults and every option survive clamping	passed
+packages/core/src/engines/schemas.test.ts › engine parameter schemas › thermal-network: defaults and every option survive clamping	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine @concept:zeroth-law › a thermometer reads the same for two bodies at the same temperature, and disturbs neither much	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine @concept:zeroth-law › agrees with an independent adaptive integration of the same network	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine @concept:zeroth-law › conserves energy, and the heat through the contacts accounts for every body’s change	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine @concept:zeroth-law › every connected arrangement ends at one common temperature	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine @concept:zeroth-law › the temperature difference decays with the registry time constant @eq:thermal-relaxation-time	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine @concept:zeroth-law › two bodies settle at the registry equation’s final temperature @eq:equilibrium-temperature	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine plumbing › changing the arrangement keeps the temperatures; changing a start temperature restarts	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network engine plumbing › snapshots decode	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network: the second law @concept:entropy-and-irreversibility › the entropy produced on the way to equilibrium matches the closed form	passed
+packages/core/src/engines/thermal-network.test.ts › Thermal Network: the second law @concept:entropy-and-irreversibility › total entropy never decreases, and heat only ever flows from hot to cold	passed
+packages/core/src/exercises/exercises.test.ts › exercise adiabatic-compression-work @eq:ideal-gas-internal-energy @eq:first-law › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise adiabatic-compression-work @eq:ideal-gas-internal-energy @eq:first-law › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise adiabatic-compression-work @eq:ideal-gas-internal-energy @eq:first-law › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise adiabatic-compression-work @eq:ideal-gas-internal-energy @eq:first-law › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise adiabatic-compression-work @eq:ideal-gas-internal-energy @eq:first-law › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise adiabatic-compression-work @eq:ideal-gas-internal-energy @eq:first-law › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise adiabatic-pressure @eq:adiabatic-relation › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise adiabatic-pressure @eq:adiabatic-relation › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise adiabatic-pressure @eq:adiabatic-relation › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise adiabatic-pressure @eq:adiabatic-relation › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise adiabatic-pressure @eq:adiabatic-relation › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise adiabatic-pressure @eq:adiabatic-relation › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise altitude-boiling @eq:clausius-clapeyron-integrated › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise altitude-boiling @eq:clausius-clapeyron-integrated › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise altitude-boiling @eq:clausius-clapeyron-integrated › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise altitude-boiling @eq:clausius-clapeyron-integrated › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise altitude-boiling @eq:clausius-clapeyron-integrated › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise altitude-boiling @eq:clausius-clapeyron-integrated › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise bead-diffusion @eq:stokes-einstein › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise bead-diffusion @eq:stokes-einstein › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise bead-diffusion @eq:stokes-einstein › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise bead-diffusion @eq:stokes-einstein › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise bead-diffusion @eq:stokes-einstein › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise bead-diffusion @eq:stokes-einstein › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise body-radiation @eq:radiative-exchange › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise body-radiation @eq:radiative-exchange › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise body-radiation @eq:radiative-exchange › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise body-radiation @eq:radiative-exchange › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise body-radiation @eq:radiative-exchange › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise body-radiation @eq:radiative-exchange › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise boiling-entropy @eq:gibbs-free-energy › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise boiling-entropy @eq:gibbs-free-energy › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise boiling-entropy @eq:gibbs-free-energy › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise boiling-entropy @eq:gibbs-free-energy › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise boiling-entropy @eq:gibbs-free-energy › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise boiling-entropy @eq:gibbs-free-energy › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise boltzmann-odds @eq:boltzmann-factor › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise boltzmann-odds @eq:boltzmann-factor › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise boltzmann-odds @eq:boltzmann-factor › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise boltzmann-odds @eq:boltzmann-factor › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise boltzmann-odds @eq:boltzmann-factor › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise boltzmann-odds @eq:boltzmann-factor › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise bouncing-ball-force @eq:momentum @eq:impulse › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise bouncing-ball-force @eq:momentum @eq:impulse › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise bouncing-ball-force @eq:momentum @eq:impulse › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise bouncing-ball-force @eq:momentum @eq:impulse › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise bouncing-ball-force @eq:momentum @eq:impulse › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise bouncing-ball-force @eq:momentum @eq:impulse › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise boyle-temperature @eq:vdw-second-virial › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise boyle-temperature @eq:vdw-second-virial › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise boyle-temperature @eq:vdw-second-virial › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise boyle-temperature @eq:vdw-second-virial › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise boyle-temperature @eq:vdw-second-virial › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise boyle-temperature @eq:vdw-second-virial › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise braking-energy @eq:kinetic-energy › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise braking-energy @eq:kinetic-energy › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise braking-energy @eq:kinetic-energy › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise braking-energy @eq:kinetic-energy › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise braking-energy @eq:kinetic-energy › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise braking-energy @eq:kinetic-energy › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise carnot-limit @eq:carnot-efficiency › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise carnot-limit @eq:carnot-efficiency › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise carnot-limit @eq:carnot-efficiency › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise carnot-limit @eq:carnot-efficiency › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise carnot-limit @eq:carnot-efficiency › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise carnot-limit @eq:carnot-efficiency › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise co2-pressure @eq:van-der-waals @eq:compressibility-factor › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise co2-pressure @eq:van-der-waals @eq:compressibility-factor › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise co2-pressure @eq:van-der-waals @eq:compressibility-factor › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise co2-pressure @eq:van-der-waals @eq:compressibility-factor › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise co2-pressure @eq:van-der-waals @eq:compressibility-factor › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise co2-pressure @eq:van-der-waals @eq:compressibility-factor › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise coffee-cooling @eq:newton-cooling › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise coffee-cooling @eq:newton-cooling › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise coffee-cooling @eq:newton-cooling › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise coffee-cooling @eq:newton-cooling › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise coffee-cooling @eq:newton-cooling › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise coffee-cooling @eq:newton-cooling › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise compression-chemical-potential @eq:chemical-potential-ideal-gas › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise compression-chemical-potential @eq:chemical-potential-ideal-gas › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise compression-chemical-potential @eq:chemical-potential-ideal-gas › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise compression-chemical-potential @eq:chemical-potential-ideal-gas › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise compression-chemical-potential @eq:chemical-potential-ideal-gas › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise compression-chemical-potential @eq:chemical-potential-ideal-gas › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise contact-heat-flow @eq:conduction-heat-flow › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise contact-heat-flow @eq:conduction-heat-flow › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise contact-heat-flow @eq:conduction-heat-flow › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise contact-heat-flow @eq:conduction-heat-flow › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise contact-heat-flow @eq:conduction-heat-flow › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise contact-heat-flow @eq:conduction-heat-flow › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise cooling-time-constant @eq:thermal-relaxation-time › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise cooling-time-constant @eq:thermal-relaxation-time › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise cooling-time-constant @eq:thermal-relaxation-time › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise cooling-time-constant @eq:thermal-relaxation-time › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise cooling-time-constant @eq:thermal-relaxation-time › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise cooling-time-constant @eq:thermal-relaxation-time › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise cooling-wait @eq:newton-cooling › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise cooling-wait @eq:newton-cooling › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise cooling-wait @eq:newton-cooling › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise cooling-wait @eq:newton-cooling › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise cooling-wait @eq:newton-cooling › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise cooling-wait @eq:newton-cooling › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise copper-t3 @eq:debye-t3-law › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise copper-t3 @eq:debye-t3-law › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise copper-t3 @eq:debye-t3-law › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise copper-t3 @eq:debye-t3-law › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise copper-t3 @eq:debye-t3-law › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise copper-t3 @eq:debye-t3-law › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise critical-temperature-from-ab @eq:vdw-critical-temperature › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise critical-temperature-from-ab @eq:vdw-critical-temperature › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise critical-temperature-from-ab @eq:vdw-critical-temperature › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise critical-temperature-from-ab @eq:vdw-critical-temperature › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise critical-temperature-from-ab @eq:vdw-critical-temperature › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise critical-temperature-from-ab @eq:vdw-critical-temperature › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise crooks-odds @eq:crooks-theorem › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise crooks-odds @eq:crooks-theorem › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise crooks-odds @eq:crooks-theorem › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise crooks-odds @eq:crooks-theorem › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise crooks-odds @eq:crooks-theorem › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise crooks-odds @eq:crooks-theorem › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise diamond-heat-capacity @eq:einstein-heat-capacity › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise diamond-heat-capacity @eq:einstein-heat-capacity › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise diamond-heat-capacity @eq:einstein-heat-capacity › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise diamond-heat-capacity @eq:einstein-heat-capacity › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise diamond-heat-capacity @eq:einstein-heat-capacity › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise diamond-heat-capacity @eq:einstein-heat-capacity › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise dice-at-least  › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise dice-at-least  › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise dice-at-least  › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise dice-at-least  › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise dice-at-least  › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise dice-at-least  › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise dice-spread  › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise dice-spread  › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise dice-spread  › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise dice-spread  › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise dice-spread  › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise dice-spread  › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise einstein-count @eq:einstein-multiplicity › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise einstein-count @eq:einstein-multiplicity › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise einstein-count @eq:einstein-multiplicity › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise einstein-count @eq:einstein-multiplicity › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise einstein-count @eq:einstein-multiplicity › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise einstein-count @eq:einstein-multiplicity › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise erase-gigabyte @eq:landauer-bound › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise erase-gigabyte @eq:landauer-bound › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise erase-gigabyte @eq:landauer-bound › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise erase-gigabyte @eq:landauer-bound › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise erase-gigabyte @eq:landauer-bound › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise erase-gigabyte @eq:landauer-bound › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise first-law-balance @eq:first-law › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise first-law-balance @eq:first-law › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise first-law-balance @eq:first-law › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise first-law-balance @eq:first-law › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise first-law-balance @eq:first-law › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise first-law-balance @eq:first-law › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise force-on-wall @eq:pressure-force-2d › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise force-on-wall @eq:pressure-force-2d › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise force-on-wall @eq:pressure-force-2d › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise force-on-wall @eq:pressure-force-2d › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise force-on-wall @eq:pressure-force-2d › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise force-on-wall @eq:pressure-force-2d › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise free-expansion-ds @eq:free-expansion-entropy @eq:boltzmann-entropy › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise free-expansion-ds @eq:free-expansion-entropy @eq:boltzmann-entropy › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise free-expansion-ds @eq:free-expansion-entropy @eq:boltzmann-entropy › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise free-expansion-ds @eq:free-expansion-entropy @eq:boltzmann-entropy › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise free-expansion-ds @eq:free-expansion-entropy @eq:boltzmann-entropy › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise free-expansion-ds @eq:free-expansion-entropy @eq:boltzmann-entropy › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise fridge-cop @eq:refrigerator-cop › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise fridge-cop @eq:refrigerator-cop › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise fridge-cop @eq:refrigerator-cop › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise fridge-cop @eq:refrigerator-cop › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise fridge-cop @eq:refrigerator-cop › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise fridge-cop @eq:refrigerator-cop › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise gas-enthalpy @eq:enthalpy › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise gas-enthalpy @eq:enthalpy › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise gas-enthalpy @eq:enthalpy › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise gas-enthalpy @eq:enthalpy › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise gas-enthalpy @eq:enthalpy › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise gas-enthalpy @eq:enthalpy › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise heat-flow-entropy @eq:clausius-entropy › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise heat-flow-entropy @eq:clausius-entropy › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise heat-flow-entropy @eq:clausius-entropy › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise heat-flow-entropy @eq:clausius-entropy › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise heat-flow-entropy @eq:clausius-entropy › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise heat-flow-entropy @eq:clausius-entropy › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise heated-cylinder @eq:ideal-gas-law › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise heated-cylinder @eq:ideal-gas-law › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise heated-cylinder @eq:ideal-gas-law › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise heated-cylinder @eq:ideal-gas-law › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise heated-cylinder @eq:ideal-gas-law › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise heated-cylinder @eq:ideal-gas-law › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise heater-entropy @eq:entropy-production-rate › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise heater-entropy @eq:entropy-production-rate › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise heater-entropy @eq:entropy-production-rate › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise heater-entropy @eq:entropy-production-rate › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise heater-entropy @eq:entropy-production-rate › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise heater-entropy @eq:entropy-production-rate › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise helium-hits-argon @eq:momentum @eq:kinetic-energy › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise helium-hits-argon @eq:momentum @eq:kinetic-energy › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise helium-hits-argon @eq:momentum @eq:kinetic-energy › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise helium-hits-argon @eq:momentum @eq:kinetic-energy › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise helium-hits-argon @eq:momentum @eq:kinetic-energy › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise helium-hits-argon @eq:momentum @eq:kinetic-energy › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise insulated-wall @eq:conduction-resistance @eq:resistance-heat-flow › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise insulated-wall @eq:conduction-resistance @eq:resistance-heat-flow › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise insulated-wall @eq:conduction-resistance @eq:resistance-heat-flow › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise insulated-wall @eq:conduction-resistance @eq:resistance-heat-flow › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise insulated-wall @eq:conduction-resistance @eq:resistance-heat-flow › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise insulated-wall @eq:conduction-resistance @eq:resistance-heat-flow › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise iron-in-water @eq:equilibrium-temperature › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise iron-in-water @eq:equilibrium-temperature › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise iron-in-water @eq:equilibrium-temperature › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise iron-in-water @eq:equilibrium-temperature › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise iron-in-water @eq:equilibrium-temperature › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise iron-in-water @eq:equilibrium-temperature › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise ising-order @eq:ising-spontaneous-magnetization @eq:ising-critical-temperature › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise ising-order @eq:ising-spontaneous-magnetization @eq:ising-critical-temperature › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise ising-order @eq:ising-spontaneous-magnetization @eq:ising-critical-temperature › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise ising-order @eq:ising-spontaneous-magnetization @eq:ising-critical-temperature › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise ising-order @eq:ising-spontaneous-magnetization @eq:ising-critical-temperature › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise ising-order @eq:ising-spontaneous-magnetization @eq:ising-critical-temperature › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise ising-tc @eq:ising-critical-temperature › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise ising-tc @eq:ising-critical-temperature › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise ising-tc @eq:ising-critical-temperature › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise ising-tc @eq:ising-critical-temperature › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise ising-tc @eq:ising-critical-temperature › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise ising-tc @eq:ising-critical-temperature › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise isobaric-heat @eq:mayer-relation › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise isobaric-heat @eq:mayer-relation › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise isobaric-heat @eq:mayer-relation › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise isobaric-heat @eq:mayer-relation › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise isobaric-heat @eq:mayer-relation › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise isobaric-heat @eq:mayer-relation › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-compression-work @eq:isothermal-work › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-compression-work @eq:isothermal-work › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-compression-work @eq:isothermal-work › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-compression-work @eq:isothermal-work › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-compression-work @eq:isothermal-work › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-compression-work @eq:isothermal-work › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-expansion-entropy @eq:isothermal-entropy-change › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-expansion-entropy @eq:isothermal-entropy-change › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-expansion-entropy @eq:isothermal-entropy-change › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-expansion-entropy @eq:isothermal-entropy-change › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-expansion-entropy @eq:isothermal-entropy-change › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-expansion-entropy @eq:isothermal-entropy-change › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-free-energy @eq:helmholtz-definition › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-free-energy @eq:helmholtz-definition › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-free-energy @eq:helmholtz-definition › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-free-energy @eq:helmholtz-definition › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-free-energy @eq:helmholtz-definition › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise isothermal-free-energy @eq:helmholtz-definition › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise jarzynski-free-energy @eq:jarzynski-equality › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise jarzynski-free-energy @eq:jarzynski-equality › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise jarzynski-free-energy @eq:jarzynski-equality › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise jarzynski-free-energy @eq:jarzynski-equality › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise jarzynski-free-energy @eq:jarzynski-equality › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise jarzynski-free-energy @eq:jarzynski-equality › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise material-diffusivity @eq:thermal-diffusivity › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise material-diffusivity @eq:thermal-diffusivity › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise material-diffusivity @eq:thermal-diffusivity › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise material-diffusivity @eq:thermal-diffusivity › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise material-diffusivity @eq:thermal-diffusivity › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise material-diffusivity @eq:thermal-diffusivity › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise mean-kinetic-energy-2d @eq:equipartition-translational-2d › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise mean-kinetic-energy-2d @eq:equipartition-translational-2d › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise mean-kinetic-energy-2d @eq:equipartition-translational-2d › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise mean-kinetic-energy-2d @eq:equipartition-translational-2d › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise mean-kinetic-energy-2d @eq:equipartition-translational-2d › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise mean-kinetic-energy-2d @eq:equipartition-translational-2d › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise moles-in-a-flask @eq:ideal-gas-law › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise moles-in-a-flask @eq:ideal-gas-law › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise moles-in-a-flask @eq:ideal-gas-law › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise moles-in-a-flask @eq:ideal-gas-law › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise moles-in-a-flask @eq:ideal-gas-law › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise moles-in-a-flask @eq:ideal-gas-law › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise most-probable-helium @eq:most-probable-speed-2d › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise most-probable-helium @eq:most-probable-speed-2d › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise most-probable-helium @eq:most-probable-speed-2d › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise most-probable-helium @eq:most-probable-speed-2d › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise most-probable-helium @eq:most-probable-speed-2d › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise most-probable-helium @eq:most-probable-speed-2d › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise motorway-speed  › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise motorway-speed  › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise motorway-speed  › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise motorway-speed  › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise motorway-speed  › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise motorway-speed  › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise mountain-pressure @eq:barometric-formula › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise mountain-pressure @eq:barometric-formula › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise mountain-pressure @eq:barometric-formula › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise mountain-pressure @eq:barometric-formula › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise mountain-pressure @eq:barometric-formula › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise mountain-pressure @eq:barometric-formula › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise neon-matches-helium @eq:mean-speed-2d › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise neon-matches-helium @eq:mean-speed-2d › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise neon-matches-helium @eq:mean-speed-2d › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise neon-matches-helium @eq:mean-speed-2d › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise neon-matches-helium @eq:mean-speed-2d › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise neon-matches-helium @eq:mean-speed-2d › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise one-quantum-entropy @eq:einstein-multiplicity @eq:boltzmann-entropy › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise one-quantum-entropy @eq:einstein-multiplicity @eq:boltzmann-entropy › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise one-quantum-entropy @eq:einstein-multiplicity @eq:boltzmann-entropy › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise one-quantum-entropy @eq:einstein-multiplicity @eq:boltzmann-entropy › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise one-quantum-entropy @eq:einstein-multiplicity @eq:boltzmann-entropy › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise one-quantum-entropy @eq:einstein-multiplicity @eq:boltzmann-entropy › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise otto-engine @eq:otto-efficiency › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise otto-engine @eq:otto-efficiency › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise otto-engine @eq:otto-efficiency › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise otto-engine @eq:otto-efficiency › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise otto-engine @eq:otto-efficiency › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise otto-engine @eq:otto-efficiency › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise power-plant-efficiency @eq:rankine-efficiency › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise power-plant-efficiency @eq:rankine-efficiency › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise power-plant-efficiency @eq:rankine-efficiency › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise power-plant-efficiency @eq:rankine-efficiency › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise power-plant-efficiency @eq:rankine-efficiency › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise power-plant-efficiency @eq:rankine-efficiency › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise pressure-from-vx @eq:kinetic-pressure-2d-x › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise pressure-from-vx @eq:kinetic-pressure-2d-x › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise pressure-from-vx @eq:kinetic-pressure-2d-x › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise pressure-from-vx @eq:kinetic-pressure-2d-x › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise pressure-from-vx @eq:kinetic-pressure-2d-x › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise pressure-from-vx @eq:kinetic-pressure-2d-x › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise real-turbine @eq:isentropic-efficiency › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise real-turbine @eq:isentropic-efficiency › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise real-turbine @eq:isentropic-efficiency › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise real-turbine @eq:isentropic-efficiency › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise real-turbine @eq:isentropic-efficiency › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise real-turbine @eq:isentropic-efficiency › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise refrigerant-cop @eq:vapor-compression-cop › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise refrigerant-cop @eq:vapor-compression-cop › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise refrigerant-cop @eq:vapor-compression-cop › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise refrigerant-cop @eq:vapor-compression-cop › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise refrigerant-cop @eq:vapor-compression-cop › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise refrigerant-cop @eq:vapor-compression-cop › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise sphere-time-constant @eq:lumped-time-constant › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise sphere-time-constant @eq:lumped-time-constant › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise sphere-time-constant @eq:lumped-time-constant › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise sphere-time-constant @eq:lumped-time-constant › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise sphere-time-constant @eq:lumped-time-constant › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise sphere-time-constant @eq:lumped-time-constant › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise spin-alignment @eq:paramagnet-magnetization › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise spin-alignment @eq:paramagnet-magnetization › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise spin-alignment @eq:paramagnet-magnetization › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise spin-alignment @eq:paramagnet-magnetization › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise spin-alignment @eq:paramagnet-magnetization › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise spin-alignment @eq:paramagnet-magnetization › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise spin-temperature @eq:spin-population-ratio › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise spin-temperature @eq:spin-population-ratio › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise spin-temperature @eq:spin-population-ratio › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise spin-temperature @eq:spin-population-ratio › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise spin-temperature @eq:spin-population-ratio › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise spin-temperature @eq:spin-population-ratio › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise star-peak @eq:wien-displacement › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise star-peak @eq:wien-displacement › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise star-peak @eq:wien-displacement › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise star-peak @eq:wien-displacement › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise star-peak @eq:wien-displacement › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise star-peak @eq:wien-displacement › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise steel-ball-biot @eq:biot-number › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise steel-ball-biot @eq:biot-number › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise steel-ball-biot @eq:biot-number › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise steel-ball-biot @eq:biot-number › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise steel-ball-biot @eq:biot-number › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise steel-ball-biot @eq:biot-number › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise surface-temperature @eq:stefan-boltzmann › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise surface-temperature @eq:stefan-boltzmann › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise surface-temperature @eq:stefan-boltzmann › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise surface-temperature @eq:stefan-boltzmann › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise surface-temperature @eq:stefan-boltzmann › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise surface-temperature @eq:stefan-boltzmann › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise szilard-off-centre @eq:szilard-work › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise szilard-off-centre @eq:szilard-work › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise szilard-off-centre @eq:szilard-work › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise szilard-off-centre @eq:szilard-work › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise szilard-off-centre @eq:szilard-work › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise szilard-off-centre @eq:szilard-work › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise temperature-from-speed @eq:rms-speed-2d › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise temperature-from-speed @eq:rms-speed-2d › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise temperature-from-speed @eq:rms-speed-2d › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise temperature-from-speed @eq:rms-speed-2d › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise temperature-from-speed @eq:rms-speed-2d › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise temperature-from-speed @eq:rms-speed-2d › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise tennis-serve-momentum @eq:momentum › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise tennis-serve-momentum @eq:momentum › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise tennis-serve-momentum @eq:momentum › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise tennis-serve-momentum @eq:momentum › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise tennis-serve-momentum @eq:momentum › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise tennis-serve-momentum @eq:momentum › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise thermometer-disturbance @eq:equilibrium-temperature › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise thermometer-disturbance @eq:equilibrium-temperature › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise thermometer-disturbance @eq:equilibrium-temperature › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise thermometer-disturbance @eq:equilibrium-temperature › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise thermometer-disturbance @eq:equilibrium-temperature › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise thermometer-disturbance @eq:equilibrium-temperature › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise turbine-exit-quality @eq:vapour-quality › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise turbine-exit-quality @eq:vapour-quality › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise turbine-exit-quality @eq:vapour-quality › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise turbine-exit-quality @eq:vapour-quality › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise turbine-exit-quality @eq:vapour-quality › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise turbine-exit-quality @eq:vapour-quality › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise two-level-upper @eq:two-level-partition-function @eq:boltzmann-probability › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise two-level-upper @eq:two-level-partition-function @eq:boltzmann-probability › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise two-level-upper @eq:two-level-partition-function @eq:boltzmann-probability › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise two-level-upper @eq:two-level-partition-function @eq:boltzmann-probability › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise two-level-upper @eq:two-level-partition-function @eq:boltzmann-probability › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise two-level-upper @eq:two-level-partition-function @eq:boltzmann-probability › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise two-paths-heat @eq:first-law › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise two-paths-heat @eq:first-law › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise two-paths-heat @eq:first-law › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise two-paths-heat @eq:first-law › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise two-paths-heat @eq:first-law › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise two-paths-heat @eq:first-law › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise tyre-pressure  › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise tyre-pressure  › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise tyre-pressure  › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise tyre-pressure  › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise tyre-pressure  › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise tyre-pressure  › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise vapour-pressure-slope @eq:clausius-clapeyron › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise vapour-pressure-slope @eq:clausius-clapeyron › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise vapour-pressure-slope @eq:clausius-clapeyron › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise vapour-pressure-slope @eq:clausius-clapeyron › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise vapour-pressure-slope @eq:clausius-clapeyron › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise vapour-pressure-slope @eq:clausius-clapeyron › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise vdw-expansion-entropy @eq:van-der-waals › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise vdw-expansion-entropy @eq:van-der-waals › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise vdw-expansion-entropy @eq:van-der-waals › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise vdw-expansion-entropy @eq:van-der-waals › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise vdw-expansion-entropy @eq:van-der-waals › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise vdw-expansion-entropy @eq:van-der-waals › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise vibration-energy @eq:oscillator-mean-energy @eq:equipartition-energy › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise vibration-energy @eq:oscillator-mean-energy @eq:equipartition-energy › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise vibration-energy @eq:oscillator-mean-energy @eq:equipartition-energy › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise vibration-energy @eq:oscillator-mean-energy @eq:equipartition-energy › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise vibration-energy @eq:oscillator-mean-energy @eq:equipartition-energy › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise vibration-energy @eq:oscillator-mean-energy @eq:equipartition-energy › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise wall-heat-loss @eq:fourier-law › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise wall-heat-loss @eq:fourier-law › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise wall-heat-loss @eq:fourier-law › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise wall-heat-loss @eq:fourier-law › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise wall-heat-loss @eq:fourier-law › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise wall-heat-loss @eq:fourier-law › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise wall-hit-rate  › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise wall-hit-rate  › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise wall-hit-rate  › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise wall-hit-rate  › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise wall-hit-rate  › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise wall-hit-rate  › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise wander-time @eq:mean-squared-displacement › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise wander-time @eq:mean-squared-displacement › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise wander-time @eq:mean-squared-displacement › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise wander-time @eq:mean-squared-displacement › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise wander-time @eq:mean-squared-displacement › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise wander-time @eq:mean-squared-displacement › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise window-entropy @eq:entropy-production-rate › accepts its own displayed answer, with or without the unit	passed
+packages/core/src/exercises/exercises.test.ts › exercise window-entropy @eq:entropy-production-rate › accepts the answer in other units of the same dimension	passed
+packages/core/src/exercises/exercises.test.ts › exercise window-entropy @eq:entropy-production-rate › cites registered equations	passed
+packages/core/src/exercises/exercises.test.ts › exercise window-entropy @eq:entropy-production-rate › is reproducible from its seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise window-entropy @eq:entropy-production-rate › produces finite, positive answers and a complete prompt for every seed	passed
+packages/core/src/exercises/exercises.test.ts › exercise window-entropy @eq:entropy-production-rate › rejects answers that are off by more than the tolerance, or have the wrong dimension	passed
+packages/core/src/exercises/exercises.test.ts › heated cylinder: the answer is P₁T₂/T₁ in kelvin @concept:ideal-gas-law	passed
+packages/core/src/models/boundary.test.ts › system boundaries @concept:systems-and-state › examples are classified as their names suggest	passed
+packages/core/src/models/boundary.test.ts › system boundaries @concept:systems-and-state › only a boundary that blocks matter, heat and work makes an isolated system	passed
+packages/core/src/models/boundary.test.ts › system boundaries @concept:systems-and-state › open systems exchange matter; closed ones exchange energy but never matter	passed
+packages/core/src/models/boundary.test.ts › system boundaries @concept:systems-and-state › volume can change only if the boundary moves (work)	passed
+packages/core/src/models/dice.test.ts › dice sums @concept:probability-and-distributions › probabilities sum to 1 and moments match k(s+1)/2 and k(s²−1)/12	passed
+packages/core/src/models/dice.test.ts › dice sums @concept:probability-and-distributions › sampled rolls agree with the exact distribution (law of large numbers)	passed
+packages/core/src/models/dice.test.ts › dice sums @concept:probability-and-distributions › the Gaussian density integrates to 1 with 68 % within one standard deviation	passed
+packages/core/src/models/dice.test.ts › dice sums @concept:probability-and-distributions › the sum of many dice approaches a Gaussian (central limit theorem)	passed
+packages/core/src/models/dice.test.ts › dice sums @concept:probability-and-distributions › two dice: 7 is the most likely total, with probability 6/36	passed
+packages/runtime/src/connect.test.ts › connectSim › forwards parameter changes from any island and reflects clamping	passed
+packages/runtime/src/connect.test.ts › connectSim › publishes parameters, readouts and status on the channel	passed
+packages/runtime/src/connect.test.ts › connectSim › publishes snapshots for histograms	passed
+packages/runtime/src/connect.test.ts › connectSim › reset clears the recorder and restarts from the seed	passed
+packages/runtime/src/connect.test.ts › connectSim › restart averages keeps the run and its series but starts the averages afresh	passed
+packages/runtime/src/driver.test.ts › EngineDriver › clamps parameters and keeps state for reconfigurable changes	passed
+packages/runtime/src/driver.test.ts › EngineDriver › frame grouping does not change the trajectory	passed
+packages/runtime/src/driver.test.ts › EngineDriver › is deterministic for a seed and differs across seeds	passed
+packages/runtime/src/driver.test.ts › EngineDriver › passes action arguments through (Heat Grid paint brush)	passed
+packages/runtime/src/driver.test.ts › EngineDriver › rejects unknown engines	passed
+packages/runtime/src/driver.test.ts › EngineDriver › reports interval measurements from the second frame on	passed
+packages/runtime/src/driver.test.ts › EngineDriver › reset restarts the run, optionally with a new seed	passed
+packages/runtime/src/driver.test.ts › EngineDriver › snapshots render data	passed
+packages/runtime/src/params.test.ts › timeScale › is 1 at the defaults and compensates smaller timesteps	passed
+packages/runtime/src/params.test.ts › timeScale › is capped	passed
+packages/runtime/src/recorder.test.ts › Recorder › aligns series with time and pads missing values	passed
+packages/runtime/src/recorder.test.ts › Recorder › averages rates as a ratio of totals	passed
+packages/runtime/src/recorder.test.ts › Recorder › exports CSV with units in the header	passed
+packages/runtime/src/recorder.test.ts › Recorder › ignores refresh frames that add no time	passed
+packages/runtime/src/recorder.test.ts › Recorder › restarts averages on a parameter change and clears on re-init	passed
+packages/runtime/src/recorder.test.ts › Recorder: running totals › records cumulative observables but does not average them	passed
+packages/runtime/src/recorder.test.ts › RingBuffer › keeps the newest values, oldest first	passed
+packages/runtime/src/recorder.test.ts › WeightedSamples › compaction preserves the weighted mean exactly	passed
+packages/runtime/src/recorder.test.ts › WeightedSamples › estimates the true error of correlated samples (AR(1), τ ≈ 20), across compaction	passed
+packages/runtime/src/recorder.test.ts › WeightedSamples › gives σ/√n for independent samples	passed
+packages/runtime/src/recorder.test.ts › WeightedSamples › withholds error bars until there are enough samples	passed
+packages/runtime/src/sim-host.test.ts › SimHost › applies back-pressure: one tick in flight at a time	passed
+packages/runtime/src/sim-host.test.ts › SimHost › caps steps per frame to the time budget	passed
+packages/runtime/src/sim-host.test.ts › SimHost › clamps parameters locally to the schema	passed
+packages/runtime/src/sim-host.test.ts › SimHost › destroy terminates the worker and stops scheduling	passed
+packages/runtime/src/sim-host.test.ts › SimHost › falls back to the main thread when the worker fails	passed
+packages/runtime/src/sim-host.test.ts › SimHost › logs worker errors without stopping	passed
+packages/runtime/src/sim-host.test.ts › SimHost › queues a step requested while a tick is in flight	passed
+packages/runtime/src/sim-host.test.ts › SimHost › refreshes while paused after a change, and steps on request	passed
+packages/runtime/src/sim-host.test.ts › SimHost › runs on the main thread when no worker is available (Node)	passed
+packages/runtime/src/sim-host.test.ts › SimHost › transfers snapshot buffers instead of copying them	passed
+packages/runtime/src/sim-host.test.ts › SimHost › worker mode produces exactly the frames the main thread would	passed
+packages/runtime/src/url-state.test.ts › URL state › clamps out-of-range values and ignores garbage and other sims	passed
+packages/runtime/src/url-state.test.ts › URL state › leaves unrelated query keys alone and removes keys reset to defaults	passed
+packages/runtime/src/url-state.test.ts › URL state › round-trips	passed
+packages/runtime/src/url-state.test.ts › URL state › writes only non-default values, in display units	passed
+packages/ui/src/components.test.tsx › Calculator @eq:ideal-gas-law › reports unreadable and wrong-dimension inputs	passed
+packages/ui/src/components.test.tsx › Calculator @eq:ideal-gas-law › solves with mixed units and switches the unknown	passed
+packages/ui/src/components.test.tsx › Equation › annotates every symbol in the rendered LaTeX	passed
+packages/ui/src/components.test.tsx › Equation › highlights a symbol when its legend row is focused	passed
+packages/ui/src/components.test.tsx › Equation › shows live values and checks the equation against measurement @eq:ideal-gas-law-2d	passed
+packages/ui/src/components.test.tsx › Exercise @concept:ideal-gas-law › accepts the registry answer in another unit and rejects a wrong one	passed
+packages/ui/src/components.test.tsx › Exercise @concept:ideal-gas-law › reveals hints one at a time and draws new numbers	passed
+packages/ui/src/components.test.tsx › IsothermExplorer @eq:ideal-gas-law › computes P from the registry as the sliders move	passed
+packages/ui/src/components.test.tsx › ParamControls › writes display-unit edits to the channel in SI	passed
+packages/ui/src/components.test.tsx › niceTicks › produces round steps	passed
+packages/ui/src/format.test.ts › formatting › picks a unit that keeps numbers readable	passed
+packages/ui/src/format.test.ts › formatting › rounds a measurement to its error	passed
+packages/ui/src/format.test.ts › formatting › uses scientific notation outside [1e-3, 1e6)	passed
+packages/ui/src/heat.test.tsx › Heat Grid view helpers @concept:conduction › has no prediction without a heater at one end and a cooler at the other	passed
+packages/ui/src/heat.test.tsx › Heat Grid view helpers @concept:conduction › maps temperature to a dark-to-bright colour scale and formats durations	passed
+packages/ui/src/heat.test.tsx › Heat Grid view helpers @concept:conduction › predicts the steady profile of a layered row from its resistances	passed
+packages/ui/src/learn.test.tsx › BoundaryExplorer @concept:systems-and-state › classifies the system as the wall properties change	passed
+packages/ui/src/learn.test.tsx › CollisionSandbox @concept:mechanics-refresher › shows equal momentum before and after, and an energy loss only when inelastic	passed
+packages/ui/src/learn.test.tsx › DiceSampler @concept:probability-and-distributions › rolls, summarises and clears	passed
+packages/ui/src/learn.test.tsx › DimensionGame @concept:quantities-and-units › checks a typed formula	passed
+packages/ui/src/learn.test.tsx › DimensionGame @concept:quantities-and-units › scores a verdict and explains it	passed
+packages/ui/src/learn.test.tsx › ParamControls: discrete and conditional parameters › offers wall modes as a select and shows the wall temperature only for thermal walls	passed
+packages/ui/src/learn.test.tsx › ParticleCanvas memory › turns wall hits into flashes that fade, and tracks particle 0	passed
+packages/ui/src/learn.test.tsx › Progress and concept map › marks a concept understood, persists it, and the map shows it	passed
+packages/ui/src/learn.test.tsx › UnitConverter @concept:quantities-and-units › converts between units of the same dimension and explains mismatches	passed
+packages/ui/src/learn.test.tsx › UnitConverter @concept:quantities-and-units › updates as the reader types and from example chips	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › chain, C = 10/10/10 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › chain, C = 10/10/1000000 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › chain, C = 1000000/10/10 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › chain, C = 1000000/1000000/1000000 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › pair, C = 10/10/10 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › pair, C = 10/10/1000000 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › pair, C = 1000000/10/10 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › pair, C = 1000000/1000000/1000000 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › puts a contact’s arrow in the middle of the gap between two squares	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › thermometer, C = 10/10/10 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › thermometer, C = 10/10/1000000 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › thermometer, C = 1000000/10/10 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › thermometer, C = 1000000/1000000/1000000 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › triangle, C = 10/10/10 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › triangle, C = 10/10/1000000 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › triangle, C = 1000000/10/10 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/network.test.tsx › ThermalNetworkView layout › triangle, C = 1000000/1000000/1000000 J/K: no label overlaps a body, another label or the edge	passed
+packages/ui/src/number-field.test.tsx › NumberField › Escape restores the current value	passed
+packages/ui/src/number-field.test.tsx › NumberField › clamps an out-of-range entry on Enter or blur, and drops an empty one	passed
+packages/ui/src/number-field.test.tsx › NumberField › lets the whole value be deleted and retyped, applying it once it is in range	passed
+packages/ui/src/plot/scale.test.ts › niceDomain › treats rounding noise on a constant as no span	passed
+packages/ui/src/plot/scale.test.ts › niceTicks › copes with non-finite bounds	passed
+packages/ui/src/plot/scale.test.ts › niceTicks › gives round ticks across the range	passed
+packages/ui/src/plot/scale.test.ts › niceTicks › terminates when the span is tiny next to the values	passed
+packages/ui/src/potentials.test.tsx › LegendreExplorer @concept:legendre-transforms-and-potentials › at 298.15 K the tangent touches at S = 0, so F = U = (3/2)RT	passed
+packages/ui/src/potentials.test.tsx › LegendreExplorer @concept:legendre-transforms-and-potentials › the chooser names the potential that is a minimum for what is held fixed	passed
+packages/ui/src/potentials.test.tsx › LegendreExplorer @concept:legendre-transforms-and-potentials › the numerical transform matches F = U − TS at the touching point, and turns negative when hot	passed
+packages/ui/src/potentials.test.tsx › MaxwellRelations @concept:maxwell-relations › shows the square and four relations whose sides agree, for a real and an ideal gas	passed
+packages/ui/src/potentials.test.tsx › PhaseDiagram @concept:chemical-potential-and-phase-equilibrium › boils where the Gibbs curves cross; Clausius–Clapeyron gives the slope of the curve	passed
+packages/ui/src/potentials.test.tsx › VdwExplorer @concept:phase-transitions › above the critical temperature there is no loop and no liquid @concept:real-gases	passed
+packages/ui/src/potentials.test.tsx › VdwExplorer @concept:phase-transitions › the trial line starts too high; equalizing the areas lands on the saturation pressure	passed
+packages/ui/src/presets.test.tsx › presets › checks every preset when the controls mount	passed
+packages/ui/src/presets.test.tsx › presets › converts display units to SI and reports values that would be clamped	passed
+packages/ui/src/presets.test.tsx › presets › holds a parameter at the latest measurement: the piston stops where it is	passed
+packages/ui/src/process.test.tsx › CycleBuilder @concept:heat-engines › a perfect regenerator lifts the Stirling cycle to the Carnot efficiency	passed
+packages/ui/src/process.test.tsx › CycleBuilder @concept:heat-engines › every cycle at its default settings is an engine below the Carnot limit	passed
+packages/ui/src/process.test.tsx › CycleBuilder @concept:heat-engines › run backwards, a Carnot cycle is a refrigerator at the Carnot COP	passed
+packages/ui/src/process.test.tsx › CycleBuilder @concept:heat-engines › the Carnot cycle reaches the Carnot limit; Otto falls short	passed
+packages/ui/src/process.test.tsx › EinsteinCurves @concept:third-law › heat capacity and entropy fall towards zero as T halves, never reaching it	passed
+packages/ui/src/process.test.tsx › EnergySankey › describes its flows for screen readers	passed
+packages/ui/src/process.test.tsx › ProcessDiagrams @concept:processes-and-heat-capacities › an adiabat is a vertical line on T–S, on an axis of sensible width (T₀ = 1200 K)	passed
+packages/ui/src/process.test.tsx › ProcessDiagrams @concept:processes-and-heat-capacities › an adiabat is a vertical line on T–S, on an axis of sensible width (T₀ = 300 K)	passed
+packages/ui/src/process.test.tsx › ProcessExplorer @concept:first-law › compare mode: same end states, same ΔU, different Q and W	passed
+packages/ui/src/process.test.tsx › ProcessExplorer @concept:first-law › edits legs, adds them, and closes the path into a cycle with an efficiency	passed
+packages/ui/src/process.test.tsx › ProcessExplorer @concept:first-law › tabulates each leg and the totals, and the ledger closes	passed
+packages/ui/src/statmech.test.tsx › Heat capacity curves @concept:equipartition-and-freeze-out › diatomic gas: translation and rotation at room temperature, vibration frozen out	passed
+packages/ui/src/statmech.test.tsx › Heat capacity curves @concept:equipartition-and-freeze-out › solids: diamond is far below Dulong–Petit at room temperature; lead is close to it	passed
+packages/ui/src/statmech.test.tsx › IsingScan @concept:ising-model › can be stopped part-way	passed
+packages/ui/src/statmech.test.tsx › IsingScan @concept:ising-model › heats a lattice through T_c, plotting points as they are measured	passed
+packages/ui/src/statmech.test.tsx › LevelDiagramEditor @concept:partition-function › levels can be added, moved with the keyboard, retyped and removed	passed
+packages/ui/src/statmech.test.tsx › LevelDiagramEditor @concept:partition-function › overlays the oscillator closed form for an evenly spaced ladder	passed
+packages/ui/src/statmech.test.tsx › LevelDiagramEditor @concept:partition-function › two levels at k_BT = 1: Z = 1 + 1/e, and ⟨E⟩ agrees with −∂ln Z/∂β	passed
+packages/ui/src/statmech.test.tsx › ParamagnetExplorer @concept:paramagnet-and-negative-temperature › Curie's law overestimates tanh, by more as the spins saturate	passed
+packages/ui/src/statmech.test.tsx › ParamagnetExplorer @concept:paramagnet-and-negative-temperature › temperature is positive below the midpoint, infinite at it, negative above it	passed
+packages/ui/src/unit5.test.tsx › CoolingExplorer @concept:convection-and-lumped-cooling › switches regime with the Biot number	passed
+packages/ui/src/unit5.test.tsx › PlanckExplorer @concept:radiation › integrates the spectrum to σT⁴ and peaks at b/T	passed
+packages/ui/src/unit5.test.tsx › RadiativeExchange @concept:radiation › a shield adds a gap in series and settles between the plates	passed
+packages/ui/src/unit5.test.tsx › Random walks @concept:diffusion-and-brownian-motion › Langevin particles recover the Einstein relation	passed
+packages/ui/src/unit5.test.tsx › Random walks @concept:diffusion-and-brownian-motion › lattice walkers spread with ⟨r²⟩ = n	passed
+packages/ui/src/unit6.test.tsx › ErasureLab @concept:information-and-thermodynamics › erases a batch in chunks and never beats Landauer on average	passed
+packages/ui/src/unit6.test.tsx › HeatGridView entropy @concept:entropy-production › offers an entropy map and an entropy ledger only when asked	passed
+packages/ui/src/unit6.test.tsx › JarzynskiLab @concept:fluctuation-theorems › shows mean work above ΔF and a Jarzynski estimate close to it	passed
+packages/ui/src/unit6.test.tsx › PistonLabView demon @concept:information-and-thermodynamics › shows the demon’s ledger: the gas loses entropy, the records cost more	passed
+packages/ui/src/unit6.test.tsx › RankineCycle @concept:engineering-cycles › reports the core model’s efficiency and loses efficiency with a lossy turbine	passed
+packages/ui/src/unit6.test.tsx › RankineCycle @concept:engineering-cycles › warns about wet steam when the turbine takes saturated vapour	passed
+packages/ui/src/unit6.test.tsx › RefrigerationCycle @concept:engineering-cycles › reports the COP and loses COP as the condenser gets hotter	passed
+packages/ui/src/unit6.test.tsx › Sandbox URL @concept:sandbox › falls back to defaults for unknown labs and strips odd observable names	passed
+packages/ui/src/unit6.test.tsx › Sandbox URL @concept:sandbox › round-trips the lab, view options and plotted observables	passed
+packages/ui/src/unit6.test.tsx › SzilardEngine @concept:information-and-thermodynamics › averages kT ln 2 per cycle at f = ½	passed
+packages/ui/src/unit6.test.tsx › SzilardEngine @concept:information-and-thermodynamics › gains less than ln 2 on average off centre	passed
