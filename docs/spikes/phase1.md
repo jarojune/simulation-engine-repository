@@ -101,7 +101,8 @@ Problems found while the code moved, and what was done:
 - **Trusted publishing.** Switch npm publishing to trusted publishing (OIDC from GitHub
   Actions), then delete the `NPM_TOKEN` secret. Trusted publishing needs npm 11.5.1 or
   later in the release job.
-- **Version pull requests.** Turn on "Allow GitHub Actions to create and approve pull
-  requests", so `changesets/action` can open them.
 - **Kernel 0.2.0.** Before releasing it, widen the peer ranges or accept the major bumps
   (ADR 0006).
+
+Done: "Allow GitHub Actions to create and approve pull requests" is on (2026-12-11), so
+`changesets/action` can open version pull requests.
