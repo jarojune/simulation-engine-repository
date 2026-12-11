@@ -239,16 +239,23 @@ Checks on the result of steps 1b–4, against the step 0 baseline:
   are pending, or else publishes every version not yet on npm, tags it
   (`@simengr/<name>@<version>`) and creates a GitHub release. The first releases use the
   `NPM_TOKEN` secret; trusted publishing replaces it once the packages exist.
-- Release, 2026-12-11: `@simengr/kernel@0.1.0` and `@simengr/verify@0.1.0` are published
-  with provenance, tagged and released. `@simengr/equations@0.1.0` failed four times:
-  npm records provenance in Sigstore's transparency log before uploading, and the log was
-  failing uploads intermittently during a
-  [Sigstore incident](https://status.sigstore.dev/incident/701149). The release workflow
-  now runs `changeset publish` through `tools/retry-publish.ts`, which retries it after
-  transparency-log 5xx and 429 errors only (up to five attempts, with growing pauses);
-  versions already on npm are skipped.
+- Released 2026-12-11: all three packages are published at 0.1.0 with provenance, tagged
+  and released. `@simengr/kernel` and `@simengr/verify` went out on the third attempt;
+  `@simengr/equations` failed four times. npm records provenance in Sigstore's
+  transparency log before uploading, and the log was failing uploads intermittently
+  during a [Sigstore incident](https://status.sigstore.dev/incident/701149). The release
+  workflow now runs `changeset publish` through `tools/retry-publish.ts`, which retries it
+  after transparency-log 5xx and 429 errors only (up to five attempts, with growing
+  pauses); versions already on npm are skipped. With it, equations published on the first
+  attempt.
 
-### Step 6: switch thermo-explore to the packages
+### Step 6: switch thermo-explore to the packages (done 2026-12-11, on a branch)
+
+Done on thermo-explore branch `claude/phase1-step6-simengr`, against the published 0.1.0
+packages, as planned below. Two additions there: the dependency-cruiser `exclude` no
+longer hides `node_modules` (it had made core-has-no-runtime-deps unable to fail), and
+`pnpm check:simengr` fails CI if `pnpm-lock.yaml` holds more than one version of any
+`@simengr` package.
 
 - Add `@simengr/kernel` and `@simengr/equations` to `@thermo/core`, and `@simengr/verify` as
   a dev dependency.
@@ -263,7 +270,11 @@ Checks on the result of steps 1b–4, against the step 0 baseline:
 - Update dependency-cruiser: `@thermo/core` may import `@simengr/*` packages and nothing
   else from npm.
 
-### Step 7: Verified panels
+### Step 7: Verified panels (done 2026-12-11, on the same branch)
+
+The report has 1316 tests, 605 of them from the three packages' reports. Concept and
+equation tags match the baseline, and the package tests link to their source at the
+`@simengr/<name>@0.1.0` tag.
 
 - `tools/build-test-report.ts` also reads `node_modules/@simengr/*/verification/*.json`.
   (pnpm installs them under `packages/core/node_modules`; the dry run resolves each
@@ -306,7 +317,7 @@ Checks on the result of steps 1b–4, against the step 0 baseline:
 | Risk                                                                                                                                       | Mitigation                                                                                                                                                                                  |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Pages get bigger because Vite now gets prebuilt JS instead of TypeScript source                                                            | `sideEffects: false`, ES modules only, one module per source file in `dist/` so tree-shaking still works. Measured against the step 0 baseline.                                             |
-| Two copies of the kernel get installed (for example, equations pinned to an older kernel)                                                  | Kernel as a peer dependency of equations. A CI check in thermo-explore fails if `pnpm why @simengr/kernel` shows more than one version.                                                     |
+| Two copies of the kernel get installed (for example, equations pinned to an older kernel)                                                  | Kernel as a peer dependency of equations. `pnpm check:simengr` in thermo-explore's CI fails if the lockfile holds more than one version.                                                    |
 | Verified panels quietly lose tests                                                                                                         | The step 7 count comparison is a gate item, not a spot check.                                                                                                                               |
 | Vocabulary from the course leaks into a general library (`@concept:` tags, curriculum comments)                                            | Accepted for phase 1 to keep the move pure. Phase 2 replaces tags with `@claim:` and comments with model cards.                                                                             |
 | Fixing an equation or model now means a release and an upgrade in thermo-explore                                                           | Changesets plus a short release workflow. During development, thermo-explore can point at a local checkout with `pnpm link`, but CI always uses the registry.                               |
