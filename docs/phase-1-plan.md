@@ -226,6 +226,19 @@ Checks on the result of steps 1b–4, against the step 0 baseline:
   and run step 6 against them.
 - Then publish 0.1.0 of all three packages from CI with npm provenance, and tag the
   release.
+- Dry run done 2026-12-11 ([write-up](spikes/phase1-dry-run.md)): thermo-explore's
+  `pnpm verify` and end-to-end tests pass on the tarballs, and its tests, tag counts and JS
+  sizes match the baseline. It found one gap, fixed before publishing: code that stays in
+  thermo-explore imports model functions by name, so `@simengr/equations` gained one entry
+  point per model (`@simengr/equations/models/<name>`).
+- The three versions are set to 0.1.0 by hand, with no changeset. A "minor" changeset from
+  0.0.0 would make equations and verify 1.0.0, because Changesets bumps a package's major
+  version when a peer dependency moves outside its range (`^0.0.0` here).
+- `.github/workflows/release.yml` runs on every push to main: tests, build and pack check,
+  then `changesets/action`, which opens a "Release packages" pull request when changesets
+  are pending, or else publishes every version not yet on npm, tags it
+  (`@simengr/<name>@<version>`) and creates a GitHub release. The first releases use the
+  `NPM_TOKEN` secret; trusted publishing replaces it once the packages exist.
 
 ### Step 6: switch thermo-explore to the packages
 
@@ -245,6 +258,8 @@ Checks on the result of steps 1b–4, against the step 0 baseline:
 ### Step 7: Verified panels
 
 - `tools/build-test-report.ts` also reads `node_modules/@simengr/*/verification/*.json`.
+  (pnpm installs them under `packages/core/node_modules`; the dry run resolves each
+  package from `@thermo/core`'s dependencies.)
 - Source links for tests from those reports point to this repository on GitHub, at the
   tag of the installed version.
 - Compare the per-concept and per-equation counts against the step 0 baseline.
@@ -280,13 +295,14 @@ Checks on the result of steps 1b–4, against the step 0 baseline:
 
 ## 5. Risks
 
-| Risk                                                                                            | Mitigation                                                                                                                                                    |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pages get bigger because Vite now gets prebuilt JS instead of TypeScript source                 | `sideEffects: false`, ES modules only, one module per source file in `dist/` so tree-shaking still works. Measured against the step 0 baseline.               |
-| Two copies of the kernel get installed (for example, equations pinned to an older kernel)       | Kernel as a peer dependency of equations. A CI check in thermo-explore fails if `pnpm why @simengr/kernel` shows more than one version.                       |
-| Verified panels quietly lose tests                                                              | The step 7 count comparison is a gate item, not a spot check.                                                                                                 |
-| Vocabulary from the course leaks into a general library (`@concept:` tags, curriculum comments) | Accepted for phase 1 to keep the move pure. Phase 2 replaces tags with `@claim:` and comments with model cards.                                               |
-| Fixing an equation or model now means a release and an upgrade in thermo-explore                | Changesets plus a short release workflow. During development, thermo-explore can point at a local checkout with `pnpm link`, but CI always uses the registry. |
+| Risk                                                                                                                                       | Mitigation                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pages get bigger because Vite now gets prebuilt JS instead of TypeScript source                                                            | `sideEffects: false`, ES modules only, one module per source file in `dist/` so tree-shaking still works. Measured against the step 0 baseline.                                             |
+| Two copies of the kernel get installed (for example, equations pinned to an older kernel)                                                  | Kernel as a peer dependency of equations. A CI check in thermo-explore fails if `pnpm why @simengr/kernel` shows more than one version.                                                     |
+| Verified panels quietly lose tests                                                                                                         | The step 7 count comparison is a gate item, not a spot check.                                                                                                                               |
+| Vocabulary from the course leaks into a general library (`@concept:` tags, curriculum comments)                                            | Accepted for phase 1 to keep the move pure. Phase 2 replaces tags with `@claim:` and comments with model cards.                                                                             |
+| Fixing an equation or model now means a release and an upgrade in thermo-explore                                                           | Changesets plus a short release workflow. During development, thermo-explore can point at a local checkout with `pnpm link`, but CI always uses the registry.                               |
+| The next kernel minor release (0.2.0) falls outside equations' and verify's `^0.1.0` peer range, so Changesets would release them as 1.0.0 | Before that release, widen the peer ranges (for example `>=0.1.0 <1.0.0`) and set Changesets' `onlyUpdatePeerDependentsWhenOutOfRange`, or accept the major bump. Seen in the step 5 trial. |
 
 ---
 
