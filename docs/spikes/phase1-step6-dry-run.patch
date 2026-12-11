@@ -1,0 +1,727 @@
+diff --git a/.dependency-cruiser.cjs b/.dependency-cruiser.cjs
+index e4f8565..e13ae9b 100644
+--- a/.dependency-cruiser.cjs
++++ b/.dependency-cruiser.cjs
+@@ -18,10 +18,12 @@ module.exports = {
+     {
+       name: 'core-has-no-runtime-deps',
+       comment:
+-        'packages/core must not import third-party packages (keeps it portable and auditable).',
++        'packages/core must not import third-party packages other than @simengr/* (keeps it portable and auditable).',
+       severity: 'error',
+       from: { path: '^packages/core/src/', pathNot: '\\.test\\.ts$' },
+       to: {
++        // The @simengr packages are the one exception: the shared foundation lives there.
++        pathNot: '/node_modules/@simengr/',
+         dependencyTypes: [
+           'npm',
+           'npm-dev',
+diff --git a/apps/site/src/components/Verified.astro b/apps/site/src/components/Verified.astro
+index 2fe815a..642a73b 100644
+--- a/apps/site/src/components/Verified.astro
++++ b/apps/site/src/components/Verified.astro
+@@ -58,7 +58,7 @@ const src = (file: string) => `${REPO_URL}/blob/${commit ?? 'main'}/${file}`;
+                 <li class={`is-${t.status}`}>
+                   <span aria-hidden="true">{t.status === 'passed' ? '✓' : '✗'}</span>{' '}
+                   <span class="visually-hidden">{t.status}: </span>
+-                  {t.name} <a class="muted small" href={src(t.file)}>source</a>
++                  {t.name} <a class="muted small" href={t.url ?? src(t.file)}>source</a>
+                 </li>
+               ))}
+             </ul>
+diff --git a/packages/core/package.json b/packages/core/package.json
+index cea6457..eb5f091 100644
+--- a/packages/core/package.json
++++ b/packages/core/package.json
+@@ -7,16 +7,20 @@
+   "sideEffects": false,
+   "exports": {
+     ".": "./src/index.ts",
+-    "./real-fluids": "./src/models/real-fluids.ts",
+-    "./testing": "./src/testing/index.ts"
++    "./real-fluids": "./src/real-fluids.ts",
++    "./testing": "./src/testing.ts"
+   },
+   "scripts": {
+     "test": "vitest run",
+     "test:watch": "vitest",
+     "typecheck": "tsc -p tsconfig.json"
+   },
++  "dependencies": {
++    "@simengr/equations": "^0.1.0",
++    "@simengr/kernel": "^0.1.0"
++  },
+   "devDependencies": {
+-    "@cortex-js/compute-engine": "^0.215.0",
++    "@simengr/verify": "^0.1.0",
+     "fast-check": "^4.11.0",
+     "vitest": "^5.1.2"
+   }
+diff --git a/packages/core/src/engines/heat-grid.test.ts b/packages/core/src/engines/heat-grid.test.ts
+index 6757324..ae54604 100644
+--- a/packages/core/src/engines/heat-grid.test.ts
++++ b/packages/core/src/engines/heat-grid.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from 'vitest';
+-import { createRng } from '../numerics/rng';
+-import { defaultParams } from './engine';
++import { createRng } from '@simengr/kernel';
++import { defaultParams } from '@simengr/kernel';
+ import {
+   CELL,
+   HEAT_BOUNDARY,
+@@ -19,14 +19,14 @@ import {
+   rebaseline,
+   stepHeatGrid,
+ } from './heat-grid';
+-import { conductionResistance } from '../equations/unit5-radiation';
++import { conductionResistance } from '@simengr/equations';
+ import {
+   entropyProductionRate,
+   newtonCooling,
+   parallelResistance,
+   seriesWall,
+   slabResistance,
+-} from '../models/heat-transfer';
++} from '@simengr/equations/models/heat-transfer';
+ 
+ const rel = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
+ 
+diff --git a/packages/core/src/engines/heat-grid.ts b/packages/core/src/engines/heat-grid.ts
+index 4d2d50b..393133d 100644
+--- a/packages/core/src/engines/heat-grid.ts
++++ b/packages/core/src/engines/heat-grid.ts
+@@ -24,7 +24,7 @@
+  * convection with coefficient h to air at T₀ (half cell and film in series).
+  */
+ 
+-import type { Engine, ParamSchema } from './engine';
++import type { Engine, ParamSchema } from '@simengr/kernel';
+ 
+ export interface Material {
+   readonly id: string;
+diff --git a/packages/core/src/engines/index.ts b/packages/core/src/engines/index.ts
+index 3d2bbf6..ba45dc6 100644
+--- a/packages/core/src/engines/index.ts
++++ b/packages/core/src/engines/index.ts
+@@ -5,7 +5,20 @@ import { quantaExchange } from './quanta-exchange';
+ import { monteCarlo } from './monte-carlo';
+ import { heatGrid } from './heat-grid';
+ 
+-export * from './engine';
++/** Engines planned in docs/architecture.md §4. Concept frontmatter may only reference these. */
++export const ENGINE_IDS = [
++  'particle-lab',
++  'piston-lab',
++  'process-explorer',
++  'thermal-network',
++  'quanta-exchange',
++  'monte-carlo',
++  'heat-grid',
++  'radiation',
++] as const;
++
++export type EngineId = (typeof ENGINE_IDS)[number];
++
+ export * from './particle-lab';
+ export * from './thermal-network';
+ export * from './piston-lab';
+diff --git a/packages/core/src/engines/monte-carlo.test.ts b/packages/core/src/engines/monte-carlo.test.ts
+index 1c555bf..19f69bd 100644
+--- a/packages/core/src/engines/monte-carlo.test.ts
++++ b/packages/core/src/engines/monte-carlo.test.ts
+@@ -11,8 +11,8 @@ import {
+   sweep,
+   totals,
+ } from './monte-carlo';
+-import { defaultParams } from './engine';
+-import { createRng } from '../numerics/rng';
++import { defaultParams } from '@simengr/kernel';
++import { createRng } from '@simengr/kernel';
+ import {
+   ISING_TC,
+   isingDensityOfStates,
+@@ -20,7 +20,7 @@ import {
+   isingExact,
+   isingSpontaneousMagnetization,
+   paramagnet,
+-} from '../models/stat-mech';
++} from '@simengr/equations/models/stat-mech';
+ 
+ const RUNS = { seed: 20261210, numRuns: 60, endOnFailure: true };
+ 
+diff --git a/packages/core/src/engines/monte-carlo.ts b/packages/core/src/engines/monte-carlo.ts
+index e0052e6..8f91425 100644
+--- a/packages/core/src/engines/monte-carlo.ts
++++ b/packages/core/src/engines/monte-carlo.ts
+@@ -14,8 +14,8 @@
+  * balance, so the chain samples the Boltzmann distribution e^{−E/k_BT}/Z.
+  */
+ 
+-import type { Engine, ParamSchema } from './engine';
+-import type { Rng } from '../numerics/rng';
++import type { Engine, ParamSchema } from '@simengr/kernel';
++import type { Rng } from '@simengr/kernel';
+ 
+ export const MC_MODELS = { paramagnet: 0, ising: 1 } as const;
+ export const MC_START = { random: 0, up: 1 } as const;
+diff --git a/packages/core/src/engines/particle-lab.test.ts b/packages/core/src/engines/particle-lab.test.ts
+index bc61a00..565b314 100644
+--- a/packages/core/src/engines/particle-lab.test.ts
++++ b/packages/core/src/engines/particle-lab.test.ts
+@@ -20,15 +20,15 @@ import {
+   SNAPSHOT_HEADER,
+   WALLS,
+ } from './particle-lab';
+-import { defaultParams } from './engine';
+-import { createRng } from '../numerics/rng';
+-import { blockAverage, ksTest, variance } from '../numerics/stats';
+-import { DIM } from '../units/dimension';
+-import { speedCdf } from '../models/maxwell-boltzmann';
+-import { ARGON } from '../units/unit-system';
+-import { k_B, m_u } from '../constants/constants';
+-import { barometricBins, barometricMeanHeight } from '../models/stat-mech';
+-import { ljBoyleTemperature } from '../models/real-gas';
++import { defaultParams } from '@simengr/kernel';
++import { createRng } from '@simengr/kernel';
++import { blockAverage, ksTest, variance } from '@simengr/kernel';
++import { DIM } from '@simengr/kernel';
++import { speedCdf } from '@simengr/equations/models/maxwell-boltzmann';
++import { ARGON } from '@simengr/kernel';
++import { k_B, m_u } from '@simengr/kernel/constants';
++import { barometricBins, barometricMeanHeight } from '@simengr/equations/models/stat-mech';
++import { ljBoyleTemperature } from '@simengr/equations/models/real-gas';
+ 
+ const U = PARTICLE_LAB_UNITS;
+ 
+diff --git a/packages/core/src/engines/particle-lab.ts b/packages/core/src/engines/particle-lab.ts
+index 48b29a8..4f6fefa 100644
+--- a/packages/core/src/engines/particle-lab.ts
++++ b/packages/core/src/engines/particle-lab.ts
+@@ -24,14 +24,14 @@
+  * public parameters and observables are SI.
+  */
+ 
+-import { type Engine, type ParamSchema } from './engine';
+-import { ARGON, reducedUnits } from '../units/unit-system';
+-import { DIM, dim } from '../units/dimension';
+-import type { Rng } from '../numerics/rng';
+-import { WCA_CUTOFF, wcaSecondVirial2d } from '../models/virial';
+-import { ljPotential, ljSecondVirial } from '../models/real-gas';
+-import { idealGasLaw2d } from '../equations/unit1-kinetic';
+-import { m_u } from '../constants/constants';
++import { type Engine, type ParamSchema } from '@simengr/kernel';
++import { ARGON, reducedUnits } from '@simengr/kernel';
++import { DIM, dim } from '@simengr/kernel';
++import type { Rng } from '@simengr/kernel';
++import { WCA_CUTOFF, wcaSecondVirial2d } from '@simengr/equations/models/virial';
++import { ljPotential, ljSecondVirial } from '@simengr/equations/models/real-gas';
++import { idealGasLaw2d } from '@simengr/equations';
++import { m_u } from '@simengr/kernel/constants';
+ 
+ export const PARTICLE_LAB_UNITS = reducedUnits(ARGON);
+ const U = PARTICLE_LAB_UNITS;
+diff --git a/packages/core/src/engines/piston-lab.test.ts b/packages/core/src/engines/piston-lab.test.ts
+index 58cb1ff..5fae98b 100644
+--- a/packages/core/src/engines/piston-lab.test.ts
++++ b/packages/core/src/engines/piston-lab.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it, vi } from 'vitest';
+-import { createRng } from '../numerics/rng';
+-import { defaultParams } from './engine';
++import { createRng } from '@simengr/kernel';
++import { defaultParams } from '@simengr/kernel';
+ import {
+   PARTITION,
+   PISTON_LAB_WIDTH,
+@@ -10,9 +10,9 @@ import {
+   decodePistonSnapshot,
+   pistonLab as lab,
+ } from './piston-lab';
+-import { ARGON, reducedUnits } from '../units/unit-system';
+-import { DIM } from '../units/dimension';
+-import { k_B } from '../constants/constants';
++import { ARGON, reducedUnits } from '@simengr/kernel';
++import { DIM } from '@simengr/kernel';
++import { k_B } from '@simengr/kernel/constants';
+ 
+ // Molecular dynamics runs of a few hundred thousand steps: seconds each, not milliseconds.
+ vi.setConfig({ testTimeout: 30_000 });
+diff --git a/packages/core/src/engines/piston-lab.ts b/packages/core/src/engines/piston-lab.ts
+index 3eec52a..27fa9c1 100644
+--- a/packages/core/src/engines/piston-lab.ts
++++ b/packages/core/src/engines/piston-lab.ts
+@@ -29,12 +29,12 @@
+  * Lab's, for a rectangle and with pairs on opposite sides of a closed partition skipped.
+  */
+ 
+-import type { Engine, ParamSchema } from './engine';
+-import { ARGON, reducedUnits } from '../units/unit-system';
+-import { DIM, dim } from '../units/dimension';
+-import type { Rng } from '../numerics/rng';
+-import { WCA_CUTOFF } from '../models/virial';
+-import { k_B, m_u } from '../constants/constants';
++import type { Engine, ParamSchema } from '@simengr/kernel';
++import { ARGON, reducedUnits } from '@simengr/kernel';
++import { DIM, dim } from '@simengr/kernel';
++import type { Rng } from '@simengr/kernel';
++import { WCA_CUTOFF } from '@simengr/equations/models/virial';
++import { k_B, m_u } from '@simengr/kernel/constants';
+ 
+ const U = reducedUnits(ARGON);
+ const KB = k_B.value;
+diff --git a/packages/core/src/engines/quanta-exchange.test.ts b/packages/core/src/engines/quanta-exchange.test.ts
+index b9a503e..7a8d968 100644
+--- a/packages/core/src/engines/quanta-exchange.test.ts
++++ b/packages/core/src/engines/quanta-exchange.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from 'vitest';
+-import { createRng } from '../numerics/rng';
+-import { defaultParams } from './engine';
++import { createRng } from '@simengr/kernel';
++import { defaultParams } from '@simengr/kernel';
+ import {
+   CONTACT,
+   QUANTA_MODES,
+@@ -9,11 +9,15 @@ import {
+   einsteinTemperature,
+   quantaExchange as qx,
+ } from './quanta-exchange';
+-import { lnMultiplicity, multiplicity, sharedQuanta } from '../models/einstein-solid';
+-import { boltzmannQuanta, reservoirBoltzmannFactor } from '../models/stat-mech';
+-import { chiSquaredTest } from '../numerics/stats';
+-import { boltzmannEntropy } from '../equations/unit2-laws';
+-import { k_B as K_B } from '../constants/constants';
++import {
++  lnMultiplicity,
++  multiplicity,
++  sharedQuanta,
++} from '@simengr/equations/models/einstein-solid';
++import { boltzmannQuanta, reservoirBoltzmannFactor } from '@simengr/equations/models/stat-mech';
++import { chiSquaredTest } from '@simengr/kernel';
++import { boltzmannEntropy } from '@simengr/equations';
++import { k_B as K_B } from '@simengr/kernel/constants';
+ 
+ const k_B = K_B.value;
+ 
+diff --git a/packages/core/src/engines/quanta-exchange.ts b/packages/core/src/engines/quanta-exchange.ts
+index abbad95..2b96a3a 100644
+--- a/packages/core/src/engines/quanta-exchange.ts
++++ b/packages/core/src/engines/quanta-exchange.ts
+@@ -16,10 +16,10 @@
+  * Time is counted in steps (one hop attempt per step, timestep 1).
+  */
+ 
+-import type { Engine, ParamSchema } from './engine';
+-import { lnMultiplicity, sharedQuanta } from '../models/einstein-solid';
+-import { lnBinomial } from '../numerics/special';
+-import { k_B as K_B } from '../constants/constants';
++import type { Engine, ParamSchema } from '@simengr/kernel';
++import { lnMultiplicity, sharedQuanta } from '@simengr/equations/models/einstein-solid';
++import { lnBinomial } from '@simengr/kernel';
++import { k_B as K_B } from '@simengr/kernel/constants';
+ 
+ const k_B = K_B.value;
+ const EV = 1.602_176_634e-19;
+diff --git a/packages/core/src/engines/schemas.test.ts b/packages/core/src/engines/schemas.test.ts
+index a233fb5..39b7e19 100644
+--- a/packages/core/src/engines/schemas.test.ts
++++ b/packages/core/src/engines/schemas.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from 'vitest';
+-import { type ParamSpec, clampParams, defaultParams } from './engine';
++import { type ParamSpec, clampParams, defaultParams } from '@simengr/kernel';
+ import { ENGINES } from './index';
+ 
+ describe('engine parameter schemas', () => {
+diff --git a/packages/core/src/engines/thermal-network.test.ts b/packages/core/src/engines/thermal-network.test.ts
+index 7d44b95..03b8380 100644
+--- a/packages/core/src/engines/thermal-network.test.ts
++++ b/packages/core/src/engines/thermal-network.test.ts
+@@ -1,15 +1,15 @@
+ import { describe, expect, it } from 'vitest';
+ import fc from 'fast-check';
+-import { createRng } from '../numerics/rng';
+-import { defaultParams } from './engine';
++import { createRng } from '@simengr/kernel';
++import { defaultParams } from '@simengr/kernel';
+ import {
+   LAYOUTS,
+   type ThermalNetworkParams,
+   decodeNetworkSnapshot,
+   thermalNetwork as net,
+ } from './thermal-network';
+-import { equilibrationEntropy, evolveNetwork } from '../models/thermal-contact';
+-import { equilibriumTemperature, thermalRelaxationTime } from '../equations/unit2-laws';
++import { equilibrationEntropy, evolveNetwork } from '@simengr/equations/models/thermal-contact';
++import { equilibriumTemperature, thermalRelaxationTime } from '@simengr/equations';
+ 
+ function params(over: Partial<ThermalNetworkParams> = {}): ThermalNetworkParams {
+   return { ...defaultParams(net.params), ...over } as ThermalNetworkParams;
+diff --git a/packages/core/src/engines/thermal-network.ts b/packages/core/src/engines/thermal-network.ts
+index bba5466..5f38c3d 100644
+--- a/packages/core/src/engines/thermal-network.ts
++++ b/packages/core/src/engines/thermal-network.ts
+@@ -17,7 +17,7 @@
+  * Entropy needs no tally: with constant C, ΔS_i = C_i ln(T_i / T_i0) exactly.
+  */
+ 
+-import type { Engine, ParamSchema } from './engine';
++import type { Engine, ParamSchema } from '@simengr/kernel';
+ 
+ export const LAYOUTS = { pair: 0, chain: 1, thermometer: 2, triangle: 3 } as const;
+ 
+diff --git a/packages/core/src/exercises/define.ts b/packages/core/src/exercises/define.ts
+index 52a749f..be828b5 100644
+--- a/packages/core/src/exercises/define.ts
++++ b/packages/core/src/exercises/define.ts
+@@ -5,10 +5,10 @@
+  * answer.
+  */
+ 
+-import { getQuantity, requireQuantity } from '../quantities/quantities';
+-import { createRng } from '../numerics/rng';
+-import { UnitError, fromSI, parseQuantity, parseUnit, toSI } from '../units/units';
+-import { dimEquals } from '../units/dimension';
++import { getQuantity, requireQuantity } from '@simengr/kernel';
++import { createRng } from '@simengr/kernel';
++import { UnitError, fromSI, parseQuantity, parseUnit, toSI } from '@simengr/kernel';
++import { dimEquals } from '@simengr/kernel';
+ 
+ export type ExerciseValues = Readonly<Record<string, number>>;
+ 
+diff --git a/packages/core/src/exercises/exercises.test.ts b/packages/core/src/exercises/exercises.test.ts
+index c92059d..e35a603 100644
+--- a/packages/core/src/exercises/exercises.test.ts
++++ b/packages/core/src/exercises/exercises.test.ts
+@@ -2,8 +2,8 @@
+ 
+ import { describe, expect, it } from 'vitest';
+ import { allExercises } from './registry';
+-import { fromSI } from '../units/units';
+-import { getEquation } from '../equations/registry';
++import { fromSI } from '@simengr/kernel';
++import { getEquation } from '@simengr/equations';
+ 
+ for (const ex of allExercises()) {
+   describe(`exercise ${ex.id} ${ex.equations.map((e) => `@eq:${e}`).join(' ')}`, () => {
+diff --git a/packages/core/src/exercises/unit0.ts b/packages/core/src/exercises/unit0.ts
+index 4fa8f1f..51d8eec 100644
+--- a/packages/core/src/exercises/unit0.ts
++++ b/packages/core/src/exercises/unit0.ts
+@@ -1,7 +1,7 @@
+ /** Unit 0 (toolkit) exercises. Answers go through the equation registry and the unit tables. */
+ 
+ import { defineExercise } from './define';
+-import { impulse, kineticEnergy, momentum } from '../equations/unit0-mechanics';
++import { impulse, kineticEnergy, momentum } from '@simengr/equations';
+ import { diceSumDistribution, diceSumMoments } from '../models/dice';
+ 
+ // --- 0.1 Quantities, units and dimensional analysis -------------------------------------
+diff --git a/packages/core/src/exercises/unit1.ts b/packages/core/src/exercises/unit1.ts
+index e788993..5ef55b0 100644
+--- a/packages/core/src/exercises/unit1.ts
++++ b/packages/core/src/exercises/unit1.ts
+@@ -9,9 +9,9 @@ import {
+   mostProbableSpeed2d,
+   pressureForce2d,
+   rmsSpeed2d,
+-} from '../equations/unit1-kinetic';
+-import { elasticCollision1d } from '../models/collision';
+-import { m_u } from '../constants/constants';
++} from '@simengr/equations';
++import { elasticCollision1d } from '@simengr/equations/models/collision';
++import { m_u } from '@simengr/kernel/constants';
+ 
+ const NEON_U = 20.18;
+ const HELIUM_U = 4.0026;
+diff --git a/packages/core/src/exercises/unit2.ts b/packages/core/src/exercises/unit2.ts
+index 0953040..a832aec 100644
+--- a/packages/core/src/exercises/unit2.ts
++++ b/packages/core/src/exercises/unit2.ts
+@@ -18,8 +18,8 @@ import {
+   ottoEfficiency,
+   refrigeratorCop,
+   thermalRelaxationTime,
+-} from '../equations/unit2-laws';
+-import { R } from '../constants/constants';
++} from '@simengr/equations';
++import { R } from '@simengr/kernel/constants';
+ 
+ const WATER_C = 4184; // J/K for 1 kg (1 L) of water
+ const IRON_c = 450; // J/(kg·K)
+diff --git a/packages/core/src/exercises/unit3.ts b/packages/core/src/exercises/unit3.ts
+index 980d012..14b1848 100644
+--- a/packages/core/src/exercises/unit3.ts
++++ b/packages/core/src/exercises/unit3.ts
+@@ -12,8 +12,8 @@ import {
+   paramagnetMagnetization,
+   spinPopulationRatio,
+   twoLevelPartitionFunction,
+-} from '../equations/unit3-statmech';
+-import { N_A, k_B, m_u, mu_B } from '../constants/constants';
++} from '@simengr/equations';
++import { N_A, k_B, m_u, mu_B } from '@simengr/kernel/constants';
+ 
+ const kB = k_B.value;
+ /** Mean molecular mass of dry air, 28.97 u. */
+diff --git a/packages/core/src/exercises/unit4.ts b/packages/core/src/exercises/unit4.ts
+index 4f20726..de6f69c 100644
+--- a/packages/core/src/exercises/unit4.ts
++++ b/packages/core/src/exercises/unit4.ts
+@@ -12,8 +12,8 @@ import {
+   vanDerWaals,
+   vdwCriticalTemperature,
+   vdwSecondVirial,
+-} from '../equations/unit4-potentials';
+-import { R as R_CONST } from '../constants/constants';
++} from '@simengr/equations';
++import { R as R_CONST } from '@simengr/kernel/constants';
+ 
+ const R = R_CONST.value;
+ /** van der Waals constants of CO₂ (CRC Handbook). */
+diff --git a/packages/core/src/exercises/unit5.ts b/packages/core/src/exercises/unit5.ts
+index ff10965..fc66019 100644
+--- a/packages/core/src/exercises/unit5.ts
++++ b/packages/core/src/exercises/unit5.ts
+@@ -14,7 +14,7 @@ import {
+   stokesEinstein,
+   thermalDiffusivity,
+   wienDisplacement,
+-} from '../equations/unit5-radiation';
++} from '@simengr/equations';
+ 
+ const C0 = 273.15;
+ const fmt = (x: number, digits = 3) => Number(x.toPrecision(digits)).toString();
+diff --git a/packages/core/src/exercises/unit6.ts b/packages/core/src/exercises/unit6.ts
+index 31ae8ad..dbe2975 100644
+--- a/packages/core/src/exercises/unit6.ts
++++ b/packages/core/src/exercises/unit6.ts
+@@ -11,7 +11,7 @@ import {
+   turbineEfficiency,
+   vaporCompressionCop,
+   vapourQuality,
+-} from '../equations/unit6-frontiers';
++} from '@simengr/equations';
+ 
+ const kB = 1.380649e-23;
+ const fmt = (x: number, digits = 3) => Number(x.toPrecision(digits)).toString();
+diff --git a/packages/core/src/index.ts b/packages/core/src/index.ts
+index 8cf600c..bb0a0c1 100644
+--- a/packages/core/src/index.ts
++++ b/packages/core/src/index.ts
+@@ -1,29 +1,15 @@
+ /**
+  * @thermo/core — pure physics and math. No DOM, no timers, no unseeded randomness.
+  * See docs/architecture.md §2–§4.
++ *
++ * The shared foundation lives in the @simengr packages (simulation-engine-repository);
++ * this package re-exports it, then adds the site's engines, exercises and teaching toys.
+  */
+ 
+-export * from './units/dimension';
+-export * from './units/units';
+-export * from './units/unit-system';
+-export * from './units/formula';
++export * from '@simengr/kernel';
++export * from '@simengr/equations';
+ 
+-export { type Constant, type ConstantId, CONSTANTS, getConstant } from './constants/constants';
+-/** Individual constants: `constants.k_B`, `constants.R`, … */
+-export * as constants from './constants/constants';
+-
+-export {
+-  type Quantity,
+-  defineQuantity,
+-  getQuantity,
+-  requireQuantity,
+-  allQuantities,
+-} from './quantities/quantities';
+-/** Individual quantities: `quantities.T`, `quantities.P`, … */
+-export * as quantities from './quantities/quantities';
+-
+-export * from './numerics/index';
+-export * from './equations/index';
+-export * from './models/index';
++export * as dice from './models/dice';
++export * as boundary from './models/boundary';
+ export * from './engines/index';
+ export * from './exercises/index';
+diff --git a/packages/core/src/models/dice.test.ts b/packages/core/src/models/dice.test.ts
+index ac5bb81..4124c93 100644
+--- a/packages/core/src/models/dice.test.ts
++++ b/packages/core/src/models/dice.test.ts
+@@ -6,8 +6,8 @@ import {
+   gaussianPdf,
+   rollDice,
+ } from './dice';
+-import { createRng } from '../numerics/rng';
+-import { adaptiveSimpson } from '../numerics/quadrature';
++import { createRng } from '@simengr/kernel';
++import { adaptiveSimpson } from '@simengr/kernel';
+ 
+ describe('dice sums @concept:probability-and-distributions', () => {
+   it('two dice: 7 is the most likely total, with probability 6/36', () => {
+diff --git a/packages/core/src/models/dice.ts b/packages/core/src/models/dice.ts
+index 44b5c0a..d23b8bc 100644
+--- a/packages/core/src/models/dice.ts
++++ b/packages/core/src/models/dice.ts
+@@ -3,7 +3,7 @@
+  * events, and to see the central limit theorem turn it into a Gaussian.
+  */
+ 
+-import type { Rng } from '../numerics/rng';
++import type { Rng } from '@simengr/kernel';
+ 
+ export interface DiscreteDistribution {
+   /** Possible values, ascending. */
+diff --git a/packages/core/src/real-fluids.ts b/packages/core/src/real-fluids.ts
+new file mode 100644
+index 0000000..6e50ad3
+--- /dev/null
++++ b/packages/core/src/real-fluids.ts
+@@ -0,0 +1,2 @@
++// Real fluids are a separate entry: their tables load only on pages that draw a cycle.
++export * from '@simengr/equations/real-fluids';
+diff --git a/packages/core/src/testing.ts b/packages/core/src/testing.ts
+new file mode 100644
+index 0000000..0b35bdd
+--- /dev/null
++++ b/packages/core/src/testing.ts
+@@ -0,0 +1 @@
++export * from '@simengr/verify';
+diff --git a/tools/build-test-report.ts b/tools/build-test-report.ts
+index 6bc3737..05c23c9 100644
+--- a/tools/build-test-report.ts
++++ b/tools/build-test-report.ts
+@@ -1,7 +1,9 @@
+ /**
+  * Builds the test report the site's <Verified> panels render (architecture §8.6).
+  *
+- * Input: Vitest JSON reports in reports/ (written by `pnpm test`).
++ * Input: Vitest JSON reports in reports/ (written by `pnpm test`), and the reports the
++ * installed @simengr packages ship in their verification/ folders. Tests from a package link
++ * to its repository at the release tag of the installed version.
+  * Output: apps/site/src/data/test-report.json, grouping test results by the tags in their
+  * names: `@concept:<id>` and `@eq:<id>`. Tags in a describe block apply to every test in it.
+  *
+@@ -9,7 +11,8 @@
+  */
+ 
+ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+-import { join, relative } from 'node:path';
++import { dirname, join, relative } from 'node:path';
++import { createRequire } from 'node:module';
+ import { execSync } from 'node:child_process';
+ 
+ const ROOT = new URL('..', import.meta.url).pathname;
+@@ -35,6 +38,8 @@ export interface ReportedTest {
+   file: string;
+   status: VitestAssertion['status'];
+   durationMs: number;
++  /** Source link, for tests that ran in another repository (an installed @simengr package). */
++  url?: string;
+ }
+ 
+ export interface TestReport {
+@@ -56,6 +61,41 @@ function commit(): string | null {
+   }
+ }
+ 
++interface PackageManifest {
++  name: string;
++  version: string;
++  repository?: { url?: string };
++  dependencies?: Record<string, string>;
++  devDependencies?: Record<string, string>;
++}
++
++/** The Vitest reports shipped by the @simengr packages @thermo/core depends on. */
++function simengrReports(): { data: VitestReport; repoUrl: string; tag: string }[] {
++  const corePkg = join(ROOT, 'packages/core/package.json');
++  const core = JSON.parse(readFileSync(corePkg, 'utf8')) as PackageManifest;
++  const require = createRequire(corePkg);
++  const names = Object.keys({ ...core.dependencies, ...core.devDependencies })
++    .filter((n) => n.startsWith('@simengr/'))
++    .sort();
++  return names.flatMap((name) => {
++    const manifestPath = require.resolve(`${name}/package.json`);
++    const pkg = JSON.parse(readFileSync(manifestPath, 'utf8')) as PackageManifest;
++    const repoUrl = (pkg.repository?.url ?? '').replace(/^git\+/, '').replace(/\.git$/, '');
++    const dir = join(dirname(manifestPath), 'verification');
++    if (!existsSync(dir)) {
++      console.error(`${name}@${pkg.version} ships no verification/ reports.`);
++      process.exit(1);
++    }
++    return readdirSync(dir)
++      .filter((f) => /^vitest-.*\.json$/.test(f))
++      .map((f) => ({
++        data: JSON.parse(readFileSync(join(dir, f), 'utf8')) as VitestReport,
++        repoUrl,
++        tag: `${name}@${pkg.version}`,
++      }));
++  });
++}
++
+ function main() {
+   if (!existsSync(REPORTS)) {
+     console.error('No reports/ directory: run `pnpm test` first.');
+@@ -69,10 +109,14 @@ function main() {
+     concepts: {},
+     equations: {},
+   };
+-  for (const f of files) {
+-    const data = JSON.parse(readFileSync(join(REPORTS, f), 'utf8')) as VitestReport;
++  const add = (
++    data: VitestReport,
++    fileOf: (name: string) => string,
++    urlOf?: (file: string) => string,
++  ) => {
+     for (const file of data.testResults) {
+       report.totals.files++;
++      const path = fileOf(file.name);
+       for (const a of file.assertionResults) {
+         report.totals.tests++;
+         if (a.status === 'passed') report.totals.passed++;
+@@ -85,9 +129,10 @@ function main() {
+           .trim();
+         const test: ReportedTest = {
+           name,
+-          file: relative(ROOT, file.name),
++          file: path,
+           status: a.status,
+           durationMs: Math.round(a.duration ?? 0),
++          ...(urlOf ? { url: urlOf(path) } : {}),
+         };
+         const seen = new Set<string>();
+         for (const [, kind, id] of full.matchAll(TAG)) {
+@@ -99,12 +144,28 @@ function main() {
+         }
+       }
+     }
++  };
++
++  for (const f of files) {
++    const data = JSON.parse(readFileSync(join(REPORTS, f), 'utf8')) as VitestReport;
++    add(data, (name) => relative(ROOT, name));
++  }
++
++  const packages = simengrReports();
++  for (const { data, repoUrl, tag } of packages) {
++    add(
++      data,
++      // The report holds the absolute path the tests ran at; keep the part inside the repository.
++      (name) => name.match(/(?:^|\/)(packages\/[^/]+\/src\/.+)$/)?.[1] ?? name,
++      (file) => `${repoUrl}/blob/${encodeURIComponent(tag)}/${file}`,
++    );
+   }
+   mkdirSync(join(OUT, '..'), { recursive: true });
+   writeFileSync(OUT, JSON.stringify(report, null, 1) + '\n');
+   console.log(
+     `Test report: ${report.totals.passed}/${report.totals.tests} passed from ${files.length} suites; ` +
+-      `${Object.keys(report.concepts).length} concepts, ${Object.keys(report.equations).length} equations tagged → ${relative(ROOT, OUT)}`,
++      `${Object.keys(report.concepts).length} concepts, ${Object.keys(report.equations).length} equations tagged → ${relative(ROOT, OUT)}` +
++      (packages.length ? ` (including ${packages.length} reports from @simengr packages)` : ''),
+   );
+   if (report.totals.failed > 0) process.exitCode = 1;
+ }

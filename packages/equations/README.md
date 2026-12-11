@@ -15,6 +15,9 @@ Entry points:
   (`idealGasProcess`, `realGas`, `heatTransfer`, …).
 - `@simengr/equations/real-fluids`: water and R134a properties and the cycles built from
   them. A separate entry because its tables are large (~36 KB gzipped).
+- `@simengr/equations/models/<name>`: one model's functions by name, e.g.
+  `import { isingExact } from '@simengr/equations/models/stat-mech'`. The same names as the
+  model's namespace in the main entry.
 
 ## Fluid property data
 

@@ -19,7 +19,8 @@ uses them.
 ## Status
 
 **Phase 1 in progress.** The three phase 1 packages hold the code moved from thermo-explore,
-with its history, and pass every test they passed there. No packages are published yet.
+with its history, and pass every test they passed there. A dry run in thermo-explore
+passed, and 0.1.0 is ready to publish.
 
 - [Repository concept](docs/concept.md): goals,
   architecture, the engine contract, verification, and the five-phase migration.
@@ -27,6 +28,8 @@ with its history, and pass every test they passed there. No packages are publish
   thermo-explore.
 - [Phase 1 baseline](docs/spikes/phase1-extract-baseline/README.md): thermo-explore's
   tests, tags and page sizes before anything moved.
+- [Phase 1 dry run](docs/spikes/phase1-dry-run.md): thermo-explore running on the packed
+  0.1.0 packages.
 
 ## Development
 
