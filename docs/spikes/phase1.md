@@ -90,8 +90,8 @@ Problems found while the code moved, and what was done:
   ([ADR 0006](../adr/0006-versioning.md)).
 - **Peer ranges and Changesets.** With equations and verify taking the kernel as a peer
   dependency at `^0.x`, any minor kernel release makes Changesets release them as 1.0.0. The
-  0.1.0 versions were therefore set by hand. Kernel 0.2.0 needs the fix described in
-  ADR 0006.
+  0.1.0 versions were therefore set by hand. [ADR 0010](../adr/0010-kernel-peer-range.md)
+  fixes this for kernel 0.2.0.
 - **Only one kernel can be installed.** thermo-explore's CI now runs `pnpm check:simengr`, which
   fails if `pnpm-lock.yaml` holds two versions of any `@simengr` package. A fake second
   kernel entry made it fail, as intended.
@@ -101,8 +101,10 @@ Problems found while the code moved, and what was done:
 - **Trusted publishing.** Switch npm publishing to trusted publishing (OIDC from GitHub
   Actions), then delete the `NPM_TOKEN` secret. Trusted publishing needs npm 11.5.1 or
   later in the release job.
-- **Kernel 0.2.0.** Before releasing it, widen the peer ranges or accept the major bumps
-  (ADR 0006).
 
-Done: "Allow GitHub Actions to create and approve pull requests" is on (2026-12-11), so
-`changesets/action` can open version pull requests.
+Done:
+
+- "Allow GitHub Actions to create and approve pull requests" is on (2026-12-11), so
+  `changesets/action` can open version pull requests.
+- The kernel peer range is widened for kernel 0.2.0
+  ([ADR 0010](../adr/0010-kernel-peer-range.md)).
