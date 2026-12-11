@@ -87,7 +87,7 @@ on the kernel. Nothing in this repository depends on thermo-explore.
 
 ## 3. Work breakdown
 
-Each step is one pull request. Steps 1–4 are in this repository; steps 6–7 are in
+Each step is one pull request, except that steps 1b–4 share one. Steps 1–4 are in this repository; steps 6–7 are in
 thermo-explore.
 
 ### Step 0: baseline (done 2026-12-11)
@@ -126,7 +126,7 @@ repository, by `tools/phase1-baseline.ts`, which also runs the comparison in ste
   dependencies" rule. This repository's config excludes only `dist/` and `verification/`,
   and the rule is checked against deliberate violations.
 
-### Step 1b: import the moved files with their history
+### Step 1b: import the moved files with their history (done 2026-12-11)
 
 Steps 2–4 start from files that arrive with their full thermo-explore history, not from
 copies.
@@ -160,6 +160,12 @@ copies.
 
 `git filter-repo` runs on a throwaway clone, so thermo-explore's own history is never
 rewritten. The files stay in thermo-explore until step 6 deletes them there.
+
+Result: 71 files and the 18 thermo-explore commits that touched them, each with its
+trailer. No moved file was ever renamed, so no earlier paths were needed. Every imported
+file is byte-identical to thermo-explore at `4d11e58`, and every commit keeps its original
+message, author and date. The imported files do not pass the type check, layering rules
+or tests until steps 2–4 fix their imports, so steps 1b–4 go into one pull request.
 
 ### Step 2: `@simengr/kernel`
 
