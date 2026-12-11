@@ -18,18 +18,17 @@ uses them.
 
 ## Status
 
-**Phase 1 in progress.** The three phase 1 packages hold the code moved from thermo-explore,
-with its history, and pass every test they passed there. A dry run in thermo-explore
-passed, and 0.1.0 is ready to publish.
+**Phase 1 done (2026-12-11); phase 2 is next.** The shared foundation moved out of
+thermo-explore with its git history and is published on npm, with provenance, as
+`@simengr/kernel`, `@simengr/equations` and `@simengr/verify`. thermo-explore now
+installs them from npm, and every one of its 1316 tests passes unchanged.
 
-- [Repository concept](docs/concept.md): goals,
-  architecture, the engine contract, verification, and the five-phase migration.
-- [Phase 1 plan](docs/phase-1-plan.md): moving the shared foundation out of
-  thermo-explore.
-- [Phase 1 baseline](docs/spikes/phase1-extract-baseline/README.md): thermo-explore's
-  tests, tags and page sizes before anything moved.
-- [Phase 1 dry run](docs/spikes/phase1-dry-run.md): thermo-explore running on the packed
-  0.1.0 packages.
+- [Repository concept](docs/concept.md): goals, architecture, the engine contract,
+  verification, and the five-phase migration.
+- [Phase 1 plan](docs/phase-1-plan.md) and [results](docs/spikes/phase1.md): what moved, and
+  the gate check against thermo-explore's [baseline](docs/spikes/phase1-extract-baseline/README.md).
+- [Decision records](docs/adr/README.md): the ADRs behind the packages, versioning and
+  releases.
 
 ## Development
 
@@ -44,9 +43,15 @@ pnpm verify   # lint, format, typecheck, layering rules, tests, build, pack chec
 Scope: physics simulations first (thermal, mechanical, statistical). The contracts
 are kept general enough to add other domains later.
 
-## Planned packages
+## Packages
 
-Packages publish under the `@simengr` scope on npm.
+Packages publish under the `@simengr` scope on npm. The first three are published; the
+rest are planned.
+
+```bash
+npm install @simengr/kernel @simengr/equations
+npm install --save-dev @simengr/verify
+```
 
 | Package              | Contents                                                                                       | Phase |
 | -------------------- | ---------------------------------------------------------------------------------------------- | ----- |

@@ -46,7 +46,40 @@ The engines were built for one consumer, the site, and a few assumptions leak ou
 
 Four layers, each importing only the layer below, enforced with dependency-cruiser as in thermo-explore. Hosts never reach into engine internals; engines never know which host runs them.
 
-&#91;embedded content: package layers · hosts, adapters, engines, foundation\]
+```mermaid
+flowchart TB
+  subgraph hosts["Hosts: programs that use engines"]
+    direction LR
+    gallery["Gallery site<br/><small>one page per engine</small>"]
+    thermo["thermo-explore<br/><small>teaches with engines</small>"]
+    games["Games and tools<br/><small>drive engines directly</small>"]
+    langs["Other languages<br/><small>Python, Rust, Unity</small>"]
+  end
+  subgraph adapters["Adapters: how a host drives an engine"]
+    direction LR
+    runtime["@simengr/runtime<br/><small>direct, worker, batch drivers</small>"]
+    protocol["@simengr/protocol<br/><small>CLI, JSON over stdio or WS</small>"]
+    ui["@simengr/ui<br/><small>controls from manifests</small>"]
+  end
+  subgraph engines["Engines: one package each, with manifest, claims and golden traces"]
+    direction LR
+    heatgrid["heat-grid<br/><small>2D finite-volume conduction</small>"]
+    network["thermal-network<br/><small>lumped bodies, RK4</small>"]
+    particle["particle-lab<br/><small>2D molecular dynamics</small>"]
+    piston["piston-lab<br/><small>MD under a piston, Q and W</small>"]
+    quanta["quanta-exchange<br/><small>Einstein solids, exact counts</small>"]
+    mc["monte-carlo<br/><small>Metropolis Ising and spins</small>"]
+  end
+  subgraph foundation["Foundation: shared by every engine"]
+    direction LR
+    kernel["@simengr/kernel<br/><small>contract, units, numerics, RNG</small>"]
+    equations["@simengr/equations<br/><small>equation registry, models</small>"]
+    verify["@simengr/verify<br/><small>checks every engine, dev-only</small>"]
+  end
+  hosts -- "depends on" --> adapters
+  adapters -- "depends on" --> engines
+  engines -- "depends on" --> foundation
+```
 
 `@simengr/verify` is the one dev-only package: every engine's tests import it, and no runtime code does.
 
@@ -202,9 +235,15 @@ A candidate that cannot meet a box (an engine with no known analytic limit, say)
 
 ## Migration plan from thermo-explore
 
-The engines move one group at a time, and thermo-explore stays green after every phase because it becomes the first consumer of the new packages. Phase 1 (highlighted) is the next step.
+The engines move one group at a time, and thermo-explore stays green after every phase because it becomes the first consumer of the new packages. Each phase closes with a gate.
 
-&#91;embedded content: migration roadmap · 5 phases, 5 gates\]
+| Phase                                    | Scope                                                                                                          | Gate                                                              | Status                                                                                            |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 1 · Extract the foundation               | kernel, equations and verify move out of thermo-explore's core; thermo-explore imports the published packages  | Every thermo-explore test (1316 at the baseline) passes unchanged | **Done** 2026-12-11 ([plan](phase-1-plan.md), [results](spikes/phase1.md), [ADRs](adr/README.md)) |
+| 2 · Deterministic engines on contract v2 | heat-grid and thermal-network: manifests, ledgers, claims, golden traces, first gallery pages                  | Conformance and claims pass; pages build from manifests           | Next                                                                                              |
+| 3 · Stochastic engines                   | particle-lab, piston-lab, quanta-exchange, monte-carlo; block-averaged error bars move into a headless package | Statistical claims hold in nightly random-seed runs               |                                                                                                   |
+| 4 · Hosts beyond the browser             | Batch sweeps, CLI and JSON protocol, run records; a first program outside thermo-explore uses an engine        | An outside program replays a gallery run bit for bit              |                                                                                                   |
+| 5 · New engines                          | Each new engine enters through the admission criteria; engine coupling is designed once two engines need it    | Admission checklist ticked and physics review signed, per engine  |                                                                                                   |
 
 Heat Grid and Thermal Network go first because they are deterministic and conserve energy to rounding error, so their claims are the easiest to state exactly. The stochastic engines follow once the headless error-bar estimator exists, since their claims depend on it.
 
