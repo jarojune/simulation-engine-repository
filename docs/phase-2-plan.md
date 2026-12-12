@@ -5,7 +5,8 @@
 conformance suite is in verify, the two engines are in `engines/` with their history, on
 contract v2 with their model cards, and the gallery builds a page for each. Step 6 is done
 (2026-12-12): kernel 0.2.0, verify 0.2.0, heat-grid 0.1.0 and thermal-network 0.1.0 are on
-npm. Next is step 7, switching thermo-explore to the engine packages. The owner decided P2-D1 to P2-D4,
+npm. Step 7, switching thermo-explore to the engine packages, is done on a branch there and
+waits for its pull request. The owner decided P2-D1 to P2-D4,
 P2-D7, P2-D8 and P2-D10 on 2026-12-11 (section 7, ADRs 0011 to 0013). The rest are recommendations to confirm or
 change.
 
@@ -427,6 +428,22 @@ with provenance, and both engines, installed from npm, pass `checkManifest` from
   - `@claim:` tags stripped from the names it shows.
 
   [`phase2-step7-dry-run.patch`](spikes/phase2-step7-dry-run.patch) has all of it.
+
+**Done on a branch (2026-12-12).** thermo-explore's `claude/phase2-step7-engines` applies the
+patch, deletes the four moved files and installs the packages from npm. It is one commit,
+ready for its pull request.
+
+- `@thermo/core` depends on kernel `^0.2.0`, equations `^0.1.1`, heat-grid `^0.1.0` and
+  thermal-network `^0.1.0`, and on verify `^0.2.0` for its tests. `check:simengr` finds one
+  version of each.
+- `ENGINES`, `ENGINE_IDS` and the engines module re-export the packages' engines, and no
+  export is lost. The architecture doc says where the two engines now come from.
+- thermo-explore's `pnpm verify` passes (core 549, runtime 41, ui 96 tests), and so do its 94
+  end-to-end and axe tests.
+- The Verified report has 1448 tests (1447 passed, 1 not applicable) from 61 files. Its 124
+  tags each have the same number of tests as before the switch, and the tagged tests are the
+  ones the dry run found.
+- All 60 golden traces reproduce bit for bit with the engines installed from npm.
 
 ### Step 8: gate check and write-up
 
