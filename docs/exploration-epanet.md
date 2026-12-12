@@ -1,6 +1,8 @@
 # Exploration: EPANET engines after thermo-explore
 
-- **Status:** exploration, not a plan. Nothing here is decided.
+- **Status:** exploration, not a plan. The owner answered its three open questions on
+  2026-12-12 (section 8): the port is worth doing, it starts with steady-state hydraulics, and
+  networks use a JSON shape.
 - **Date:** 2026-12-12
 - **Checked against:** OWA-EPANET `dev` at `57d8bd8` (2026-10-26; latest release 2.3.5), and
   this repository's contract v2 ([ADR 0011](adr/0011-engine-contract-v2.md),
@@ -82,7 +84,8 @@ own.
 
 Packages would follow the layers: component laws in `@simengr/equations`, a hydraulics
 engine, a water quality engine joined to it only by a "flows over time" interface, and an
-`.inp` reader that turns files into network inputs.
+`.inp` reader that translates files into the engines' JSON network shape. The engines never
+see `.inp` text.
 
 The shape is not new. Heat Grid takes a whole grid of materials and Thermal Network a set of
 bodies and contacts; both get their layouts from built-in scenes chosen by a param. EPANET's
@@ -92,7 +95,7 @@ networks are just too varied for a list of built-in scenes.
 
 | Need                    | Contract v2 today                                                                                                                                   | Gap                                                                                                                                                   |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A network as input      | Params are `Record<string, number>`. Presets are named param overrides.                                                                             | A structured model input (nodes, links, curves, patterns, controls) with a schema, passed to `init`.                                                  |
+| A network as input      | Params are `Record<string, number>`. Presets are named param overrides.                                                                             | A structured model input (nodes, links, curves, patterns, controls) in a JSON shape with a schema, passed to `init`.                                  |
 | Per-element results     | Observables are scalars. Snapshot layouts allow arrays sized by header fields ([ADR 0012](adr/0012-snapshot-layouts.md)), as `float32` render data. | Heads and flows fit a snapshot for display. Verification and hosts need `float64` results, keyed by element id.                                       |
 | Steps of varying length | `timestep(params)` gives one dt per params; `step(state, params, dt)` advances by it.                                                               | The step must be cut short when a tank fills or empties, a control fires or a pattern changes. The engine has to report the time it actually covered. |
 | Per-element inputs      | Inputs are a fixed set declared in the manifest.                                                                                                    | Pump speeds, valve settings and demand multipliers are inputs per element, so the set depends on the network.                                         |
@@ -127,7 +130,7 @@ by claims and by the gallery's comparison pages, which is consistent with concep
 port would be admitted stage by stage, each stage only when it matches the reference on the
 benchmark networks and passes its exact-solution claims:
 
-1. Steady-state hydraulics: pipes, junctions, reservoirs.
+1. Steady-state hydraulics: pipes, junctions, reservoirs. This is the first release.
 2. Extended-period hydraulics: tanks, pumps, demand patterns, simple controls.
 3. Valves.
 4. Water quality: age, trace, single-species reactions.
@@ -142,15 +145,21 @@ beyond the browser, and it would go through the admission criteria like any new 
 contract gaps in section 4 should be designed before the kernel reaches 1.0, with EPANET as
 the test case, so they arrive as additions rather than breaking changes.
 
-## 8. Open questions
+## 8. Answered questions
 
-1. **Is a port worth it?** A program that only needs EPANET results can already use epanet-js.
-   A port earns its cost through the published verification record, a readable solver, the
-   same interface as every other engine, and step-by-step control.
-2. **First stage.** Is steady-state hydraulics alone useful enough to publish, or should the
-   first release wait for extended-period runs?
-3. **Network schema.** Should the structured model input follow the `.inp` sections closely,
-   or a cleaner JSON shape with the `.inp` reader translating?
+Answered by the owner on 2026-12-12.
+
+1. **Is a port worth it? Yes.** The goal is engines that are standardised, verified and
+   portable, and a port is the only way EPANET gets all three. It is also a good test of how
+   general the contract is. epanet-js remains the reference to check against, not the thing
+   to ship.
+2. **First stage: steady-state hydraulics.** It is published on its own, without waiting for
+   extended-period runs. It needs only two of the contract gaps in section 4: the network
+   input and per-element results. Steps of varying length wait for stage 2, where tanks and
+   controls need them.
+3. **Network shape: JSON.** Networks are described in a JSON shape of the engines' own, with
+   a schema. The `.inp` reader is a separate package that translates EPANET files into it, so
+   the engines never parse `.inp` text.
 
 ## Sources
 
