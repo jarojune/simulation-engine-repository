@@ -223,7 +223,7 @@ The gallery is also the integration test for hosts: if a page cannot be generate
 
 An engine is published only when every box below is ticked. This adapts thermo-explore's definition of done for a concept to an engine with no page around it.
 
-- [ ] **Pure and self-contained.** Implements contract v2; imports only `@simengr/kernel` and its own models; no DOM, timers or runtime dependencies.
+- [ ] **Pure and self-contained.** Implements contract v2; imports only `@simengr/kernel`, `@simengr/equations` (as peer dependencies) and its own models; no DOM, timers or runtime dependencies.
 - [ ] **Manifest complete.** Every param, input and observable declared with quantity or dimension; ledgers, snapshot layout, envelope, cost and references filled in.
 - [ ] **Conformance suite passes** in Node and in a worker.
 - [ ] **Claims dossier.** At least one claim from each class that applies (conservation, convergence, analytic limit, statistical, independent routes, reference data), each with tolerance and seeds.
@@ -243,7 +243,7 @@ The engines move one group at a time, and thermo-explore stays green after every
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | 1 · Extract the foundation               | kernel, equations and verify move out of thermo-explore's core; thermo-explore imports the published packages  | Every thermo-explore test (1316 at the baseline) passes unchanged | **Done** 2026-12-11 ([plan](phase-1-plan.md), [results](spikes/phase1.md), [ADRs](adr/README.md)) |
 | 2 · Deterministic engines on contract v2 | heat-grid and thermal-network: manifests, ledgers, claims, golden traces, first gallery pages                  | Conformance and claims pass; pages build from manifests           | **Done** 2026-12-12 ([plan](phase-2-plan.md), [results](spikes/phase2.md), [ADRs](adr/README.md)) |
-| 3 · Stochastic engines                   | particle-lab, piston-lab, quanta-exchange, monte-carlo; block-averaged error bars move into a headless package | Statistical claims hold in nightly random-seed runs               | Next                                                                                              |
+| 3 · Stochastic engines                   | particle-lab, piston-lab, quanta-exchange, monte-carlo; block-averaged error bars move into a headless package | Statistical claims hold in nightly random-seed runs               | Next ([plan](phase-3-plan.md))                                                                    |
 | 4 · Hosts beyond the browser             | Batch sweeps, CLI and JSON protocol, run records; a first program outside thermo-explore uses an engine        | An outside program replays a gallery run bit for bit              |                                                                                                   |
 | 5 · New engines                          | Each new engine enters through the admission criteria; engine coupling is designed once two engines need it    | Admission checklist ticked and physics review signed, per engine  |                                                                                                   |
 
