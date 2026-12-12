@@ -450,6 +450,10 @@ merged, applies the patch, deletes the four moved files and installs the package
 - Physics review by JRJune (P2-D10), recorded in each model card. The
   [review guide](phase2-physics-review.md) lists what to read, the claims with their measured
   errors, the points to judge and the references.
+- **Review comments so far** (JRJune, 2026-12-12):
+  - Heat Grid, `block-in-air`: say that the air only conducts, with no convection, which would
+    be significant in the real world. Done in the preset's description, the model card's
+    presets table, assumptions and known limitations, with a patch changeset for heat-grid.
 - Run the gate checklist below. Record the results in `docs/spikes/phase2.md` and the
   decisions as ADRs.
 

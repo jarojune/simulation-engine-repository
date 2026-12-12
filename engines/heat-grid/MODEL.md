@@ -101,7 +101,8 @@ are not claimed.
 ## Assumptions
 
 - Properties are constant: they do not change with temperature.
-- There is no phase change. Water and air conduct like solids: nothing flows inside them.
+- There is no phase change. Water and air conduct like solids: nothing flows inside them, so
+  there is no convection inside the plate (see the `block-in-air` preset).
 - Painted materials touch perfectly: there is no contact resistance between them.
 - Heaters and coolers are ideal. Edges see one ambient temperature $T_0$ and one film
   coefficient $h_\text{conv}$. There is no radiation.
@@ -149,7 +150,12 @@ Painting and `equalize` start both ledgers afresh.
 | `hot-spot`     | A disc at 373 K in copper at 293 K spreads and flattens out              |
 | `series`       | Brick and foam in series: the foam takes almost all the drop             |
 | `parallel`     | Aluminium and steel side by side: conductances add                       |
-| `block-in-air` | A hot aluminium block in still air, edges cooled by air at 293 K         |
+| `block-in-air` | A hot aluminium block in still air, edges cooled by air at 293 K (1)     |
+
+(1) The air around the block only conducts. The model has no convection inside the plate,
+and in a real room natural convection would carry heat away from the block much faster than
+conduction through still air. Convection appears only at the plate's edges, through
+$h_\text{conv}$.
 
 ## Claims
 
@@ -191,6 +197,9 @@ substeps per step as `heavy-substepping`. `observe` sums over the grid (40–60 
 
 ## Known limitations
 
+- **No convection inside the plate.** Air and water only conduct. Where a fluid would move,
+  as around the block in `block-in-air`, real heat transfer is much faster than the model's.
+  Convection appears only at the edges, through $h_\text{conv}$.
 - **Room-temperature constants.** Hot iron at 1000 K or air at 1500 K would need
   temperature-dependent properties, which the model does not have.
 - **Some steps are slow.** A highly conductive material painted into a poor one forces many
