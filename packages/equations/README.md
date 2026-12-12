@@ -32,6 +32,6 @@ Baehr (1994) for R134a ([doi:10.1063/1.555958](https://doi.org/10.1063/1.555958)
 
 Part of the [Simulation Engine Repository](https://github.com/jarojune/simulation-engine-repository).
 The code comes from [thermo-explore](https://github.com/jarojune/thermo-explore); its
-history was imported with it. Not yet published.
+history was imported with it.
 
 Licence: MIT.

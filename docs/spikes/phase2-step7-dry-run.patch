@@ -1,0 +1,81 @@
+diff --git a/packages/core/package.json b/packages/core/package.json
+index 922aac8..15fddfd 100644
+--- a/packages/core/package.json
++++ b/packages/core/package.json
+@@ -16,11 +16,13 @@
+     "typecheck": "tsc -p tsconfig.json"
+   },
+   "dependencies": {
+-    "@simengr/equations": "^0.1.0",
+-    "@simengr/kernel": "^0.1.0"
++    "@simengr/equations": "^0.1.1",
++    "@simengr/heat-grid": "^0.1.0",
++    "@simengr/kernel": "^0.2.0",
++    "@simengr/thermal-network": "^0.1.0"
+   },
+   "devDependencies": {
+-    "@simengr/verify": "^0.1.0",
++    "@simengr/verify": "^0.2.0",
+     "fast-check": "^4.11.0",
+     "vitest": "^5.1.2"
+   }
+diff --git a/packages/core/src/engines/index.ts b/packages/core/src/engines/index.ts
+index ba45dc6..d4fe34b 100644
+--- a/packages/core/src/engines/index.ts
++++ b/packages/core/src/engines/index.ts
+@@ -1,9 +1,9 @@
+ import { particleLab } from './particle-lab';
+-import { thermalNetwork } from './thermal-network';
++import { thermalNetwork } from '@simengr/thermal-network';
+ import { pistonLab } from './piston-lab';
+ import { quantaExchange } from './quanta-exchange';
+ import { monteCarlo } from './monte-carlo';
+-import { heatGrid } from './heat-grid';
++import { heatGrid } from '@simengr/heat-grid';
+ 
+ /** Engines planned in docs/architecture.md §4. Concept frontmatter may only reference these. */
+ export const ENGINE_IDS = [
+@@ -20,11 +20,11 @@ export const ENGINE_IDS = [
+ export type EngineId = (typeof ENGINE_IDS)[number];
+ 
+ export * from './particle-lab';
+-export * from './thermal-network';
++export * from '@simengr/thermal-network';
+ export * from './piston-lab';
+ export * from './quanta-exchange';
+ export * from './monte-carlo';
+-export * from './heat-grid';
++export * from '@simengr/heat-grid';
+ 
+ /** Every engine implemented so far, by id (the Web Worker looks engines up here). */
+ export const ENGINES = {
+diff --git a/tools/build-test-report.ts b/tools/build-test-report.ts
+index 05c23c9..bc2f448 100644
+--- a/tools/build-test-report.ts
++++ b/tools/build-test-report.ts
+@@ -51,6 +51,7 @@ export interface TestReport {
+ }
+ 
+ const TAG = /@(concept|eq):([a-z0-9-]+)/g;
++const CLAIM = /@claim:[a-z0-9-]+\/[a-z0-9-]+/g;
+ 
+ function commit(): string | null {
+   if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
+@@ -124,6 +125,8 @@ function main() {
+         const full = [...a.ancestorTitles, a.title].join(' › ');
+         const name = full
+           .replace(TAG, '')
++          // Engine tests also name the claims they check (@claim:<engine>/<id>); not shown here.
++          .replace(CLAIM, '')
+           .replace(/\s{2,}/g, ' ')
+           .replace(/ › $/, '')
+           .trim();
+@@ -156,7 +159,7 @@ function main() {
+     add(
+       data,
+       // The report holds the absolute path the tests ran at; keep the part inside the repository.
+-      (name) => name.match(/(?:^|\/)(packages\/[^/]+\/src\/.+)$/)?.[1] ?? name,
++      (name) => name.match(/(?:^|\/)((?:packages|engines)\/[^/]+\/src\/.+)$/)?.[1] ?? name,
+       (file) => `${repoUrl}/blob/${encodeURIComponent(tag)}/${file}`,
+     );
+   }

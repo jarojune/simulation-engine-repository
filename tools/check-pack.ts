@@ -1,7 +1,7 @@
 /**
  * Pack check: does each package work for someone who installs it from npm?
  *
- * For every package under packages/ this script:
+ * For every package under packages/ and engines/ this script:
  *   1. runs `pnpm pack`, which applies publishConfig and replaces workspace: ranges;
  *   2. checks the tarball's manifest (no workspace: ranges, exports point into dist/, every
  *      exported file is in the tarball, no test files shipped);
@@ -9,7 +9,11 @@
  *   4. imports each package from a plain Node script (no bundler, no TypeScript loader);
  *   5. type checks a consumer file against the shipped .d.ts files with NodeNext resolution:
  *      with no environment types for the plain entry points, and as a Vitest test file in Node
- *      for the test-runner ones (`@simengr/verify/conformance`, ADR 0013).
+ *      for the test-runner ones (`@simengr/verify/conformance`, ADR 0013);
+ *   6. for each engine, also checks that MODEL.md, CHANGELOG.md and verification.json ship,
+ *      then runs the installed engine: its manifest passes `checkManifest` from the installed
+ *      kernel, every preset steps to finite observables, its verification.json is for this
+ *      version with every claim passed, and the conformance suite's worker check passes.
  *
  * Run `pnpm test` and `pnpm build` first. Run with `pnpm check:pack`.
  */
@@ -20,7 +24,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const PACKAGES = join(ROOT, 'packages');
+/** Folders whose subfolders are packages. Engines get the extra checks of step 6. */
+const FOLDERS = ['packages', 'engines'] as const;
 const TSC = join(ROOT, 'node_modules/typescript/bin/tsc');
 
 interface Manifest {
@@ -53,10 +58,15 @@ function exportTargets(value: unknown): string[] {
 
 const work = mkdtempSync(join(tmpdir(), 'simengr-pack-'));
 try {
-  const tarballs: { name: string; file: string; entries: string[] }[] = [];
+  const tarballs: { name: string; file: string; entries: string[]; engine: boolean }[] = [];
+  const dirs = FOLDERS.flatMap((folder) =>
+    readdirSync(join(ROOT, folder))
+      .sort()
+      .map((dir) => ({ folder, pkgDir: join(ROOT, folder, dir) })),
+  );
 
-  for (const dir of readdirSync(PACKAGES).sort()) {
-    const pkgDir = join(PACKAGES, dir);
+  for (const { folder, pkgDir } of dirs) {
+    const engine = folder === 'engines';
     const source = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8')) as Manifest;
     if (source.private) continue;
     if (!existsSync(join(pkgDir, 'dist'))) {
@@ -85,7 +95,7 @@ try {
     const specifiers = Object.keys(packed.exports ?? {})
       .filter((key) => key !== './package.json')
       .map((key) => (key === '.' ? source.name : `${source.name}/${key.slice(2)}`));
-    tarballs.push({ name: source.name, file: tgz, entries: specifiers });
+    tarballs.push({ name: source.name, file: tgz, entries: specifiers, engine });
     for (const target of exportTargets(packed.exports)) {
       if (target === './package.json') continue;
       if (!target.startsWith('./dist/')) fail(source.name, `export ${target} is not in dist/`);
@@ -101,8 +111,16 @@ try {
     const report = `package/verification/vitest-${source.name.split('/')[1]}.json`;
     if (!entries.has(report))
       fail(source.name, `${report.slice(8)} is missing: run \`pnpm test\` first`);
-    for (const required of ['package/LICENSE', 'package/README.md']) {
-      if (!entries.has(required)) fail(source.name, `${required.slice(8)} is missing`);
+    const required = ['package/LICENSE', 'package/README.md'];
+    // An engine also ships its model card, changelog and verification record (P2-D6).
+    if (engine)
+      required.push(
+        'package/MODEL.md',
+        'package/CHANGELOG.md',
+        'package/verification/verification.json',
+      );
+    for (const file of required) {
+      if (!entries.has(file)) fail(source.name, `${file.slice(8)} is missing`);
     }
   }
 
@@ -168,6 +186,48 @@ if (problems.length) throw new Error(problems.join('\\n'));`;
         '@simengr/verify/conformance',
         `worker check failed:\n${(err as { stderr?: string }).stderr ?? err}`,
       );
+    }
+
+    // Each installed engine runs from plain Node against the installed kernel and verify.
+    for (const t of tarballs.filter((x) => x.engine)) {
+      const engineCheck = `import { readFileSync } from 'node:fs';
+import { checkManifest, isEngineV2, clampParams, defaultParams, createRng } from '@simengr/kernel';
+import { checkWorkerDeterminism } from '@simengr/verify/conformance';
+const name = ${JSON.stringify(t.name)};
+const url = import.meta.resolve(name);
+const mod = await import(url);
+const found = Object.entries(mod).filter(([, v]) => v && typeof v === 'object' && isEngineV2(v));
+if (found.length !== 1) throw new Error(\`exports \${found.length} contract v2 engines\`);
+const [exportName, engine] = found[0];
+const problems = checkManifest(engine);
+const pkg = JSON.parse(readFileSync(new URL(import.meta.resolve(name + '/package.json')), 'utf8'));
+if (engine.manifest.version !== pkg.version) problems.push('manifest version differs from package.json');
+const v = JSON.parse(readFileSync(new URL('verification/verification.json', import.meta.resolve(name + '/package.json')), 'utf8'));
+if (v.version !== pkg.version) problems.push(\`verification.json is for \${v.version}\`);
+if (v.summary.claimsPassed !== v.summary.claims) problems.push('verification.json records failed claims');
+const presets = engine.manifest.presets ?? [];
+for (const preset of presets) {
+  const p = clampParams(engine.params, { ...defaultParams(engine.params), ...preset.params });
+  const rng = createRng(1);
+  const s = engine.init(p, rng);
+  const dt = engine.timestep(p);
+  for (let i = 0; i < 20; i++) engine.step(s, p, dt, rng);
+  for (const [k, x] of Object.entries(engine.observe(s, p)))
+    if (typeof x !== 'number') problems.push(\`preset \${preset.id}: \${k} is not a number\`);
+}
+const cases = presets.slice(0, 2).map((pr) => ({ name: pr.id, params: pr.params, steps: 50, every: 10 }));
+problems.push(...(await checkWorkerDeterminism(engine, { url, export: exportName }, cases, 1)));
+if (problems.length) throw new Error(problems.join('\\n'));
+console.log(\`\${exportName}: manifest, \${presets.length} presets, verification.json \${v.summary.claimsPassed}/\${v.summary.claims} claims, worker check\`);`;
+      try {
+        const out = run(process.execPath, ['--input-type=module', '-e', engineCheck], app).trim();
+        console.log(`  ${t.name}: runs from the installed package (${out})`);
+      } catch (err) {
+        fail(
+          t.name,
+          `installed engine check failed:\n${(err as { stderr?: string }).stderr ?? err}`,
+        );
+      }
     }
 
     // The shipped types resolve for a NodeNext consumer.

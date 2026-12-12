@@ -1,6 +1,6 @@
 {
   "name": "@simengr/verify",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Checks for engines and equations, for use in tests: equation contracts (worked examples, round trips, dimensional covariance) and the contract v2 conformance suite, golden traces, claims and verification.json.",
   "license": "MIT",
   "repository": {
@@ -42,7 +42,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
-    "@simengr/kernel": "workspace:>=0.1.0 <1.0.0",
+    "@simengr/kernel": "workspace:>=0.2.0 <1.0.0",
     "vitest": ">=5.0.0 <6.0.0"
   },
   "devDependencies": {

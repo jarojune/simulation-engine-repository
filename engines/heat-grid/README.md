@@ -26,8 +26,14 @@ heatGrid.diagnostics!(s, p); // [] inside the verified envelope
 - `verification/verification.json`: written by the tests and shipped in the package. It says
   which conformance checks and claims passed for this version, with the measured errors.
 
-It takes `@simengr/kernel` as a peer dependency. Not yet published: it is released in phase 2
-step 6 ([plan](../../docs/phase-2-plan.md)).
+```bash
+npm install @simengr/heat-grid @simengr/kernel
+```
+
+It takes `@simengr/kernel` 0.2.0 or any later 0.x release as a peer dependency: contract v2
+arrived in kernel 0.2.0. Its page in the
+[engine gallery](https://simengr-gallery.pages.dev/heat-grid/) shows the same datasheet and
+verification record.
 
 Part of the [Simulation Engine Repository](https://github.com/jarojune/simulation-engine-repository).
 The code comes from [thermo-explore](https://github.com/jarojune/thermo-explore) at `d6d551c`;

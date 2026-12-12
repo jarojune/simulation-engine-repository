@@ -51,22 +51,23 @@ are kept general enough to add other domains later.
 
 ## Packages
 
-Packages publish under the `@simengr` scope on npm. The first three are published; the
-rest are planned.
+Packages publish under the `@simengr` scope on npm. The foundation and the first two
+engines are published; the rest are planned.
 
 ```bash
 npm install @simengr/kernel @simengr/equations
+npm install @simengr/heat-grid @simengr/thermal-network
 npm install --save-dev @simengr/verify
 ```
 
-| Package              | Contents                                                                                       | Phase |
-| -------------------- | ---------------------------------------------------------------------------------------------- | ----- |
-| `@simengr/kernel`    | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG      | 1     |
-| `@simengr/equations` | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid …)     | 1     |
-| `@simengr/verify`    | Contract checks and test helpers every engine and equation must pass (dev dependency)          | 1     |
-| One per engine       | `heat-grid`, `thermal-network`, `particle-lab`, `piston-lab`, `quanta-exchange`, `monte-carlo` | 2–3   |
-| `@simengr/runtime`   | Drivers: direct, Web Worker, batch sweeps; error-bar estimation; run records                   | 3–4   |
-| `@simengr/protocol`  | CLI and a JSON protocol, so other languages can drive an engine                                | 4     |
+| Package              | Contents                                                                                                   | Phase |
+| -------------------- | ---------------------------------------------------------------------------------------------------------- | ----- |
+| `@simengr/kernel`    | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG                  | 1     |
+| `@simengr/equations` | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid …)                 | 1     |
+| `@simengr/verify`    | Contract checks and test helpers every engine and equation must pass (dev dependency)                      | 1     |
+| One per engine       | `heat-grid`, `thermal-network` (published); `particle-lab`, `piston-lab`, `quanta-exchange`, `monte-carlo` | 2–3   |
+| `@simengr/runtime`   | Drivers: direct, Web Worker, batch sweeps; error-bar estimation; run records                               | 3–4   |
+| `@simengr/protocol`  | CLI and a JSON protocol, so other languages can drive an engine                                            | 4     |
 
 ## Principles
 
