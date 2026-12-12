@@ -20,7 +20,7 @@ const entropyRatePerDepth = { kg: 1, m: 1, s: -3, K: -1 };
 
 export const HEAT_GRID_MANIFEST: EngineManifest = {
   id: 'heat-grid',
-  version: '0.1.0',
+  version: '0.1.1',
   contract: '2',
   model:
     'Two-dimensional heat conduction in a plate of painted materials, per metre of depth: finite volumes on a square grid, explicit Euler in flux form, with substeps as stability needs',

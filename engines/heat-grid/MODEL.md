@@ -1,6 +1,6 @@
 # Heat Grid: model card
 
-`@simengr/heat-grid` 0.1.0 · engine contract 2 · physics review: **approved** (JRJune,
+`@simengr/heat-grid` 0.1.1 · engine contract 2 · physics review: **approved** (JRJune,
 2026-12-12, version 0.1.0)
 
 Heat Grid computes two-dimensional heat conduction in a plate whose cells can be painted with
