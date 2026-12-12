@@ -1,7 +1,6 @@
 # ADR 0017: Claims are tagged tests with a shipped record; golden traces change only in a minor release
 
-- **Status:** proposed (P2-D5 and P2-D6). Built and used throughout phase 2; the owner has not
-  yet accepted the wording below.
+- **Status:** accepted by the owner on 2026-12-12 (P2-D5 and P2-D6)
 - **Date:** 2026-12-12
 - **Implements:** [phase 2 plan](../phase-2-plan.md), steps 0, 2 and 4
 

@@ -150,6 +150,8 @@ export interface ReferenceRow {
   readonly url?: string;
   readonly locator?: string;
   readonly supports?: string;
+  /** From the bibliography: what has not yet been checked against the source. */
+  readonly needsChecking?: string;
 }
 
 export interface ClaimRow {
@@ -402,6 +404,7 @@ export function buildEnginePage(src: EngineSources): EnginePage {
       ...((r.doi || r.url) && { url: r.doi ? doiUrl(r.doi) : r.url! }),
       ...(c.locator !== undefined && { locator: c.locator }),
       ...(c.supports !== undefined && { supports: c.supports }),
+      ...(r.needsChecking && { needsChecking: r.needsChecking }),
     });
   }
   problems.push(...verificationProblems(src.verification, manifest));

@@ -314,6 +314,7 @@ const { page } = Astro.props;
           {r.url ? <a href={r.url}><cite>{r.title}</cite></a> : <cite>{r.title}</cite>}
           {r.source && `. ${r.source}`}.{r.locator && ` ${r.locator}.`}
           {r.supports && <span class="desc">For {r.supports}.</span>}
+          {r.needsChecking && <span class="desc">Needs checking: {r.needsChecking}.</span>}
         </li>
       ))
     }

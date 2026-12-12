@@ -21,6 +21,6 @@ never edited to change a decision: a later record supersedes them.
 | [0014](0014-gallery.md)                       | The gallery is a static site built from manifests, on Cloudflare Pages                      | accepted                  |
 | [0015](0015-kernel-1-0-criteria.md)           | The kernel reaches 1.0 when the contract has carried every kind of engine it must support   | accepted                  |
 | [0016](0016-one-package-per-engine.md)        | One npm package per engine, versioned on its own                                            | accepted                  |
-| [0017](0017-claims-and-golden-traces.md)      | Claims are tagged tests with a shipped record; golden traces change only in a minor release | proposed                  |
-| [0018](0018-shared-bibliography.md)           | One shared bibliography, in thermo-explore's format                                         | proposed                  |
+| [0017](0017-claims-and-golden-traces.md)      | Claims are tagged tests with a shipped record; golden traces change only in a minor release | accepted                  |
+| [0018](0018-shared-bibliography.md)           | One shared bibliography, in thermo-explore's format                                         | accepted                  |
 | [0019](0019-physics-review.md)                | A physics reviewer signs off each engine version in its model card                          | accepted                  |

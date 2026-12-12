@@ -2,9 +2,8 @@
 
 **Status: gate passed (2026-12-12).** Both engines are published on contract v2, reviewed
 and approved, thermo-explore uses them, and their gallery pages build from their manifests.
-The [results](spikes/phase2.md) record the gate check. ADRs 0017 and 0018 are proposed and
-wait for the owner's acceptance; the rest of P2-D1 to P2-D11 are accepted
-([ADRs](adr/README.md)).
+The [results](spikes/phase2.md) record the gate check, and the ADRs for P2-D1 to P2-D11 are
+all accepted ([ADRs](adr/README.md)).
 
 **Goal.** Define engine contract v2 and its conformance suite. Then move thermo-explore's two
 deterministic engines, Heat Grid and Thermal Network, into this repository as the first
@@ -464,8 +463,8 @@ merged, applies the patch, deletes the four moved files and installs the package
 **Done (2026-12-12).** Both engines are approved (below). The gate passes: the
 [results](spikes/phase2.md) record each item, the admission checklist and thermo-explore's
 numbers before and after. ADRs 0016 to 0019 record the decisions that had none: 0016 (P2-D1)
-and 0019 (P2-D10) are accepted, as the owner decided them; 0017 (P2-D5, P2-D6) and 0018
-(P2-D9) are proposed.
+and 0019 (P2-D10) are accepted, as the owner decided them. The owner accepted 0017 (P2-D5,
+P2-D6) and 0018 (P2-D9) on 2026-12-12; see answer 9.
 
 ---
 
@@ -516,6 +515,7 @@ and 0019 (P2-D10) are accepted, as the owner decided them; 0017 (P2-D5, P2-D6) a
 
 Answered on 2026-12-11: 1–3 on the pull request that proposed this plan, 4–6 during steps 1
 and 2, 7 on the pull request for steps 3 and 4, and 8 on the pull request for step 5.
+Answered on 2026-12-12: 9, during step 8.
 
 1. **P2-D8, gallery.** A gallery without live demos is acceptable for phase 2. It is hosted
    on Cloudflare Pages.
@@ -540,4 +540,9 @@ and 2, 7 on the pull request for steps 3 and 4, and 8 on the pull request for st
 8. **Step 5.** ADR 0014 (the gallery) accepted as written. The Cloudflare secrets are added,
    so CI deploys the gallery.
 
-No open questions remain for phase 2. The physics review (P2-D10) is still to come.
+9. **Step 8.** Both engines approved in the physics review (P2-D10). ADR 0017 accepted as
+   written. ADR 0018 accepted without its statement that the physics reviewer checks book
+   locators, since the books are not always available: an entry can instead be marked as
+   needing checking (`needsChecking`).
+
+No open questions remain for phase 2.

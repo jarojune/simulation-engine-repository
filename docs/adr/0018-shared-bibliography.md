@@ -1,7 +1,6 @@
 # ADR 0018: One shared bibliography, in thermo-explore's format
 
-- **Status:** proposed (P2-D9). Built in phase 2 step 4; the owner has not yet accepted the
-  wording below.
+- **Status:** accepted by the owner on 2026-12-12 (P2-D9)
 - **Date:** 2026-12-12
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 4
 
@@ -23,12 +22,19 @@ that drift apart.
   that each engine cites at least two entries, and that every entry is cited.
 - **`pnpm check:references`** is thermo-explore's Crossref DOI check, copied. It needs
   `api.crossref.org`, which this repository's cloud sessions cannot reach, so it is run by
-  hand, as in thermo-explore. Books have no DOI; their locators are checked by the physics
-  reviewer.
+  hand, as in thermo-explore.
+- **An entry can be marked as needing checking.** Books have no DOI to check, and they are not
+  always at hand. An entry whose details or cited locators have not been checked against the
+  source carries `needsChecking`, saying what is unchecked. The gallery shows it with the
+  reference, and `pnpm check:bibliography` lists every marked entry without failing. The mark
+  is removed once someone checks the entry.
 
 ## Consequences
 
 - The bibliography has 11 entries: 9 from thermo-explore and 2 new books, Patankar and
-  Hairer–Nørsett–Wanner.
+  Hairer–Nørsett–Wanner. Both books are marked: the chapters the engines cite from them
+  (ch. 4 and ch. II.1) have not been checked against the books.
+- `needsChecking` is the one field thermo-explore's format does not have. Entries copied back
+  to thermo-explore would need it dropped or added there.
 - The gallery renders each engine's references from the same entries.
 - An entry no engine cites fails the check, so the list holds only what is used.

@@ -129,6 +129,14 @@ describe('gallery pages', () => {
     });
   });
 
+  it('marks the references the bibliography says need checking', () => {
+    const marked = real
+      .flatMap((src) => buildEnginePage(src).references)
+      .filter((r) => r.needsChecking)
+      .map((r) => r.key);
+    expect(marked.sort()).toEqual(['hairer-norsett-wanner', 'patankar']);
+  });
+
   it('fails for a module that exports no contract v2 engine', () => {
     expect(problems({ ...real[0]!, module: { notAnEngine: 1 } })).toEqual([
       'the package exports no contract v2 engine',

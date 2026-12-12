@@ -14,8 +14,7 @@ thermo-explore must not notice. This page records the gate check, done on 2026-1
   `@simengr/kernel` 0.2.0, `@simengr/verify` 0.2.0, `@simengr/heat-grid` 0.1.0 and
   `@simengr/thermal-network` 0.1.0 from npm, all published with provenance on 2026-12-12.
 - **Physics review:** both engines approved by JRJune on 2026-12-12, version 0.1.0.
-- **Decisions:** ADRs [0011–0014](../adr/) and [0016–0019](../adr/). ADRs 0017 and 0018 are
-  proposed and wait for the owner's acceptance.
+- **Decisions:** ADRs [0011–0014](../adr/) and [0016–0019](../adr/), all accepted.
 
 **Result: the gate passes.** Every golden trace and every moved test reproduces unchanged.
 Both engines pass conformance and all their claims, both gallery pages build, and
@@ -96,19 +95,19 @@ Measured on thermo-explore's production build, before at `d6d551c` and after at 
 
 ## Decisions
 
-| Decision                       | ADR                                                                                       | Status                       |
-| ------------------------------ | ----------------------------------------------------------------------------------------- | ---------------------------- |
-| P2-D1 One package per engine   | [0016](../adr/0016-one-package-per-engine.md)                                             | accepted                     |
-| P2-D2 v2 extends v1            | [0011](../adr/0011-engine-contract-v2.md)                                                 | accepted                     |
-| P2-D3 Inputs overlap params    | [0011](../adr/0011-engine-contract-v2.md), [0013](../adr/0013-conformance-suite.md)       | accepted                     |
-| P2-D4 Error estimates          | [0011](../adr/0011-engine-contract-v2.md)                                                 | accepted                     |
-| P2-D5 Golden traces            | [0013](../adr/0013-conformance-suite.md), [0017](../adr/0017-claims-and-golden-traces.md) | 0013 accepted; 0017 proposed |
-| P2-D6 Claims and tags          | [0013](../adr/0013-conformance-suite.md), [0017](../adr/0017-claims-and-golden-traces.md) | 0013 accepted; 0017 proposed |
-| P2-D7 Snapshot layouts         | [0012](../adr/0012-snapshot-layouts.md)                                                   | accepted                     |
-| P2-D8 Gallery                  | [0014](../adr/0014-gallery.md)                                                            | accepted                     |
-| P2-D9 Bibliography             | [0018](../adr/0018-shared-bibliography.md)                                                | proposed                     |
-| P2-D10 Physics review          | [0019](../adr/0019-physics-review.md)                                                     | accepted                     |
-| P2-D11 Conformance in a worker | [0013](../adr/0013-conformance-suite.md)                                                  | accepted                     |
+| Decision                       | ADR                                                                                       | Status   |
+| ------------------------------ | ----------------------------------------------------------------------------------------- | -------- |
+| P2-D1 One package per engine   | [0016](../adr/0016-one-package-per-engine.md)                                             | accepted |
+| P2-D2 v2 extends v1            | [0011](../adr/0011-engine-contract-v2.md)                                                 | accepted |
+| P2-D3 Inputs overlap params    | [0011](../adr/0011-engine-contract-v2.md), [0013](../adr/0013-conformance-suite.md)       | accepted |
+| P2-D4 Error estimates          | [0011](../adr/0011-engine-contract-v2.md)                                                 | accepted |
+| P2-D5 Golden traces            | [0013](../adr/0013-conformance-suite.md), [0017](../adr/0017-claims-and-golden-traces.md) | accepted |
+| P2-D6 Claims and tags          | [0013](../adr/0013-conformance-suite.md), [0017](../adr/0017-claims-and-golden-traces.md) | accepted |
+| P2-D7 Snapshot layouts         | [0012](../adr/0012-snapshot-layouts.md)                                                   | accepted |
+| P2-D8 Gallery                  | [0014](../adr/0014-gallery.md)                                                            | accepted |
+| P2-D9 Bibliography             | [0018](../adr/0018-shared-bibliography.md)                                                | accepted |
+| P2-D10 Physics review          | [0019](../adr/0019-physics-review.md)                                                     | accepted |
+| P2-D11 Conformance in a worker | [0013](../adr/0013-conformance-suite.md)                                                  | accepted |
 
 ## Found along the way
 
@@ -131,6 +130,7 @@ Measured on thermo-explore's production build, before at `d6d551c` and after at 
   the step 8 pull request opens the Release PR; merging that publishes them.
 - **Trusted publishing.** Set it up for all five packages on npm, then delete the `NPM_TOKEN`
   secret (ADR 0001).
-- **Accept or change ADRs 0017 and 0018.**
+- **Check the two marked books.** The chapters cited from Patankar and Hairer–Nørsett–Wanner
+  are marked `needsChecking` until someone checks them against the books (ADR 0018).
 - **Phase 3:** the stochastic engines, the error-bar estimator, and the browser worker host,
   which brings live demos to the gallery and a browser run to the conformance suite.
