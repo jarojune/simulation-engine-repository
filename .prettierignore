@@ -4,8 +4,9 @@ coverage/
 node_modules/
 verification/
 packages/equations/src/models/data/
-# Written by pnpm golden; compared as data, not as text.
+# Written by pnpm golden and pnpm golden:phase3; compared as data, not as text.
 docs/spikes/phase2-baseline/golden/
+docs/spikes/phase3-baseline/golden/
 engines/*/golden/
 # Astro's generated types.
 .astro/
