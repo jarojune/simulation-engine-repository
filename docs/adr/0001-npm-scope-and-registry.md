@@ -29,3 +29,7 @@ already taken on npm.
   `tools/retry-publish.ts` now retries those failures (see [ADR 0006](0006-versioning.md)).
 - The first releases used an `NPM_TOKEN` repository secret. Once the packages existed, the
   plan is to switch to npm trusted publishing (OIDC from GitHub Actions) and delete the token.
+- Trusted publishing is set up on npm for all five packages: the two engines after their 0.1.1
+  releases, then kernel, equations and verify, all on 2026-12-12. The release workflow
+  installs npm 11, which trusted publishing needs, and no longer passes a token. The
+  `NPM_TOKEN` secret can be deleted.

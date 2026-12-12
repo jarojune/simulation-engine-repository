@@ -126,10 +126,10 @@ Measured on thermo-explore's production build, before at `d6d551c` and after at 
 
 ## Left for later
 
-- **Release heat-grid and thermal-network 0.1.1,** which carry the review sign-offs. Merging
-  the step 8 pull request opens the Release PR; merging that publishes them.
-- **Trusted publishing.** Set it up for all five packages on npm, then delete the `NPM_TOKEN`
-  secret (ADR 0001).
+- **heat-grid and thermal-network 0.1.1,** which carry the review sign-offs, were released on
+  2026-12-12.
+- **Trusted publishing** is set up on npm for all five packages, and the release workflow
+  publishes with it and no token (ADR 0001). The `NPM_TOKEN` secret can be deleted.
 - **Check the two marked books.** The chapters cited from Patankar and Hairer–Nørsett–Wanner
   are marked `needsChecking` until someone checks them against the books (ADR 0018).
 - **Phase 3:** the stochastic engines, the error-bar estimator, and the browser worker host,
