@@ -20,13 +20,16 @@ const g = page.changelog.golden;
       page.changelog.entries.map((e) => (
         <>
           <h3>{e.version}</h3>
+          {e.notes.map((n) => (
+            <p>{n}</p>
+          ))}
           {e.changes.length ? (
             <ul>
               {e.changes.map((c) => (
                 <li>{c}</li>
               ))}
             </ul>
-          ) : (
+          ) : e.notes.length ? null : (
             <p>No changes listed.</p>
           )}
         </>

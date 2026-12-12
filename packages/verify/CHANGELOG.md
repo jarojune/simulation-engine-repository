@@ -1,5 +1,11 @@
 # @simengr/verify
 
+## 0.2.0
+
+### Minor Changes
+
+- The contract v2 conformance suite, as a second entry point, `@simengr/verify/conformance` (ADR 0013). It runs in Node under Vitest, which is now a peer dependency (`>=5.0.0 <6.0.0`). `conformance(engine, options)` generates tests for the manifest, determinism on one thread and in a `worker_threads` worker, allocation per step, observables, snapshots, params, inputs, ledgers and golden traces. It also provides `claim()` for recording measurements in tests, `writeVerification` for `verification.json`, and `checkModelCard`. The kernel peer range is now `>=0.2.0 <1.0.0`, because the conformance suite needs contract v2. The equation contract checks in `@simengr/verify` are unchanged.
+
 ## 0.1.1
 
 ### Patch Changes

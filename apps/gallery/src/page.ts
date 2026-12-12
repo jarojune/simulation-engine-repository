@@ -166,6 +166,8 @@ export interface ClaimRow {
 
 export interface ChangelogEntry {
   readonly version: string;
+  /** Paragraphs written under the version heading, before its list of changes. */
+  readonly notes: readonly string[];
   readonly changes: readonly string[];
 }
 
@@ -265,23 +267,41 @@ const repoUrl = (pkg: EngineSources['pkg']) =>
 
 /** Version sections of a Changesets CHANGELOG.md: '## 0.1.0', then '- change' bullets. */
 export function parseChangelog(md: string): ChangelogEntry[] {
-  const out: { version: string; changes: string[] }[] = [];
+  const out: { version: string; notes: string[]; changes: string[] }[] = [];
+  // Where a wrapped line belongs: the last note, the last change, or a new note.
+  let last: 'note' | 'change' | undefined;
   for (const line of md.split('\n')) {
     const h = /^##\s+(\S+)/.exec(line);
     if (h) {
-      out.push({ version: h[1]!, changes: [] });
+      out.push({ version: h[1]!, notes: [], changes: [] });
+      last = undefined;
       continue;
     }
+    const entry = out[out.length - 1];
+    if (!entry || /^#/.test(line)) continue;
+    const text = plainText(line.trim());
     const b = /^-\s+(.*)$/.exec(line);
-    if (b && out.length) {
+    if (b) {
       // Changesets prefixes a change with its commit hash: "- 1a2b3c4: Text".
-      out[out.length - 1]!.changes.push(b[1]!.replace(/^[0-9a-f]{7,40}:\s*/, ''));
-    } else if (/^\s+\S/.test(line) && out.length) {
-      const changes = out[out.length - 1]!.changes;
-      if (changes.length) changes[changes.length - 1] += ` ${line.trim()}`;
+      entry.changes.push(plainText(b[1]!.replace(/^[0-9a-f]{7,40}:\s*/, '')));
+      last = 'change';
+    } else if (!text) {
+      if (last === 'note') last = undefined;
+    } else if (/^\s/.test(line) && last === 'change') {
+      entry.changes[entry.changes.length - 1] += ` ${text}`;
+    } else if (last === 'note') {
+      entry.notes[entry.notes.length - 1] += ` ${text}`;
+    } else {
+      entry.notes.push(text);
+      last = 'note';
     }
   }
   return out;
+}
+
+/** Markdown links become their text and code spans lose their backticks: the page shows text. */
+function plainText(s: string): string {
+  return s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/`([^`]+)`/g, '$1');
 }
 
 function verificationProblems(v: unknown, manifest: EngineManifest): string[] {

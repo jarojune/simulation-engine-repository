@@ -3,7 +3,9 @@
 **Status: in progress.** Steps 0–5 are done (2026-12-11): the
 [baseline](spikes/phase2-baseline/README.md) is recorded, contract v2 is in the kernel, the
 conformance suite is in verify, the two engines are in `engines/` with their history, on
-contract v2 with their model cards, and the gallery builds a page for each. The owner decided P2-D1 to P2-D4,
+contract v2 with their model cards, and the gallery builds a page for each. Step 6 is ready
+to release: the [dry run](spikes/phase2-dry-run.md) passed, and merging its pull request
+publishes the packages. The owner decided P2-D1 to P2-D4,
 P2-D7, P2-D8 and P2-D10 on 2026-12-11 (section 7, ADRs 0011 to 0013). The rest are recommendations to confirm or
 change.
 
@@ -363,6 +365,53 @@ request (section 7, item 8).
   - extend `pnpm check:pack` to `engines/`, including `verification.json` and `MODEL.md` in
     the tarballs.
 
+**Ready to release (2026-12-12).** The [dry run](spikes/phase2-dry-run.md) passed, and
+merging this step's pull request publishes the four packages.
+
+- **Versions.**
+  - Kernel and verify: one "minor" changeset each, run through `changeset version` in this
+    step's pull request. That gives kernel 0.2.0 and verify 0.2.0, with their changelogs, and
+    no pending changesets for the release workflow.
+  - Equations has not changed since 0.1.1 and is not released. The same run leaves it and the
+    engines at their versions, as ADR 0010 predicts.
+  - `.changeset/config.json` no longer versions private packages, so the gallery is left alone.
+    Without that, the kernel bump would have made it 0.0.1.
+- **The engines.**
+  - `private` is removed, and their kernel peer range is now `>=0.2.0 <1.0.0`.
+  - Verify's range moves the same way, because the conformance entry point needs contract v2.
+    ADR 0010 provides for raising a lower bound like this.
+  - Changesets checks each range against the workspace kernel, so the ranges were raised only
+    after `changeset version`.
+  - Each engine's 0.1.0 has a hand-written `CHANGELOG.md`, as the phase 1 first releases did.
+    A changeset would have released them as 0.2.0 or 0.1.1.
+- **Pack check.** `pnpm check:pack` now covers `engines/`. Each engine tarball must ship
+  `MODEL.md`, `CHANGELOG.md` and `verification/verification.json`. The check then runs each
+  installed engine from plain Node:
+  - its manifest passes `checkManifest` from the installed kernel;
+  - every preset steps to numbers;
+  - the shipped `verification.json` is for this version, with every claim passed;
+  - the worker determinism check passes.
+
+  Leaving `MODEL.md` out of Heat Grid's `files` fails it.
+
+- **Dry run.** The four tarballs were installed into a local thermo-explore branch, and step 7
+  was done there ([write-up](spikes/phase2-dry-run.md),
+  [patch](spikes/phase2-step7-dry-run.patch)).
+  - thermo-explore's `pnpm verify` passes, and so do its 94 end-to-end and axe tests.
+  - The installed engines reproduce all 60 golden traces bit for bit.
+  - The Verified panels have the same 124 tags with the same tests.
+  - There are 132 more tests in total, all from the packages.
+  - Two JS chunks grow by 5.1–5.3 KB gzipped each, from the engines' manifests.
+  - Nothing in the packages had to change. Step 7 needs three small additions in
+    thermo-explore, listed under step 7.
+- **Publishing.**
+  - On the merge, the release workflow finds no pending changesets. It publishes every version
+    not yet on npm (kernel 0.2.0, verify 0.2.0, heat-grid 0.1.0, thermal-network 0.1.0), with
+    provenance, then tags each one and creates a GitHub release.
+  - The engines are new packages, so their first publish needs the `NPM_TOKEN` secret:
+    trusted publishing can only be set up for a package that already exists. Switch to it,
+    and delete the token, after this release.
+
 ### Step 7: switch thermo-explore to the engine packages
 
 - `@thermo/core` depends on the two engine packages. `ENGINES` and the facade re-export them,
@@ -371,6 +420,12 @@ request (section 7, item 8).
   step 7), so the engine tests appear without new code. Check the counts.
 - `pnpm check:simengr` still sees one version of each package. The kernel moves to 0.2.0
   everywhere at once.
+- **Found in the step 6 dry run.** `@simengr/equations` moves to `^0.1.1`: 0.1.0's peer range
+  rejects kernel 0.2.0. `tools/build-test-report.ts` gets two changes:
+  - source links for tests under `engines/`, not just `packages/`;
+  - `@claim:` tags stripped from the names it shows.
+
+  [`phase2-step7-dry-run.patch`](spikes/phase2-step7-dry-run.patch) has all of it.
 
 ### Step 8: gate check and write-up
 

@@ -1,7 +1,6 @@
 {
   "name": "@simengr/thermal-network",
   "version": "0.1.0",
-  "private": true,
   "description": "Thermal Network: up to three lumped bodies exchanging heat through contacts, integrated with RK4, with a movable thermometer. A contract v2 engine.",
   "license": "MIT",
   "repository": {
@@ -39,7 +38,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
-    "@simengr/kernel": "workspace:>=0.1.0 <1.0.0"
+    "@simengr/kernel": "workspace:>=0.2.0 <1.0.0"
   },
   "devDependencies": {
     "@simengr/equations": "workspace:*",

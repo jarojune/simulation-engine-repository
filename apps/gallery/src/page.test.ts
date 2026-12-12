@@ -174,8 +174,43 @@ describe('formatting', () => {
       '- First release.',
     ].join('\n');
     expect(parseChangelog(md)).toEqual([
-      { version: '0.2.0', changes: ['Add a preset. It is the sixth.'] },
-      { version: '0.1.0', changes: ['First release.'] },
+      { version: '0.2.0', notes: [], changes: ['Add a preset. It is the sixth.'] },
+      { version: '0.1.0', notes: [], changes: ['First release.'] },
     ]);
+  });
+
+  it('reads a hand-written changelog with paragraphs, links and code', () => {
+    const md = [
+      '# @simengr/heat-grid',
+      '',
+      '## 0.1.0',
+      '',
+      'First release. It moved from [thermo-explore](https://example.org)',
+      'with its history.',
+      '',
+      'A second paragraph.',
+      '',
+      '- Four live inputs (`Thot`, `Tcold`),',
+      '  and more.',
+    ].join('\n');
+    expect(parseChangelog(md)).toEqual([
+      {
+        version: '0.1.0',
+        notes: [
+          'First release. It moved from thermo-explore with its history.',
+          'A second paragraph.',
+        ],
+        changes: ['Four live inputs (Thot, Tcold), and more.'],
+      },
+    ]);
+  });
+
+  it('shows each engine’s own changelog', () => {
+    for (const src of real) {
+      const entries = parseChangelog(src.changelog ?? '');
+      expect(entries[0]?.version).toBe(src.pkg.version);
+      expect(entries[0]?.notes[0]).toMatch(/^First release\./);
+      expect(entries[0]?.changes.length).toBeGreaterThan(0);
+    }
   });
 });

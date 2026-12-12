@@ -1,6 +1,6 @@
 {
   "name": "@simengr/kernel",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Engine and equation contracts, units and dimensions, the quantity registry, physical constants and numerics. Pure TypeScript, no runtime dependencies.",
   "license": "MIT",
   "repository": {

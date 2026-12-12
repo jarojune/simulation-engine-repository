@@ -36,7 +36,8 @@ By default it runs each of the manifest's presets.
 keeps an engine's `MODEL.md` in step with its manifest and claims (`claimIdsIn` collects the
 claim ids from test sources).
 
-Takes `@simengr/kernel` as a peer dependency, and `vitest` for the conformance entry point.
+Takes `@simengr/kernel` 0.2.0 or any later 0.x release as a peer dependency (the conformance
+entry point needs contract v2), and `vitest` for the conformance entry point.
 Loading TypeScript engines in the worker check needs `tsx`.
 
 Part of the [Simulation Engine Repository](https://github.com/jarojune/simulation-engine-repository).
