@@ -1,6 +1,6 @@
 {
   "name": "@simengr/thermal-network",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Thermal Network: up to three lumped bodies exchanging heat through contacts, integrated with RK4, with a movable thermometer. A contract v2 engine.",
   "license": "MIT",
   "repository": {

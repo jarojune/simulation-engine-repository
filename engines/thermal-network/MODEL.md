@@ -1,6 +1,6 @@
 # Thermal Network: model card
 
-`@simengr/thermal-network` 0.1.0 · engine contract 2 · physics review: **approved** (JRJune,
+`@simengr/thermal-network` 0.1.1 · engine contract 2 · physics review: **approved** (JRJune,
 2026-12-12, version 0.1.0)
 
 Thermal Network computes up to three bodies, each at one uniform temperature, exchanging heat

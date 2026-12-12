@@ -1,5 +1,12 @@
 # @simengr/thermal-network
 
+## 0.1.1
+
+### Patch Changes
+
+- 7c387ee: The model card records the physics review of 0.1.0: approved by JRJune on 2026-12-12, with no
+  changes asked for. No number changed.
+
 ## 0.1.0
 
 First release. The engine moved here from [thermo-explore](https://github.com/jarojune/thermo-explore)
