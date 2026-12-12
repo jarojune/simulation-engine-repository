@@ -5,8 +5,9 @@
 conformance suite is in verify, the two engines are in `engines/` with their history, on
 contract v2 with their model cards, and the gallery builds a page for each. Step 6 is done
 (2026-12-12): kernel 0.2.0, verify 0.2.0, heat-grid 0.1.0 and thermal-network 0.1.0 are on
-npm. Step 7, switching thermo-explore to the engine packages, is done on a branch there and
-waits for its pull request. The owner decided P2-D1 to P2-D4,
+npm. Step 7 is done (2026-12-12): thermo-explore uses the published engine packages
+([thermo-explore#2](https://github.com/jarojune/thermo-explore/pull/2)). Step 8, the physics
+review and gate check, is next. The owner decided P2-D1 to P2-D4,
 P2-D7, P2-D8 and P2-D10 on 2026-12-11 (section 7, ADRs 0011 to 0013). The rest are recommendations to confirm or
 change.
 
@@ -429,9 +430,8 @@ with provenance, and both engines, installed from npm, pass `checkManifest` from
 
   [`phase2-step7-dry-run.patch`](spikes/phase2-step7-dry-run.patch) has all of it.
 
-**Done on a branch (2026-12-12).** thermo-explore's `claude/phase2-step7-engines` applies the
-patch, deletes the four moved files and installs the packages from npm. It is one commit,
-ready for its pull request.
+**Done (2026-12-12).** [thermo-explore#2](https://github.com/jarojune/thermo-explore/pull/2),
+merged, applies the patch, deletes the four moved files and installs the packages from npm.
 
 - `@thermo/core` depends on kernel `^0.2.0`, equations `^0.1.1`, heat-grid `^0.1.0` and
   thermal-network `^0.1.0`, and on verify `^0.2.0` for its tests. `check:simengr` finds one
