@@ -32,6 +32,8 @@ installs them from npm, and every one of its 1316 tests passes unchanged.
 - [Engine gallery](apps/gallery/README.md): a static site with one page per engine,
   generated from its manifest and verification record. It is deployed to Cloudflare Pages
   from CI ([deploy](docs/deploy.md)).
+- [EPANET exploration](docs/exploration-epanet.md): whether and how water distribution
+  network engines could follow thermo-explore's, and what they would ask of the contract.
 - [Decision records](docs/adr/README.md): the ADRs behind the packages, versioning and
   releases.
 
