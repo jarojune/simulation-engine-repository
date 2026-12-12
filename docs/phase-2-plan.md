@@ -447,7 +447,9 @@ merged, applies the patch, deletes the four moved files and installs the package
 
 ### Step 8: gate check and write-up
 
-- Physics review by JRJune (P2-D10), recorded in each model card.
+- Physics review by JRJune (P2-D10), recorded in each model card. The
+  [review guide](phase2-physics-review.md) lists what to read, the claims with their measured
+  errors, the points to judge and the references.
 - Run the gate checklist below. Record the results in `docs/spikes/phase2.md` and the
   decisions as ADRs.
 
