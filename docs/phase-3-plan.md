@@ -1,0 +1,280 @@
+# Phase 3 plan: stochastic engines and the runtime
+
+**Status: proposed (2026-12-12).** For the owner's review. The decisions marked **needs
+input** in section 2 are the questions in section 7.
+
+**Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
+Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
+the [admission criteria](concept.md#admission-criteria-definition-of-done-for-an-engine). Move
+the block-averaged error bars out of thermo-explore's UI recorder into a headless package,
+`@simengr/runtime`, together with the engine driver and the Web Worker host that the gallery's
+live demo needs (P2-D8). Run every statistical claim with random seeds every night, and switch
+thermo-explore to the published packages with no change in behaviour.
+
+**Gate** (from the [roadmap](concept.md#migration-plan-from-thermo-explore)). Statistical
+claims hold in nightly random-seed runs. In practice (P3-D9):
+
+- Every statistical claim states how often it may fail by chance. A sweep of 200 random seeds
+  shows no claim failing more often than that, and the nightly job has run for 14 nights in a
+  row with every failure explained.
+- As in phases 1 and 2, thermo-explore must not notice: every golden trace recorded before
+  the move is reproduced bit for bit by the published packages, every engine test still
+  exists and passes at its fixed seed, and thermo-explore's `pnpm verify`, end-to-end tests
+  and Verified panels are unchanged.
+
+**Why these four now.** Their claims are statistical: a Kolmogorov–Smirnov test of particle
+speeds, a pressure within its standard error, a magnetisation near Onsager's curve. A claim
+like that holds only most of the time, so it needs honest error bars and a record of how
+often it fails with seeds nobody chose. Both arrive in this phase.
+
+Baseline: thermo-explore at `4dedd6c` (phase 2 merged), with `@simengr/kernel` 0.2.0,
+`@simengr/verify` 0.2.0, `@simengr/equations` 0.1.1, `@simengr/heat-grid` 0.1.1 and
+`@simengr/thermal-network` 0.1.1.
+
+---
+
+## 1. What moves where
+
+Engines are under `packages/core/src/engines/` in thermo-explore, and the runtime is
+`packages/runtime/src/`.
+
+| Source in thermo-explore                                              | Destination                                             | Notes                                                                                                                                                                                                      |
+| --------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `particle-lab.ts`, `particle-lab.test.ts`                             | `engines/particle-lab/` → `@simengr/particle-lab`       | 898 lines, 34 tests (25 s). Disks with a WCA or Lennard-Jones potential, velocity Verlet, cell lists, reflecting, thermal or periodic walls, gravity. Has `measure` (pressure by wall impulse and virial). |
+| `piston-lab.ts`, `piston-lab.test.ts`                                 | `engines/piston-lab/` → `@simengr/piston-lab`           | 882 lines, 13 tests (22 s). A gas under a moving piston, with work and heat ledgers, a partition and Maxwell's demon. Has `measure`.                                                                       |
+| `quanta-exchange.ts`, `quanta-exchange.test.ts`                       | `engines/quanta-exchange/` → `@simengr/quanta-exchange` | 428 lines, 13 tests (2 s). Einstein solids exchanging quanta, the Ehrenfest urn, a small solid against a reservoir.                                                                                        |
+| `monte-carlo.ts`, `monte-carlo.test.ts`                               | `engines/monte-carlo/` → `@simengr/monte-carlo`         | 403 lines, 11 tests (1 s). Metropolis sampling of the 2D Ising model and a paramagnet.                                                                                                                     |
+| `runtime/driver.ts`, `sim-host.ts`, `protocol.ts`, `engine-worker.ts` | `packages/runtime/` → `@simengr/runtime`                | 509 lines, plus 233 lines of tests. `EngineDriver`, `SimHost` (worker or main thread), the worker protocol. Takes engine objects instead of ids (P3-D6).                                                   |
+| `runtime/recorder.ts`: `WeightedSamples`                              | `@simengr/runtime` as `Estimator`                       | Time-weighted running means with block-averaged standard errors (P3-D4).                                                                                                                                   |
+| `runtime/recorder.ts`: `RingBuffer`, `Recorder`, CSV export           | Stays in thermo-explore                                 | Plot buffers are UI. `Recorder` keeps its API and uses `Estimator` for its averages.                                                                                                                       |
+| `runtime/stores.ts`, `connect.ts`, `params.ts`, `url-state.ts`        | Stays in thermo-explore                                 | Nanostores channels and URL state belong to the site. `@thermo/runtime` re-exports what moved, so `packages/ui` imports do not change.                                                                     |
+| `index.ts`: `ENGINES`, `ENGINE_IDS`                                   | Stays in thermo-explore                                 | `ENGINES` imports all six engines from their packages.                                                                                                                                                     |
+| `ui/` views and `exercises/`                                          | Stay in thermo-explore                                  | Canvas views and exercises are teaching content.                                                                                                                                                           |
+
+The test counts and times are from a run at `4dedd6c`: 71 tests, about 50 s of test time, carrying 38
+`@concept:` and `@eq:` tags.
+
+New in this repository:
+
+| Where                       | What                                                                                                                                                           |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@simengr/kernel` (0.3.0)   | `se: true` redefined (P3-D3), and whatever contract v2 additions the four engines need (step 1)                                                                |
+| `@simengr/verify` (0.3.0)   | `testSeed()` and the random-seed mode (P3-D7), statistical claim fields in `claim()` and `verification.json` (P3-D9)                                           |
+| `@simengr/runtime` (0.1.0)  | `createDriver`, `runUntil`, `Estimator`, `SimHost`, `serveEngines` (P3-D5, P3-D6)                                                                              |
+| `engines/<id>/` (×4, 0.1.0) | As in phase 2: `src/` (engine, manifest), `MODEL.md`, presets, claims, golden traces                                                                           |
+| `.github/workflows/`        | `nightly.yml`, the random-seed runs (P3-D8)                                                                                                                    |
+| `apps/gallery/`             | Pages for the four engines, and a live demo on every engine page (P3-D11)                                                                                      |
+| `bibliography/`             | Entries the four model cards cite: Metropolis et al. (1953), Onsager (1944), Yang (1952), Verlet (1967), Weeks–Chandler–Andersen (1971), Schroeder, and others |
+
+### Package dependencies after phase 3
+
+```mermaid
+flowchart TB
+  subgraph thermo["thermo-explore"]
+    site["apps/site, packages/ui"]
+    trt["@thermo/runtime<br/><small>stores, URL state, Recorder</small>"]
+    core["@thermo/core<br/><small>facade + exercises</small>"]
+  end
+  subgraph repo["simulation-engine-repository"]
+    gallery["apps/gallery<br/><small>pages + live demos</small>"]
+    runtime["@simengr/runtime<br/><small>driver, worker host, Estimator</small>"]
+    engines["six engine packages"]
+    equations["@simengr/equations"]
+    verify["@simengr/verify<br/><small>conformance · dev only</small>"]
+    kernel["@simengr/kernel<br/><small>contract v2</small>"]
+  end
+  site --> trt
+  site --> core
+  trt --> runtime
+  trt --> core
+  core --> engines
+  core --> equations
+  gallery --> runtime
+  gallery --> engines
+  runtime --> kernel
+  engines --> kernel
+  engines -- "three of them (P3-D2)" --> equations
+  equations --> kernel
+  verify --> kernel
+  engines -. "dev" .-> verify
+```
+
+---
+
+## 2. Decisions to record as ADRs
+
+| #      | Decision                                 | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Input           |
+| ------ | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| P3-D1  | One package per engine                   | `@simengr/particle-lab`, `@simengr/piston-lab`, `@simengr/quanta-exchange` and `@simengr/monte-carlo`, in `engines/<id>/`, starting at 0.1.0, as ADR 0016 already decides. Piston Lab keeps its own disk dynamics rather than sharing Particle Lab's: the two differ in walls and ledgers, and merging them would change both engines' golden traces.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | **decided**     |
+| P3-D2  | Engines may use `@simengr/equations`     | Particle Lab, Piston Lab and Quanta Exchange call equations models in `step` and `init`, not just in tests: the WCA cutoff and second virial coefficient, the Lennard-Jones potential, and Einstein-solid multiplicities. Make `@simengr/equations` a peer dependency of those engines, like the kernel (`>=0.1.1 <1.0.0`, ADR 0010), so a host has one copy. Amend the admission criterion "imports only `@simengr/kernel` and its own models" to allow `@simengr/equations`, which concept E4 already expects. The alternative, copying those functions into each engine, gives two sources for one formula.                                                                                                                                                                                                                      | **needs input** |
+| P3-D3  | Where standard errors come from          | P2-D4 says an observable declared `se: true` comes with a paired `<key>.se` from the engine. No phase 2 engine used it, and phase 3 shows it cannot work as written: `measure` sees one interval, and a single interval has no standard error. The error bar comes from correlations across many intervals, which only a time series shows. Redefine `se: true` to mean that averages of the observable carry block-averaged standard errors, reported as `<key>.se` (still numbers, not objects, as concept E8 says) by the `Estimator` (P3-D4), in driver averages and, in phase 4, in sweep tables. `observe` and `measure` return values only, and the conformance suite checks that they do. This is kernel 0.3.0: a change in meaning, minor under 0.x, and no published engine declares `se`. ADR 0011 gets an amendment.    | **needs input** |
+| P3-D4  | The Estimator                            | Move thermo-explore's `WeightedSamples` into `@simengr/runtime` as `Estimator`, unchanged in its arithmetic: time-weighted samples (a rate such as pressure averages as Σ impulse / Σ time), a fixed number of blocks (10) that lengthen as data accumulates, and `estimate()` returning the mean, standard error, sample count, blocks and total weight. Its tests move with it. The kernel keeps `blockAverage` for batch use in tests. Particle Lab's model card keeps thermo-explore's finding as a known limitation: wall-pressure block means are anti-correlated, so their error bars come out 2–3 times too large, which errs on the safe side.                                                                                                                                                                             |                 |
+| P3-D5  | What `@simengr/runtime` holds in phase 3 | `createDriver(engine, { params, seed })` (thermo-explore's `EngineDriver`, which also calls `applyInputs` on v2 engines), `runUntil(predicate, budget)` from the concept, `Estimator`, `SimHost` with its worker protocol, and `serveEngines` for the worker side. Headless: nothing touches the DOM, and `SimHost` creates a worker only when the host passes one. The batch driver, run records and the JSON protocol wait for phase 4. The driver and host tests move with the code, and the frames stay identical in worker and main-thread modes.                                                                                                                                                                                                                                                                              |                 |
+| P3-D6  | Engines by object, not by id             | thermo-explore's driver looks engines up in `ENGINES` by id, so its worker bundles every engine. In the package, the driver takes the engine object, and the worker is a file the host writes: `serveEngines({ 'particle-lab': particleLab })`. A page then bundles only the engines it runs, and the package needs no worker URL that bundlers might fail to resolve. thermo-explore's worker serves its six engines, as now.                                                                                                                                                                                                                                                                                                                                                                                                      |                 |
+| P3-D7  | Seeds in tests                           | Add `testSeed(n)` to `@simengr/verify`. It returns `n` unless `SIMENGR_SEEDS=random`, in which case it returns a seed derived from a base seed, the test's name and `n`, so seeds that differ stay different. The base seed comes from `SIMENGR_SEED_BASE`, or is drawn at random and printed, so any failure reproduces with one variable. Engine tests change from `createRng(5)` to `createRng(testSeed(5))`, a mechanical change that the inventory check allows, as it allowed `(ctx)` in phase 2. fast-check takes its seed from the same base. `verification.json` records the seed mode and base for each run.                                                                                                                                                                                                              |                 |
+| P3-D8  | The nightly workflow                     | `.github/workflows/nightly.yml`, daily at 03:17 UTC and by hand. It runs every engine's tests (all six) with random seeds, ten base seeds a night in parallel jobs, about 10 minutes in all. It uploads a `nightly.json` artifact listing for each claim the runs, failures and failing base seeds, and `pnpm nightly:report` adds up failure rates over the artifacts kept (90 days). On a failure it opens one issue per claim, or comments on the open one, with the command that reproduces it. That needs `issues: write` on that workflow only.                                                                                                                                                                                                                                                                               | **needs input** |
+| P3-D9  | How often a statistical claim may fail   | Each statistical claim declares its designed false-failure rate in `claim()`, default 1 in 1,000 runs: a KS or χ² test at α = 0.001, or a tolerance of at least 3.3 standard errors for a normally distributed estimate. The gate sweep runs all engine tests with 200 random base seeds. A claim fails the gate if its failures would be unlikely (p < 0.01) at its designed rate: at 1 in 1,000, that is three or more failures out of 200. Then 14 nights in a row, in which every failure is explained: a bug fixed, a tolerance changed under P3-D10, or chance, when the claim's failures over all runs so far stay within its designed rate. 200 runs cannot prove a rate as low as 1 in 1,000, only catch claims that fail much more often. A tighter bound would take thousands of runs of Particle Lab's 25-second tests. | **needs input** |
+| P3-D10 | Tolerances set too tight                 | Phase 2 allowed no tolerance change. Here a fixed-seed test may pass only because of its seed. Step 0 finds those by sweeping thermo-explore's own tests with random seeds before anything moves. A tolerance, sample count or run length may then change, but only in this repository, after the move, each with the sweep's evidence in the plan, and each reviewed in the physics review. Every test must still pass at its original fixed seed, so thermo-explore's results do not change.                                                                                                                                                                                                                                                                                                                                      | **needs input** |
+| P3-D11 | Gallery live demo                        | Every engine page (all six) gets a live demo: the engine in a Web Worker through `SimHost`, controls generated from params and inputs, the presets, live readouts with error bars from the `Estimator`, and a strip chart of the main observables. No engine-specific drawing: thermo-explore's canvas views stay there. A generic picture for snapshot layouts that are a grid (Heat Grid's temperature field, the Ising lattice) is an option, if you want one. A Playwright test runs the conformance determinism check in a browser Web Worker against the built gallery, which P2-D11 left for this phase.                                                                                                                                                                                                                     | **needs input** |
+| P3-D12 | Physics review                           | JRJune reviews all four engines, as in phase 2 (ADR 0019): each model card, claim, tolerance and designed failure rate, and any tolerance changed under P3-D10. Monte Carlo and Quanta Exchange go first, since they are small and compare with exact results. Each is reviewed as it lands, with a review guide like [phase 2's](phase2-physics-review.md).                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | **decided**     |
+
+---
+
+## 3. Work breakdown
+
+Each step is one pull request unless noted. Steps 0–8 are in this repository; step 9 is in
+thermo-explore.
+
+### Step 0: baseline
+
+- Record golden traces from thermo-explore's own four engines at `4dedd6c`, for every
+  preset, or every setup its pages use where the engine has no presets yet, and at least
+  three seeds. Extend `pnpm golden` to take any engine.
+- Record the test inventory and tags of the four engines (71 tests) and of the runtime (41
+  tests), with the phase 1 baseline tools.
+- **Seed sweep.** Run the 71 tests with 200 random base seeds, with no change to thermo-explore:
+  a Vitest setup file wraps `createRng(seed)` so that it mixes in the base seed. List each
+  test's failures. Any test that fails more than P3-D9 allows is a candidate for P3-D10.
+- Measure cost per step, as in phase 2, and record thermo-explore's page and worker bundle
+  sizes.
+- Write it up in `docs/spikes/phase3-baseline/`.
+
+### Step 1: contract v2 for stochastic engines (kernel 0.3.0)
+
+- Redefine `se: true` (P3-D3) and update ADR 0011.
+- Check every contract v2 type against the four engines before release, the review the
+  phase 2 risks table promised: Particle Lab's snapshot (particles plus a variable number of
+  recent wall hits, counted in the header), Piston Lab's ledgers (ΔE = Q + W, and the demon's
+  entropy), and which params become inputs under P2-D3's rule. Add what is missing, as
+  additions only.
+
+### Step 2: verify 0.3.0
+
+- `testSeed()` and the random-seed mode (P3-D7).
+- `claim()` takes a statistical claim's designed failure rate (P3-D9), and `verification.json`
+  records it with the seed mode and base. If the schema changes, it becomes schema 2, and
+  the gallery reads both.
+- Conformance checks that `observe` and `measure` return no `.se` keys (P3-D3).
+
+### Step 3: `@simengr/runtime` 0.1.0
+
+- Import `driver.ts`, `sim-host.ts`, `protocol.ts` and `WeightedSamples` from thermo-explore
+  with their history and tests, as phase 2 imported the engines.
+- Change the driver to take engine objects and add `serveEngines` (P3-D6), `runUntil` and
+  `Estimator` (P3-D4, P3-D5). Determinism tests in Node's main thread and `worker_threads`.
+
+### Step 4: import the engines with their history
+
+- Bring in the four engines and their tests, unchanged, with their git history. Every golden
+  trace from step 0 reproduces, and all 71 tests pass, before any change.
+
+### Step 5: the four engines on contract v2
+
+Two pull requests: Monte Carlo and Quanta Exchange first, then Particle Lab and Piston Lab.
+
+- Manifests with observables (`se: true` where averages need error bars), inputs, ledgers,
+  snapshot layouts, envelopes, cost and references; presets, at least two per engine.
+- Claims tagged `@claim:<engine>/<id>`, keeping the `@concept:` and `@eq:` tags. Every claim
+  class that applies has a claim: statistical (speeds against Maxwell–Boltzmann, the q_A
+  histogram against exact counting), independent routes (wall and virial pressure), exact
+  limits (Onsager, Yang, the Ehrenfest urn), conservation (Piston Lab's ΔE = Q + W).
+- `testSeed()` in every test. Tolerance changes from the step 0 sweep, each listed in this
+  plan with its evidence (P3-D10).
+- Model cards, the golden traces checked in CI, and bibliography entries.
+
+### Step 6: the nightly workflow
+
+- `nightly.yml`, `nightly.json`, `pnpm nightly:report` and the issue on failure (P3-D8). The
+  14 nights the gate needs start counting once step 5 has merged.
+
+### Step 7: gallery
+
+- Pages for the four engines, built from their manifests with no page-specific code.
+- The live demo on every engine page and the browser Web Worker conformance test (P3-D11).
+
+### Step 8: release
+
+- Changesets for kernel 0.3.0, verify 0.3.0, runtime 0.1.0 and the four engines at 0.1.0. A
+  dry run of the thermo-explore switch against packed tarballs first, as in phase 2.
+- `@simengr/runtime` and the four engines need trusted publishing set up on npm before their
+  first release, or a one-time token, since npm configures it per package. Heat Grid and
+  Thermal Network need no release: their kernel range already admits 0.3.0.
+
+### Step 9: switch thermo-explore to the packages
+
+- `ENGINES` imports the four engines from their packages, and the four engine files go.
+- `@thermo/runtime` imports the driver, `SimHost` and `Estimator` from `@simengr/runtime` and
+  re-exports them. Its worker entry serves the six engines. `Recorder` keeps its API on top of
+  `Estimator`. Stores, `connect`, params and URL state stay.
+- `pnpm verify`, end-to-end tests, Verified panels and page sizes against step 0.
+
+### Step 10: gate check and write-up
+
+- The 200-seed sweep on the released packages, and the nightly report over 14 nights.
+- Physics review sign-offs (P3-D12), recorded in each model card.
+- The gate checklist below, written up in `docs/spikes/phase3.md`, and ADRs for the decisions.
+
+---
+
+## 4. Gate checklist
+
+- [ ] Every golden trace from step 0 is reproduced bit for bit by the published packages.
+- [ ] The test inventory matches step 0: all 71 engine tests exist and pass at their fixed
+      seeds. Names differ only by `@claim:` tags, code only by `testSeed()` and claim
+      recording, and tolerances only as listed under step 5 (P3-D10).
+- [ ] The runtime tests that moved pass in `@simengr/runtime`, and the rest pass in
+      thermo-explore: 41 in all.
+- [ ] The conformance suite passes for the four engines in Node, in `worker_threads` and in a
+      browser Web Worker.
+- [ ] Every statistical claim declares its designed failure rate, and none fails the 200-seed
+      sweep (P3-D9).
+- [ ] The nightly job has run 14 nights in a row, and every failure is explained (P3-D9).
+- [ ] The admission checklist is ticked for the four engines, physics review included.
+- [ ] Gallery pages for all six engines build from their manifests, each with a live demo
+      running in a Web Worker.
+- [ ] thermo-explore `pnpm verify` and end-to-end tests pass on the published packages.
+      Verified panel counts and page sizes match step 0, or the differences are explained.
+- [ ] ADRs for P3-D2 to P3-D11 are written.
+
+---
+
+## 5. Risks
+
+| Risk                                                                                    | Mitigation                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Many tests turn out to pass only at their fixed seeds                                   | Step 0 measures this before anything moves, so the size of the work is known when step 5 starts. Each change goes through P3-D10 and the physics review.                                                                                                                                                                                                     |
+| Particle Lab and Piston Lab are chaotic, so any change in floating-point order shows up | That makes the golden traces a sharp check of the move, which is the point. Contract v2 additions must not touch `step`. Besides exact operations, the engines call `Math.log`, `exp`, `log1p`, `sin`, `cos` and `hypot`, which V8 computes in its own code rather than the platform's C library. Node stays pinned at 22.23, and CI records traces as well. |
+| The nightly job reports noise and floods the issue list                                 | One issue per claim, with later failures as comments. Chance failures will happen: with about 20 statistical claims at 1 in 1,000 and ten seeds a night, about six a month in all, or one per claim every three months or so. The report shows whether a claim fails more often than its designed rate.                                                      |
+| Particle Lab's error bars on wall pressure are too large                                | Known and on the safe side (P3-D4). The independent-routes claim compares wall pressure with the virial route, whose bars are not affected in the same way.                                                                                                                                                                                                  |
+| Changing the meaning of `se: true` after kernel 0.2.0 is published                      | No published engine declares it. Kernel 0.3.0 says so in its changelog, and ADR 0011's amendment records why.                                                                                                                                                                                                                                                |
+| The runtime move touches thermo-explore's UI                                            | `@thermo/runtime` re-exports what moved, so `packages/ui` imports are unchanged. The driver and host tests move unchanged, and thermo-explore's end-to-end tests run against the switch.                                                                                                                                                                     |
+| A worker inside a package does not bundle the same way in every tool                    | The host writes the worker file (P3-D6), so the package has no worker URL to resolve.                                                                                                                                                                                                                                                                        |
+| Four physics reviews in one phase                                                       | Reviewed as each engine lands (P3-D12), in two pairs, so step 10 only records the sign-offs.                                                                                                                                                                                                                                                                 |
+
+---
+
+## 6. Out of scope
+
+- Batch sweeps, run records (`record()` / `replay()`), restorable state, the CLI and JSON
+  protocol, and hosts outside the browser (phase 4).
+- Snapshot/restore determinism, which needs restorable state (P2-D11, phase 4).
+- Coupling engines (concept E9).
+- Moving thermo-explore's canvas views, stores or URL state.
+- Removing the inputs from params (P2-D3), and replacing `@concept:` tags in engine tests.
+
+## 7. Questions for the owner
+
+1. **P3-D2.** May Particle Lab, Piston Lab and Quanta Exchange depend on `@simengr/equations`
+   as a peer, with the admission criterion amended to allow it?
+2. **P3-D3.** Standard errors come from the `Estimator`, not from the engine's `measure`. This
+   changes what you confirmed for P2-D4: the `<key>.se` numbers stay, but the runtime reports
+   them. Do you accept the change?
+3. **P3-D8.** May the nightly workflow open and comment on issues (`issues: write`)? If not,
+   it only uploads its report, and failures show as a failed run.
+4. **P3-D9.** Is 1 in 1,000 the right default failure rate for a statistical claim, and is a
+   200-seed sweep plus 14 nights enough for the gate?
+5. **P3-D10.** May a tolerance, sample count or run length change when the seed sweep shows it
+   was tuned to its seed, with the evidence and your review?
+6. **P3-D11.** Live demos on all six engine pages with controls, readouts and a strip chart.
+   Do you also want a simple picture for grid snapshots (the Heat Grid field, the Ising
+   lattice)?
