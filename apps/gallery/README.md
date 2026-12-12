@@ -1,5 +1,9 @@
 # @simengr/gallery
 
+**Live at [simengr-gallery.pages.dev](https://simengr-gallery.pages.dev):**
+[Heat Grid](https://simengr-gallery.pages.dev/heat-grid/) and
+[Thermal Network](https://simengr-gallery.pages.dev/thermal-network/).
+
 The engine gallery: a static site with one page per engine, generated from its manifest,
 its `verification/verification.json`, `CHANGELOG.md`, golden traces and the shared
 bibliography ([ADR 0014](../../docs/adr/0014-gallery.md)). Private: it is deployed, not
@@ -14,4 +18,5 @@ pnpm test                               # the engines' tests write verification.
 pnpm --filter @simengr/gallery dev      # or build, then preview
 ```
 
-Deployment: [`docs/deploy.md`](../../docs/deploy.md).
+Deployment: CI deploys `main` to the site above, and every other branch to a preview of its
+own ([`docs/deploy.md`](../../docs/deploy.md)).

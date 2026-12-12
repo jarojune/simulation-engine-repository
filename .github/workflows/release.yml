@@ -14,7 +14,7 @@ concurrency:
 permissions:
   contents: write # release branch, tags and GitHub releases
   pull-requests: write # the "Release packages" pull request
-  id-token: write # npm provenance
+  id-token: write # npm trusted publishing and provenance
 
 jobs:
   release:
@@ -30,6 +30,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+
+      # Trusted publishing needs npm 11.5.1 or later; Node 22 ships npm 10. pnpm publish hands
+      # the upload to npm, so this npm is the one that authenticates.
+      - name: npm for trusted publishing
+        run: npm install -g npm@11.21.3
 
       - run: pnpm install --frozen-lockfile
 
@@ -53,7 +58,7 @@ jobs:
           commit: Release packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # A token for the first releases. Once the packages exist, switch to npm trusted
-          # publishing and remove this (trusted publishing needs npm 11.5.1 or later).
+          # npm uses trusted publishing (OIDC) for a package set up for it, and falls back to
+          # this token for one that is not. Remove it, and the secret, once all five are set up.
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: true

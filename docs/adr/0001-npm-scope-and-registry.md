@@ -29,3 +29,7 @@ already taken on npm.
   `tools/retry-publish.ts` now retries those failures (see [ADR 0006](0006-versioning.md)).
 - The first releases used an `NPM_TOKEN` repository secret. Once the packages existed, the
   plan is to switch to npm trusted publishing (OIDC from GitHub Actions) and delete the token.
+- Trusted publishing was set up on npm for `@simengr/heat-grid` and `@simengr/thermal-network`
+  on 2026-12-12, after their 0.1.1 releases. The release workflow installs npm 11, which uses
+  it where it is set up and falls back to `NPM_TOKEN` elsewhere. The token goes once kernel,
+  equations and verify are set up too.
