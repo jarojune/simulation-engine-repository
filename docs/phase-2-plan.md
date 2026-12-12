@@ -3,9 +3,11 @@
 **Status: in progress.** Steps 0–5 are done (2026-12-11): the
 [baseline](spikes/phase2-baseline/README.md) is recorded, contract v2 is in the kernel, the
 conformance suite is in verify, the two engines are in `engines/` with their history, on
-contract v2 with their model cards, and the gallery builds a page for each. Step 6 is ready
-to release: the [dry run](spikes/phase2-dry-run.md) passed, and merging its pull request
-publishes the packages. The owner decided P2-D1 to P2-D4,
+contract v2 with their model cards, and the gallery builds a page for each. Step 6 is done
+(2026-12-12): kernel 0.2.0, verify 0.2.0, heat-grid 0.1.0 and thermal-network 0.1.0 are on
+npm. Step 7 is done (2026-12-12): thermo-explore uses the published engine packages
+([thermo-explore#2](https://github.com/jarojune/thermo-explore/pull/2)). Step 8, the physics
+review and gate check, is next. The owner decided P2-D1 to P2-D4,
 P2-D7, P2-D8 and P2-D10 on 2026-12-11 (section 7, ADRs 0011 to 0013). The rest are recommendations to confirm or
 change.
 
@@ -365,8 +367,9 @@ request (section 7, item 8).
   - extend `pnpm check:pack` to `engines/`, including `verification.json` and `MODEL.md` in
     the tarballs.
 
-**Ready to release (2026-12-12).** The [dry run](spikes/phase2-dry-run.md) passed, and
-merging this step's pull request publishes the four packages.
+**Done (2026-12-12).** The [dry run](spikes/phase2-dry-run.md) passed, and the release
+workflow published the four packages when this step's pull request merged. All four are on npm
+with provenance, and both engines, installed from npm, pass `checkManifest` from kernel 0.2.0.
 
 - **Versions.**
   - Kernel and verify: one "minor" changeset each, run through `changeset version` in this
@@ -427,9 +430,26 @@ merging this step's pull request publishes the four packages.
 
   [`phase2-step7-dry-run.patch`](spikes/phase2-step7-dry-run.patch) has all of it.
 
+**Done (2026-12-12).** [thermo-explore#2](https://github.com/jarojune/thermo-explore/pull/2),
+merged, applies the patch, deletes the four moved files and installs the packages from npm.
+
+- `@thermo/core` depends on kernel `^0.2.0`, equations `^0.1.1`, heat-grid `^0.1.0` and
+  thermal-network `^0.1.0`, and on verify `^0.2.0` for its tests. `check:simengr` finds one
+  version of each.
+- `ENGINES`, `ENGINE_IDS` and the engines module re-export the packages' engines, and no
+  export is lost. The architecture doc says where the two engines now come from.
+- thermo-explore's `pnpm verify` passes (core 549, runtime 41, ui 96 tests), and so do its 94
+  end-to-end and axe tests.
+- The Verified report has 1448 tests (1447 passed, 1 not applicable) from 61 files. Its 124
+  tags each have the same number of tests as before the switch, and the tagged tests are the
+  ones the dry run found.
+- All 60 golden traces reproduce bit for bit with the engines installed from npm.
+
 ### Step 8: gate check and write-up
 
-- Physics review by JRJune (P2-D10), recorded in each model card.
+- Physics review by JRJune (P2-D10), recorded in each model card. The
+  [review guide](phase2-physics-review.md) lists what to read, the claims with their measured
+  errors, the points to judge and the references.
 - Run the gate checklist below. Record the results in `docs/spikes/phase2.md` and the
   decisions as ADRs.
 
