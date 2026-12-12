@@ -3,9 +3,9 @@
 **Status: in progress.** Steps 0–5 are done (2026-12-11): the
 [baseline](spikes/phase2-baseline/README.md) is recorded, contract v2 is in the kernel, the
 conformance suite is in verify, the two engines are in `engines/` with their history, on
-contract v2 with their model cards, and the gallery builds a page for each. Step 6 is ready
-to release: the [dry run](spikes/phase2-dry-run.md) passed, and merging its pull request
-publishes the packages. The owner decided P2-D1 to P2-D4,
+contract v2 with their model cards, and the gallery builds a page for each. Step 6 is done
+(2026-12-12): kernel 0.2.0, verify 0.2.0, heat-grid 0.1.0 and thermal-network 0.1.0 are on
+npm. Next is step 7, switching thermo-explore to the engine packages. The owner decided P2-D1 to P2-D4,
 P2-D7, P2-D8 and P2-D10 on 2026-12-11 (section 7, ADRs 0011 to 0013). The rest are recommendations to confirm or
 change.
 
@@ -365,8 +365,9 @@ request (section 7, item 8).
   - extend `pnpm check:pack` to `engines/`, including `verification.json` and `MODEL.md` in
     the tarballs.
 
-**Ready to release (2026-12-12).** The [dry run](spikes/phase2-dry-run.md) passed, and
-merging this step's pull request publishes the four packages.
+**Done (2026-12-12).** The [dry run](spikes/phase2-dry-run.md) passed, and the release
+workflow published the four packages when this step's pull request merged. All four are on npm
+with provenance, and both engines, installed from npm, pass `checkManifest` from kernel 0.2.0.
 
 - **Versions.**
   - Kernel and verify: one "minor" changeset each, run through `changeset version` in this
