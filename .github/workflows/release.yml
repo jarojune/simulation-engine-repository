@@ -58,7 +58,6 @@ jobs:
           commit: Release packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # npm uses trusted publishing (OIDC) for a package set up for it, and falls back to
-          # this token for one that is not. Remove it, and the secret, once all five are set up.
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # No npm token: every package publishes through npm trusted publishing (OIDC), which
+          # needs id-token: write above. With no NPM_TOKEN, changesets/action writes no .npmrc.
           NPM_CONFIG_PROVENANCE: true
