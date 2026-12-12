@@ -142,8 +142,9 @@ EPANET-MSX (several water quality species) would stay out of scope.
 
 EPANET would come under phase 5 (new engines), after the stochastic engines and the hosts
 beyond the browser, and it would go through the admission criteria like any new engine. The
-contract gaps in section 4 should be designed before the kernel reaches 1.0, with EPANET as
-the test case, so they arrive as additions rather than breaking changes.
+contract gaps in section 4 should be designed before the kernel reaches 1.0
+([ADR 0015](adr/0015-kernel-1-0-criteria.md)), with EPANET as the test case, so they arrive
+as additions rather than breaking changes.
 
 ## 8. Answered questions
 
