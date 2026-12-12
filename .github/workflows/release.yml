@@ -45,7 +45,8 @@ jobs:
       - name: Release pull request, or publish
         uses: changesets/action@v1
         with:
-          version: pnpm changeset version
+          # changeset version, then each engine's manifest and model card take its new version.
+          version: pnpm version-packages
           # changeset publish, retried while Sigstore's transparency log is failing.
           publish: pnpm release
           title: Release packages

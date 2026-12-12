@@ -208,9 +208,11 @@ describe('formatting', () => {
   it('shows each engine’s own changelog', () => {
     for (const src of real) {
       const entries = parseChangelog(src.changelog ?? '');
+      // Newest first: the current version at the top, the hand-written first release last.
       expect(entries[0]?.version).toBe(src.pkg.version);
-      expect(entries[0]?.notes[0]).toMatch(/^First release\./);
-      expect(entries[0]?.changes.length).toBeGreaterThan(0);
+      expect(entries.every((e) => e.changes.length > 0)).toBe(true);
+      expect(entries.at(-1)?.version).toBe('0.1.0');
+      expect(entries.at(-1)?.notes[0]).toMatch(/^First release\./);
     }
   });
 });

@@ -1,7 +1,7 @@
 # Heat Grid: model card
 
-`@simengr/heat-grid` 0.1.0 · engine contract 2 · physics review: **pending** (JRJune, phase 2
-step 8)
+`@simengr/heat-grid` 0.1.0 · engine contract 2 · physics review: **approved** (JRJune,
+2026-12-12, version 0.1.0)
 
 Heat Grid computes two-dimensional heat conduction in a plate whose cells can be painted with
 nine materials, held at a hot or a cold temperature, or set to any temperature. The plate is a
@@ -234,5 +234,13 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 
 ## Physics review
 
-Not yet reviewed. JRJune signs off in step 8 (P2-D10), recording here the date, the version
-reviewed and any notes.
+**Reviewed:** 2026-12-12 · `@simengr/heat-grid` 0.1.0 (contract 2) · JRJune
+
+**Status: Approved.** Governing 2D conduction equations, harmonic-mean interface conductances,
+half-cell/convective edge resistances, explicit flux-form conservation, stability substepping,
+and Second Law entropy ledgers verified against `src/manifest.ts`, `src/heat-grid.ts`, and all
+15 `@claim:heat-grid/*` conformance tests.
+
+**Review comment, addressed in 0.1.1:** the `block-in-air` preset is conduction only, with no
+convection, which would be significant in the real world. The preset's description, the
+presets table, the assumptions and the known limitations now say so. No number changed.

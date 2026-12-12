@@ -19,6 +19,7 @@
     "check:references": "tsx tools/check-references.ts",
     "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm check:deps && pnpm check:bibliography && pnpm test && pnpm build && pnpm check:pack",
     "changeset": "changeset",
+    "version-packages": "changeset version && tsx tools/sync-engine-versions.ts",
     "baseline": "tsx tools/phase1-baseline.ts",
     "golden": "tsx tools/phase2-golden.ts",
     "cost": "tsx tools/phase2-cost.ts",

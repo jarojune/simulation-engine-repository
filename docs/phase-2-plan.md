@@ -454,6 +454,14 @@ merged, applies the patch, deletes the four moved files and installs the package
   - Heat Grid, `block-in-air`: say that the air only conducts, with no convection, which would
     be significant in the real world. Done in the preset's description, the model card's
     presets table, assumptions and known limitations, with a patch changeset for heat-grid.
+- **Heat Grid: approved** by JRJune on 2026-12-12, version 0.1.0. The sign-off is in its model
+  card and ships in heat-grid 0.1.1 with the `block-in-air` note.
+- **Thermal Network:** review pending.
+- **Release fix.** `changeset version` bumps only `package.json`, but an engine also names its
+  version in its manifest and model card, and tests check all three. The Release PR for 0.1.1
+  would have failed them. The release workflow now runs `pnpm version-packages`, which syncs
+  the other two. A copy of the repository went through the whole release: the version step,
+  then the tests, build and pack check, all passing.
 - Run the gate checklist below. Record the results in `docs/spikes/phase2.md` and the
   decisions as ADRs.
 
