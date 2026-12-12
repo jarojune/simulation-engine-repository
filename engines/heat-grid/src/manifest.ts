@@ -317,7 +317,8 @@ export const HEAT_GRID_MANIFEST: EngineManifest = {
     {
       id: 'block-in-air',
       label: 'Hot aluminium block cooled by air',
-      description: 'A hot block in still air, in a plate whose edges lose heat to air at 293 K.',
+      description:
+        'A hot block in still air, in a plate whose edges lose heat to air at 293 K. The air around the block only conducts: the model has no convection inside the plate, which in a real room would carry heat away from the block much faster.',
       params: { scene: 4, boundary: 2, hconv: 25 },
     },
   ],

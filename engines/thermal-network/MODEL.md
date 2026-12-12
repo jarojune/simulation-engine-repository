@@ -1,7 +1,7 @@
 # Thermal Network: model card
 
-`@simengr/thermal-network` 0.1.0 · engine contract 2 · physics review: **pending** (JRJune,
-phase 2 step 8)
+`@simengr/thermal-network` 0.1.0 · engine contract 2 · physics review: **approved** (JRJune,
+2026-12-12, version 0.1.0)
 
 Thermal Network computes up to three bodies, each at one uniform temperature, exchanging heat
 through contacts that all have the same conductance. It is the zeroth law and the second law
@@ -152,5 +152,8 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 
 ## Physics review
 
-Not yet reviewed. JRJune signs off in step 8 (P2-D10), recording here the date, the version
-reviewed and any notes.
+**Reviewed:** 2026-12-12 · `@simengr/thermal-network` 0.1.0 (engine contract 2) · JRJune
+
+**Status: Approved.** Verified lumped-capacitance ODEs, pairwise RK4 energy conservation,
+second-law entropy generation bounds, timestep stability limits, and all 9
+`@claim:thermal-network/*` verification tests.

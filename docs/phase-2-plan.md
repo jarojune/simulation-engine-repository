@@ -1,15 +1,9 @@
 # Phase 2 plan: deterministic engines on contract v2
 
-**Status: in progress.** Steps 0–5 are done (2026-12-11): the
-[baseline](spikes/phase2-baseline/README.md) is recorded, contract v2 is in the kernel, the
-conformance suite is in verify, the two engines are in `engines/` with their history, on
-contract v2 with their model cards, and the gallery builds a page for each. Step 6 is done
-(2026-12-12): kernel 0.2.0, verify 0.2.0, heat-grid 0.1.0 and thermal-network 0.1.0 are on
-npm. Step 7 is done (2026-12-12): thermo-explore uses the published engine packages
-([thermo-explore#2](https://github.com/jarojune/thermo-explore/pull/2)). Step 8, the physics
-review and gate check, is next. The owner decided P2-D1 to P2-D4,
-P2-D7, P2-D8 and P2-D10 on 2026-12-11 (section 7, ADRs 0011 to 0013). The rest are recommendations to confirm or
-change.
+**Status: gate passed (2026-12-12).** Both engines are published on contract v2, reviewed
+and approved, thermo-explore uses them, and their gallery pages build from their manifests.
+The [results](spikes/phase2.md) record the gate check, and the ADRs for P2-D1 to P2-D11 are
+all accepted ([ADRs](adr/README.md)).
 
 **Goal.** Define engine contract v2 and its conformance suite. Then move thermo-explore's two
 deterministic engines, Heat Grid and Thermal Network, into this repository as the first
@@ -299,7 +293,7 @@ no tolerance or seed changed.
 | Model card                       | ✓ 7 references              | ✓ 5 references            |
 | Golden traces, 3 seeds           | ✓ 39 traces                 | ✓ 21 traces               |
 | Gallery page builds              | ✓ 5 presets                 | ✓ 4 presets               |
-| Physics review                   | step 8 (JRJune)             | step 8 (JRJune)           |
+| Physics review                   | ✓ approved 2026-12-12       | ✓ approved 2026-12-12     |
 
 (1) Every observable, input and snapshot field declares a quantity or a dimension. Params with
 units name a registry quantity. Mode params such as `scene`, `material`, `nx`, `boundary` and
@@ -450,27 +444,46 @@ merged, applies the patch, deletes the four moved files and installs the package
 - Physics review by JRJune (P2-D10), recorded in each model card. The
   [review guide](phase2-physics-review.md) lists what to read, the claims with their measured
   errors, the points to judge and the references.
+- **Review comments so far** (JRJune, 2026-12-12):
+  - Heat Grid, `block-in-air`: say that the air only conducts, with no convection, which would
+    be significant in the real world. Done in the preset's description, the model card's
+    presets table, assumptions and known limitations, with a patch changeset for heat-grid.
+- **Heat Grid: approved** by JRJune on 2026-12-12, version 0.1.0. The sign-off is in its model
+  card and ships in heat-grid 0.1.1 with the `block-in-air` note.
+- **Thermal Network: approved** by JRJune on 2026-12-12, version 0.1.0, with no changes asked
+  for. The sign-off is in its model card and ships in thermal-network 0.1.1.
+- **Release fix.** `changeset version` bumps only `package.json`, but an engine also names its
+  version in its manifest and model card, and tests check all three. The Release PR for 0.1.1
+  would have failed them. The release workflow now runs `pnpm version-packages`, which syncs
+  the other two. A copy of the repository went through the whole release: the version step,
+  then the tests, build and pack check, all passing.
 - Run the gate checklist below. Record the results in `docs/spikes/phase2.md` and the
   decisions as ADRs.
+
+**Done (2026-12-12).** Both engines are approved (below). The gate passes: the
+[results](spikes/phase2.md) record each item, the admission checklist and thermo-explore's
+numbers before and after. ADRs 0016 to 0019 record the decisions that had none: 0016 (P2-D1)
+and 0019 (P2-D10) are accepted, as the owner decided them. The owner accepted 0017 (P2-D5,
+P2-D6) and 0018 (P2-D9) on 2026-12-12; see answer 9.
 
 ---
 
 ## 4. Gate checklist
 
-- [ ] Every golden trace from step 0 is reproduced bit for bit by the published packages.
-- [ ] The engine test inventory matches step 0: all 25 tests exist and pass. Names differ
+- [x] Every golden trace from step 0 is reproduced bit for bit by the published packages.
+- [x] The engine test inventory matches step 0: all 25 tests exist and pass. Names differ
       only by added `@claim:` tags, and no tolerance or seed changed.
-- [ ] The conformance suite passes for both engines, in Node and in `worker_threads`.
-- [ ] Each fake engine that breaks a conformance rule fails exactly the matching check.
-- [ ] Every claim class that applies to each engine has at least one claim.
+- [x] The conformance suite passes for both engines, in Node and in `worker_threads`.
+- [x] Each fake engine that breaks a conformance rule fails exactly the matching check.
+- [x] Every claim class that applies to each engine has at least one claim.
       `verification.json` ships in each package.
-- [ ] The admission checklist is ticked for both engines, physics review included.
-- [ ] Both gallery pages build from their manifests, each with at least two presets. Removing
+- [x] The admission checklist is ticked for both engines, physics review included.
+- [x] Both gallery pages build from their manifests, each with at least two presets. Removing
       a required manifest field fails the build.
-- [ ] thermo-explore `pnpm verify` and end-to-end tests pass on the published packages.
+- [x] thermo-explore `pnpm verify` and end-to-end tests pass on the published packages.
       Verified panel counts and page sizes match the step 0 baseline, or the differences
       are explained.
-- [ ] ADRs for P2-D1 to P2-D11 are written.
+- [x] ADRs for P2-D1 to P2-D11 are written.
 
 ---
 
@@ -502,6 +515,7 @@ merged, applies the patch, deletes the four moved files and installs the package
 
 Answered on 2026-12-11: 1–3 on the pull request that proposed this plan, 4–6 during steps 1
 and 2, 7 on the pull request for steps 3 and 4, and 8 on the pull request for step 5.
+Answered on 2026-12-12: 9, during step 8.
 
 1. **P2-D8, gallery.** A gallery without live demos is acceptable for phase 2. It is hosted
    on Cloudflare Pages.
@@ -526,4 +540,9 @@ and 2, 7 on the pull request for steps 3 and 4, and 8 on the pull request for st
 8. **Step 5.** ADR 0014 (the gallery) accepted as written. The Cloudflare secrets are added,
    so CI deploys the gallery.
 
-No open questions remain for phase 2. The physics review (P2-D10) is still to come.
+9. **Step 8.** Both engines approved in the physics review (P2-D10). ADR 0017 accepted as
+   written. ADR 0018 accepted without its statement that the physics reviewer checks book
+   locators, since the books are not always available: an entry can instead be marked as
+   needing checking (`needsChecking`).
+
+No open questions remain for phase 2.

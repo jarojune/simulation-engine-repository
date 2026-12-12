@@ -168,7 +168,9 @@ These are questions, not findings. Each is your call.
 **References** (from the step 4 notes in the plan)
 
 - The two entries new in phase 2, `patankar` and `hairer-norsett-wanner`, need their chapter
-  locators checked against the books.
+  locators checked against the books. This is not required for the sign-off: the books are
+  not always at hand, so both entries are marked `needsChecking` until someone checks them
+  (ADR 0018).
 
 ## References
 

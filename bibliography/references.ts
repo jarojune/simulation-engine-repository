@@ -7,6 +7,9 @@
  * `pnpm check:bibliography` (in `pnpm verify`) checks that every key an engine cites is here,
  * that each engine cites at least two, and that every entry here is cited by some engine.
  *
+ * Same format, plus one field: `needsChecking` marks what has not yet been checked against the
+ * source (ADR 0018).
+ *
  * Articles carry a DOI. `pnpm check:references` checks every DOI against Crossref (title,
  * year, volume and first page); run it after adding or editing an entry. It needs network
  * access to api.crossref.org, which this repository's cloud sessions cannot reach, so it is
@@ -35,6 +38,13 @@ export interface Reference {
   free?: boolean;
   /** Shown after the citation: translations, reprints. */
   note?: string;
+  /**
+   * What has not yet been checked against the source, such as the chapters the engines cite
+   * from a book nobody has had at hand. Not in thermo-explore's format. The gallery shows it
+   * with the reference, and `pnpm check:bibliography` lists every entry that has it. Remove it
+   * once the entry is checked.
+   */
+  needsChecking?: string;
 }
 
 export const REFERENCES = {
@@ -97,6 +107,7 @@ export const REFERENCES = {
     year: 1980,
     title: 'Numerical Heat Transfer and Fluid Flow',
     publisher: 'Hemisphere, Washington',
+    needsChecking: 'the chapter Heat Grid cites (ch. 4) has not been checked against the book',
   },
   'hairer-norsett-wanner': {
     kind: 'book',
@@ -105,6 +116,8 @@ export const REFERENCES = {
     title: 'Solving Ordinary Differential Equations I: Nonstiff Problems',
     edition: '2nd',
     publisher: 'Springer, Berlin',
+    needsChecking:
+      'the chapter Thermal Network cites (ch. II.1) has not been checked against the book',
   },
   // ---- Historical sources (from thermo-explore at d6d551c) ----------------------------------
   'fourier-1822': {

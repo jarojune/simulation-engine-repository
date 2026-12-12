@@ -20,6 +20,10 @@ quantities from one copy would not match units from the other.
   and `check:pack`, then `changesets/action` either opens a "Release packages" pull
   request, when changesets are pending, or publishes every version not yet on npm, tags it
   and creates a GitHub release.
+- The Release PR's version step is `pnpm version-packages`: `changeset version`, then
+  `tools/sync-engine-versions.ts`, which copies each engine's new version into its manifest
+  and its model card's header. Tests check that the three agree. (Added 2026-12-12, before
+  the engines' first patch release.)
 - `changeset publish` runs through `tools/retry-publish.ts`. It retries only when npm reports
   that Sigstore's transparency log returned a 5xx or 429, up to five attempts with growing
   pauses. Versions already on npm are skipped.

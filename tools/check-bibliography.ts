@@ -55,6 +55,8 @@ for (const [key, r] of Object.entries(refs)) {
   if (r.kind === 'book' && !(r.publisher && r.year))
     problems.push(`bibliography: book "${key}" needs a publisher and a year`);
   if (r.kind === 'web' && !r.url) problems.push(`bibliography: web entry "${key}" needs a URL`);
+  if (r.needsChecking !== undefined && !r.needsChecking.trim())
+    problems.push(`bibliography: "${key}" has an empty needsChecking; say what needs checking`);
 }
 
 if (problems.length) {
@@ -64,3 +66,8 @@ if (problems.length) {
 console.log(
   `Bibliography: ${Object.keys(refs).length} entries, all cited; every engine's citations resolve.`,
 );
+const unchecked = Object.entries(refs).filter(([, r]) => r.needsChecking);
+if (unchecked.length) {
+  console.log(`${unchecked.length} marked as needing checking:`);
+  for (const [key, r] of unchecked) console.log(`  - ${key}: ${r.needsChecking}`);
+}

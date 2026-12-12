@@ -129,6 +129,14 @@ describe('gallery pages', () => {
     });
   });
 
+  it('marks the references the bibliography says need checking', () => {
+    const marked = real
+      .flatMap((src) => buildEnginePage(src).references)
+      .filter((r) => r.needsChecking)
+      .map((r) => r.key);
+    expect(marked.sort()).toEqual(['hairer-norsett-wanner', 'patankar']);
+  });
+
   it('fails for a module that exports no contract v2 engine', () => {
     expect(problems({ ...real[0]!, module: { notAnEngine: 1 } })).toEqual([
       'the package exports no contract v2 engine',
@@ -208,9 +216,11 @@ describe('formatting', () => {
   it('shows each engine’s own changelog', () => {
     for (const src of real) {
       const entries = parseChangelog(src.changelog ?? '');
+      // Newest first: the current version at the top, the hand-written first release last.
       expect(entries[0]?.version).toBe(src.pkg.version);
-      expect(entries[0]?.notes[0]).toMatch(/^First release\./);
-      expect(entries[0]?.changes.length).toBeGreaterThan(0);
+      expect(entries.every((e) => e.changes.length > 0)).toBe(true);
+      expect(entries.at(-1)?.version).toBe('0.1.0');
+      expect(entries.at(-1)?.notes[0]).toMatch(/^First release\./);
     }
   });
 });
