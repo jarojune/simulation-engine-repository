@@ -69,7 +69,7 @@ function perUnit(
   engine: AnyEngine,
   rows: [string, Record<string, number>, number][],
 ) {
-  out(`${title.padEnd(48)}    count   µs/step  ns/(${unit}·step)`);
+  out(`${title.padEnd(48)}    count   µs/step  ${unit ? `ns/(${unit}·step)` : 'ns/step'}`);
   for (const [name, params, count] of rows) {
     const { p, rng, s, dt } = setup(engine, params);
     const sec = time(() => engine.step(s, p, dt, rng));
@@ -118,7 +118,7 @@ perUnit('Piston Lab, step', 'particle', pistonLab, [
 ]);
 frame('Piston Lab', pistonLab);
 out();
-perUnit('Quanta Exchange, step', 'step', quantaExchange, [
+perUnit('Quanta Exchange, step (one hop attempt)', '', quantaExchange, [
   ['two solids of 40, 80 quanta (default)', {}, 1],
   ['solids of 300 and 1000, 2000 quanta', { NA: 300, NB: 1000, q: 2000 }, 1],
   ['urn, 100 balls', { mode: 1 }, 1],
