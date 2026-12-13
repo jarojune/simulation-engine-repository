@@ -273,7 +273,67 @@ To find a claim's test, search the test files for `@claim:particle-lab/<id>` or
 
 ### Claims, measured errors and tolerances
 
-The columns are as in part 1. **SWEEP-TABLES**
+"Fixed seed" and "Worst of 200" are as in part 1; the sweep is the second one, run on both
+engines' claim tests at base seeds 1–200. Where a claim's tolerance depends on the run (four standard
+errors plus an allowance), its values are given as fractions of that tolerance.
+
+**Particle Lab** (25 claims, all passed at every seed):
+
+| Claim                    | Class        | Fixed seed         | Worst of 200       | Tolerance     | Headroom |
+| ------------------------ | ------------ | ------------------ | ------------------ | ------------- | -------: |
+| `energy-conservation`    | Conservation | 1.3e-3 relative    | 3.5e-3 relative    | 5e-3 relative |     1.4× |
+| `timestep-scaling`       | Conservation | 3.4e-4 relative    | 3.7e-3 relative    | 5e-3 relative |     1.4× |
+| `periodic-conservation`  | Conservation | 4.8e-14 (momentum) | 1.5e-13 (momentum) | 1e-9          |    6800× |
+| `gravity-energy`         | Conservation | 3.5e-4 relative    | 8.8e-4 relative    | 2e-3 relative |     2.3× |
+| `lj-energy`              | Conservation | 7.1e-5 of K        | 1.5e-4 of K        | 2e-3 of K     |      13× |
+| `first-law`              | Conservation | 1.6e-3 of Q        | 4.9e-3 of Q        | 5e-3 of Q     |    1.02× |
+| `energy-order`           | Convergence  | 0.021 in the order | 0.072 in the order | 0.1           |     1.4× |
+| `smoothed-impulse`       | Analytic     | pass/fail          | pass               | the bound     |        — |
+| `thermal-walls`          | Exact limit  | 0.0092             | 0.021              | 0.04          |     1.9× |
+| `ideal-gas-pressure`     | Exact limit  | 0.16 of tolerance  | 0.60 of tolerance  | 1             |     1.7× |
+| `pressure-temperature`   | Exact limit  | 0.0005             | 0.0095             | 0.02          |     2.1× |
+| `pressure-area`          | Exact limit  | 0.0033             | 0.0133             | 0.02          |     1.5× |
+| `pressure-mass`          | Exact limit  | 0.0001             | 0.0056             | 0.01          |     1.8× |
+| `second-virial`          | Exact limit  | 0.0055             | 0.0103             | 0.015         |     1.5× |
+| `virial-periodic`        | Exact limit  | 0.0027             | 0.0071             | 0.015         |     2.1× |
+| `kinetic-pressure`       | Exact limit  | 0.0046             | 0.0218             | 0.03          |     1.4× |
+| `barometric`             | Exact limit  | 0.0043 L           | 0.0117 L           | 0.015 L       |     1.3× |
+| `boyle-temperature`      | Exact limit  | 0.0098             | 0.0154             | 0.02          |     1.3× |
+| `diffusion`              | Exact limit  | 0.17 in the ratio  | 0.21 in the ratio  | 0.3           |     1.4× |
+| `msd-walls`              | Exact limit  | 0.37 of L²         | 0.43 of L²         | 0.6 of L²     |     1.4× |
+| `equipartition`          | Statistical  | 0.09 of tolerance  | 0.66 of tolerance  | 1             |     1.5× |
+| `maxwell-boltzmann`      | Statistical  | smallest p 0.12    | smallest p 0.032   | p > 0.001     |        — |
+| `maxwell-boltzmann-mass` | Statistical  | p 0.31             | p 0.0023           | p > 0.001     |        — |
+| `pressure-routes`        | Routes       | 0.0004             | 0.0062             | 0.01          |     1.6× |
+| `condensation`           | Qualitative  | 0.70 (ratio 4.3)   | 0.89 (ratio 3.4)   | 1 (ratio 3)   |     1.1× |
+
+For `condensation` the claim records 3 over the neighbour ratio, so that larger is worse. The
+two Maxwell–Boltzmann claims record $-\log_{10}$ of the Kolmogorov–Smirnov p-value, as part 1's
+`reservoir-boltzmann` does; over the sweep p fell below 0.05 in 3 of the first claim's 400 tests
+(two starts per seed) and 1 of the second's 200, and below 0.001 in none.
+
+**Piston Lab** (12 claims; every claim's measurement was within its tolerance at every seed, and
+one other check failed once, below):
+
+| Claim                 | Class        | Fixed seed            | Worst of 200          | Tolerance           | Headroom |
+| --------------------- | ------------ | --------------------- | --------------------- | ------------------- | -------: |
+| `insulated-first-law` | Conservation | 1.8e-4 of W           | 2.8e-3 of W           | 5e-3 of W           |     1.8× |
+| `first-law`           | Conservation | 4.8e-4 of \|Q\|+\|W\| | 8.0e-3 of \|Q\|+\|W\| | 1e-2 of \|Q\|+\|W\| |     1.3× |
+| `energy-order`        | Convergence  | 0.020 in the order    | 0.29 in the order     | 0.3                 |    1.04× |
+| `piston-work`         | Routes       | 5.9e-12 relative      | 1.1e-11 relative      | 1e-9 relative       |      88× |
+| `adiabatic`           | Exact limit  | 0.051 in T₂/T₁        | 0.116 in T₂/T₁        | 0.15 (1.9 to 2.2)   |     1.3× |
+| `isothermal`          | Exact limit  | 0.032 of the ideal W  | 0.057 of the ideal W  | 0.09 (0.97 to 1.15) |     1.6× |
+| `zeroth-law`          | Exact limit  | 0.031                 | 0.090                 | 0.1                 |     1.1× |
+| `free-expansion`      | Exact limit  | 0.036 of the gas      | 0.073 of the gas      | 0.08                |    1.09× |
+| `mixing`              | Exact limit  | 0.046 of the gas      | 0.115 of the gas      | 0.12                |    1.04× |
+| `demon-second-law`    | Exact limit  | pass/fail             | pass                  | the bound           |        — |
+| `irreversibility`     | Qualitative  | 0.022 Nk_BT           | 0.095 Nk_BT           | 0.15 Nk_BT          |     1.6× |
+| `demon-sorts`         | Qualitative  | 0.43 (ΔT 352 K)       | 0.57 (ΔT 265 K)       | 1 (ΔT 150 K)        |     1.8× |
+
+`adiabatic` and `isothermal` record their distance from the middle of their band (2.05 and
+1.06). `demon-sorts` records 150 K over the temperature difference, so that larger is worse.
+
+SWEEP-NOTES
 
 ### Changed under P3-D10
 
