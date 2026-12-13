@@ -76,7 +76,8 @@ npm install --save-dev @simengr/verify
 1. **Pure.** Engines have no DOM, no timers, no runtime dependencies and no unseeded
    randomness. They run unchanged in Node, a Web Worker or a browser main thread.
 2. **SI at the boundary.** Parameters, timesteps and outputs are SI values tied to a
-   registry of physical quantities. Engines may use reduced units internally.
+   registry of physical quantities, or pure numbers where a model has no physical scale
+   (Monte Carlo). Engines may use reduced units internally.
 3. **Reproducible.** The same parameters, seed and inputs reproduce a run bit for bit.
 4. **Verified by physics.** Every engine states claims (conservation, convergence,
    analytic limits, statistics, reference data) and CI checks each one.
