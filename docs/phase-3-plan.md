@@ -1,7 +1,7 @@
 # Phase 3 plan: stochastic engines and the runtime
 
 **Status: accepted (2026-12-12).** The owner answered yes to all six questions (section 7),
-so every decision in section 2 is decided. Step 0 is next.
+so every decision in section 2 is decided. Step 0 is done (2026-12-13); step 1 is next.
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -139,6 +139,19 @@ thermo-explore.
   sizes.
 - Write it up in `docs/spikes/phase3-baseline/`.
 
+**Done (2026-12-13).** [`docs/spikes/phase3-baseline/`](spikes/phase3-baseline/README.md) has
+129 golden traces (43 cases × 3 seeds), checked in CI against an installed checkout of
+`4dedd6c`, and recorded by `pnpm golden:phase3` rather than a changed `pnpm golden`, so the
+phase 2 check stays as it was. It also has the 71 engine tests and 41 runtime tests with their
+tags, the page and chunk sizes, and the cost: about 80–90 ns per particle per step for both
+gases, 40–55 ns per hop attempt for Quanta Exchange and 40–60 ns per spin per sweep for Monte
+Carlo. **The seed sweep found more than expected:** 22 of the 71 tests fail at some of the 200
+base seeds, and 19 of them fail more often than P3-D9 allows (three or more times), up to 113
+times for the reservoir χ² test. Monte Carlo's tests never failed. Most failures land just
+past a tolerance set at one seed, and the one diagnosed so far, the reservoir test, samples too
+densely for χ², which assumes independent samples. None points at the physics so far. Step 5
+fixes each under P3-D10, with the sweep as evidence, and a second sweep checks the fixes.
+
 ### Step 1: contract v2 for stochastic engines (kernel 0.3.0)
 
 - Redefine `se: true` (P3-D3) and update ADR 0011.
@@ -178,8 +191,9 @@ Two pull requests: Monte Carlo and Quanta Exchange first, then Particle Lab and 
   class that applies has a claim: statistical (speeds against Maxwell–Boltzmann, the q_A
   histogram against exact counting), independent routes (wall and virial pressure), exact
   limits (Onsager, Yang, the Ehrenfest urn), conservation (Piston Lab's ΔE = Q + W).
-- `testSeed()` in every test. Tolerance changes from the step 0 sweep, each listed in this
-  plan with its evidence (P3-D10).
+- `testSeed()` in every test. Fixes for the 22 tests the step 0 sweep found failing at some
+  seeds (longer runs, more or thinner samples, tolerances from standard errors), each listed
+  in this plan with its evidence (P3-D10), then a second 200-seed sweep.
 - Model cards, the golden traces checked in CI, and bibliography entries.
 
 ### Step 6: the nightly workflow

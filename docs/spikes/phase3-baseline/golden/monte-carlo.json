@@ -1,0 +1,1826 @@
+{
+ "engine": "monte-carlo",
+ "source": "jarojune/thermo-explore@4dedd6c1c75c4b9faed997da6634cddcd248bac8",
+ "node": "v22.23.5",
+ "hash": "sha256",
+ "traces": [
+  {
+   "name": "defaults: Ising, 64², kT = 2, random start (3.5)",
+   "seed": 1,
+   "params": {
+    "model": 1,
+    "L": 64,
+    "kT": 2,
+    "h": 0,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "09548423ed58a15ad178d6411b530f6b5024a2b53db8526d79e70cd179d459bb",
+     "snapshot": "ec11b1691b5047f96dd76b1798f7a966f1478c3b419b071ac254a7d4219edbe6"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "31879cfccab1f0f6ff64e2c6954828ec9187ade2f26fd8df874539233a7c6a3d",
+     "snapshot": "fef4d021776a5638ab76b1ed9d5330d138b3a6bafab9f271a50d16fa5c15a916"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "46b90d89d3a56769800dab1908ebe613feaccdc715fdf4861901e6db60bfa2e0",
+     "snapshot": "232f2068ceff3bb8d9295ef7b86dda8af9f370ae0739231223801a3fcd0fa422"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "056855de1029b0dcf5fb73b23a3916e71da8114fb1f234deb87f43e0a99856ac",
+     "snapshot": "fe81d1680852ab92dde11723f64f16cd81a5f09937548a7b85152647bb511f34"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "2b74299e827125f88daf31ea649c900e422d03348f475a8608a0a7cd06e942cb",
+     "snapshot": "e0127db9291a281123aceba3b075cd83c1f521c10643a88ba169af2ae59d859e"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "eabd01b07b92d4ffc728642a69500eb970df2340c6d055f88a8696c9e049f04c",
+     "snapshot": "062e94b020a2a9a10618355da14c6d5c92f42319270fe54846dcccc800d5f601"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "897041a39b79ee49ebc67087e5c94c4ea9e92d13d079adf05c3f40726fc3c27f",
+     "snapshot": "c7aa108620ce6e8b02c3be21d743bad29159f5a45caa884d8ac05dea3bd8ee4a"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "5a266468ccd7434a6dfff293779ac817a4d58f754b9ccf6af00d00f5d27b2889",
+     "snapshot": "923d95c157edac5de9ddf284e55686ee344c7e05969be872b70e8a337d215d4c"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": -0.677734375,
+    "absM": 0.677734375,
+    "m2": 0.4593238830566406,
+    "e": -1.6796875,
+    "e2": 2.82135009765625,
+    "acceptRate": 0.106689453125,
+    "upFraction": 0.1611328125
+   }
+  },
+  {
+   "name": "defaults: Ising, 64², kT = 2, random start (3.5)",
+   "seed": 2,
+   "params": {
+    "model": 1,
+    "L": 64,
+    "kT": 2,
+    "h": 0,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "d0a0abaa2388c3beca86de6cc385c23ece3497647af641793da6808def111615",
+     "snapshot": "6afec379d4bd79bd6c62cb4e5adf921321e1dcb1293d71d2776b5e45adbf216e"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "35eca3714eb62b6f0d1cd6f8684e3c433fe47e99c2070988f38185672f8ee984",
+     "snapshot": "ee0c26985157d9f644dd2c3c60eea8d3f9618a0a1764f00d9e72ad5306e9fd7b"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "1c5cabdd52f299fabd30199accb6a0e6e8033417978ff263af185a9c053a6e29",
+     "snapshot": "ab760f91980fe7239fd5e0f1873043bcb4f9d8f012b1c2de0ad532ce782effe2"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "00e953ebcc2b11f103d025b03eb261459eacf00d1a9c6d3557f554d9d43603db",
+     "snapshot": "26de3a1a9686dd98bcc53a9ff857489305bb52ed8e5bc8addb9075ebc3ac081b"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "50a208cea5c02eb7eae5e7495fce2dd7708d863af7005d5e13cb5309e5c098be",
+     "snapshot": "e513f6eb2623e06471de5d47a100c79b37a48cfb562c56f18788c17eedd90bc2"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "50943daada647d410ab3039b2e91bf4d87b5fce09ad900b2e30f423b9da79be9",
+     "snapshot": "93c185b5adcef488894f71e7e20a6fac0dc524cf655b26a4bb2c14a084973f7a"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "e347030f0ed0fb8d2db7ccf1e0f1cac4800668c2d399e312e62b6d7af9d2495b",
+     "snapshot": "d828c9dd1fc6b164f343b8fa113d4fba6040287d73d90258b98b835b63430e25"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "3aab1aa17b106da98e6420a1a25d25ffc7c3d2c1afbbac3856aa462d98dac345",
+     "snapshot": "dc8d1ad097d32ea3349d28289f5cfc0dac8873cc998a8255e218b6c2ba03b989"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": -0.56494140625,
+    "absM": 0.56494140625,
+    "m2": 0.31915879249572754,
+    "e": -1.6552734375,
+    "e2": 2.7399301528930664,
+    "acceptRate": 0.102294921875,
+    "upFraction": 0.217529296875
+   }
+  },
+  {
+   "name": "defaults: Ising, 64², kT = 2, random start (3.5)",
+   "seed": 3,
+   "params": {
+    "model": 1,
+    "L": 64,
+    "kT": 2,
+    "h": 0,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "104b55f334b952477aceb2a9290074554c52b6692414f5962ec6c3599f0f2c49",
+     "snapshot": "3b65ca196c531fa6a0163843eeef304afadcdc3b4bd7bf32aeee4015ec4279d3"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "9baed45d4aebfdb4e49488e5925abe8a86e0ff47cdc13374409e9b9ad69c4a6d",
+     "snapshot": "fabe89af490a8dfbd96fdec6dfd03cd26586fd0229236d46352402ff0d840e53"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "f12330387fdc312cd2604d01cfbf60d5285053545e2f567e9ab94fac87836314",
+     "snapshot": "9800a7dcb3de9c5434d85c1ffc33fcc78ee2dba89b39883066763e320047387c"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "46979867c9c60d143a417875912adbd27ab6a8a47720933dcdd22373f82c0c7b",
+     "snapshot": "fcab23f5702a413cee59b3c663dec6261efc98138508a5cb0603928457de2d69"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "b7d490b4d36322d393789b5c8ed34438ca356a1c6f873641c77489a71011736e",
+     "snapshot": "b2384146fc6bb1eef4b59944a3c08a482b625f6035d77894d85239b921220ebf"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "895583838c72aa79fbcc7de945e9f5ded1f0b36762de9a4e443ebc9b2e5a869f",
+     "snapshot": "6425b8db18519b12439e904973051c3af445911197444d8bfd133677a4114adf"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "db57efd90f9fbe56b85f2866bce38f2eb70c6a8621ccb4981dcd3fd68f29f8ff",
+     "snapshot": "59e1ba111486ecebb7ceb163c82881cf8492867c665d31b400c80e774ee6ff6d"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "3bb49cc333f5d2ee0694546def71d9882ac1357ca285190a3e29e9315d20484c",
+     "snapshot": "c4b32078b4abc9c3082b4c6c7099467cf6e7ae80ec9cebe47282c4bfceb49695"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": 0.431640625,
+    "absM": 0.431640625,
+    "m2": 0.18631362915039062,
+    "e": -1.654296875,
+    "e2": 2.7366981506347656,
+    "acceptRate": 0.126220703125,
+    "upFraction": 0.7158203125
+   }
+  },
+  {
+   "name": "paramagnet in a field (3.4)",
+   "seed": 1,
+   "params": {
+    "model": 0,
+    "L": 64,
+    "kT": 2,
+    "h": 1,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "02ffb733af5beda0a7be6c9c2f901cae12005e5d1268de2e7fd86dec1cbcb267",
+     "snapshot": "e0e591c0b56bd60739b954f75452a96ac52ef97e3b1bed46d9f1e3759f81ba65"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "57d772f78ef565d070cf5776669916997c61c1abdfe6e5b5973df9a67e1ebeb5",
+     "snapshot": "90535f14b15cd8001e881ff15614f694b6ff7d107f1202a63fe0a689f0643994"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "54d157ea01b11f8be0975bc9c3dc551c58a62f03f757918986e48944c07824bc",
+     "snapshot": "ce4a183e8655ddbe5f67c8079e10ca293c0e60d7e942618eee2da0c4227976fd"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "8923d686ffb5676b172e7e2dd452db2b2fcd19f64ec35a781edc055e2eea6cac",
+     "snapshot": "b432736b22bcfc89357ee9378846f4379d35a13615753a8c6673c89e303c9522"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "374d92002e3e1a0efcee06078ef7fd7944b11771c142e6be9a66f4508ddb155a",
+     "snapshot": "d4ce91ab2ccd6089c4dc8dbca74bfc723804f822f97f6f45ab326df50b159517"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "ec438ef0c54b8f70a4695212c32bf13f7ed88209feb0ddd36c35135c270088e4",
+     "snapshot": "97559abe7ff46ae5f4dc642a98a6e7b779779f2e5c55ace5b621098bf9cdf806"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "995938b4fe35904d4b5355b9a926467c982c7af3623dab906930c21db51b93be",
+     "snapshot": "3dfb63f8b2f5e908d7ee11c535b1567f1d4f5111fca8a6f62f763e8a0da90eb7"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "3f461914cdfbc6ec578701bf6dc6f035d22ce9df9e951cade2c11e19a9906179",
+     "snapshot": "f6a816db5b5e28769457e754f5527002f5c1945c4c41f9298f8496cbb6a893f1"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": 0.4443359375,
+    "absM": 0.4443359375,
+    "m2": 0.1974344253540039,
+    "e": -0.4443359375,
+    "e2": 0.1974344253540039,
+    "acceptRate": 0.5361328125,
+    "upFraction": 0.72216796875
+   }
+  },
+  {
+   "name": "paramagnet in a field (3.4)",
+   "seed": 2,
+   "params": {
+    "model": 0,
+    "L": 64,
+    "kT": 2,
+    "h": 1,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "a151949c915c59c6cc2ab64eb3882957172548017949393f8f81f7c4597c1238",
+     "snapshot": "919647db8ffef76d072e313929c333aaea17390ac6ba36cba1aaffd1f8904930"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "f0883216024c5dbb77ff46267064148028b843a819027a56b5e57cc4101ac7f3",
+     "snapshot": "b1ceabaf8660aff01fcaeddd7f0608ed430c799ce5e449679992ecda455a846b"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "92a6672189725065ba4948442465c0a8ce0b5aced0e602c47fa5894bc0e3d07e",
+     "snapshot": "8f308462f1e56b9388aea5d76fc431c44f84139f1ebc9b21f6f4d6f1d2ea54cd"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "596fe0e1db7fac0097146c1703db34cb0f31b26b62496445d481f9d482586da9",
+     "snapshot": "f6e93461c272e2f7017a12a424c0da03a19687b333fe56616923d0a02fe4d88c"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "2836255812640c46e88fcb4bebd0f136ec27ba4f465c00a052a971a806116825",
+     "snapshot": "f466ea00c9a5c94387b4b0c58221edbf795d0f1b062e4b6a1bfca8c2fb403b2c"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "9c41581b9a4807924da8b1a643aea7f38ee95738e917d4c3197977b0ed2639df",
+     "snapshot": "0b91d9e5cb7be2c1f0ea4b86afe071a68d91c8806b381cd5630a61e514ab04cc"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "ea15ed2b1302e1daa139e3d7a24a83934c70374a07d7cd0c2ba4edae83f7ae49",
+     "snapshot": "0654d62a31a4d07b00ca7ab3a38fcfe84dba36d05bbb58c97341cdf265c1f2ce"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "bb047f5a0118d3bf96052e4586d7e454360f14369f345cc6b413c0fefc40014f",
+     "snapshot": "7814077ab3aed2025633a9779042020a42720c6e45f9e1d97efaf5a7ac6b14df"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": 0.48291015625,
+    "absM": 0.48291015625,
+    "m2": 0.23320221900939941,
+    "e": -0.48291015625,
+    "e2": 0.23320221900939941,
+    "acceptRate": 0.541015625,
+    "upFraction": 0.741455078125
+   }
+  },
+  {
+   "name": "paramagnet in a field (3.4)",
+   "seed": 3,
+   "params": {
+    "model": 0,
+    "L": 64,
+    "kT": 2,
+    "h": 1,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "37bcc3b77ef22331da4bc090026167510ac643ce18c214bba3cc64de7714546a",
+     "snapshot": "11bed57acd4ae953cb31d80ac4db43443432fda8b42efc7abd748c62f8da16ba"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "9c60889fe97524d9522d3a39d218f698bb293a998892a70dc843cf2653207806",
+     "snapshot": "8f3be34809175dd26641e87dac2146ae894c8b84dee3373d8198f690b1c9c0a8"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "591e76b85ef4856b80558eac4763711158aec2494dac0913b2eb036eeaa766f8",
+     "snapshot": "d5fa0187f451594d44dac5f86c38acdfdf130b991282c951bb9fe9159da2292f"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "e329459b2acca32ef565e4fb444ac1405ec206846bff267db9e6301833a23229",
+     "snapshot": "fa66633fc5b6101c6c571e4d7aa4e6197b9ea114513c02bbc0b4fe8fdbc79284"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "db92367db34acf04778b9269a4485e60c40f6959f4396ee1391844ff217a5b32",
+     "snapshot": "fa149e5339568d05449a1cd27fbd6d05c82db5b7c16185791376a3f17789a8f0"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "74629fe17e2b230ec7bfefb1bfe77c85b477abb2d3ca4a05754893eb3a58fb13",
+     "snapshot": "12c3a5a392d3f2cc38fcf626e4a5817810596decd9297cc42c0a2578c9ef291e"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "727ba676f9361d0f583fa1ea5d846b46ca7acbfbca9e1a9d7423d85745dfa830",
+     "snapshot": "86aec8e01ea0bda7fd1596570c9ae49225e0fc1f31b99d29343ee3b388ed4e29"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "1db53e107625cc73a7ae6ebf52b4128dbf67a65a57ce5623563d85b9e43ae91a",
+     "snapshot": "0248ef78c3f19eedb773c1cc558d033749e738481171c52e63443978e94d9007"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": 0.462890625,
+    "absM": 0.462890625,
+    "m2": 0.21426773071289062,
+    "e": -0.462890625,
+    "e2": 0.21426773071289062,
+    "acceptRate": 0.54052734375,
+    "upFraction": 0.7314453125
+   }
+  },
+  {
+   "name": "Ising near T_c, cold start",
+   "seed": 1,
+   "params": {
+    "model": 1,
+    "L": 64,
+    "kT": 2.269,
+    "h": 0,
+    "start": 1
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "579039e749b4987abc9e9b2ff048cb758737cfa8ae89de8b7555d7ea164ad502",
+     "snapshot": "c1b7fdd6ead0c2c06bd302840a487dc3ad8dc38c565d65fa7aec2074a220e7d5"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "b4f44b06bf0fd1f89e15b60651dbed35bf8dca1bce64b4534adc03b1fe68a0bb",
+     "snapshot": "5e289f3c4c59f99db979daa0a022d9c8c16ac27391e2182fda121cf693398de2"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "8437f88a58a5c090cb842c3655816cf4c5a269dc07503a1a10ae39fa688a0ffe",
+     "snapshot": "c5c59e2ceddc52263a175fc9683ddf48480f79c5254237985b8657a6148bcd34"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "af24cfdcc467bac6b5173a0e7f39812cba78f29a508d6db031a91684034edb1c",
+     "snapshot": "c0c705ed2fc740ae2a14eb27f4194b390c2cf882e4c16c00bb0680f4de675cdc"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "8c6be4cc12cec83c6d3ba2c0d8c2f6da37268c452419b8b9c2f8dfc2326d024d",
+     "snapshot": "815cb1463e085b9edaba06af97c08b2b4f7df27282b94f7770b96793cb708720"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "7558ec96c56d21f6f3dafc0e71580ed8c6a8fca718af9a33ef2cdf60f021f92d",
+     "snapshot": "f1a6f16affa33994ec814f23c24e2d95160dc78f673016f8403b9011fc4af5ce"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "580d8d6e8cddd58c1b6af22d234f21fffb60f22b375a467ec6d4cc91987d549f",
+     "snapshot": "663a22a558564e22f00b6ebde66b1cbba40317b89690e2b2eed2b1088127ca6a"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "ca859d229f08c399151a014cd74038ee3f470b3b31142d45457616f0c5de1ca1",
+     "snapshot": "ad4e8051de3e8a4c3714c4dbdcc438426b869f847d4081fb3724f71c84747c6f"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": 0.6875,
+    "absM": 0.6875,
+    "m2": 0.47265625,
+    "e": -1.5048828125,
+    "e2": 2.26467227935791,
+    "acceptRate": 0.167236328125,
+    "upFraction": 0.84375
+   }
+  },
+  {
+   "name": "Ising near T_c, cold start",
+   "seed": 2,
+   "params": {
+    "model": 1,
+    "L": 64,
+    "kT": 2.269,
+    "h": 0,
+    "start": 1
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "2ed2d46228347dec3f0df54c18f0091f3af1846bce7542b5aeb43fb9c0851aef",
+     "snapshot": "43b9e4a64713ad696e64099f2296cd1c39349ac2d41d5d4bb0057a8eb3b86bf6"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "b83354c6a6c420c37598c88223b01505eeca4f57d128a98a29d2d1fbdce2c80e",
+     "snapshot": "3b96732bfcf9c915ea1eeaaece86539f21c7ae4a2ae54e4a1211651c92366b50"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "33155f2c8753f32eaab3b5a2acc552b7875074d7b467c80fa5cb6855d7f7fc62",
+     "snapshot": "4e352b0142ca45912a252dcdea6b2ccf72b61f3fc59860e6241d7515109456b3"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "750bc8d1055476f1dcf5ddb31689ae85ff6151f9488a56f4049618b0ef6f6203",
+     "snapshot": "53e9de8efcdb0bdfa686055ed8db068dd274b972b6570115330749e5f7536bdb"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "adc0caeb8a20c3bf37719d94398d4569b251ba3cd7f99ea4f0487393de3d6717",
+     "snapshot": "2b73969f2b29e7e1d14cb6080492372d545b99e85cf9bd9eff2d7ed26c7508f9"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "cf1a6eb38a08061b457c068c188b992f20d40145ffaa8928386eb1c27bf272b3",
+     "snapshot": "ea4cd0ede3a03012ac735c98fa719c5bd2c7a3fe0e3c678015264aa759023b8b"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "5ad23bfa784b79c433989ae0a5f482e9ef07a1a7acfe0354f7ebb9c49e7ccf14",
+     "snapshot": "e13cb610602f23cbd72778e675673932164f5179e8729324a70b4fb088e75154"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "50846e6b91295ea80531802b0ef70bd8abe997c193bbd2e3990206bba48b1cf2",
+     "snapshot": "14b0f063c7f1260a59c9b0a3967c3e98072a2a999a07faefba14d252a19eb482"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": 0.65771484375,
+    "absM": 0.65771484375,
+    "m2": 0.4325888156890869,
+    "e": -1.37109375,
+    "e2": 1.8798980712890625,
+    "acceptRate": 0.201904296875,
+    "upFraction": 0.828857421875
+   }
+  },
+  {
+   "name": "Ising near T_c, cold start",
+   "seed": 3,
+   "params": {
+    "model": 1,
+    "L": 64,
+    "kT": 2.269,
+    "h": 0,
+    "start": 1
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "17d12d4dc722e757645e14d2155b2a180998a7f4bd08347adaada58cc11c13ef",
+     "snapshot": "da120d5a5ac7068724ca10913d89aaebe36ec8679152664f3ea01334cc64b795"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "34ac098b40c646487b5a6816dfa5a8e8f17bd933f8e9e48841b7071fb9404818",
+     "snapshot": "0fe40e4d2c55d0388d04ff53e43a358a2cc872715c16542033491b654b57627e"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "b3f0361e89dbd841740fa7168ce6793665394bc4560f0d8082323e26ca2bbcc1",
+     "snapshot": "8b63a3b2e01dddf7e31086d30a98fd21545031437676595587fb2ed6a8667fa4"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "80a1ae3ef4f9eeb85ad981b0126252dde27e7d9e6152487a4b2dc684b93abd39",
+     "snapshot": "758a198faf8758ab9a81d751421889834f3d673a0c43b2823e077cb5dc1db9ad"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "d4df8fec80bc8798bf4a1bef5f26b28aa9fd08a46d93e981d0017114cd030dbc",
+     "snapshot": "4a2c7d3f98437b6b856b3c9a0e65f5736fbb6af5887da9a45f73b874af72b6f5"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "3bd196cca93178abc555d3d9ab3ee4821339ff7184ba4f1b344d928a6b9340d4",
+     "snapshot": "4d4de44c187ca605876b920b0cb80dcea6fa4fb929cd809914fc59e929b5003b"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "ee371623052a88702724fadcf4a838a2bbec5e16bf2f5514494e24eac0b01a51",
+     "snapshot": "d2ca01cae7e597eff55c1b8421608510a506d01f88e4f3420f0aabbc7af2ecf0"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "f5f8e3007f80d38b21d57ea26370fa18749598fb5fce05da263eaf249761bfc2",
+     "snapshot": "5ec55937ab4f6f1897d5fc092bba10536a6cda25677ed989ed396f197c20b4f8"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": 0.74169921875,
+    "absM": 0.74169921875,
+    "m2": 0.5501177310943604,
+    "e": -1.4912109375,
+    "e2": 2.223710060119629,
+    "acceptRate": 0.161376953125,
+    "upFraction": 0.870849609375
+   }
+  },
+  {
+   "name": "Ising, ordered, small field",
+   "seed": 1,
+   "params": {
+    "model": 1,
+    "L": 64,
+    "kT": 1.5,
+    "h": 0.1,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "fcc74eaa1c8731c2c78a3370eba867fc6f30e41a7302f9d9ac8fe9ab3b26c7b9",
+     "snapshot": "f9ae1a3ac11f86adf1b6d860685b4328dfbf057818c9e0d7c1bccda4a46e4ccb"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "21e5d44ca8db067d5acc3b7882587977171dae4906b457ddb8366275698d4091",
+     "snapshot": "aca3525a7da5b0f099419261a16cb56a3507cf3ef16c896d234e66bf81f30de1"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "ce5aa92daa5bcbbefa9eb5f24612a7196bcefc9493470247839bac443ca13524",
+     "snapshot": "0ae60faf2b64ffccda69932333d5b6fd72c02ad945ae5db120a02cf6e461fb4a"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "88aa8fc0cd9ee0aa0c5866a2cba112f82154f4bdceec3581ec98df4052d0fddc",
+     "snapshot": "b571a3ff15e9b31d72aa86957fe5f9e9d7f57a707e8d24500a77cd5c0eb54de2"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "8d30d2370a2dd5cb8073608ed99d053069869498b6aa1bb79a2bc27d40c0047f",
+     "snapshot": "013c8d1378895d72e2b799d348fe392dedb5db31500d3c88947c48b93f1b9a35"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "cb16047d1c9c0db2a8460cb6ac6142ce5c910393974194ce996188d873ccda36",
+     "snapshot": "4792d01d38a005e0cc5975570a3176d31862edc9c5e9998c746c6d8727e93d49"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "2a1810894121d180265943546cce5fd146adf93323e0c16c0d52a2dc8f3cd32e",
+     "snapshot": "7e461fd7cfbc14b8ca4fe68c21faf674409bb06f127581da7688b6f879d180eb"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "2da515da8b2a522a99f6e8537ce4c2b5b1d6d194d1400e5333d569fd0d69d730",
+     "snapshot": "9e9435308ea2424f761fab21db178ff22556dd523d1cbdb4e1c80b7255c859ce"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": 0.98876953125,
+    "absM": 0.98876953125,
+    "m2": 0.9776651859283447,
+    "e": -2.058837890624935,
+    "e2": 4.238813459872932,
+    "acceptRate": 0.01123046875,
+    "upFraction": 0.994384765625
+   }
+  },
+  {
+   "name": "Ising, ordered, small field",
+   "seed": 2,
+   "params": {
+    "model": 1,
+    "L": 64,
+    "kT": 1.5,
+    "h": 0.1,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "d0ffa2c7eaab1bfe22c26dfa26417aabaa6292e9607370367dacc74845116525",
+     "snapshot": "c6cdf70373321e0d42e969a0d21622da64b0277f4f07280d43eb8b2865922928"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "c86cb1af57717f208613316ceb3c0f40d575855987daf18040972ebb254a5f6d",
+     "snapshot": "cb452e96e4ff76aa663c6655c0feca324d07b69083c0fb8b606bfb824f621708"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "fd4141db056b80dc5ebde9f8e8c49877344639e78375bfd932a6b798a649a5f0",
+     "snapshot": "c0abb9e63faf3a9a73d6191a5f60cb744bdf0336723cd540f555168cce60d0f3"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "dee647c770ebfb543782373a41c591e1af814de2df38fd360813892766220478",
+     "snapshot": "8fa87873d6c8752da0b33c4fc63a18de4479ff608cd62b34886e93dcb39af89e"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "2957f0c8d3dd8ccad80fca0fbbe209e0b6e2725c97290f35ceefb3bfeb2e9ef9",
+     "snapshot": "66ffa446e377bdf569a8513bd6742f60b900f4a3e06e61d4728b2e71f0c1a9f8"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "718e3b4813fbd6f8cd3fe8ca478be3b58f9a0977bc39ab27018be17aa7d792d1",
+     "snapshot": "1195b26fbafd33da7f8263a6bcb1d715dae3591abc5df56d10793f90edfc9660"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "aa72632fa36b3f4660ef798815dbde529b56d415c8b01713d66f68fbce663258",
+     "snapshot": "061469c72538b09f17c3be95d013c3e1ddf580c2bdbe1f08ea881e5d8f48346f"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "ec8f91aed8743a02d39d1d60a3919f18b5722bfe3fb7ac17ca0ab43372b0bd1b",
+     "snapshot": "ba4665004f766193aafa24b386f1aaae68994b19c0ed457e60f6e5690c774057"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": 0.99267578125,
+    "absM": 0.99267578125,
+    "m2": 0.9854052066802979,
+    "e": -2.0709472656249486,
+    "e2": 4.2888225769994515,
+    "acceptRate": 0.00537109375,
+    "upFraction": 0.996337890625
+   }
+  },
+  {
+   "name": "Ising, ordered, small field",
+   "seed": 3,
+   "params": {
+    "model": 1,
+    "L": 64,
+    "kT": 1.5,
+    "h": 0.1,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "be81b616cdc94c4c72a7d6ca04a72365960c96943958008b9481d55b3cf9f24f",
+     "snapshot": "4e85e52c29aa6b09213d3c1e539c6cde1355f6b804d0d408b9f512bca6b2f137"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "43803a678447a3295b139579ec8456a8d7b89fd66176925801186c62eaca3dc2",
+     "snapshot": "3815272e0879fce6d6605347f5f0b4f022021a92cbc9c7317b3b2d872daff1f6"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "3b9054217a9000b228a78c9a749c872ad42e78b9594428b499f19ec8ec9e4a32",
+     "snapshot": "0e3fbf6422382b5a09a655994d5bf9a6d121500c308a2cce5b6a07007163099e"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "3d6d726ff4c5fb471702dffdfbbf229808b80f7c1fb5de3a2d2a3f672863abab",
+     "snapshot": "85c9aab9ef40659fc5e9457b2faef60b89c26947aad1e682b5bd0714d44dd5b6"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "1c3b8478d96348dbaa1081b7b8095a14e3b292ca189442802c3db80c197df093",
+     "snapshot": "c3bd51be7de0507f7c4b1688a5118944d58f667f62f6657b2699e530f22869a7"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "8bca8cf71469ac1a3ed501769e007a461ab3c1dcc27303c722d7c1b0a73c76cb",
+     "snapshot": "0135e28ff38ba23d02dd925e02e0d9c17ff999999663783c71bb71baec17ce65"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "8f7c3ed0bb914676771078e3d674e8bb2c8635528fb74723b980cb2e50e09f58",
+     "snapshot": "4373a3a463cf6002b7fcf64200ab54bb6e3e1149e9b356c8d0999e534794501c"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "681f8a1fe16ab558b9ef659b3b700f15bde5bfd00a70e2776d9263aa0d30d3cf",
+     "snapshot": "60e365db7f4d093c981853b4282cd4993a3aa96345f15e3fab1fb74c703693dc"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": 0.99072265625,
+    "absM": 0.99072265625,
+    "m2": 0.9815313816070557,
+    "e": -2.0629394531249434,
+    "e2": 4.255719187259441,
+    "acceptRate": 0.0068359375,
+    "upFraction": 0.995361328125
+   }
+  },
+  {
+   "name": "Ising, 16², hot",
+   "seed": 1,
+   "params": {
+    "model": 1,
+    "L": 16,
+    "kT": 5,
+    "h": 0,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "9ffbc82d32565a307bd2f7e6e91b827419383631776d357bec2925d7bac6d982",
+     "snapshot": "c2f80e0a383d56b0ab56a958cf436efd2dc05ea09b2d06505f972893e0ae2545"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "9f0dedbb91f92e0068baf4d5d75f285a58e9a60874f77ed79d361c0b9c02a253",
+     "snapshot": "eeafa0ab8807dad31629323746b8f1d9fad846a6db064b1c06a2feeeb9c710a5"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "783fdeeae5d080630a66b21f7640d4a7dfa5846f12dbbf49ad3c4b58134de6b7",
+     "snapshot": "6665e6cc3a25c4cc06b0b384c19d388452a51442163a99b98c4b056d4dadbdab"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "e2dbaf549bd8fae99f6d253c11b3bdd6dd2e24896161544011ebe95d29eda365",
+     "snapshot": "7844f93b6db0d6c59ae5b86d04051ee5ec77fb8cfa79dfc12a78c4cbb5f3bff7"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "894a8c7ad9b4a209fb6a561ba1b93c64c5aa712c9b010fea44d802b1b1ea18be",
+     "snapshot": "fc0d189a25695daed87ccf3e893b899396a2c86f6c475bb8fdeb2daab89cf416"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "6f30f7f18e9f7b4a0b96db25c132508d928edae14a17cf6aa5b8374a298368b8",
+     "snapshot": "5e30e41af8ca9a3f83c8f30a2cec682b61b225e56fb0710ef6447d986625a04d"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "51c2bbfda2409c557e53963e6d51dd57c2e96cc63dfda0976039d4bdbe9b6a9c",
+     "snapshot": "663692611a27104baf27b133a4fc1921c091b84512bd0d2372915e35bd43b376"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "c8acc0cd90e64abccd612784819a2ed87030676eb28164d090e3e6d9fea0971b",
+     "snapshot": "b734cabec9081a4ac2d88ad4cf45145b31a1788d5cd2887ab905da255c431e8d"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": 0.0546875,
+    "absM": 0.0546875,
+    "m2": 0.00299072265625,
+    "e": -0.375,
+    "e2": 0.140625,
+    "acceptRate": 0.6640625,
+    "upFraction": 0.52734375
+   }
+  },
+  {
+   "name": "Ising, 16², hot",
+   "seed": 2,
+   "params": {
+    "model": 1,
+    "L": 16,
+    "kT": 5,
+    "h": 0,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "43bd83a74860a29ec67c2bd901288e42ac2f7456d4001e45d8ec57d13bef7bd1",
+     "snapshot": "b457829c66d07f9aa8e267dec8318c515e9e11653c074d709ffc4be0b6292ede"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "c27f0769b7ef381dd6241e344b950254e9120f7982a659584861e6e310b05397",
+     "snapshot": "b3eb602e66755dee01eb677822cb6e1a790b8c01a823dfd216dcea56a2102f7d"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "66a28fb875092dd6e5fcf985ed46d2868d6a96963ce7195a528e8456944cd8e6",
+     "snapshot": "eb4049d8105d0884e63c129e44267be7935ff996d4060ab664c554903c057459"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "d725838996aa0ed2d15926d4a3a929ed53148baff55020f6bc0c3241f1caec36",
+     "snapshot": "179599392ee226c324a6d04762fd947f80dc7006447c812ac89c51ad7d005dd0"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "7c2e74b94cf56a99e3240e8809dbe36bbf8ab1cbd4feac8a103e622036f440c1",
+     "snapshot": "df995b6ac6cd686817b86246a995215ea18d60d854bb2ae9d6048964021f07a2"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "8ba09a55f1de1b1600f1d43a477670c4f665962536758fcf004f054c9b5f42c5",
+     "snapshot": "36128fec7c4dd4a446e19e0be3434ff9d93616779c73a8da94189073e6f18322"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "e67e02d3bef3f952e090de00cf23736e89f5d15499b64c56f9f76836cc75e343",
+     "snapshot": "ff5372a36bf6ddde1e1a3915ce76f2c8d1990eb8d5d5c5e623109ecb09ed4702"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "3e5fd91cd4b88678ad469478792273e2a3f8e9304fb9618d9d9d0f9650a979b8",
+     "snapshot": "7fecc27859a1894144e6d950d81bcec02db5eeac74b134b8908097c7524001a8"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": -0.2265625,
+    "absM": 0.2265625,
+    "m2": 0.05133056640625,
+    "e": -0.359375,
+    "e2": 0.129150390625,
+    "acceptRate": 0.71875,
+    "upFraction": 0.38671875
+   }
+  },
+  {
+   "name": "Ising, 16², hot",
+   "seed": 3,
+   "params": {
+    "model": 1,
+    "L": 16,
+    "kT": 5,
+    "h": 0,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "b4c1900fad847dda8400eed3f5dc417357b2bc32c3ea8ac7ca1d8edf1cd07f32",
+     "snapshot": "3d80bfce8e3eb5a963254ac00b6bd66c10eb1ba9c576fb5c969de2ca93fdc2c7"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "211a74735dd7068d70608e859dd8f30daf6c8e6c42a3dbdc980b3a1f04df568c",
+     "snapshot": "3613568247beb1924aa0d1e9fd0fb0171d69bed8f4d416ac0141d01e8f9cddfc"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "8486b86dfb29084c5d732eab83a1da31a6cbb367983dad3bbb3189fbe7e10b44",
+     "snapshot": "0ccb5369ede87c820c485d41a51ec9e4bd136a1699282a3aa92a879ed5677955"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "4c76a3bfee4e9151163b1b9bec491c207da5500cfc4b4b7c0931848faa752a89",
+     "snapshot": "08bc9a35bf375e1d2c80cc3f1d6345e787d0cc9547f617e9fe72186b304a29b8"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "13d5cba3b40ba57d53abf3ee813d1f3bbbb12804aab10d8fdef40aa1eac7eb63",
+     "snapshot": "20fd855a11745bb72aadf2ca7f0d80195daf2c806a42a607479d609eb9ff2913"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "b3157123d22802738a51d2a04814a2d9e1f84e8d0287dbc62ab543697752ede7",
+     "snapshot": "237a305b89397b7e387e3357317574bedaf78732c06e11fd97f76dcf343a5d43"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "59540d318bcf7ed7254d854f84c80e1f8e76f3b5f2477cd8110d5fbcfc7664b0",
+     "snapshot": "163b28a7ec0c2c5dfaf3f71a5a4a91fb200dfa4c93f5dfa21c33414f3f155ae8"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "3f5b776779cdb3e4668f75bc4df3bd9ebf2e5e749aa04495ef2171e65fcb4508",
+     "snapshot": "73a8ee99b3e9d643f3cec467a8e3f45e8bf1d278957fbce8a2a778f55bae1178"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": -0.0078125,
+    "absM": 0.0078125,
+    "m2": 0.00006103515625,
+    "e": -0.359375,
+    "e2": 0.129150390625,
+    "acceptRate": 0.73046875,
+    "upFraction": 0.49609375
+   }
+  },
+  {
+   "name": "Ising, 128²",
+   "seed": 1,
+   "params": {
+    "model": 1,
+    "L": 128,
+    "kT": 2,
+    "h": 0,
+    "start": 0
+   },
+   "steps": 100,
+   "every": 25,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 25,
+     "epoch": 1,
+     "obs": "f66a4d9b982c700b58ac729e1afc8c294f0486e42828e01b5b4e6eac39f5d587",
+     "snapshot": "dd866aa94f811f5b67dd267ddae67c4a1dcd753403a34a3d9d5924aab062f793"
+    },
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "99315d761da005918a6b75f8dcebf2959ba8c087717ef5333cf2cf4a188f51e1",
+     "snapshot": "54a5067489b711c2e194685bc020be3a86224b975e3a84a0b59fc5851e92c4ab"
+    },
+    {
+     "step": 75,
+     "epoch": 1,
+     "obs": "8999a537f703a50be497b7bd723b0d0c6536db7ece2d70995229d64f5e020724",
+     "snapshot": "eb5ba6d8d01872566a0f29e4bad9c9e2081feeffeb7b0295bde80e527393acb6"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "3ed296f25463be8ebe78ac316118147d2e3c0ed00ddea489e2ba7e81e9371cd8",
+     "snapshot": "14e7411f92feef8bf9f011416f820f12fd20dd4dc09f5bb382c6ac6b5191879c"
+    }
+   ],
+   "final": {
+    "t": 100,
+    "m": 0.1422119140625,
+    "absM": 0.1422119140625,
+    "m2": 0.020224228501319885,
+    "e": -1.550537109375,
+    "e2": 2.4041653275489807,
+    "acceptRate": 0.13836669921875,
+    "upFraction": 0.57110595703125
+   }
+  },
+  {
+   "name": "Ising, 128²",
+   "seed": 2,
+   "params": {
+    "model": 1,
+    "L": 128,
+    "kT": 2,
+    "h": 0,
+    "start": 0
+   },
+   "steps": 100,
+   "every": 25,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 25,
+     "epoch": 1,
+     "obs": "d1c11e7642c6987a28f4ab60fd0391a1ab3c40057b28ee758b175ff2a79aed2e",
+     "snapshot": "56dd66800b6d481b176f68fc70c6435a6d9aa6fdf11ded1f8c077365896b148c"
+    },
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "1d5be91a00b8e0ef9f660c75d69dd8eb19f24f8274e92380e9a473c05f49ec07",
+     "snapshot": "e0ffb65bed22673841b70a2fbe40ac4db6d5d97c98ff07a144bf014ef6cb92ad"
+    },
+    {
+     "step": 75,
+     "epoch": 1,
+     "obs": "ca8ffebed777927de1aaee347c43ddd48d2ac9624895e51aaa9cb62b525a32b8",
+     "snapshot": "8bd3ee380ce9ee3d740ff0153795465afe8669ac852ba109645104efe5e8227a"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "d90ef4db830be0637ffae94c223c8c501cb2f8f3eaddf8fc2ebc9fd53c6c1f92",
+     "snapshot": "5845af33d8aeee7bf8e9fc09a00d0834b53364626360cae3def71c0bcc9152fc"
+    }
+   ],
+   "final": {
+    "t": 100,
+    "m": 0.1094970703125,
+    "absM": 0.1094970703125,
+    "m2": 0.011989608407020569,
+    "e": -1.561279296875,
+    "e2": 2.4375930428504944,
+    "acceptRate": 0.14312744140625,
+    "upFraction": 0.55474853515625
+   }
+  },
+  {
+   "name": "Ising, 128²",
+   "seed": 3,
+   "params": {
+    "model": 1,
+    "L": 128,
+    "kT": 2,
+    "h": 0,
+    "start": 0
+   },
+   "steps": 100,
+   "every": 25,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 25,
+     "epoch": 1,
+     "obs": "3c9e2584188651e88e1fae8c65c4a3473f7166a2d4bd7e926f17e4150a7b6b61",
+     "snapshot": "09ef314d155463a3d35bc81768510c35f9e3507f6b663485918489340a6859a6"
+    },
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "3676bcca059c7c71d40f24b8811cf48dec8dfa96c2d43ffd9d69d4a007f93472",
+     "snapshot": "5647f94ece3b4ac8ac8b4ca01603398f114efdb85e0f5a2fb4d47b804caa5de8"
+    },
+    {
+     "step": 75,
+     "epoch": 1,
+     "obs": "4bfc94fbca54fd88afb587181db7878f5ec29ec35845bdf01fafa55aa6d0d01a",
+     "snapshot": "9a585949d04f8e0fe49f0311f6a9b6623b6f2483b13437c11163081935505125"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "f462736669dbfabcc41886943b476420916cbabcd83631f83ae105c6a53cb82f",
+     "snapshot": "1f146e92ac673061fd3b2c171346a8217e2aa1e0cc32c02ae54fbc1f3bb584ca"
+    }
+   ],
+   "final": {
+    "t": 100,
+    "m": -0.0107421875,
+    "absM": 0.0107421875,
+    "m2": 0.00011539459228515625,
+    "e": -1.572509765625,
+    "e2": 2.4727869629859924,
+    "acceptRate": 0.1397705078125,
+    "upFraction": 0.49462890625
+   }
+  },
+  {
+   "name": "changed in place (temperature, field) and every action",
+   "seed": 1,
+   "params": {
+    "model": 1,
+    "L": 64,
+    "kT": 2,
+    "h": 0,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [
+    {
+     "at": 50,
+     "params": {
+      "kT": 3
+     }
+    },
+    {
+     "at": 100,
+     "params": {
+      "h": -0.5
+     }
+    },
+    {
+     "at": 150,
+     "action": "allUp"
+    },
+    {
+     "at": 200,
+     "action": "flipAll"
+    },
+    {
+     "at": 250,
+     "action": "randomize"
+    },
+    {
+     "at": 300,
+     "params": {
+      "model": 0
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "09548423ed58a15ad178d6411b530f6b5024a2b53db8526d79e70cd179d459bb",
+     "snapshot": "ec11b1691b5047f96dd76b1798f7a966f1478c3b419b071ac254a7d4219edbe6"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "cc44769d40b650ace8bf3e60d12a3d133119f5d741fab616a084b1b80d9a3c19",
+     "snapshot": "68cfa16ff513a607fd48e0d214e425c51213560b601fcb3bf69463158013d871"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "7d62b0c7a55b918c3cb9023c176b4f21ed6b32ef64b4efeca5c89c8a4283785b",
+     "snapshot": "97efc9ba4a9d10194a1b808561a7ece4efb703d51ef1406ad4d20a2f4c4c5792"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "988f5fa1f2ae667b96d83738deae5bb06d6f2b447b67bc29fc8c78a3c966ef3d",
+     "snapshot": "191b7009961dcb0e021d108b0ceed6d4e60f81784c47e93bb543a714695f938c"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "60affafa3cff7eb0fd0d73f94fd5ee18d0f7e886d83d8977cef6cd001141118a",
+     "snapshot": "c716e8a0c01e4109f78a4d9fbcc57bf44b71ee1e4299e4f5d0192167a24bd80d"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "e91d5c14300c5759ad9aeb19deb2e7ced792f470c2bf1077f63f31b15afde53e",
+     "snapshot": "0cfe67f4ff40c723abb3704975b5a35da0ff3be5c4b04acc3565f7553b8bf463"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "5c674c870e0d5c36b1c336db4fb632cac56e86eb40b4be36133393b61c096c38",
+     "snapshot": "3b867a1758694a8c7ead37ba142c0c54b5bb5cffc53800495b83fc3d1113c801"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "44c37967661406043ede6bb79edcd3bda5e6b627b3a86a8b1ae2ad22506f3d66",
+     "snapshot": "98bd0fd14b7d23477374332152c0f8fa0c84751889d470e843434d28978c98be"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": -0.15087890625,
+    "absM": 0.15087890625,
+    "m2": 0.02276444435119629,
+    "e": -0.075439453125,
+    "e2": 0.005691111087799072,
+    "acceptRate": 0.83935546875,
+    "upFraction": 0.424560546875
+   }
+  },
+  {
+   "name": "changed in place (temperature, field) and every action",
+   "seed": 2,
+   "params": {
+    "model": 1,
+    "L": 64,
+    "kT": 2,
+    "h": 0,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [
+    {
+     "at": 50,
+     "params": {
+      "kT": 3
+     }
+    },
+    {
+     "at": 100,
+     "params": {
+      "h": -0.5
+     }
+    },
+    {
+     "at": 150,
+     "action": "allUp"
+    },
+    {
+     "at": 200,
+     "action": "flipAll"
+    },
+    {
+     "at": 250,
+     "action": "randomize"
+    },
+    {
+     "at": 300,
+     "params": {
+      "model": 0
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "d0a0abaa2388c3beca86de6cc385c23ece3497647af641793da6808def111615",
+     "snapshot": "6afec379d4bd79bd6c62cb4e5adf921321e1dcb1293d71d2776b5e45adbf216e"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "b6a99d339f146b827bd950cf83b0949394fb1f4f65b0d769102586bc90c41837",
+     "snapshot": "2a435d31586ef41f683a69997ab7117349d05f21d0ec3ef6fa610d100820a69f"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "90551f4d4e4fddff381b0a33202512eabed60d5dae40ad196647a601b11d9635",
+     "snapshot": "aeaf5f9e760e2cfdea448a60fcfd74597e01501e064f2f2e6bf926809fe13ac4"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "749503d7c01f26b3f99213fe5d7ca145e569a416dae0a074a24e9f293f2af1dc",
+     "snapshot": "7da65108ef5d9cb7d65b7a57746c163ab6d4617c433478ae8c78b3066d9bd049"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "54efece73e6133c284df2a6297e4cd94d4583b05b44e2530c4c966cbafc89b4f",
+     "snapshot": "d50bf3ce4ca9ac275f9d721eb06f62a68a5f8b21ebfc3b112a26012c23d5a583"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "d52d544a83aaba25fe6b2b7bec1830d159183514b5feac6af67b4e43f1abd9d1",
+     "snapshot": "78159f28895dac7f1cad7a6008c32660f7a1e1d7f81c4e5dc862f4e38e301e06"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "7ba01f45dc0d175ce5a321dbd179fa368debbfc389476459e728d5535dd17f35",
+     "snapshot": "e00e4457989f59e43a502b7e91733a9805d65f4a49ea7557fd731e391d93910d"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "d1885eca1096cad8294e1cf091982e8ca6dd184c5dc987926fe34f6b21816b8f",
+     "snapshot": "59306553e3995dcf5572916d66e3ad47e7515f2fba9922e47723b34d22b41bf7"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": -0.12841796875,
+    "absM": 0.12841796875,
+    "m2": 0.016491174697875977,
+    "e": -0.064208984375,
+    "e2": 0.004122793674468994,
+    "acceptRate": 0.83349609375,
+    "upFraction": 0.435791015625
+   }
+  },
+  {
+   "name": "changed in place (temperature, field) and every action",
+   "seed": 3,
+   "params": {
+    "model": 1,
+    "L": 64,
+    "kT": 2,
+    "h": 0,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [
+    {
+     "at": 50,
+     "params": {
+      "kT": 3
+     }
+    },
+    {
+     "at": 100,
+     "params": {
+      "h": -0.5
+     }
+    },
+    {
+     "at": 150,
+     "action": "allUp"
+    },
+    {
+     "at": 200,
+     "action": "flipAll"
+    },
+    {
+     "at": 250,
+     "action": "randomize"
+    },
+    {
+     "at": 300,
+     "params": {
+      "model": 0
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "104b55f334b952477aceb2a9290074554c52b6692414f5962ec6c3599f0f2c49",
+     "snapshot": "3b65ca196c531fa6a0163843eeef304afadcdc3b4bd7bf32aeee4015ec4279d3"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "a98818eac5b46cc760d34b470997955a7f59f10dea013a98de8e352ef696ae14",
+     "snapshot": "f5432692b22877fd7f2e4ce727ae0ed4db72427b6c41d5aadd8ae810561f2918"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "71028fe83d24c0ad0a0ec17bf6fed835b001d6633ba24cc42bf29f906a4cd757",
+     "snapshot": "31645036d1d1a7e1d761a8b7f2240a8e0fe6c9aa39aeb7bcf9b0933f28c45859"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "ce6eaf8ae75abd584396a1144c04358cb0c4e3d9c8c9594eadcc596ed96a629e",
+     "snapshot": "cbe06f21f19e25a4d515ebca634fde42c62345e94caf67cca1812b8e6945c764"
+    },
+    {
+     "step": 250,
+     "epoch": 1,
+     "obs": "4dc5a0e0e83917894d6a51545c882080e6f70c338b03dced68b7ff57d1100099",
+     "snapshot": "4641564735e7eedd2c9d6a311690b7fbf47d1ab4d88b209b036b72944adc6aa0"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "02f7486c228419d3c57afa54ea3ba75de964b724bda96825ec1321a380e6490e",
+     "snapshot": "724e2cc87d2b43b1bb85e2136a3c87650663254ede9bfc2020c23bb1577d9bfc"
+    },
+    {
+     "step": 350,
+     "epoch": 1,
+     "obs": "7ac7665896950260a46f8b42c6b5f957f48911725430916a1209b7b79aca500f",
+     "snapshot": "15e978d78d40ac1218a3c1ea8db804637f6d90c2478ab15723bd0bcc86bc5fdf"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "17706d01f6810a9da334480c0ffb6847ac7ee79b5bda5360d73d9565079aa84c",
+     "snapshot": "07142518d2f1e0dd4ff705a2da5a29b1098403dec6f70812f4ff54ea41ace851"
+    }
+   ],
+   "final": {
+    "t": 400,
+    "m": -0.19482421875,
+    "absM": 0.19482421875,
+    "m2": 0.03795647621154785,
+    "e": -0.097412109375,
+    "e2": 0.009489119052886963,
+    "acceptRate": 0.833984375,
+    "upFraction": 0.402587890625
+   }
+  },
+  {
+   "name": "lattice size changed mid-run (fresh init)",
+   "seed": 1,
+   "params": {
+    "model": 1,
+    "L": 64,
+    "kT": 2,
+    "h": 0,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [
+    {
+     "at": 200,
+     "params": {
+      "L": 32
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "09548423ed58a15ad178d6411b530f6b5024a2b53db8526d79e70cd179d459bb",
+     "snapshot": "ec11b1691b5047f96dd76b1798f7a966f1478c3b419b071ac254a7d4219edbe6"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "31879cfccab1f0f6ff64e2c6954828ec9187ade2f26fd8df874539233a7c6a3d",
+     "snapshot": "fef4d021776a5638ab76b1ed9d5330d138b3a6bafab9f271a50d16fa5c15a916"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "46b90d89d3a56769800dab1908ebe613feaccdc715fdf4861901e6db60bfa2e0",
+     "snapshot": "232f2068ceff3bb8d9295ef7b86dda8af9f370ae0739231223801a3fcd0fa422"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "056855de1029b0dcf5fb73b23a3916e71da8114fb1f234deb87f43e0a99856ac",
+     "snapshot": "fe81d1680852ab92dde11723f64f16cd81a5f09937548a7b85152647bb511f34"
+    },
+    {
+     "step": 250,
+     "epoch": 2,
+     "obs": "05ce10a96b6334e78706b371276630f5a7c1487b2920e69ff8840058781f9dea",
+     "snapshot": "a9d537349b57465e4775e4060c2073ec0a85f7b7f542d8dda00ba2cd458ee2fc"
+    },
+    {
+     "step": 300,
+     "epoch": 2,
+     "obs": "208a08e74d977732f3d6f172a81bf58e9310e9b3bb9cbea2690b06e21ae74e62",
+     "snapshot": "87531e2e65c5f0e7dc0c2f434d2361b186a240129eb867fba3fd4c958d8c042f"
+    },
+    {
+     "step": 350,
+     "epoch": 2,
+     "obs": "7401a98ab0269736f1e60f1e4b9a38477dfd07261fe44de761dd93545c9be010",
+     "snapshot": "a39d0bcf6cf301357c32745ba9d64626be1349fba6e58146ffad2482a31339f3"
+    },
+    {
+     "step": 400,
+     "epoch": 2,
+     "obs": "b3e3fe41b364b803a6a4afb578849e676f3cd5d04fe5eb3559ee41c4c27d1ccf",
+     "snapshot": "477e1150ff9ba2368fcaffc432c5ebbf4fa6562fc06da5fff7e15f1baf83bb6b"
+    }
+   ],
+   "final": {
+    "t": 200,
+    "m": 0.90234375,
+    "absM": 0.90234375,
+    "m2": 0.8142242431640625,
+    "e": -1.6875,
+    "e2": 2.84765625,
+    "acceptRate": 0.103515625,
+    "upFraction": 0.951171875
+   }
+  },
+  {
+   "name": "lattice size changed mid-run (fresh init)",
+   "seed": 2,
+   "params": {
+    "model": 1,
+    "L": 64,
+    "kT": 2,
+    "h": 0,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [
+    {
+     "at": 200,
+     "params": {
+      "L": 32
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "d0a0abaa2388c3beca86de6cc385c23ece3497647af641793da6808def111615",
+     "snapshot": "6afec379d4bd79bd6c62cb4e5adf921321e1dcb1293d71d2776b5e45adbf216e"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "35eca3714eb62b6f0d1cd6f8684e3c433fe47e99c2070988f38185672f8ee984",
+     "snapshot": "ee0c26985157d9f644dd2c3c60eea8d3f9618a0a1764f00d9e72ad5306e9fd7b"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "1c5cabdd52f299fabd30199accb6a0e6e8033417978ff263af185a9c053a6e29",
+     "snapshot": "ab760f91980fe7239fd5e0f1873043bcb4f9d8f012b1c2de0ad532ce782effe2"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "00e953ebcc2b11f103d025b03eb261459eacf00d1a9c6d3557f554d9d43603db",
+     "snapshot": "26de3a1a9686dd98bcc53a9ff857489305bb52ed8e5bc8addb9075ebc3ac081b"
+    },
+    {
+     "step": 250,
+     "epoch": 2,
+     "obs": "71846a237d21d5c0009a039e918235afa97ba3e62e059831f218701ceebed40d",
+     "snapshot": "9d6df7f9e2a370ff1538678256d57d334a9756e63562a40cd84ac8040e54b9da"
+    },
+    {
+     "step": 300,
+     "epoch": 2,
+     "obs": "c17da49c99b033222ca26ce68c46d6f56e489fc6e1838ca5eab52d42274695f9",
+     "snapshot": "26d31cbfd1e199fe7f563cc00cf6fc727e934a874fddeb92172280556d0602a4"
+    },
+    {
+     "step": 350,
+     "epoch": 2,
+     "obs": "b9dc4d11586cc0f15109c4fdf0e8775352fdf3289bdae2e35d923fff75f22ee9",
+     "snapshot": "1e93b794342e7430e1ed5f47273ca995af573501f48d5e94655868e4564b17c9"
+    },
+    {
+     "step": 400,
+     "epoch": 2,
+     "obs": "3e3cecc5d0cfef833375b405adc955f58b48d87204f7e376c6f722375fdb8585",
+     "snapshot": "78419708ad814ae077c290be1dec2996ca741b044f778bf081716ea8d3734220"
+    }
+   ],
+   "final": {
+    "t": 200,
+    "m": -0.908203125,
+    "absM": 0.908203125,
+    "m2": 0.8248329162597656,
+    "e": -1.7421875,
+    "e2": 3.03521728515625,
+    "acceptRate": 0.0615234375,
+    "upFraction": 0.0458984375
+   }
+  },
+  {
+   "name": "lattice size changed mid-run (fresh init)",
+   "seed": 3,
+   "params": {
+    "model": 1,
+    "L": 64,
+    "kT": 2,
+    "h": 0,
+    "start": 0
+   },
+   "steps": 400,
+   "every": 50,
+   "events": [
+    {
+     "at": 200,
+     "params": {
+      "L": 32
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 50,
+     "epoch": 1,
+     "obs": "104b55f334b952477aceb2a9290074554c52b6692414f5962ec6c3599f0f2c49",
+     "snapshot": "3b65ca196c531fa6a0163843eeef304afadcdc3b4bd7bf32aeee4015ec4279d3"
+    },
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "9baed45d4aebfdb4e49488e5925abe8a86e0ff47cdc13374409e9b9ad69c4a6d",
+     "snapshot": "fabe89af490a8dfbd96fdec6dfd03cd26586fd0229236d46352402ff0d840e53"
+    },
+    {
+     "step": 150,
+     "epoch": 1,
+     "obs": "f12330387fdc312cd2604d01cfbf60d5285053545e2f567e9ab94fac87836314",
+     "snapshot": "9800a7dcb3de9c5434d85c1ffc33fcc78ee2dba89b39883066763e320047387c"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "46979867c9c60d143a417875912adbd27ab6a8a47720933dcdd22373f82c0c7b",
+     "snapshot": "fcab23f5702a413cee59b3c663dec6261efc98138508a5cb0603928457de2d69"
+    },
+    {
+     "step": 250,
+     "epoch": 2,
+     "obs": "cd8076031d5160db13a7a1b3893950ac3585c05f8f442d52b0c32f21ccbd7864",
+     "snapshot": "c36e2621462afef60e4577e8f93ae3835d9ee73ab259a3b4c3f252a4fa447ee0"
+    },
+    {
+     "step": 300,
+     "epoch": 2,
+     "obs": "e47bb33dc71cd59b35f72e53a14a2b57112c73a3b0cf6f4aee3406909f27f857",
+     "snapshot": "e3ba2f733b26bad532658a87caad8ad34d2fd6eb4bbaa59c6eeb059951b5d70c"
+    },
+    {
+     "step": 350,
+     "epoch": 2,
+     "obs": "ca140566b3af23f6042f2787ea9655583886d1dab25ccfb503d3585d4882e6be",
+     "snapshot": "adc4db6436a244a7da9e9c11de1dcc294f8ef9ad970fb390dadc27130923b87c"
+    },
+    {
+     "step": 400,
+     "epoch": 2,
+     "obs": "19ad3efd0f0f09a6008ce43d2370513e497e4fdfc1dff78b8cbca6552314e6b5",
+     "snapshot": "a20eff7eb377c9fb3f0e091f8fb966979615426be8111a10acf462788a08e7ef"
+    }
+   ],
+   "final": {
+    "t": 200,
+    "m": -0.576171875,
+    "absM": 0.576171875,
+    "m2": 0.3319740295410156,
+    "e": -1.6015625,
+    "e2": 2.56500244140625,
+    "acceptRate": 0.11328125,
+    "upFraction": 0.2119140625
+   }
+  }
+ ]
+}

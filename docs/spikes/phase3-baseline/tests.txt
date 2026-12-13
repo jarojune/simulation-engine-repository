@@ -1,0 +1,112 @@
+packages/core/src/engines/monte-carlo.test.ts › Ising model against Onsager @concept:ising-model › susceptibility and heat capacity peak near T_c	passed
+packages/core/src/engines/monte-carlo.test.ts › Ising model against Onsager @concept:ising-model › the energy per spin follows Onsager’s exact curve away from T_c	passed
+packages/core/src/engines/monte-carlo.test.ts › Ising model against Onsager @concept:ising-model › the magnetization collapses near T_c ≈ 2.269 J/k_B	passed
+packages/core/src/engines/monte-carlo.test.ts › Ising model against Onsager @concept:ising-model › well below T_c the magnetization matches Yang’s exact result	passed
+packages/core/src/engines/monte-carlo.test.ts › Metropolis sampling @concept:ising-model › a 4×4 lattice samples the exact Boltzmann averages	passed
+packages/core/src/engines/monte-carlo.test.ts › Metropolis sampling @concept:ising-model › every single-spin move satisfies detailed balance: π(a) P(a→b) = π(b) P(b→a)	passed
+packages/core/src/engines/monte-carlo.test.ts › Metropolis sampling @concept:ising-model › running energy and magnetization stay equal to a fresh count	passed
+packages/core/src/engines/monte-carlo.test.ts › Monte Carlo engine › actions set the cold and hot states, and flipping all spins keeps the zero-field energy	passed
+packages/core/src/engines/monte-carlo.test.ts › Monte Carlo engine › is reproducible from its seed and round-trips its snapshot	passed
+packages/core/src/engines/monte-carlo.test.ts › Monte Carlo engine › reconfigures temperature and field in place, but not the lattice size	passed
+packages/core/src/engines/monte-carlo.test.ts › Monte Carlo paramagnet @concept:paramagnet-and-negative-temperature › independent spins in a field reach ⟨m⟩ = tanh(μB/k_BT)	passed
+packages/core/src/engines/particle-lab.test.ts › Lennard-Jones attraction @concept:real-gases › cold walls condense the gas into clusters; without attraction it stays a gas @concept:phase-transitions	passed
+packages/core/src/engines/particle-lab.test.ts › Lennard-Jones attraction @concept:real-gases › conserves energy with the attractive tail switched on	passed
+packages/core/src/engines/particle-lab.test.ts › Lennard-Jones attraction @concept:real-gases › is off by default, so the Unit 1 gas is unchanged	passed
+packages/core/src/engines/particle-lab.test.ts › Lennard-Jones attraction @concept:real-gases › pressure falls below the ideal gas below the Boyle temperature and rises above it, as B₂ predicts @eq:compressibility-factor	passed
+packages/core/src/engines/particle-lab.test.ts › Lennard-Jones attraction @concept:real-gases › switching it on mid-run changes the potential energy, not the velocities, and shows in the snapshot	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: boundaries › heat from thermal walls accounts for the energy change (first law) @concept:temperature-kinetic-energy	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: boundaries › periodic boundaries conserve total momentum and energy, and wrap positions	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: boundaries › reflecting walls change momentum but not energy	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: boundaries › thermal walls bring the gas to the wall temperature @concept:temperature-kinetic-energy	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: kinetic theory › collisions relax a non-equilibrium start (equalSpeeds) to 2D Maxwell–Boltzmann @concept:maxwell-boltzmann	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: kinetic theory › collisions relax a non-equilibrium start (hotLeft) to 2D Maxwell–Boltzmann @concept:maxwell-boltzmann	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: kinetic theory › kinetic energy is shared equally between x and y motion @concept:temperature-kinetic-energy	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: kinetic theory › lighter particles move faster at the same temperature, as Maxwell–Boltzmann predicts @concept:maxwell-boltzmann	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: kinetic theory › measured pressure matches PA = Nk_BT with the excluded-area correction @concept:ideal-gas-law @concept:pressure-from-collisions	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: kinetic theory › pressure is inversely proportional to area at fixed N and T @concept:ideal-gas-law	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: kinetic theory › pressure is proportional to temperature at fixed N and A @concept:ideal-gas-law	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › changing the mass keeps the temperature and scales speeds as 1/√m	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › conserves total energy (velocity Verlet, elastic walls) @concept:particles-in-a-box	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › is reproducible from a seed	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › keeps every particle inside the box	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › reconfigures: heating sets T exactly, resizing keeps T, a new N needs a fresh start	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › scales the timestep with d√m, so light and large particles stay stable	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › smoothed impulse differs from the raw wall impulse by at most the momentum in flight	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: mechanics › snapshots carry the header, (x, y, vx, vy) per particle and recent wall hits	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: pressure, three ways › bigger particles raise the pressure as B₂ ∝ d² predicts @concept:ideal-gas-law	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: pressure, three ways › pressure does not depend on particle mass at fixed N, T, A @concept:ideal-gas-law	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: pressure, three ways › the kinetic part is N m⟨v_x²⟩ / A; collisions add the excluded-area excess @concept:pressure-from-collisions	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: pressure, three ways › wall impulse and the virial theorem give the same pressure @concept:pressure-from-collisions	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: pressure, three ways › without walls, the virial pressure still matches the theory	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: tracer displacement (curriculum 5.4) › inside walls the displacement saturates at the size of the box @concept:diffusion-and-brownian-motion	passed
+packages/core/src/engines/particle-lab.test.ts › Particle Lab: tracer displacement (curriculum 5.4) › mean squared displacement is ballistic at first and grows linearly later @concept:diffusion-and-brownian-motion	passed
+packages/core/src/engines/particle-lab.test.ts › gravity @concept:boltzmann-distribution @eq:barometric-formula › acts only with walls, shows in the snapshot, and can be switched on mid-run	passed
+packages/core/src/engines/particle-lab.test.ts › gravity @concept:boltzmann-distribution @eq:barometric-formula › with reflecting walls the total energy, now including m g y, is conserved	passed
+packages/core/src/engines/particle-lab.test.ts › gravity @concept:boltzmann-distribution @eq:barometric-formula › with thermal walls the density falls with height as the barometric formula says	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab plumbing › snapshots decode, and moving the piston keeps the run going	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: Maxwell’s demon @concept:information-and-thermodynamics › runs reproduce from the seed, and a small gas is allowed	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: Maxwell’s demon @concept:information-and-thermodynamics › the door sorts fast from slow: the right warms, the left cools, and no work is done	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: Maxwell’s demon @concept:information-and-thermodynamics › the gas loses entropy, but less than the demon’s records cost to erase	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: chambers @concept:zeroth-law › an insulating partition keeps a hot and a cold gas apart; a conducting one brings them to one temperature	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: free expansion and mixing @concept:entropy-as-counting › free expansion: the gas spreads to fill the cylinder, with no work, no heat and (almost) no change in temperature	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: free expansion and mixing @concept:entropy-as-counting › mixing: two gases, once the partition goes, end up evenly spread	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: irreversibility @concept:entropy-and-irreversibility › a fast compression and expansion leaves the gas hotter; a slow one returns it (nearly) to where it started	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: processes @concept:processes-and-heat-capacities › isothermal compression with thermal walls: W approaches NkT ln(A₁/A₂) as the piston slows, and the heat leaves	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: processes @concept:processes-and-heat-capacities › slow adiabatic compression of the 2D gas follows T·A = constant (γ = 2)	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: the first law @concept:first-law › insulated cylinder: the gas energy changes by exactly the work the piston does @concept:heat-and-work	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: the first law @concept:first-law › the piston’s work equals −∫P dA, with P measured from the hits on the piston @concept:heat-and-work	passed
+packages/core/src/engines/piston-lab.test.ts › Piston Lab: the first law @concept:first-law › thermal walls and a moving piston: ΔE = Q + W	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange engine plumbing › gather puts everything back in A (or the left urn); contact and ε change live	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange engine plumbing › reproduces a run exactly from the same seed	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: counting microstates @concept:entropy-as-counting › S = k_B ln Ω for the whole, with ln Ω adding over the parts @eq:boltzmann-entropy	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: counting microstates @concept:entropy-as-counting › exchanges conserve energy: the quanta on the oscillators always add up to q	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: counting microstates @concept:entropy-as-counting › in the long run every microstate is equally likely: the q_A histogram matches exact counting	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: counting microstates @concept:entropy-as-counting › separated solids keep their own energy	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: the second law, from counting @concept:entropy-and-irreversibility › Ehrenfest urn: from all on the left, the mean decays as (N/2)(1 − 2/N)^t	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: the second law, from counting @concept:entropy-and-irreversibility › Ehrenfest urn: the long-run N_L distribution is binomial, C(N, N_L)/2^N	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: the second law, from counting @concept:entropy-and-irreversibility › from all-in-A, ln Ω climbs to within fluctuations of its maximum and stays there	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: the second law, from counting @concept:entropy-and-irreversibility › relative fluctuations shrink like 1/√N: big systems sit at the peak	passed
+packages/core/src/engines/quanta-exchange.test.ts › Quanta Exchange: the second law, from counting @concept:entropy-and-irreversibility › the most probable split is the one with equal temperatures	passed
+packages/core/src/engines/quanta-exchange.test.ts › a small solid in contact with a reservoir @concept:boltzmann-distribution @eq:boltzmann-probability › N_A = 1: the histogram of q_A passes χ² against g(q) e^{−qε/kT}	passed
+packages/core/src/engines/quanta-exchange.test.ts › a small solid in contact with a reservoir @concept:boltzmann-distribution @eq:boltzmann-probability › N_A = 3: the histogram of q_A passes χ² against g(q) e^{−qε/kT}	passed
+packages/runtime/src/connect.test.ts › connectSim › forwards parameter changes from any island and reflects clamping	passed
+packages/runtime/src/connect.test.ts › connectSim › publishes parameters, readouts and status on the channel	passed
+packages/runtime/src/connect.test.ts › connectSim › publishes snapshots for histograms	passed
+packages/runtime/src/connect.test.ts › connectSim › reset clears the recorder and restarts from the seed	passed
+packages/runtime/src/connect.test.ts › connectSim › restart averages keeps the run and its series but starts the averages afresh	passed
+packages/runtime/src/driver.test.ts › EngineDriver › clamps parameters and keeps state for reconfigurable changes	passed
+packages/runtime/src/driver.test.ts › EngineDriver › frame grouping does not change the trajectory	passed
+packages/runtime/src/driver.test.ts › EngineDriver › is deterministic for a seed and differs across seeds	passed
+packages/runtime/src/driver.test.ts › EngineDriver › passes action arguments through (Heat Grid paint brush)	passed
+packages/runtime/src/driver.test.ts › EngineDriver › rejects unknown engines	passed
+packages/runtime/src/driver.test.ts › EngineDriver › reports interval measurements from the second frame on	passed
+packages/runtime/src/driver.test.ts › EngineDriver › reset restarts the run, optionally with a new seed	passed
+packages/runtime/src/driver.test.ts › EngineDriver › snapshots render data	passed
+packages/runtime/src/params.test.ts › timeScale › is 1 at the defaults and compensates smaller timesteps	passed
+packages/runtime/src/params.test.ts › timeScale › is capped	passed
+packages/runtime/src/recorder.test.ts › Recorder › aligns series with time and pads missing values	passed
+packages/runtime/src/recorder.test.ts › Recorder › averages rates as a ratio of totals	passed
+packages/runtime/src/recorder.test.ts › Recorder › exports CSV with units in the header	passed
+packages/runtime/src/recorder.test.ts › Recorder › ignores refresh frames that add no time	passed
+packages/runtime/src/recorder.test.ts › Recorder › restarts averages on a parameter change and clears on re-init	passed
+packages/runtime/src/recorder.test.ts › Recorder: running totals › records cumulative observables but does not average them	passed
+packages/runtime/src/recorder.test.ts › RingBuffer › keeps the newest values, oldest first	passed
+packages/runtime/src/recorder.test.ts › WeightedSamples › compaction preserves the weighted mean exactly	passed
+packages/runtime/src/recorder.test.ts › WeightedSamples › estimates the true error of correlated samples (AR(1), τ ≈ 20), across compaction	passed
+packages/runtime/src/recorder.test.ts › WeightedSamples › gives σ/√n for independent samples	passed
+packages/runtime/src/recorder.test.ts › WeightedSamples › withholds error bars until there are enough samples	passed
+packages/runtime/src/sim-host.test.ts › SimHost › applies back-pressure: one tick in flight at a time	passed
+packages/runtime/src/sim-host.test.ts › SimHost › caps steps per frame to the time budget	passed
+packages/runtime/src/sim-host.test.ts › SimHost › clamps parameters locally to the schema	passed
+packages/runtime/src/sim-host.test.ts › SimHost › destroy terminates the worker and stops scheduling	passed
+packages/runtime/src/sim-host.test.ts › SimHost › falls back to the main thread when the worker fails	passed
+packages/runtime/src/sim-host.test.ts › SimHost › logs worker errors without stopping	passed
+packages/runtime/src/sim-host.test.ts › SimHost › queues a step requested while a tick is in flight	passed
+packages/runtime/src/sim-host.test.ts › SimHost › refreshes while paused after a change, and steps on request	passed
+packages/runtime/src/sim-host.test.ts › SimHost › runs on the main thread when no worker is available (Node)	passed
+packages/runtime/src/sim-host.test.ts › SimHost › transfers snapshot buffers instead of copying them	passed
+packages/runtime/src/sim-host.test.ts › SimHost › worker mode produces exactly the frames the main thread would	passed
+packages/runtime/src/url-state.test.ts › URL state › clamps out-of-range values and ignores garbage and other sims	passed
+packages/runtime/src/url-state.test.ts › URL state › leaves unrelated query keys alone and removes keys reset to defaults	passed
+packages/runtime/src/url-state.test.ts › URL state › round-trips	passed
+packages/runtime/src/url-state.test.ts › URL state › writes only non-default values, in display units	passed

@@ -4,8 +4,10 @@ coverage/
 node_modules/
 verification/
 packages/equations/src/models/data/
-# Written by pnpm golden; compared as data, not as text.
+# Written by pnpm golden, golden:phase3 and seed-sweep; read as data, not as text.
 docs/spikes/phase2-baseline/golden/
+docs/spikes/phase3-baseline/golden/
+docs/spikes/phase3-baseline/seed-sweep.json
 engines/*/golden/
 # Astro's generated types.
 .astro/
