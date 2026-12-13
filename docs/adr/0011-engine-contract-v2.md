@@ -1,8 +1,8 @@
 # ADR 0011: Engine contract v2 extends v1 with a manifest of plain data
 
 - **Status:** accepted by the owner on 2026-12-11 (P2-D2 and P2-D4). Amended in phase 3, step 1
-  (2026-12-13): the owner accepted the change to standard errors with the phase 3 plan; the
-  five additions are proposed (see the last amendment).
+  (2026-12-13): the owner accepted the change to standard errors with the phase 3 plan, and
+  the five additions on 2026-12-13 (see the last amendment).
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 1
 
@@ -96,8 +96,8 @@ are on the step 4 pull request, on 2026-12-11.
 Checking the contract against the four stochastic engines
 ([review](../spikes/phase3-contract-review.md)) changed one meaning and added five things, in
 kernel 0.3.0. The change of meaning is P3-D3, which the owner accepted with the
-[phase 3 plan](../phase-3-plan.md) on 2026-12-12. The additions are optional, so Heat Grid and
-Thermal Network need no change.
+[phase 3 plan](../phase-3-plan.md) on 2026-12-12. The owner accepted the five additions as
+they are on 2026-12-13. They are optional, so Heat Grid and Thermal Network need no change.
 
 - **Standard errors come from the host** (P3-D3, replacing the bullet on standard errors
   above). An observable declared `se: true` has averages that carry a block-averaged

@@ -176,8 +176,8 @@ optional:
 Every snapshot fits ADR 0012's layouts as they are. Quanta Exchange's is two consecutive
 arrays, the second empty in urn mode. The inputs are Piston Lab's H, u and Td, Quanta
 Exchange's contact and eps, and Monte Carlo's kT and h. Particle Lab has none, since its
-timestep depends on every param it applies in place. ADR 0011 has an amendment, with the five
-additions proposed to the owner. The conformance suite's `.se` check moved here from step 2,
+timestep depends on every param it applies in place. ADR 0011 has an amendment, and the owner
+accepted the five additions on 2026-12-13 (answer 7). The conformance suite's `.se` check moved here from step 2,
 so the kernel and the suite agree.
 
 ### Step 2: verify 0.3.0
@@ -307,6 +307,7 @@ Two pull requests: Monte Carlo and Quanta Exchange first, then Particle Lab and 
 ## 7. Owner's answers
 
 Answered on 2026-12-12, on the pull request that proposed this plan: yes to all six.
+Answered on 2026-12-13: 7, during step 1.
 
 1. **P3-D2.** Particle Lab, Piston Lab and Quanta Exchange may depend on `@simengr/equations`
    as a peer dependency. The admission criterion in the [concept](concept.md#admission-criteria-definition-of-done-for-an-engine)
@@ -320,5 +321,9 @@ Answered on 2026-12-12, on the pull request that proposed this plan: yes to all 
    was tuned to its seed, with the evidence and the owner's review.
 6. **P3-D11.** Live demos on all six engine pages, with a simple generic picture for grid
    snapshots (the Heat Grid field, the Ising lattice).
+
+7. **Step 1.** The five additions to contract v2 in ADR 0011's amendment are accepted as
+   written: `relevantWhen` and `keyIsQuantity: false` on an observable, `timeUnit` in the
+   manifest, idempotent `applyInputs`, and `snapshot` resetting only render buffers.
 
 No open questions remain for phase 3.
