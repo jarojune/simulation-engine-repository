@@ -127,6 +127,18 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.8)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/runtime:
+    devDependencies:
+      '@simengr/heat-grid':
+        specifier: workspace:*
+        version: link:../../engines/heat-grid
+      '@simengr/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+
   packages/verify:
     devDependencies:
       '@simengr/kernel':
