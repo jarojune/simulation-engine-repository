@@ -14,6 +14,19 @@ describe('seeded RNG (xoshiro128**)', () => {
     expect(createRng(1).next()).not.toBe(createRng(2).next());
   });
 
+  it('next() is two steps of nextUint32, 27 bits then 26, written out for speed', () => {
+    for (const seed of [0, 1, 7, 0xffffffff, 123456789]) {
+      const a = createRng(seed);
+      const b = createRng(seed);
+      for (let i = 0; i < 10_000; i++) {
+        const hi = b.nextUint32() >>> 5;
+        const lo = b.nextUint32() >>> 6;
+        expect(a.next()).toBe((hi * 67108864 + lo) / 9007199254740992);
+      }
+      expect(a.state()).toEqual(b.state());
+    }
+  });
+
   it('clones and restores state exactly', () => {
     const a = createRng(7);
     for (let i = 0; i < 10; i++) a.normal();

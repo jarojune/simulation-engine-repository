@@ -61,9 +61,36 @@ class Xoshiro128 implements Rng {
   }
 
   next(): number {
-    // 53 random bits → double in [0, 1)
-    const hi = this.nextUint32() >>> 5; // 27 bits
-    const lo = this.nextUint32() >>> 6; // 26 bits
+    // 53 random bits → double in [0, 1): two steps of nextUint32, the first giving 27 bits and
+    // the second 26. Written out over locals, with the state read and written once, so that
+    // V8 can inline next() into a hot loop: a double returned from a call it does not inline
+    // is boxed, which costs an allocation per draw.
+    const s = this.s;
+    let s0 = s[0]!,
+      s1 = s[1]!,
+      s2 = s[2]!,
+      s3 = s[3]!;
+    let x = Math.imul(s1, 5);
+    const hi = Math.imul((x << 7) | (x >>> 25), 9) >>> 5;
+    let t = s1 << 9;
+    s2 ^= s0;
+    s3 ^= s1;
+    s1 ^= s2;
+    s0 ^= s3;
+    s2 ^= t;
+    s3 = (s3 << 11) | (s3 >>> 21);
+    x = Math.imul(s1, 5);
+    const lo = Math.imul((x << 7) | (x >>> 25), 9) >>> 6;
+    t = s1 << 9;
+    s2 ^= s0;
+    s3 ^= s1;
+    s1 ^= s2;
+    s0 ^= s3;
+    s2 ^= t;
+    s[0] = s0;
+    s[1] = s1;
+    s[2] = s2;
+    s[3] = (s3 << 11) | (s3 >>> 21);
     return (hi * 67108864 + lo) / 9007199254740992;
   }
 

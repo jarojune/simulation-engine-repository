@@ -32,6 +32,13 @@ export interface ConformanceOptions {
   readonly cases?: readonly RunCase[];
   /** Golden traces to reproduce (P2-D5). */
   readonly golden?: GoldenFile;
+  /**
+   * Params whose in-place change recounts a running total from scratch, each with the reason.
+   * Changed there and back, they must leave the run as it was to 1e-12 relative rather than
+   * bit for bit: the recount is exact, while the total it replaces carries the rounding of the
+   * sum that built it (Monte Carlo's energy, when the field or the coupling changes).
+   */
+  readonly recounts?: Readonly<Record<string, string>>;
   /** Seed for the cases and for drawing random runs. Default 1. */
   readonly seed?: number;
   /** Random runs for the params, inputs and ledger checks. Default 20. */
@@ -82,7 +89,7 @@ export function conformance(engine: AnyEngineV2, options: ConformanceOptions): v
       expect(checkSnapshotNeutrality(engine, cases, seed)).toEqual([]);
     });
     it('params: valid defaults, idempotent clamping, in-place changes undone exactly', opts, () => {
-      expect(checkParams(engine, random)).toEqual([]);
+      expect(checkParams(engine, random, Object.keys(options.recounts ?? {}))).toEqual([]);
     });
     it.skipIf(!m.inputs?.length)('inputs: applyInputs matches reconfigure (P2-D3)', opts, () => {
       expect(checkInputs(engine, random)).toEqual([]);

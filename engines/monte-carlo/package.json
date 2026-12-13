@@ -18,6 +18,7 @@
   "files": [
     "dist",
     "verification",
+    "MODEL.md",
     "CHANGELOG.md"
   ],
   "publishConfig": {
@@ -33,12 +34,11 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "test": "vitest run",
+    "test": "vitest run && tsx ../../tools/verification.ts",
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
-    "@simengr/equations": "workspace:>=0.1.1 <1.0.0",
     "@simengr/kernel": "workspace:>=0.2.0 <1.0.0"
   },
   "devDependencies": {

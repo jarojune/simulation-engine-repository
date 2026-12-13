@@ -80,3 +80,20 @@ Where the plan's wording is replaced:
   epoch; re-applying the inputs in effect before every step changes nothing; and taking a
   snapshot at every checkpoint changes no observable. The generated suite has two more tests,
   and the observables test is renamed to say it checks relevance.
+
+## Amendment: phase 3, step 5 (2026-12-13)
+
+- **A param may undo a change only up to rounding, if the engine says why.** The params check
+  requires a param changed in place and back to leave the run bit for bit as it was. Monte
+  Carlo cannot, for its field `h` and its `model`: a change recounts the energy from the spins,
+  which is exact, while the running total it replaces carries the rounding of its flip-by-flip
+  sum. Making that total exact would change the golden traces, which the gate requires bit for
+  bit. So `conformance(engine, { recounts: { h: 'why', … } })` names such params, each with
+  its reason, and for them the check allows 10⁻¹² relative (`RECOUNT_TOLERANCE`) in the
+  observables, and one float32 rounding more in the snapshot. A param not listed is held bit
+  for bit, as before, and a listed key that is not a param is reported.
+- **The allocation check found a cost in the kernel.** Monte Carlo's sweep allocated about 15
+  bytes per attempted flip: the sweep used up V8's inlining budget, so `Rng.next()` stayed a
+  call, and each double it returned was boxed. `next()` is now written out over local
+  variables with the same arithmetic. It returns the same numbers, which a new kernel test
+  pins, so no golden trace moves, and a sweep allocates nothing and runs about a fifth faster.

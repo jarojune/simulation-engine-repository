@@ -289,6 +289,36 @@ describe('each check fails an engine that breaks its rule', () => {
     );
   });
 
+  it('params: a recount on a change moves the last bits, allowed only where declared', () => {
+    // Like Monte Carlo's energy: the value is right, but its rounding is not the running sum's.
+    // (The clock here, since it feeds no ledger residual.)
+    const recounting = broken({
+      reconfigure: (s, prev, next, r) => {
+        const kept = cooling.reconfigure!(s, prev, next, r);
+        if (kept && prev.Tamb !== next.Tamb) s.t *= 1 + 2 ** -52;
+        return kept;
+      },
+    });
+    expect(checkParams(recounting, random).join('\n')).toMatch(
+      /changing "Tamb" in place and back changes the run: observable "t"/,
+    );
+    expect(checkParams(recounting, random, ['Tamb'])).toEqual([]);
+    // A real loss is still caught, and the message says what was allowed.
+    const forgetful = broken({
+      reconfigure: (s, prev, next, r) => {
+        const kept = cooling.reconfigure!(s, prev, next, r);
+        if (kept && prev.Tamb !== next.Tamb) s.t *= 1 + 1e-9;
+        return kept;
+      },
+    });
+    expect(checkParams(forgetful, random, ['Tamb']).join('\n')).toMatch(
+      /changing "Tamb" in place and back changes the run, beyond 1e-12 relative: observable "t"/,
+    );
+    expect(checkParams(cooling, random, ['nope'])).toEqual([
+      'recounts lists "nope", which is not a param',
+    ]);
+  });
+
   it('inputs: ignored, disturbing, and a mirrored param that re-initialises', () => {
     const ignored = broken({ applyInputs: () => {} });
     expect(checkInputs(ignored, random)[0]).toMatch(
