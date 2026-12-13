@@ -39,6 +39,17 @@ export interface ConformanceOptions {
    * sum that built it (Monte Carlo's energy, when the field or the coupling changes).
    */
   readonly recounts?: Readonly<Record<string, string>>;
+  /**
+   * Params whose in-place change sets part of the state on purpose, each with the reason:
+   * changing one back does not restore the run, so its round trip is not compared. `reconfigure`
+   * must still keep the state both ways.
+   */
+  readonly sets?: Readonly<Record<string, string>>;
+  /**
+   * Observables that every in-place change restarts on purpose, each with the reason. The
+   * params check's round trips compare every other observable.
+   */
+  readonly resets?: Readonly<Record<string, string>>;
   /** Seed for the cases and for drawing random runs. Default 1. */
   readonly seed?: number;
   /** Random runs for the params, inputs and ledger checks. Default 20. */
@@ -89,7 +100,12 @@ export function conformance(engine: AnyEngineV2, options: ConformanceOptions): v
       expect(checkSnapshotNeutrality(engine, cases, seed)).toEqual([]);
     });
     it('params: valid defaults, idempotent clamping, in-place changes undone exactly', opts, () => {
-      expect(checkParams(engine, random, Object.keys(options.recounts ?? {}))).toEqual([]);
+      expect(
+        checkParams(engine, random, Object.keys(options.recounts ?? {}), {
+          sets: Object.keys(options.sets ?? {}),
+          resets: Object.keys(options.resets ?? {}),
+        }),
+      ).toEqual([]);
     });
     it.skipIf(!m.inputs?.length)('inputs: applyInputs matches reconfigure (P2-D3)', opts, () => {
       expect(checkInputs(engine, random)).toEqual([]);

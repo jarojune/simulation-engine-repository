@@ -79,6 +79,7 @@ export function checkManifest(engine: EngineV2<any, any, any, any>): string[] {
       out.push(`${where} is an interval measurement, but the engine has no measure()`);
     if (o.se && o.kind === 'cumulative')
       out.push(`${where} is cumulative, so it is never averaged and has no standard error`);
+    if (o.nanWhen !== undefined && !o.nanWhen.trim()) out.push(`${where}: nanWhen is empty`);
     if (o.relevantWhen) {
       const spec = params[o.relevantWhen.key];
       if (!spec)

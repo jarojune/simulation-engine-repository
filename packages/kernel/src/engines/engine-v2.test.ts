@@ -504,6 +504,18 @@ describe('checkManifest', () => {
       'observable "mag": keyIsQuantity is false, but no registry quantity has this key',
     ],
     ['empty timeUnit', variant({ manifest: { timeUnit: ' ' } }), 'timeUnit is empty'],
+    [
+      'empty nanWhen',
+      variant({
+        manifest: {
+          observables: [
+            ...manifest.observables,
+            { key: 'Tw', quantity: 'T', kind: 'instant', nanWhen: '' },
+          ],
+        },
+      }),
+      'observable "Tw": nanWhen is empty',
+    ],
   ];
 
   it.each(cases)('finds exactly the problem: %s', (_name, engine, problem) => {
@@ -519,6 +531,7 @@ describe('checkManifest', () => {
           // Monte Carlo's m: magnetisation per spin, which shares its key with the particle mass.
           { key: 'm', dimension: {}, kind: 'instant', keyIsQuantity: false, se: true },
           { key: 'Tw', quantity: 'T', kind: 'instant', relevantWhen: { key: 'hA', values: [1] } },
+          { key: 'Tp', quantity: 'T', kind: 'instant', nanWhen: 'there is no partition' },
         ],
       },
     });

@@ -1,8 +1,8 @@
 # Phase 3 physics review: a guide for the reviewer
 
-This guide is for the physics review of Monte Carlo and Quanta Exchange, the first two of the
-four engines of the [phase 3 plan](phase-3-plan.md) (decision P3-D12). Particle Lab and Piston
-Lab follow in a second guide, or a second part of this one, when they land. It lists what to
+This guide is for the physics review of the four engines of the
+[phase 3 plan](phase-3-plan.md) (decision P3-D12): Monte Carlo and Quanta Exchange first, then
+Particle Lab and Piston Lab in [part 2](#part-2-particle-lab-and-piston-lab). It lists what to
 read, in a suggested order, the points that need a physicist's judgment, the references, and
 how to record the sign-off.
 
@@ -235,6 +235,148 @@ Crossref in thermo-explore.
 | `einstein-1907`        | A. Einstein, "Die Plancksche Theorie der Strahlung und die Theorie der spezifischen Wärme", _Ann. Phys._ 327 (old numbering 22), 180–190 (1907)     | Quanta Exchange: the Einstein solid                                    | [doi:10.1002/andp.19063270110](https://doi.org/10.1002/andp.19063270110)             |
 | `boltzmann-1877`       | L. Boltzmann, _Wiener Berichte_ 76, 373–435 (1877), cited in the English translation by K. Sharp and F. Matschinsky, _Entropy_ 17, 1971–2009 (2015) | Quanta Exchange: $S = k_B \ln \Omega$                                  | [doi:10.3390/e17041971](https://doi.org/10.3390/e17041971) (free)                    |
 | `kac-1947`             | M. Kac, "Random walk and the theory of Brownian motion", _Am. Math. Monthly_ 54, 369–391 (1947)                                                     | Quanta Exchange: the Ehrenfest urn's exact solution                    | [doi:10.1080/00029890.1947.11990189](https://doi.org/10.1080/00029890.1947.11990189) |
+
+## Part 2: Particle Lab and Piston Lab
+
+The two molecular dynamics engines: soft disks in a box, and the same disks in a cylinder under
+a piston. The sign-off covers the same things as part 1. These engines have far more changes
+under P3-D10 (20 tests) and two new claims, so the evidence in the plan matters more here.
+
+### Where to read
+
+| What                                    | Particle Lab                                                                                                                                                                                                                                                       | Piston Lab                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| **Model card** (start here)             | [MODEL.md](../engines/particle-lab/MODEL.md)                                                                                                                                                                                                                       | [MODEL.md](../engines/piston-lab/MODEL.md)                         |
+| The engine                              | [particle-lab.ts](../engines/particle-lab/src/particle-lab.ts)                                                                                                                                                                                                     | [piston-lab.ts](../engines/piston-lab/src/piston-lab.ts)           |
+| Manifest (envelope, ledger, references) | [manifest.ts](../engines/particle-lab/src/manifest.ts)                                                                                                                                                                                                             | [manifest.ts](../engines/piston-lab/src/manifest.ts)               |
+| Claim tests                             | [particle-lab.test.ts](../engines/particle-lab/src/particle-lab.test.ts)                                                                                                                                                                                           | [piston-lab.test.ts](../engines/piston-lab/src/piston-lab.test.ts) |
+| Theory the claims compare with          | [virial.ts](../packages/equations/src/models/virial.ts), [real-gas.ts](../packages/equations/src/models/real-gas.ts), [stat-mech.ts](../packages/equations/src/models/stat-mech.ts), [maxwell-boltzmann.ts](../packages/equations/src/models/maxwell-boltzmann.ts) | the tests themselves (ideal-gas results)                           |
+| Seed sweeps and the P3-D10 evidence     | [plan, step 5](phase-3-plan.md#step-5-the-four-engines-on-contract-v2)                                                                                                                                                                                             | same section                                                       |
+
+To find a claim's test, search the test files for `@claim:particle-lab/<id>` or
+`@claim:piston-lab/<id>`.
+
+### A suggested order
+
+1. **Equations.** The WCA and cut Lennard-Jones potentials; velocity Verlet; the thermal wall's
+   flux-weighted emission; the two pressure routes (wall impulse, virial); the second virial
+   coefficient of the cut potential; the piston's reflection in its own frame, which makes the
+   work exact hit by hit; the conducting partition; the demon's door.
+2. **Discretisation.** The timestep and how it scales with $d\sqrt m$ and the hottest
+   temperature in play. Is 0.004 τ (0.003 τ in the cylinder) small enough for the claims'
+   tolerances? `energy-order` is the new check that the error behaves as velocity Verlet's
+   should.
+3. **Ledgers.** Particle Lab's $E - E_0 = Q$ and Piston Lab's $\Delta(E + E_p) = Q + W$, with
+   their bounds, and the one step the cylinder's ledger takes when the partition is removed.
+4. **Claims**, against the tables below and the plan's P3-D10 table.
+5. **Known limitations** and **references**, as in part 1.
+
+### Claims, measured errors and tolerances
+
+The columns are as in part 1. **SWEEP-TABLES**
+
+### Changed under P3-D10
+
+The plan lists all 20 changed tests with what the sweep found and the estimated failure rate. Most
+run longer, average independent runs or measure better, and keep their limits. Look hardest at the
+nine changed limits, in bold in the plan's table, since each loosens or tightens a claim. Seven are
+below; the other two are `equipartition` (3 → 4 standard errors + 0.005, since a ten-block error bar
+is itself noisy) and the zeroth-law ledger check (0.5 % of the heat passed → 1 % of the gas's
+energy, since the residual wanders over a long run):
+
+- **`energy-conservation` and `timestep-scaling`: 2e-3 → 5e-3.** Velocity Verlet's error does
+  not drift, but an unusually hard collision can jump it: over 1000 seeds, 6 and 31 runs passed
+  2e-3, the largest 3.0e-3 and 4.5e-3, mostly with large 2 σ disks. Is 5e-3 an honest bound
+  for "conserves energy", given that `energy-order` now checks the error's scaling separately?
+- **`kinetic-pressure`: 1 % → 3 %.** $Nm\langle v_x^2\rangle/A$ over $Nk_BT/A$ spreads by
+  0.85 % per run, and averaging longer helps little (0.45 % at four times the length), since
+  walls preserve each particle's $v_x^2$ and only collisions exchange it with $v_y^2$. Is 3 %
+  still a meaningful check of the kinetic part, or should the test run longer at 2 %?
+- **`barometric`: the comparison changed, and the ratio limit 4.5 → 4.** thermo-explore
+  compared with the ideal barometric formula. The disks crowd the floor ($B_2 n \approx 0.07$),
+  so the measured mean height sits at 0.352 L against the ideal 0.343 L. The claim now
+  compares with the profile from hydrostatic balance with the second virial term, which the
+  sweep matches to 0.001 L; the ideal profile is checked to be within 0.015 L of it. With
+  $B_2$, the bottom-to-top density ratio is 5.3, not the ideal 5.75. Is the local-density
+  profile the right reference?
+- **`insulated-first-law`: 2e-3 → 5e-3**, and **`first-law` (thermal walls): 5e-3 → 1e-2,**
+  for the same reason as energy conservation. The absolute check `toBeCloseTo(W, 21)` is gone:
+  it demanded 5e-22 J, about 1e-3 of the work, which the relative check already covers.
+- **`piston-work`: 1 % → 1e-9.** Sampling the pressure every step instead of every 20 makes
+  the work integral exact up to rounding, so the claim is now an identity: it checks that the
+  work tallied from energy equals the work from momentum. Is that still worth stating as an
+  independent route, or is it now bookkeeping?
+
+### Points that need a physicist's judgment
+
+**Both engines**
+
+- **Two dimensions, argon units.** Everything is 2D, with argon's σ, ε and mass setting the
+  scale. Both cards say reference-data claims do not apply, since no real 2D gas has measured
+  properties. Do you accept that?
+- **The rates are estimates.** Each changed test's failure rate comes from the spread of its
+  measurement over 200–1000 seeds, extrapolated to 1 in 1,000 by a normal or exponential tail.
+  Some tests average 4–16 independent runs to reach it, which makes them slower (Piston Lab's
+  suite takes about a minute). Is the trade right?
+- **`energy-order`** (new, both engines): the r.m.s. energy fluctuation over 0.4 τ at
+  $\Delta t$, $\Delta t/2$ and $\Delta t/4$. Particle Lab takes the median of five replicas'
+  estimates, because a rare hard collision throws one replica off; Piston Lab pools 16
+  replicas' variances, because many short runs see no hard collision at all. Are these fair
+  estimators of the order?
+
+**Particle Lab**
+
+- **The Lennard-Jones cutoff.** The potential is shifted but the force is not, so the force
+  jumps by about $0.04\,\varepsilon/d$ at 2.5 d and the energy error is not second order with
+  attraction. The card names it as a limitation. Should the engine use a force-shifted
+  potential instead? That would change the golden traces.
+- **The second-virial theory** is the reference for six pressure claims. At the densest setup
+  (300 disks in 45 σ) the measured pressure is 2.9 % above it, which the card attributes to
+  the third virial term. Is that the right reading?
+- **`diffusion`'s +8 %.** The late slope runs about 8 % above the early one, which the test
+  attributes to the 2D long-time tail. Is the claim's tolerance (0.3) too loose to say anything
+  beyond "linear, not ballistic"?
+- **`condensation`** is qualitative: three times as many neighbours with attraction as without.
+  Is there a quantitative claim worth making instead?
+
+**Piston Lab**
+
+- **Adiabatic compression at 40 m/s.** $T_2/T_1$ averages 2.09, against 2 for a 2D ideal gas,
+  and spreads by 0.058 between runs. The card attributes the excess to the disks' own area and
+  the finite speed. Is the band 1.9–2.2 right, and is six compressions enough?
+- **Isothermal compression** averages six slow and eight fast compressions; the slow
+  work sits about 5 % above $Nk_BT\ln 2$. Is the band 0.97–1.15 right?
+- **The zeroth law** averages $T_L - T_R$ over eight conducting runs, since two gases of 40
+  fluctuate slowly and widely. Is the 10 % limit meaningful at that size?
+- **The demon's entropy** uses the ideal-gas entropy of each chamber. The second-law claim holds
+  by a wide margin, so the approximation does not decide it. Is that acceptable?
+- **Removing the partition** steps the first-law ledger by the potential energy of pairs that
+  could not interact before. Should that energy be booked as work instead?
+
+**References**
+
+- No new entries: all fourteen come from thermo-explore, where their DOIs were checked against
+  Crossref. Are `frenkel-smit` and `allen-tildesley` (cited without locators) the right
+  textbooks, and is `schroeder` at the right sections for each engine?
+
+### References (part 2)
+
+| Key                     | Source                                                                                                                 | Cited for                                         | Link                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------- |
+| `alder-wainwright-1959` | B. J. Alder, T. E. Wainwright, "Studies in molecular dynamics. I. General method", _J. Chem. Phys._ 31, 459–466 (1959) | Particle Lab: molecular dynamics                  | [doi:10.1063/1.1730376](https://doi.org/10.1063/1.1730376)                 |
+| `verlet-1967`           | L. Verlet, "Computer 'experiments' on classical fluids. I.", _Phys. Rev._ 159, 98–103 (1967)                           | both: the integrator                              | [doi:10.1103/PhysRev.159.98](https://doi.org/10.1103/PhysRev.159.98)       |
+| `wca-1971`              | J. D. Weeks, D. Chandler, H. C. Andersen, _J. Chem. Phys._ 54, 5237–5247 (1971)                                        | both: the WCA potential                           | [doi:10.1063/1.1674820](https://doi.org/10.1063/1.1674820)                 |
+| `lennard-jones-1924`    | J. E. Lennard-Jones, _Proc. R. Soc. Lond. A_ 106, 463–477 (1924)                                                       | Particle Lab: the Lennard-Jones potential         | [doi:10.1098/rspa.1924.0082](https://doi.org/10.1098/rspa.1924.0082)       |
+| `maxwell-1860`          | J. C. Maxwell, "Illustrations of the dynamical theory of gases. Part I.", _Phil. Mag._ 19, 19–32 (1860)                | Particle Lab: the speed distribution              | [doi:10.1080/14786446008642818](https://doi.org/10.1080/14786446008642818) |
+| `einstein-1905`         | A. Einstein, _Ann. Phys._ 322, 549–560 (1905)                                                                          | Particle Lab: diffusion                           | [doi:10.1002/andp.19053220806](https://doi.org/10.1002/andp.19053220806)   |
+| `frenkel-smit`          | D. Frenkel, B. Smit, _Understanding Molecular Simulation_, 2nd ed., Academic Press, 2002                               | Particle Lab: cell lists, virial, thermal walls   | book                                                                       |
+| `allen-tildesley`       | M. P. Allen, D. J. Tildesley, _Computer Simulation of Liquids_, 2nd ed., Oxford University Press, 2017                 | Particle Lab: molecular dynamics of simple fluids | book                                                                       |
+| `joule-1850`            | J. P. Joule, "On the mechanical equivalent of heat", _Phil. Trans. R. Soc. Lond._ 140, 61–82 (1850)                    | Piston Lab: the first law                         | [doi:10.1098/rstl.1850.0004](https://doi.org/10.1098/rstl.1850.0004)       |
+| `maxwell-1871`          | J. C. Maxwell, _Theory of Heat_, Longmans, Green, London, 1871                                                         | Piston Lab: the demon                             | book                                                                       |
+| `szilard-1929`          | L. Szilard, _Z. Phys._ 53, 840–856 (1929)                                                                              | Piston Lab: the entropy cost of information       | [doi:10.1007/BF01341281](https://doi.org/10.1007/BF01341281)               |
+| `landauer-1961`         | R. Landauer, "Irreversibility and heat generation in the computing process", _IBM J. Res. Dev._ 5, 183–191 (1961)      | Piston Lab: the cost of erasure                   | [doi:10.1147/rd.53.0183](https://doi.org/10.1147/rd.53.0183)               |
+| `bennett-1982`          | C. H. Bennett, "The thermodynamics of computation — a review", _Int. J. Theor. Phys._ 21, 905–940 (1982)               | Piston Lab: why erasure saves the second law      | [doi:10.1007/BF02084158](https://doi.org/10.1007/BF02084158)               |
+| `leff-rex`              | H. S. Leff, A. F. Rex, _Maxwell's Demon 2_, Institute of Physics Publishing, 2003                                      | Piston Lab: the demon's history and exorcism      | book                                                                       |
 
 ## Recording the outcome
 
