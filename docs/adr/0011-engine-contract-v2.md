@@ -1,6 +1,8 @@
 # ADR 0011: Engine contract v2 extends v1 with a manifest of plain data
 
-- **Status:** accepted by the owner on 2026-12-11 (P2-D2 and P2-D4)
+- **Status:** accepted by the owner on 2026-12-11 (P2-D2 and P2-D4). Amended in phase 3, step 1
+  (2026-12-13): the owner accepted the change to standard errors with the phase 3 plan; the
+  five additions are proposed (see the last amendment).
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 1
 
@@ -88,3 +90,31 @@ are on the step 4 pull request, on 2026-12-11.
   an absolute bound (J/m and J), measured over the envelope. They have no observable for the
   total energy to scale by, and adding one would change the golden traces, which hash every
   observable. The tight relative figures are stated by claims instead.
+
+## Amendment: phase 3, step 1 (2026-12-13)
+
+Checking the contract against the four stochastic engines
+([review](../spikes/phase3-contract-review.md)) changed one meaning and added five things, in
+kernel 0.3.0. The change of meaning is P3-D3, which the owner accepted with the
+[phase 3 plan](../phase-3-plan.md) on 2026-12-12. The additions are optional, so Heat Grid and
+Thermal Network need no change.
+
+- **Standard errors come from the host** (P3-D3, replacing the bullet on standard errors
+  above). An observable declared `se: true` has averages that carry a block-averaged
+  standard error, `<key>.se`, as a separate number in the same unit. The host's estimator
+  (`Estimator` in `@simengr/runtime`) computes it from the time series. `observe` and
+  `measure` return values only, because one observation or one interval has no standard
+  error. `checkManifest` rejects `se` on a cumulative observable, and the conformance suite
+  flags a `.se` key returned by the engine.
+- **`relevantWhen` on an observable**: the observable exists only while a param has one of
+  the listed values. Particle Lab's wall pressure needs walls.
+- **`keyIsQuantity: false` on an observable**: the key only shares an id with a registry
+  quantity (Monte Carlo's `m` is magnetisation per spin, not the particle mass), so hosts do
+  not match it to equations by key and `checkManifest` does not require that quantity's
+  dimension.
+- **`timeUnit` in the manifest**: what the timestep and `t` count when that is not seconds,
+  such as a Monte Carlo sweep or a hop attempt.
+- **`applyInputs` is idempotent**: applying the values already in effect changes nothing, bit
+  for bit, so a host may call it before every step.
+- **`snapshot` may reset render-only buffers**, such as the wall hits since the last snapshot,
+  but must not change anything `step`, `observe` or `measure` computes.

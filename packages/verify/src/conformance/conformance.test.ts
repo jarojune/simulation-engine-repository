@@ -137,8 +137,14 @@ describe('each check fails an engine that breaks its rule', () => {
       },
       measure: () => ({ P: 1 }),
     });
-    expect(checkObservables(measured, cases, 1)).toEqual([
-      'measure() lacks the declared observable "P.se" (first at "defaults", step 100)',
+    // se: true asks the host's estimator for a standard error; the engine returns values only.
+    expect(checkObservables(measured, cases, 1)).toEqual([]);
+    const withSe = broken({
+      manifest: measured.manifest,
+      measure: () => ({ P: 1, 'P.se': 0.1 }),
+    });
+    expect(checkObservables(withSe, cases, 1)).toEqual([
+      'measure() returns "P.se": standard errors come from the host\'s estimator, not the engine (P3-D3) (first at "defaults", step 100)',
     ]);
   });
 

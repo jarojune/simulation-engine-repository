@@ -209,4 +209,23 @@ describe('checkSnapshotLayout', () => {
       'array "d": fields is empty',
     ]);
   });
+
+  it('reads consecutive arrays whose counts may be zero (Quanta Exchange: solids, then the urn)', () => {
+    // Header mode, NA, NB; then the quanta on each of A's oscillators, then on each of B's.
+    // In urn mode NA holds the balls and NB is 0, so the second array is empty.
+    const layout: SnapshotLayout = {
+      type: 'float32',
+      header: [{ key: 'mode' }, { key: 'NA' }, { key: 'NB' }],
+      arrays: [
+        { key: 'nA', count: ['NA'] },
+        { key: 'nB', count: ['NB'] },
+      ],
+    };
+    const solids = decodeSnapshot(layout, Float32Array.of(0, 2, 3, 5, 0, 1, 1, 3));
+    expect(Array.from(solids.arrays.nA!)).toEqual([5, 0]);
+    expect(Array.from(solids.arrays.nB!)).toEqual([1, 1, 3]);
+    const urn = decodeSnapshot(layout, Float32Array.of(1, 4, 0, 0, 1, 1, 0));
+    expect(Array.from(urn.arrays.nA!)).toEqual([0, 1, 1, 0]);
+    expect(urn.arrays.nB!.length).toBe(0);
+  });
 });

@@ -161,13 +161,36 @@ fixes each under P3-D10, with the sweep as evidence, and a second sweep checks t
   entropy), and which params become inputs under P2-D3's rule. Add what is missing, as
   additions only.
 
+**Done (2026-12-13).** The [review](spikes/phase3-contract-review.md) went through every part
+of the contract, engine by engine. Kernel 0.3.0 redefines `se: true` (P3-D3) and adds, all
+optional:
+
+- `relevantWhen` on an observable: Particle Lab's wall pressure exists only with walls;
+- `keyIsQuantity: false` on an observable: Monte Carlo's `m` is magnetisation per spin, not
+  the registry's particle mass, and its `t`, like Quanta Exchange's, is not in seconds;
+- `timeUnit` in the manifest: a sweep, or a hop attempt;
+- `applyInputs` must be idempotent: re-applying Monte Carlo's conditions changed its energy's
+  last bits in 15 of 15 runs;
+- `snapshot` may reset render-only buffers: both gases consume their wall hits.
+
+Every snapshot fits ADR 0012's layouts as they are. Quanta Exchange's is two consecutive
+arrays, the second empty in urn mode. The inputs are Piston Lab's H, u and Td, Quanta
+Exchange's contact and eps, and Monte Carlo's kT and h. Particle Lab has none, since its
+timestep depends on every param it applies in place. ADR 0011 has an amendment, with the five
+additions proposed to the owner. The conformance suite's `.se` check moved here from step 2,
+so the kernel and the suite agree.
+
 ### Step 2: verify 0.3.0
 
 - `testSeed()` and the random-seed mode (P3-D7).
 - `claim()` takes a statistical claim's designed failure rate (P3-D9), and `verification.json`
   records it with the seed mode and base. If the schema changes, it becomes schema 2, and
   the gallery reads both.
-- Conformance checks that `observe` and `measure` return no `.se` keys (P3-D3).
+- From the step 1 [review](spikes/phase3-contract-review.md): golden traces compare the
+  observables recorded at the baseline, so a moved engine may add one (Particle Lab's ledger
+  residual); `measure` is not called across a param change; `relevantWhen` observables are
+  present exactly when relevant; re-applying the inputs in effect changes nothing; and taking
+  a snapshot changes no observable.
 
 ### Step 3: `@simengr/runtime` 0.1.0
 
