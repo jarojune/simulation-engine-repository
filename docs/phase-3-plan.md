@@ -232,8 +232,12 @@ Two pull requests: Monte Carlo and Quanta Exchange first, then Particle Lab and 
 
 ### Step 8: release
 
-- Changesets for kernel 0.3.0, verify 0.3.0, runtime 0.1.0 and the four engines at 0.1.0. A
-  dry run of the thermo-explore switch against packed tarballs first, as in phase 2.
+- Changesets for kernel 0.3.0, verify 0.3.0, runtime 0.1.0 and the four engines at 0.1.0,
+  added here rather than in earlier steps, so no release opens before the contract settles.
+  Kernel 0.3.0's entry covers step 1 (the `se` meaning and the five additions), and verify's
+  covers steps 1 and 2. A simulation of `changeset version` in step 1 bumped only the kernel
+  and verify, to 0.3.0. A dry run of the thermo-explore switch against packed tarballs first,
+  as in phase 2.
 - `@simengr/runtime` and the four engines need trusted publishing set up on npm before their
   first release, or a one-time token, since npm configures it per package. Heat Grid and
   Thermal Network need no release: their kernel range already admits 0.3.0.
