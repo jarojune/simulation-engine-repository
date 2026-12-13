@@ -1,0 +1,2732 @@
+{
+ "engine": "quanta-exchange",
+ "source": "jarojune/thermo-explore@4dedd6c1c75c4b9faed997da6634cddcd248bac8",
+ "node": "v22.23.5",
+ "hash": "sha256",
+ "traces": [
+  {
+   "name": "defaults: two solids of 40, all 80 quanta in A (2.6)",
+   "seed": 1,
+   "params": {
+    "mode": 0,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "0c574283e0fb7a4499799e797217b4af48640ae95b4c8795a1d949f4b0317962",
+     "snapshot": "eac7fcfb88573eef5c544404010b01a0b7c71762ba8b32a3210d19b5668331b9"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "c40869cf4f7bc62a910df3db59e3d2b3a4fbdf98da773033be3df7938a541503",
+     "snapshot": "4de28ad93cbf7cf779bac32418236d9aa69cbe82614f7b145d6412289969d9f3"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "eed7b9b3a93b09caa015e9733e954fb2e5cee922ca5f3bbc794b312d41da9f7b",
+     "snapshot": "a7a4df7dded3be6974717b9a1ca24199eebbbdbbe8485479236aca7259d46fc8"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "61a7e85e347adc4e8ac95d941e27c9795d03bb0b7c02eeccdd0e64ed37abd63f",
+     "snapshot": "3cf9a4d04c09fd85e1158331304a9f7fd063c560e792b2a7936e7de0c505ad19"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "131bcf269111ad6d6dfb5fc23354c27a95ccf53989afca4f892d796a5f08a416",
+     "snapshot": "4e49f9980137eea8a1b27b322881e277158c6c57d960fc677d2f43f1d2461e1a"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "cc56e61275d9aa9daabde5b1cc024d57114e4448757bbe6daf3053e46999ba8c",
+     "snapshot": "56053d82466f7d40e620143d5ee78eaa21811652ba5ee83bc3d1390fbb51ac75"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "9727f48118320d9977e5114717bd4967cf81014c2e1936f780e67068d7a93f3d",
+     "snapshot": "da5e42f7ed357190b52a48c499c8bf46e0b9f990f9ba6f3b43d6a93022df4f2d"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "a54a990e411cd2e799163994bfdee4850699b15562b5f948c13dfe5708126150",
+     "snapshot": "2439d015454ef3a2e75989c920f62f1e913a670f14c1c692b62954e8b6cf87e5"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "05115e0a9fe2a61ae1c9077509c1b9deaa1c1b137420d4e2dea0f6d296047b97",
+     "snapshot": "73b304e517662abeee419c230705fd5e86de1418c129c6491174c7f5f70f48fe"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "96300b692a17fc7cc3fe8cb1e5cb715f67b58f9d07177ead037a602074cc26be",
+     "snapshot": "d3bd891a34cfa1e31660fc195ae75da4048564a33400a2eef2cc90c9a70db486"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 0,
+    "qA": 39,
+    "qB": 41,
+    "fracA": 0.4875,
+    "lnOmegaA": 51.65812927726576,
+    "lnOmegaB": 53.007152243588465,
+    "lnOmega": 104.66528152085422,
+    "S": 1.4450601626648588e-21,
+    "lnOmegaDeficit": 0.012113830383668756,
+    "TA": 164.39644261873784,
+    "TB": 170.43484538714924,
+    "pNow": 0.062027376304953266,
+    "mostProbable": 40,
+    "NL": 0
+   }
+  },
+  {
+   "name": "defaults: two solids of 40, all 80 quanta in A (2.6)",
+   "seed": 2,
+   "params": {
+    "mode": 0,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "e6cfd2073c6545601abfc1c3c92808a651a4ccec858f32a598c5f552d99ac511",
+     "snapshot": "c6effe8cca0de03b8df1a5037d99b38b11f9bcf853932b594fa5a3a08664cf24"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "d9f6af6c77b8525612e0a6137fb8f2c42e619e043228ec30742d492de8defe37",
+     "snapshot": "d1c8a5c6a8e3dc390bcb3e85a3b9df44cc904e9c05b8a4c207c4b6976f274338"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "d68b8f66bb2cbcd8fb4f3dee1116bcb927a6d6e3760f29adf2c1b58045ab5bc8",
+     "snapshot": "d4b1b33e034d656d14b7765ade818f7a61af45dc949c25c42d961b3f431334fa"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "debae52a35b719ae7e70fe76b6a833c0dd5941563ffb85a406f7266ca7558482",
+     "snapshot": "9c988d37bc156127f3a65c92b5da71d5bec919dceb1ba1fec703c50714032cb0"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "b259548212455365359f7c603b57c267cc06c5fa1c8ee3f6973e554d5866c646",
+     "snapshot": "b6e8853d5518df24c2c5db391f6dfbae0db40c40e5fbc8ef2c8c5e756669e94a"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "c697ec98801c50da65ef3be53ca634cd14d3d99b947721045f6593f6ee476419",
+     "snapshot": "65520d25f08a5c2970e26cb7e5c12c71db19edab04706e4651c8839c8146d8a4"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "bb93520ce4dd1c06356ec343bf209245c44559fa5b49574bd2d3c0eefc53b584",
+     "snapshot": "67345f33c96bfd97ad4f051dfca158e22e635d8b41a76926b682a1e110130830"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "d7915237a40247f1bb31f1a3bd9276426b659c3a714095e2c9a455b4ea32bd2b",
+     "snapshot": "4ed8608a2b9c5a6677080f182727210c97987f968b1f8626412f04ead69f298c"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "05115e0a9fe2a61ae1c9077509c1b9deaa1c1b137420d4e2dea0f6d296047b97",
+     "snapshot": "963e2ae8617698056bf940169b0161d7a4e239a7c1b7a60411b2b43e7f4e5de4"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "d4003265fe60f182b56b52a5ba79dcd4c5fb882c82a8c3da413ed04ba64a8dd7",
+     "snapshot": "4797fbab5dcb3b1162069f9edb629a30a998c50fe31b34b7df445ea9e5e5fa44"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 0,
+    "qA": 42,
+    "qB": 38,
+    "fracA": 0.525,
+    "lnOmegaA": 53.66393177997746,
+    "lnOmegaB": 50.96498209670581,
+    "lnOmega": 104.62891387668327,
+    "S": 1.4445580531492889e-21,
+    "lnOmegaDeficit": 0.04848147455462026,
+    "TA": 173.4477924937558,
+    "TB": 161.3704956701612,
+    "pNow": 0.059812112865486065,
+    "mostProbable": 40,
+    "NL": 0
+   }
+  },
+  {
+   "name": "defaults: two solids of 40, all 80 quanta in A (2.6)",
+   "seed": 3,
+   "params": {
+    "mode": 0,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "4cc3fe0755d05c3a4ee2aed48190849c0e3aa650b83ee69f0070bc4dbd88295f",
+     "snapshot": "fce41dfc4377a0124fac1cff5c7f5f4c943c3a27e8c3f13920de22319ebe836f"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "c801bd587ee64ac1d0634e893988906defba24d899b3f3cc4da20bb2e082e205",
+     "snapshot": "c95ab580705c17e51d059777676d6f14545ddf58c24ca38d20c61ed0a5618825"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "e9085821c79f331623ec4feb44a1b21d627319a92be83acd0708e89887777e3c",
+     "snapshot": "c5790b4956a14cca855011ab20231517b626155d74e7861f5054fae8a47cb3a9"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "5a5d18c9758bd8db47d46ba1a02c55e653901fc9803a45f24c30f3f5a33b5875",
+     "snapshot": "3df3be2337cf8bcf4ecd92037de221f2c18c6ca4bcc6c5cd65c57715ceee6e39"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "fd8c1f71baa91cb5e3b249d5d1fc1ad18944bfbf6f363516cb94dd87812e0b5e",
+     "snapshot": "65bf493c4a8511506fa59edf55616211379bf36839a81b5c2c43dd9c95d9d13e"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "95fe45d939f8d1c48ad212af1300e0280862e9c1e8f3c289b2cb930512d7f1bb",
+     "snapshot": "6fb71b717e130b74786b36374db72b00f64d57f1e8ba3185687a80cfe2742768"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "10c2c2f0ed393261961d4af2da193a4febadf720af4992e5a40ac7a1c3867ad9",
+     "snapshot": "42580537db54b33ba7ba808608e1439507f98fa992f056716f96049a566c3a58"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "fbad49856616153f686c45257d9f4bf99f563074ee4b10bb7d497d28432915db",
+     "snapshot": "81eb80ed940258e72f9e37fc1061f0e5a110c0cde6e968646ce3ba2843898e20"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "6be403be00a958ac376030790d49d719ad86859d0f2b0db925a2e447dec40e5b",
+     "snapshot": "feee03e2203fc2be354c5088489a56d69358a42c7391713db440b20a2ae25f05"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "0e820f521b6415f85759540574d06fcb9fcc47dcccfb59444b65263c8d4b72e0",
+     "snapshot": "046756fab7629f79454dea716229b0a0ad7edbe9fee873b9a293f41fd2fc16cc"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 0,
+    "qA": 34,
+    "qB": 46,
+    "fracA": 0.425,
+    "lnOmegaA": 48.05626120014149,
+    "lnOmegaB": 56.18226605450083,
+    "lnOmega": 104.23852725464232,
+    "S": 1.4391681841559467e-21,
+    "lnOmegaDeficit": 0.43886809659557,
+    "TA": 149.21499230252834,
+    "TB": 185.46282088628777,
+    "pNow": 0.040480548495721906,
+    "mostProbable": 40,
+    "NL": 0
+   }
+  },
+  {
+   "name": "few quanta (2.8)",
+   "seed": 1,
+   "params": {
+    "mode": 0,
+    "NA": 40,
+    "NB": 40,
+    "q": 4,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "323f442b098f097b635919d0da57836063a0cbe0c45953b8186da2f36818d67c",
+     "snapshot": "d2b1ef0a75dcc299e2e7a008122db545cfd0649f6252c224e002a942c74ee9bc"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "ea25b46de910b8d9db5e569dffc22de03f755b8bdd0085a17447a80d87bb6168",
+     "snapshot": "c33ae119a7da8f9216b272195c23d0ba34f8c7677af90218fe0e884163348259"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "9f4b659c9d5e044c4eebc78381576bc72f513cd35a3cbdff188b93cfc0480eb0",
+     "snapshot": "a2fec2d5d5335d39c972cad18bdb953e643f489afa76f179707adeef5723bbc6"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "c514969534ddafed80f614da168cc5defdab224cdd5f1c017c2a1757155286e3",
+     "snapshot": "1d34bcd0297579cc77ec1ec93545b444978df512a6cbaedf2310cb9b63d0f6a9"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "7978ce42cb18c83d0a1416c4a1c5e765a0e6ffc20067d23b0a819b921e9e1885",
+     "snapshot": "9666bb912aa3e9280851630d1cc5c3e359552c5faa766d06238b5d9c4847cff9"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "967acc49560caccf3b16bcefd4003cbb13020d3507817153eb1354e2b2438265",
+     "snapshot": "70765b40e1ed013255bc1f4353be80d36cb0359f275eccff8f63af532c92d224"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "b48ba49dbaefac7b4a21c44d7b1596178d88b08eed402b7933743f830e2d6ef8",
+     "snapshot": "e1112a0dadaf5607aee1b1d84f330c5ac201e259be66fb7d1ffff7f1a8c50d43"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "98319708ea74641e3f8f33e1c90c3de8b360bae6cfbe8e3beb8dc0859d3f0b7f",
+     "snapshot": "b8afd50aef8b91c0954fd4b8e115bf45439c55324cdd0bf61e0943b46ebe89cf"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "f3effbd4ce72a09826590668f1d6917a60be1b772eaef88e290075029ebbe858",
+     "snapshot": "00a56cbd9ab7e18a1918e8bec0a63b95938ed6ea196d681fcef433240f0487a3"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "3346717e8498ac7430779351cceb7d4820d065251a3724e3e435e83a9193079b",
+     "snapshot": "3961df8576cc05941421a23f4ebabcf63c149fe4ac1127d0d48d066bbbef63ed"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 0,
+    "qA": 1,
+    "qB": 3,
+    "fracA": 0.25,
+    "lnOmegaA": 3.6888794541139163,
+    "lnOmegaB": 9.34836166987354,
+    "lnOmega": 13.037241123987457,
+    "S": 1.7999853920592158e-22,
+    "lnOmegaDeficit": 0.38136755652908505,
+    "TA": 31.248937446496814,
+    "TB": 43.583606909651614,
+    "pNow": 0.24988844265952845,
+    "mostProbable": 2,
+    "NL": 0
+   }
+  },
+  {
+   "name": "few quanta (2.8)",
+   "seed": 2,
+   "params": {
+    "mode": 0,
+    "NA": 40,
+    "NB": 40,
+    "q": 4,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "7b34ae1886979c96701c394147e882a40e4a0314759a119179a863c8a618abb2",
+     "snapshot": "ef8111983b55cc71ff5664525da2ca6cf07818284895aa4fea4f75c9a7d9f3c6"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "7a762d670ea95d8af160ad8d5596ebc30f0a2c1eab68037c22dbd3074cd47155",
+     "snapshot": "04a2d6480e383a419d41b2412b7432881a1927a9e015ef5b4c9cb2b1b12657b5"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "9f4b659c9d5e044c4eebc78381576bc72f513cd35a3cbdff188b93cfc0480eb0",
+     "snapshot": "c417c5f21379361b29396450c3b6644a85e3a1647d9be6ca16808fbda33946b4"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "c514969534ddafed80f614da168cc5defdab224cdd5f1c017c2a1757155286e3",
+     "snapshot": "a32d2fa0a868aa6309bf4fa17f3000471e7addc7a0ce529e30a998215f7b93e9"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "9b8be10be67579514a45d9ce86df52eee794d1eb5597cd423862b595cf01f8e6",
+     "snapshot": "3bbb5a010886fb7875555368fe6c3a1a309a3c5213e960c381ebf70edd20c990"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "967acc49560caccf3b16bcefd4003cbb13020d3507817153eb1354e2b2438265",
+     "snapshot": "862c3f402e5eda2543b748bf55f62e9edbec6c79ddb4c72469c4e902c527dded"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "b48ba49dbaefac7b4a21c44d7b1596178d88b08eed402b7933743f830e2d6ef8",
+     "snapshot": "afd0b259f012d73e27ecf6f0ae4c2cce1386f513d1204410003245993d3087ac"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "d751d24a4021312da9cbf8fadea5983127ea6c4a96f9a7f55fc9559c330b1b94",
+     "snapshot": "d53c9258ef0f4377c84c2b75bfe1e8c127ae8b497dad18217a64e8505217bd5e"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "04f22213f6da321be35fa857cb02bb4b44583b3dff221de714cdb749b70cfaca",
+     "snapshot": "fe8a3b2af6b4764b3dd65b1705276e0bdec7b8738e3927bd639ea6ab91a70e39"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "66fae8eca78864855cec6cd10a820d7d20334fca7626faa12e03f2098579e659",
+     "snapshot": "856fce79e994bd0e29f96a70b44662d318a1f79e2e77feb66f9a0af663eeef2f"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 0,
+    "qA": 2,
+    "qB": 2,
+    "fracA": 0.5,
+    "lnOmegaA": 6.709304340258271,
+    "lnOmegaB": 6.709304340258271,
+    "lnOmega": 13.418608680516542,
+    "S": 1.8526388656146483e-22,
+    "lnOmegaDeficit": 0,
+    "TA": 38.11605386041265,
+    "TB": 38.11605386041265,
+    "pNow": 0.3659080767514455,
+    "mostProbable": 2,
+    "NL": 0
+   }
+  },
+  {
+   "name": "few quanta (2.8)",
+   "seed": 3,
+   "params": {
+    "mode": 0,
+    "NA": 40,
+    "NB": 40,
+    "q": 4,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "323f442b098f097b635919d0da57836063a0cbe0c45953b8186da2f36818d67c",
+     "snapshot": "7970b3cb92cdaea30494a6964bc541a6014f3666eaa536958ab0e5623b556c22"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "7a762d670ea95d8af160ad8d5596ebc30f0a2c1eab68037c22dbd3074cd47155",
+     "snapshot": "2630a7dc6771df269e0506d0f7362a00984ba02d2a5a33c7a3114d1719101686"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "bee630f26508e8b5ceda25e9f8597966e981c7e161d61de24292dac3156b3b67",
+     "snapshot": "be035de9e972749424536ed30d1cb7666a1eb818495cb369e6ca0d2999a981a3"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "0919eac95055e46f8b174d2a8079f29deeaca48916335a00f5761bd83ac9330d",
+     "snapshot": "685274aa6f55fc9c7080b7e6fa446959e15f54f7d8376d7f98e8f58e8b72d83b"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "29c97db0eaa8e19161d4ec4602a24a6b28e1558812e8768900f297ed0043bf2a",
+     "snapshot": "fd63f3867c93fcb9ef2b9466b1dccb7d5799bd28c7bd9cec29db89df2f9a2ecf"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "967acc49560caccf3b16bcefd4003cbb13020d3507817153eb1354e2b2438265",
+     "snapshot": "a6d9fd8184d7e60bf6131f28b10c45960d4963e6e0da8088732291ecbb0756ff"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "d672ef3dd3c08755a947629e842f0f884b60a9f28ed503d4a53a4d5263f2eca0",
+     "snapshot": "602f4db737dfc4d41658f43722b2014e1e3e224b1a9305d0dd3091dcf3c88646"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "d751d24a4021312da9cbf8fadea5983127ea6c4a96f9a7f55fc9559c330b1b94",
+     "snapshot": "495d8ef8994412c8016a662b0a696977ebfaa2abfcfa86435a9a7febd9e8fdd3"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "752d86a2be767e6ffd37b6e2cdc38afc85237f0330168d5983c2e39e3e94948d",
+     "snapshot": "0a2c6cb6a9c3403b789567371f458f7ee499cf81776fc725abf1c530e69c7d03"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "66fae8eca78864855cec6cd10a820d7d20334fca7626faa12e03f2098579e659",
+     "snapshot": "2c1fe13bc06491bef81ad94e5ff2a90efefc3852f8d60460fdfdbf6fc0339452"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 0,
+    "qA": 2,
+    "qB": 2,
+    "fracA": 0.5,
+    "lnOmegaA": 6.709304340258271,
+    "lnOmegaB": 6.709304340258271,
+    "lnOmega": 13.418608680516542,
+    "S": 1.8526388656146483e-22,
+    "lnOmegaDeficit": 0,
+    "TA": 38.11605386041265,
+    "TB": 38.11605386041265,
+    "pNow": 0.3659080767514455,
+    "mostProbable": 2,
+    "NL": 0
+   }
+  },
+  {
+   "name": "one oscillator against a reservoir (3.1)",
+   "seed": 1,
+   "params": {
+    "mode": 0,
+    "NA": 1,
+    "NB": 1000,
+    "q": 1000,
+    "startA": 0,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "365254a20253b7029d94ea2501c12c3ce849f3ca6161e8cccd1c58a2ca5a27a4",
+     "snapshot": "8db89894d2c09abb761f531e9f9e4616ffc88e690a0756bb8c9fef52aac0e17b"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "1fdb31dcca2733c52089446deddc5cc72b638ccd04b87e6dfaeb51e3f66f5176",
+     "snapshot": "1d293b2f092eb4c07d2a35c61bbc3135f949eeab0692feb6a7b2f5321b06d194"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "5ba7b65aef548aad5e771a323d45b088231171ac926a2b8a6a55969807617b4b",
+     "snapshot": "6e3aba3b9228696804582d921ee58d7b1ba8be7ae362544c1e7ee89b1c7f1622"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "b915a74e90fd511e8b5625a09c11d04d89785afc60737378adfe39d34cdd5eb5",
+     "snapshot": "f9148451d25d9a4a4dd318e6af4ad08e2ef20752ac43de3d55ec40f08d54f816"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "4ec9da0e7d7c0884abaa9284084a25666d304a2c2e354df6463ee7113c64bd93",
+     "snapshot": "e9c73b83e28ef9ecb1bc912c9f892b98873abca011f239790396281110a4b28a"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "072a669480ab5affd1ce7c8adfa9386fffb68d5e300d9a955e24a18087f6ef16",
+     "snapshot": "9ac552b0bd3a98954b377bf9e9e6abab8713ce70d813660b233d0a0fc561bc5b"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "c03018104658abd82ac9ec681e49c96a03f26409a5b4cd1cb47f0f82f7c05be4",
+     "snapshot": "c48460dfcd23af47c3269d98ea06a1a0a0b470c6d138be2b4c11f34a0a6ca728"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "6d7cd4e33e25de9e49f8386b78b622a3e97bdcc422b7172f13b5df0e7a7c6f3f",
+     "snapshot": "c24af0d862c69f7854b192d0799b8f1b3ee7f0283d9b382d16d385ff5895ef9e"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "83624cabc2b1993faca00d8b773a1374d6838449d6d7c99ccb6b1888a6c4ca28",
+     "snapshot": "e3ef661c85efbf548f54c8edda0518768542ca41461d0efaac644c00ff3b284b"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "f6087fa9e1e41f6190b4c18c18be5c7744996d7d5877b4604b6bcfa0ab1bf251",
+     "snapshot": "602c5e8038b10522326f554af1ca2daff0bae22cb8f25c68566b4962d50524b4"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 0,
+    "qA": 0,
+    "qB": 1000,
+    "fracA": 0,
+    "lnOmegaA": 0,
+    "lnOmegaB": 1381.5748463569198,
+    "lnOmega": 1381.5748463569198,
+    "S": 1.9074699300478352e-20,
+    "lnOmegaDeficit": 0,
+    "TA": 0,
+    "TB": 167.41780745866413,
+    "pNow": 0.49999999999967193,
+    "mostProbable": 0,
+    "NL": 0
+   }
+  },
+  {
+   "name": "one oscillator against a reservoir (3.1)",
+   "seed": 2,
+   "params": {
+    "mode": 0,
+    "NA": 1,
+    "NB": 1000,
+    "q": 1000,
+    "startA": 0,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "365254a20253b7029d94ea2501c12c3ce849f3ca6161e8cccd1c58a2ca5a27a4",
+     "snapshot": "2f8ce6e09529866af2926c14acba9848f707f09ac582dd5ffdc151d7ee47462b"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "2eb7ed58be59976181b17397cc86e580cadfabfdfc82f15b4fc358dc958fc7f5",
+     "snapshot": "9064d675e5bf752aa828bfbf6f6090d04f782c57c73ec248593acddd6db44b85"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "5ba7b65aef548aad5e771a323d45b088231171ac926a2b8a6a55969807617b4b",
+     "snapshot": "60ef23eee6e113105073fbca06d86997e6b097e5c853b60bee40ac389837ce51"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "b915a74e90fd511e8b5625a09c11d04d89785afc60737378adfe39d34cdd5eb5",
+     "snapshot": "cbb4630d42ba3718ece977d1cd1c764592a259a72d43ad6856672ae50adf890c"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "53164689c1f9d58401d325d707072dfd98433c28d1f5f30c43c894812dc4dacb",
+     "snapshot": "1ff8908bd2e833e1531317893ba538348621262cd6d4a739b905d43deb9e5c74"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "5c42e91a440abfe5fb7f6ec28f9fe340c324b5e73e634faaca7577a98e782fbf",
+     "snapshot": "50c18e1790178a3b0c29b6b66cbb02676609a8c8e1d8c5f5c373d9b9309b7961"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "c03018104658abd82ac9ec681e49c96a03f26409a5b4cd1cb47f0f82f7c05be4",
+     "snapshot": "cb38a598e5a515734a2c1bfdca039e028906172cd94028b122f7a0622c111043"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "f7054361edfc4100019fc7424951f3bb88b13f4ac89344680059ae76f06b01fa",
+     "snapshot": "bb9fe1099bb99791e4309239ee8ee5661653eb5f865c3c67479e0e0432daefbd"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "83624cabc2b1993faca00d8b773a1374d6838449d6d7c99ccb6b1888a6c4ca28",
+     "snapshot": "e17a52186225245c434ba98b2ca5a99c53796127c0ca0f7de1268644cc11a039"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "f6087fa9e1e41f6190b4c18c18be5c7744996d7d5877b4604b6bcfa0ab1bf251",
+     "snapshot": "9e345ac04f891651eb53a83b5d42ccd9501de8987f1ba16926cc03e32ff9331d"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 0,
+    "qA": 0,
+    "qB": 1000,
+    "fracA": 0,
+    "lnOmegaA": 0,
+    "lnOmegaB": 1381.5748463569198,
+    "lnOmega": 1381.5748463569198,
+    "S": 1.9074699300478352e-20,
+    "lnOmegaDeficit": 0,
+    "TA": 0,
+    "TB": 167.41780745866413,
+    "pNow": 0.49999999999967193,
+    "mostProbable": 0,
+    "NL": 0
+   }
+  },
+  {
+   "name": "one oscillator against a reservoir (3.1)",
+   "seed": 3,
+   "params": {
+    "mode": 0,
+    "NA": 1,
+    "NB": 1000,
+    "q": 1000,
+    "startA": 0,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "365254a20253b7029d94ea2501c12c3ce849f3ca6161e8cccd1c58a2ca5a27a4",
+     "snapshot": "d80343daa8cbf35f4a6d778849df053743e858949196fd2c5b6b006ef6b2cb61"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "c32d6cc8135ce245b43e696d3ab24696fd88775687379a95d462486f3efa79ac",
+     "snapshot": "486693381b0283001371066062d1875de9fc5cad66f71e932ac490a30c2db26e"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "5ba7b65aef548aad5e771a323d45b088231171ac926a2b8a6a55969807617b4b",
+     "snapshot": "1b0094a19a705c8ff13532fcfa58859128445679cc5902866a46e65fb8f4a5b1"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "b68032627ec2e8c513325e4e89ca1493ffc926e2b713d03c7928ccf19150524f",
+     "snapshot": "09fe6f065aad42d952d4527be8df4a110b2fd7c358db0af6e211a7bcf9b2c994"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "cc0e48b6af3c01297e22090d571e8d023958af3565fd156fc8aea639352ab321",
+     "snapshot": "988afb6074a7fe0fdb7d565079feb28b11ed08e03ed74a200bbe2a65d7bededc"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "072a669480ab5affd1ce7c8adfa9386fffb68d5e300d9a955e24a18087f6ef16",
+     "snapshot": "e86e9e1f472c264a02fda058a48292c54d4f2604c5f446bd01d4814134e441a4"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "c03018104658abd82ac9ec681e49c96a03f26409a5b4cd1cb47f0f82f7c05be4",
+     "snapshot": "917bf11e47ecdd114b8ac09551bb5462189d150432b529c9b22a53b86df2c508"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "6d7cd4e33e25de9e49f8386b78b622a3e97bdcc422b7172f13b5df0e7a7c6f3f",
+     "snapshot": "099f2d07972cfef7a08668742c04c744a635a02803ac5987c72b829b8d41207a"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "68df165615ba14546cab39d26c42496b8863533b35b3170b10360fcb18754d6b",
+     "snapshot": "b8eb150c5dff8e3d6edd268eef6f45f6b77efed08d5429af49f739e5d9f163d2"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "f6087fa9e1e41f6190b4c18c18be5c7744996d7d5877b4604b6bcfa0ab1bf251",
+     "snapshot": "7706938f3a072a4612f9e5cf1e8406298ca2f76e1f927d2322cc1d80236411a6"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 0,
+    "qA": 0,
+    "qB": 1000,
+    "fracA": 0,
+    "lnOmegaA": 0,
+    "lnOmegaB": 1381.5748463569198,
+    "lnOmega": 1381.5748463569198,
+    "S": 1.9074699300478352e-20,
+    "lnOmegaDeficit": 0,
+    "TA": 0,
+    "TB": 167.41780745866413,
+    "pNow": 0.49999999999967193,
+    "mostProbable": 0,
+    "NL": 0
+   }
+  },
+  {
+   "name": "Ehrenfest urn, 100 balls on the left (2.6)",
+   "seed": 1,
+   "params": {
+    "mode": 1,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "5a9e64d5ff54543aa6558ca3d59d963d183b7faf1d10f9b7be683523357cf99d",
+     "snapshot": "b4a61e0ef0edb3299d4161674cf0f5590b3d68de3f376a02e34e9e579248b731"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "eac3195dcbc819ace2f63156de0ca0dc0eb326d01f639867b8d31f0189d36177",
+     "snapshot": "23752fec6f7f4391dba8226144def64b769e9724942880cddaa71fb268a52ab2"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "de77c3b49160c6e9b70f4db941862f76fb327b3ed8c99097df30701d46598208",
+     "snapshot": "0b711f1934b9300626eeed80bc41198eb6af5ba9be77f7442210ea1e3205fae2"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "4380a612fd0588d0d0af023e85366ae1e108f40ad83b525104779a2a2f5cddb8",
+     "snapshot": "3b90bf0127a0475abefa7347ff7e399fcda8340eaf2474e96521c553eae0af1a"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "2ed63fb62dab29143fe328c5e5575e1737dfb8d90b90f193236ece657add53b7",
+     "snapshot": "84e3d43f1f320faa50fc2f58991f1acd66ccb12fcc1e09ad9c3199e1c5fbd14d"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "6c043a8718e772428783286b1ce6d875bf2197349f1d94002272f6ba63271568",
+     "snapshot": "9075f6a06908fae3747ba2b078141b83dc5eedb4e698bdb583473db95f6262b0"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "318c1d1251024e9485b49c961d9dba57b55fc89c00a05f4a04a56365ba47c3a8",
+     "snapshot": "b218d628ac50d3596e1428799daa94d97af1415883c00b417051d1e7e2e1782d"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "414e0f00a0451623602710e78caa5e3f8517db68ad480e52f459b996f8174aa9",
+     "snapshot": "29bc035b189ecd5fcca18ac800d2289dc335a64ff15569d3c21be354a6bbca96"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "db65a5f98fbf008aa7de1e6919b0eec1a66ab549bca53060ce15b17b73758cd3",
+     "snapshot": "748395ffdbb8e6f15cb771a7f18aac13798827d8e77cff17b72d549e2b5a3dc2"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "25501d67d43c2b89f62eadbabc099901887b6abe50cda3510de6388057d34596",
+     "snapshot": "539f645d9b45b4e90d5c32d1f085cf43e7e9dc2d3482c80465175079807400a7"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 1,
+    "qA": 0,
+    "qB": 0,
+    "fracA": 0.44,
+    "lnOmegaA": 66.06930726704383,
+    "lnOmegaB": 0,
+    "lnOmega": 66.06930726704383,
+    "S": 9.12185230089368e-22,
+    "lnOmegaDeficit": 0.7145343849736037,
+    "TA": 0,
+    "TB": 0,
+    "pNow": 0.03895255978909733,
+    "mostProbable": 50,
+    "NL": 44
+   }
+  },
+  {
+   "name": "Ehrenfest urn, 100 balls on the left (2.6)",
+   "seed": 2,
+   "params": {
+    "mode": 1,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "5a9e64d5ff54543aa6558ca3d59d963d183b7faf1d10f9b7be683523357cf99d",
+     "snapshot": "00907f04c784725048fa18f190ed4b152f381454ef80a2e8278eb096bf3523a3"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "923f1b0bb171fbd1caba7f28ea585dcb6f07acad485f2f61123b3345ac4c5187",
+     "snapshot": "dd4a3810c5c05d63f536af689ca4c41f937c665accb83c18023eaee4335093fa"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "e52b23b4f28fbc87d734362c66c2b1c6d932fe963b80aaf29b9c3c0bfcad8422",
+     "snapshot": "5aa5a5cbe05a33d37526e04747c239c212c3205e1bf7401a485d18d09ea73e59"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "4380a612fd0588d0d0af023e85366ae1e108f40ad83b525104779a2a2f5cddb8",
+     "snapshot": "b4187a825d2aafc23b5db8ffda66121693587ee79bc4e28b11d4473ae3550671"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "bc30af01d99cec287a5f1702c27640205444ee50d8188ea110524a920b27564f",
+     "snapshot": "9a7728e27359530f819ca9542cc256ee9641a7bf78d58ce3eace0b334073a98c"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "fca585f333a300572109a15f42064123b3e037c168679f7eb7e3267c6c47a442",
+     "snapshot": "ed979aa51b658c6bbf6b9f156421670262fcd5280de474c3fbc90faf47b36de4"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "a591498a1b77c211d8ca98a7d11509e388e6754e517bdca22b36f3c0c1a66bf3",
+     "snapshot": "387e13db9dd84a457891584f50580314de7f0853da438e112785edcaba33b11d"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "1694f01cbf605b60d8a0f99e44fa4d227fec83d3e0b57c7c9170e59c8b5dbc07",
+     "snapshot": "5e3f2e9fea25b77ca7c270bcf729c71b9b51ba40b2687cbdbdd9a47424f7f2cd"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "5bbabd5b23e1e5099d7fb09e2265e552308a2ce9ab6d205e5551cf155f4c5dc8",
+     "snapshot": "f120e55328f7767171ddad0b1b99b619ad89caa4490c01eb1626d608604d1405"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "5369350b16e20d9f8d54bd4a0405160829b36e2ba39bf596c260204da608974b",
+     "snapshot": "ea2bf39031925baa9cd4d1a5340ae71d695b7539efda64e09430308f39f8a23b"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 1,
+    "qA": 0,
+    "qB": 0,
+    "fracA": 0.54,
+    "lnOmegaA": 66.46668825675201,
+    "lnOmegaB": 0,
+    "lnOmega": 66.46668825675201,
+    "S": 9.176716667499641e-22,
+    "lnOmegaDeficit": 0.3171533952654215,
+    "TA": 0,
+    "TB": 0,
+    "pNow": 0.05795839814029805,
+    "mostProbable": 50,
+    "NL": 54
+   }
+  },
+  {
+   "name": "Ehrenfest urn, 100 balls on the left (2.6)",
+   "seed": 3,
+   "params": {
+    "mode": 1,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "e6e8aad12dce1b16a1553096d08a6dfeeb68f79cd1829a5ad733ef5ea8d8bf8d",
+     "snapshot": "c4dc0a43137d39060d2465d2160b55316be6316e638b073ab1d037e22375c3d3"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "923f1b0bb171fbd1caba7f28ea585dcb6f07acad485f2f61123b3345ac4c5187",
+     "snapshot": "3d7009b66709c9638ebcd0bd9587c46e6157bdc4e04747982c3563490a4d4dde"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "7533ac104704fc0a287b2219fa9c18abc3d17eb6abafb84ef743cab74a7b4f69",
+     "snapshot": "61120c904aa7b94819632e33fc67fda37bf79c252cc6d83e4a0b2d887a3aca7b"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "64d101ab2a5c8bbfd1c6b874a78ad9ee2605381e6dc7893f8defee7efc04afc4",
+     "snapshot": "37ae269ba90799e057d6d5cc99160bf7d89f44a371686c475a7b5c6da49b0581"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "c6e8ebf22c45e320f3424b297b2ab41aab4c295317e72f68087c49bbb582be73",
+     "snapshot": "a65f6967983c02a0e21187c668d4fe83464182b8bfb27e6a800ac6976bd66cd6"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "6555bf7df4380053f8a4e6bd7872422fd8a76320c45d6fb9c3527d4a733f3004",
+     "snapshot": "9a34cce0f49e682df2a501b8f930bb65faa7362467eeb72c741ca38c96425a6b"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "8db801941be99fe61352c3750b7b7dfc947bfe9c899ac73f7f869921f0ecbd76",
+     "snapshot": "b2ef26feed794c7d9f3e783e65179b5ffa4b13c2bc9230c478486ac0e99c17f6"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "127879b1a41f69cefa3a927537c5311c8bb1f34382a07077480e75135c6ca9dd",
+     "snapshot": "f5626ac4fb864e61f9ce7ca56adf32f5f1527785178a1fda24bb7ca4e6835d8c"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "13fc1fb3bf958bd2e7089a05e5454aca2bbeb50c11b6419e79a99757daf2ac64",
+     "snapshot": "294546f900fe58db8e12640467eba517cdc81f5be60869c439ea497212ebe7fe"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "5f4b8b8ad038975332ebe5bcf213297312eb4cafee1552d274d057b792c936cc",
+     "snapshot": "f56bc8e434786034ed9c91c92a6b933514d1be6bb917c69fe55335fa69b01743"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 1,
+    "qA": 0,
+    "qB": 0,
+    "fracA": 0.5,
+    "lnOmegaA": 66.78384165201743,
+    "lnOmegaB": 0,
+    "lnOmega": 66.78384165201743,
+    "S": 9.220504419301622e-22,
+    "lnOmegaDeficit": 0,
+    "TA": 0,
+    "TB": 0,
+    "pNow": 0.07958923738717888,
+    "mostProbable": 50,
+    "NL": 50
+   }
+  },
+  {
+   "name": "Ehrenfest urn, 10 balls, half each side",
+   "seed": 1,
+   "params": {
+    "mode": 1,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 10,
+    "startL": 0.5
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "476f0fe1ad823a2ed9d65ea048e7ea876c2e3b03009f487a3fff498645fe77cc",
+     "snapshot": "37c733cf0ba13dbfa04607548691d241bd43ed3e433175f8b7a0efe8337a16d5"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "4f794f3ac0446450a1112e10da38cce780b45e976fe6012a60ca67bf1e6e07b6",
+     "snapshot": "92749bca13a01a992c7e391b8b2efedbceea7ec19b82cb496e03478dac8b7011"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "af8199ae8d0b9131ea6db6f28f5997343bc6d38f21f0d938ca39679854b92765",
+     "snapshot": "92cabbe9efbe6df4391872aceaa69c7c722de22d0faf59a39d09c36d1db2205d"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "b878da34beec5f3f7576d79ce05fce6f583c2268fc6c3a89ed6efa84e2ffb6ef",
+     "snapshot": "6425fa0fe6aede86ecf571c07d8784cd2d5f60742a5c79456c9aa50c7a9d06ba"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "7057b1f4be8cac8fb704607066d64efb5fd6daace87299449baac6ceb66b447d",
+     "snapshot": "9af4b0dd7fa9d6566586e9da03e6f78f645864a9789dafef7ff79d780a11b2c3"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "cb4f56e9c0b684d30eefea50b554a8da0094c68936725bf9fe22dd2ba598d86a",
+     "snapshot": "23952c169e24c0f54da029c52b3dc0141251930391f33f9281a55d4945229e0b"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "1db511f15c6dd610bf735cb4d0c23ba034855703af2460a388ab3f8316ece9f6",
+     "snapshot": "5ae1f60dafe6ad42269816c9b71cf9a079bd69c18ab9453a1a495d134a006041"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "c2c7474d7e41afce6a1672b3162cb5ac9e778863ff9d26785ecff347d5bba3cb",
+     "snapshot": "9f01981b260216dc0a85d429a89439a7c04543202e34bed79c606004ce972b6e"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "34cb9e24d40eed136e4d2cea8c6cc1f16f7ac3bdab85ec9c85c02bb017516acb",
+     "snapshot": "bd015a717d81a591255d56440e194182489a92fb183815c56eb4e55b16fbefcc"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "e81b270758fd8ffa18420638a66c3997780e5983c805bd3550a58f8f241970d7",
+     "snapshot": "cd7fff48de2d25450f239666506e164085215639bbd66af6b58c02f24b661dfb"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 1,
+    "qA": 0,
+    "qB": 0,
+    "fracA": 0.5,
+    "lnOmegaA": 5.529429087511427,
+    "lnOmegaB": 0,
+    "lnOmega": 5.529429087511427,
+    "S": 7.634200740243565e-23,
+    "lnOmegaDeficit": 0,
+    "TA": 0,
+    "TB": 0,
+    "pNow": 0.2460937500000009,
+    "mostProbable": 5,
+    "NL": 5
+   }
+  },
+  {
+   "name": "Ehrenfest urn, 10 balls, half each side",
+   "seed": 2,
+   "params": {
+    "mode": 1,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 10,
+    "startL": 0.5
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "05beadd228c88c20c1b29e8e3653fc2e9e09872f1026eac2f1151ca120e19ced",
+     "snapshot": "b093ab8fb472db9dcf589d901f8f6e321fba36ac03c4149012bda1095ecc4478"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "4f794f3ac0446450a1112e10da38cce780b45e976fe6012a60ca67bf1e6e07b6",
+     "snapshot": "1ded6581a9db170f20481072ba1a54f33fa6d78c2288ca785f9b4cdb849c5faa"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "46d2dd356d1a13154886db1050dd4514a265edab4431a782a2398852e767afa6",
+     "snapshot": "08ebcf0f2f0064637037826cfc85d7018fc5dc035f89f7695add52f8e8630d12"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "b57c357eb90d0358d49d5a3c794bef01b3c1bf7c43be2ee2126444f507654fd5",
+     "snapshot": "cb9c9ce31d1cf6d891b6606fb060191f87697447d7513d9ead806b8b520a0fe3"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "6d220ec1081b07ae1c0b140eec9217f870b4714b22c8e06b35e46487d141689f",
+     "snapshot": "085ad6eb8d11d3d5d8cfb57b85358b6f977d2c5f7c12e3ba716943fef7b04240"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "7187a89879cebb958019efab567057c5f9cbc946414878089aa11dd88948f247",
+     "snapshot": "7b34311ea698b7c367a111b7056ddee3d7303aa5466fe12db1b834ae26580a3a"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "1db511f15c6dd610bf735cb4d0c23ba034855703af2460a388ab3f8316ece9f6",
+     "snapshot": "522352a4e80e795c4030f8ed3c81fdec6adcc2b621f7ed9bc7f1c2548fa6ded1"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "f17f258521a3394aec24e8602fa2d7da854788b1248ec5008b590fd269796568",
+     "snapshot": "819bb4c4ce804eeeeaa42e349536e940e124c70de79d585e3c31cd5e61cc0a07"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "a1bb9ae4637ceed1eb4ec0faf6fa2fcc0774786309fabf3c7c23dbfe79aae7be",
+     "snapshot": "67deb0b1f8ea7e6f00d15688b364fe250f84b1d68cb4ad4a2024c7cab49fdf17"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "e81b270758fd8ffa18420638a66c3997780e5983c805bd3550a58f8f241970d7",
+     "snapshot": "14785fb0cfc7bc5205d7913165ce2697bb6d63243735f9da4810d790a6c01483"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 1,
+    "qA": 0,
+    "qB": 0,
+    "fracA": 0.5,
+    "lnOmegaA": 5.529429087511427,
+    "lnOmegaB": 0,
+    "lnOmega": 5.529429087511427,
+    "S": 7.634200740243565e-23,
+    "lnOmegaDeficit": 0,
+    "TA": 0,
+    "TB": 0,
+    "pNow": 0.2460937500000009,
+    "mostProbable": 5,
+    "NL": 5
+   }
+  },
+  {
+   "name": "Ehrenfest urn, 10 balls, half each side",
+   "seed": 3,
+   "params": {
+    "mode": 1,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 10,
+    "startL": 0.5
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "05beadd228c88c20c1b29e8e3653fc2e9e09872f1026eac2f1151ca120e19ced",
+     "snapshot": "94a1a5d54cb57500af34ab90662e9f298da68d0fc4794bac80085ff99450a331"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "4f794f3ac0446450a1112e10da38cce780b45e976fe6012a60ca67bf1e6e07b6",
+     "snapshot": "6ebcd4d98062d3c25a26ca0dbb6a9767763a86a8b557b198c75a4d14d62ba92d"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "46d2dd356d1a13154886db1050dd4514a265edab4431a782a2398852e767afa6",
+     "snapshot": "f058ee8393250e4db57ec4105350bf1e80b9555d0b4ba197d68879defc57c29a"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "b878da34beec5f3f7576d79ce05fce6f583c2268fc6c3a89ed6efa84e2ffb6ef",
+     "snapshot": "0ed68b9eb3fc629d7f356d28f665cb7c7bfc8bed7408678d8fa2cd99e6c6a2d6"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "ee84a4313665c2aa67c7a87ec50f7dd9c5baa1e39da9364531af75ca2ec48e24",
+     "snapshot": "8521b449ea400c481a53f4bf50ad117180c886330f8d03f0a129b7a58b7241a4"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "7187a89879cebb958019efab567057c5f9cbc946414878089aa11dd88948f247",
+     "snapshot": "6adcc6b71d469c128ac3393162375862a7092c7d47a1c6903c9794227b3a5700"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "d6b7655c694e92f4539fe10fdcf94ed9575c8edcacec68e0f7d6cc29e66c923b",
+     "snapshot": "4f1f20d339b4654cac295e04bdbe2af76140019c5057b998fed99ef9d183c882"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "f17f258521a3394aec24e8602fa2d7da854788b1248ec5008b590fd269796568",
+     "snapshot": "8bbf172dbf6ed596a96b5875f488f79715a43fe1d29777ab9aba3fa54193b661"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "a1bb9ae4637ceed1eb4ec0faf6fa2fcc0774786309fabf3c7c23dbfe79aae7be",
+     "snapshot": "bdf5be255fa6f00542fe85d5fdda74de455909a1ee6a9f3b1d2b5e56da9b6e07"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "e81b270758fd8ffa18420638a66c3997780e5983c805bd3550a58f8f241970d7",
+     "snapshot": "83c049e08167988b1a6bd9d61cdc9fe745b426ca8f85f340ace4fd9133ff0f0b"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 1,
+    "qA": 0,
+    "qB": 0,
+    "fracA": 0.5,
+    "lnOmegaA": 5.529429087511427,
+    "lnOmegaB": 0,
+    "lnOmega": 5.529429087511427,
+    "S": 7.634200740243565e-23,
+    "lnOmegaDeficit": 0,
+    "TA": 0,
+    "TB": 0,
+    "pNow": 0.2460937500000009,
+    "mostProbable": 5,
+    "NL": 5
+   }
+  },
+  {
+   "name": "unequal solids",
+   "seed": 1,
+   "params": {
+    "mode": 0,
+    "NA": 300,
+    "NB": 1000,
+    "q": 2000,
+    "startA": 0.25,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "449e44bfc651cf9df6aeaf98c99e18739c663c3ea37b2b95cbab41b6f5c6fab1",
+     "snapshot": "ffc077a535b0343a7d76bfb6227c8a0ef17c5ef71f4c00993121bc5b29b9b574"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "65e6e34d8abca8f9779a40d5c7b81361fbbccff82d804e9cbd33111cd8828e81",
+     "snapshot": "f5e423155387f4cd15bfaa0db3e9469fd62969cae1d51a90c6cd0522866872a2"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "5b299189d3b7b6299f361c32594874897a16ab3f34342b1a687933758ccbd276",
+     "snapshot": "9b0cb395347de1a1c23afb94aa43a0ec6f869bbde61a1caff7820a9cb6623b50"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "5afe1a5e41bdbbbd78722551ea2f27aba771005633420dd2e7406fc5d6238ec6",
+     "snapshot": "3b195eba7781dbfe499dba208095509ad3cc334aee5f39a4285b91eb81d1251e"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "af7d263cd3c29b4b4307bae9ef96717ab70ebbdf1125781bbf945601788481d0",
+     "snapshot": "d8cc40afe3aeda149820a087ab8bfd470fe6a9b59eda522fe8d5735db9141585"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "a1680b7be319b3e136aefabcbb1c07e8c2554daf5e43ea79856cd65608302cd1",
+     "snapshot": "4564fd2538d62a32cd586fe3b016671669a97da1b3b183687ef122d34d461019"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "760795f6d4b6630f938432b4baae76b0e0f42d96ce93268ba1abe03b5a03a128",
+     "snapshot": "8fbf06b38a0a93da423ce0841fb02702fc371502b221945570ae1db38a4c2501"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "3e47021c101685a6c4a7e5f3381c537626174baa993a3159a39514d33e0ad005",
+     "snapshot": "33242afbde6860922ac9e96405c38fd81d401083ba93f029229b12f52dd2c8d1"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "36ad71c30af57b677c8ee5df57c9e40dd348e1020688c0160ef2879ec065f888",
+     "snapshot": "edbbe23d18dbe134a986da7e5dec8771d6287f97a98232cf61ac1e688b851163"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "ca648ae2193168dc100a659a51ab479f8f848ef10adc588a3b3bdc023bb57055",
+     "snapshot": "d47811066f40919975b83e33c6b8546d31e4fc899deb09f6b463e4796c76a31c"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 0,
+    "qA": 435,
+    "qB": 1565,
+    "fracA": 0.2175,
+    "lnOmegaA": 492.58953947012606,
+    "lnOmegaB": 1710.1143407028067,
+    "lnOmega": 2202.7038801729327,
+    "S": 3.0411609094568795e-20,
+    "lnOmegaDeficit": 0.3664829789349824,
+    "TA": 221.23883301480885,
+    "TB": 234.874729714114,
+    "pNow": 0.009213260474231317,
+    "mostProbable": 460,
+    "NL": 0
+   }
+  },
+  {
+   "name": "unequal solids",
+   "seed": 2,
+   "params": {
+    "mode": 0,
+    "NA": 300,
+    "NB": 1000,
+    "q": 2000,
+    "startA": 0.25,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "98851dc288c2141ab1baaf0d3def95cd787348d7a96d7db0fa29313290d5df94",
+     "snapshot": "8569ab255a01bc0863af23e619cd094e92b3c0f50ba3c686cf6304696a4b7536"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "36f9072d50cb85845721b9c91e85ee04645a65e8cf06735732c48bdbf929e9fe",
+     "snapshot": "a70e0ef5d1424aca6d897289657248ffe2c7faffe34f04d65461cf8b3ce069e3"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "8f1a422c6fafc5552c30482c2bdbfa858bcb639782e43117779cd524d87437a8",
+     "snapshot": "95557f56cfdc0b7ae059468ab49d13d573b959c8dae7c6e121645a94287a4ddf"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "2b9fe0dc62c33a52f7e83a9cc49912f5a44fd6436b696d9e34a22e3f5f17521a",
+     "snapshot": "54f07b700c0c092c0702e40ff9738f4599a631f64f0ecc255f3eb6125f8e80a4"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "bf8ed1a65387ab2d8e4e0cfc26d730baa868cfb96026ce6a53d224e65b789bcf",
+     "snapshot": "6e6601d93bfb18a595a975c64e5444a3f61eb8ea8b0a9a377fcd9eeac1b9643d"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "4972ff16e36e5bdb595ff9605abfc6c3da208ba10378cd5d0969e1d720085748",
+     "snapshot": "e751506df5b4b42f313ed06384a9bb3649e390cbec70ef0a6b7418a814f70718"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "8ecc0c7acd382ca59ad2ea591b9992495bff4b87a065062580c054c60f1bae87",
+     "snapshot": "12411151f11869abd73a7e6ccbd0fd668bc43d5d33abd3dffa1e51e5f5bd94f3"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "98aaae784b2e3ecfbc5971a95c95af71dad14eb2d5c4541e247dd7a82b0f3f84",
+     "snapshot": "f1618afaaa8aa3c0c84a7e3b0c64de019e6ec057552f2e36a364dd2358e55b8f"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "ba84f3e48bbf9b721853475b74249d05274c9a4594091d9f6011bdc64856cc07",
+     "snapshot": "a788b4fa1a138f1848f5665c9bf6d219a5b2bb5175173ea118f6669c81db88b7"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "97fee3ee763792e39094b6dbed9edf83b43115e103eba428a2a833977f79f6d9",
+     "snapshot": "c0f960123cb9b3fbe13fd743ac73a610e55cab3a49a14ae67521698eb6496157"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 0,
+    "qA": 449,
+    "qB": 1551,
+    "fracA": 0.2245,
+    "lnOmegaA": 499.81719931394036,
+    "lnOmegaB": 1703.180021681259,
+    "lnOmega": 2202.9972209951993,
+    "S": 3.041565910169801e-20,
+    "lnOmegaDeficit": 0.07314215666838209,
+    "TA": 226.7764922261375,
+    "TB": 233.21653946244444,
+    "pNow": 0.012354058399797,
+    "mostProbable": 460,
+    "NL": 0
+   }
+  },
+  {
+   "name": "unequal solids",
+   "seed": 3,
+   "params": {
+    "mode": 0,
+    "NA": 300,
+    "NB": 1000,
+    "q": 2000,
+    "startA": 0.25,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "d9229dd7b597262de54ffe376de4ddfcb69252609d7d8c054adcf6e2af72ff8b",
+     "snapshot": "c973d5c93ec1602e06f571e804655984c27d3601a1eb38a23d0b7f1f6d6e5d34"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "dabb01e567e5fc56ee0ee69f6bca041c5e32f9035fbe05707192b9611ff85c61",
+     "snapshot": "01886bde0ae2756ba351b7b7d18463996b4b1266ed846570e7da03ffc685041a"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "289b6a7d5583827189120ffe7b97e5b1adfe2938ba50711b6728d1d941875d4b",
+     "snapshot": "9e8a6a5c4f1608631b877ee6be488773d22e343256cab1e1a43dadc620050c1a"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "8def1684e525e661b03f20c0db4f2799c0b3822c8e95ea1fb24da4322a54538f",
+     "snapshot": "d28a9f09557c85e13cf7be74215e747385346542492ca5b1791f53d91b869599"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "97073f47933a92039ff08597feed17d53f0ab523dc5efa14491a58088206e976",
+     "snapshot": "17f6100b42d9e52874150933387ac2f41d787482f8dcc2b0e0e369312619e22f"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "3e1a7aadcbfdb02122bc7654cb5a4018e809b2b0797b4c709a31942bd8bdd742",
+     "snapshot": "92663cd4a074b57f485cba881dd5cafa1c6928277bab198e3d30a4671c117d1f"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "465cddafb5e7cdc9ac369db461c73043b85f48dc2890cb24990c61a624dfe756",
+     "snapshot": "02ba79aa7025dd31b3515f47367c0bfb12682d57001be3eaca0e5eb1097e0b1b"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "08cd080d281c36bf4c80f8c099a308fc2ae7f1f017c6329f0c44714e00dddc93",
+     "snapshot": "191520f1c4007d1685c7426702653018353eea7086210a17b84bd5946be1d2a7"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "3d7a0f4326b84830558f8c490f0793757907257c4e85cd30e47cf89a61a6fed7",
+     "snapshot": "d57a4d943e0e22977f007438dae42b2084567fb7e72ecbd2a122910d8f6d0e56"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "09ee49701d9ff4abe09c8d7dd374e6851c22eb31dbd181aa71406e55241bd332",
+     "snapshot": "3815e1bec720cb4bcaa68523c8b736b23c44eddc7d390cff06f69204c2cb126e"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 0,
+    "qA": 497,
+    "qB": 1503,
+    "fracA": 0.2485,
+    "lnOmegaA": 523.3250830889979,
+    "lnOmegaB": 1679.0250474539498,
+    "lnOmega": 2202.3501305429477,
+    "S": 3.04067250538399e-20,
+    "lnOmegaDeficit": 0.7202326089200142,
+    "TA": 245.72065801162762,
+    "TB": 227.52756929786955,
+    "pNow": 0.0064681761292297805,
+    "mostProbable": 460,
+    "NL": 0
+   }
+  },
+  {
+   "name": "changed in place (contact, quantum size), and gathered",
+   "seed": 1,
+   "params": {
+    "mode": 0,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 0,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [
+    {
+     "at": 20000,
+     "params": {
+      "contact": 1
+     }
+    },
+    {
+     "at": 40000,
+     "params": {
+      "eps": 1e-20
+     }
+    },
+    {
+     "at": 60000,
+     "action": "gather"
+    },
+    {
+     "at": 80000,
+     "params": {
+      "contact": 0
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "74d7797888b048e27ed28cd37e3ff8ee66d038e2a763049e74f9698e8b25f80a",
+     "snapshot": "40c23a72f9710dca3a70af1e48d3e359c5c5589157860e2b1f889bfe24cb0426"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "e3c54bec1995b16d23320b8ae658da239dec61a78e02064ca50707345b986d96",
+     "snapshot": "dbd9d6f660f541a90906f431638b242cfd4105d4356d34b2f8726c1d5e58f10c"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "e9085821c79f331623ec4feb44a1b21d627319a92be83acd0708e89887777e3c",
+     "snapshot": "ec67c318ea90d95fa3b10c8d15ad4395c0df64d185bc48d5c62696de759ce48e"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "e2dd664d62eb5950f31576770548d921ddc453354b7fd4210b6cc296f330687e",
+     "snapshot": "10e6d00433ff2f0d3435c4dcac87d55acaeae8c3ca3327883d9cde358f0afde2"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "05a83a95d4690ebbd4c53c329d05866ffaf1519ce6099eee3847ef0f7670a656",
+     "snapshot": "fa8c8661a0dc6105d02b86e49f5d077b9abdb2046af8551cfb7d3499a1a0ef5e"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "8f606bdbd3298fe41b400c21ac71d561885505b9a2740dcdda08888dc9ccdb9d",
+     "snapshot": "9250f0d4726ccc51fb5635d102d5e919838f7b312a4fbe3724b3ac502aa7328a"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "d99ebdd49163057ca9030359eea6c9bf2a53e9a9df27fd0cb405feae96863688",
+     "snapshot": "fefabf5780301ac444903b473be46e8ee76885bd9f1deb239fb298d33c11f8f5"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "ada53dc2cc2ff6a37450494bfe171e7af2256da1ad1627c23256e099cd426de2",
+     "snapshot": "9a0664f116376d28a2047ceec45d279186758fb3b8f508ace9d490146f8c98aa"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "50d0af42c7a8a38288e42c901e8476a8ecfa5183ae018b2b0d294dbbb3518611",
+     "snapshot": "d4ce2676327d066e4e55bd0d1b134dd37206a425051536538eb00c7f86157f21"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "e494b2b0745d27bc93ce2fb49c48b383eaa8e4d556562c5f3325c7fab96928f5",
+     "snapshot": "58f50afccfd3dce5d9d7539d9db99c74a280d8ae10a79a222512029e51f91738"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 0,
+    "qA": 40,
+    "qB": 40,
+    "fracA": 0.5,
+    "lnOmegaA": 52.338697675618945,
+    "lnOmegaB": 52.338697675618945,
+    "lnOmega": 104.67739535123789,
+    "S": 1.4452274121429126e-21,
+    "lnOmegaDeficit": 0,
+    "TA": 1044.939764479577,
+    "TB": 1044.939764479577,
+    "pNow": 0.06278333495367977,
+    "mostProbable": 40,
+    "NL": 0
+   }
+  },
+  {
+   "name": "changed in place (contact, quantum size), and gathered",
+   "seed": 2,
+   "params": {
+    "mode": 0,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 0,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [
+    {
+     "at": 20000,
+     "params": {
+      "contact": 1
+     }
+    },
+    {
+     "at": 40000,
+     "params": {
+      "eps": 1e-20
+     }
+    },
+    {
+     "at": 60000,
+     "action": "gather"
+    },
+    {
+     "at": 80000,
+     "params": {
+      "contact": 0
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "74d7797888b048e27ed28cd37e3ff8ee66d038e2a763049e74f9698e8b25f80a",
+     "snapshot": "41d6e78e0097ef714f0d9409856db840fc5df822f1b4078e9a7d04a52551b476"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "e3c54bec1995b16d23320b8ae658da239dec61a78e02064ca50707345b986d96",
+     "snapshot": "2cd28a732b0793ab5977416e16171f259284bf12ee8910a7eed1246b93f2d729"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "1ddf7e7a4ea66a0f3bdccf06ba337e0f24cf425f47809222feed7082a797ca57",
+     "snapshot": "45a2b15c785f37589bea191f783f56fc78142d091686392dc14e9331f9109b4f"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "99c3f4a253e1d522d880f3b30d6a1aec567f893b43caee866013606ff024e2c3",
+     "snapshot": "578dec93a34e84fba345aa98dcaab6124f7352de89449939a09275c872c4c3da"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "c79b6e631c223f2b424669bcba801eafc83dcc948b28de378e6eca08a906a02d",
+     "snapshot": "7fd2416bc0e0170a90922981255ab6d0e8b58ce6c4d23d886c5efbecce9464fb"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "a702924b0ac9bd06c44ff5a19ae1d9fb887d41251dd999f41a0e290d6f162849",
+     "snapshot": "b564b25f19729397f171814147125574385ea2d5ae000409dd349a378ba1852b"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "e60450cd1990cd894b78f6d06243fd518fd2f84a503256089577fa979bfb85c0",
+     "snapshot": "0e4d88a72e3b7f0bfce5db413661d3825b1a6e4f4999513cdbdb36cba9274dcf"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "189d352238960c358e59bcd35adf18afb8ae6a41b3d51efeadcf3ef8f7dea1ba",
+     "snapshot": "cdc66901cdd74efec2e42a3cd856c1d036c7c2079efdebf65557d232fb9fd824"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "701f189881fbac0a5e095ac8ddc0d841b5660eaa92ee81abff2036c23aeaaeb6",
+     "snapshot": "6c4cf5da30b3bb8d8d81f70ca2126c4520df3e0847593bf142db8c3e4c13b389"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "07c250576a942a9ef7eda8722957fc8ecfc4dd7d42e4e6203eef351eb0413a87",
+     "snapshot": "bc680c38a8a1babbcccb8a8e5b9bcdc9671f4d091e951b646d4d40b0c31182cf"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 0,
+    "qA": 53,
+    "qB": 27,
+    "fracA": 0.6625,
+    "lnOmegaA": 60.22239922650071,
+    "lnOmegaB": 42.34294260691338,
+    "lnOmega": 102.5653418334141,
+    "S": 1.4160673663696135e-21,
+    "lnOmegaDeficit": 2.112053517823796,
+    "TA": 1288.0798301131972,
+    "TB": 796.932900413591,
+    "pNow": 0.007596109083176557,
+    "mostProbable": 40,
+    "NL": 0
+   }
+  },
+  {
+   "name": "changed in place (contact, quantum size), and gathered",
+   "seed": 3,
+   "params": {
+    "mode": 0,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 0,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [
+    {
+     "at": 20000,
+     "params": {
+      "contact": 1
+     }
+    },
+    {
+     "at": 40000,
+     "params": {
+      "eps": 1e-20
+     }
+    },
+    {
+     "at": 60000,
+     "action": "gather"
+    },
+    {
+     "at": 80000,
+     "params": {
+      "contact": 0
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "74d7797888b048e27ed28cd37e3ff8ee66d038e2a763049e74f9698e8b25f80a",
+     "snapshot": "23a289c4e0e3b6455a08e5db3d62679211f6da552e22a8ac11624e75ec6be909"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "e3c54bec1995b16d23320b8ae658da239dec61a78e02064ca50707345b986d96",
+     "snapshot": "0c0147d6e0457e6150464d02769d873ba0f7f79c602e55c11c6e7bd29a4b6157"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "91e4b07d91298cf0d57bc0b07306e973ccff06a92ce8dc459db3941731aa46e1",
+     "snapshot": "1994ee0743733e9f7728248a80f3531d20f66e319d297f119ca3fabffa201fe6"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "4268dd2cd36fca33307a93133b27ccdb31c6918bdfbd7a1b73ea5d5920aa5bfb",
+     "snapshot": "bed39dbb1cf159ef31ae961cd423095dcb3e7b3fba39faf6448d8e83af73ad04"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "2e58ca1444c9e07bfde4e3024816d4fa1676f34bd841aca6d3a13b262a8662b2",
+     "snapshot": "ecfc0d244319484dda6c8331d0cb055631e2a1668b7ae36febc9fbc21d235cff"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "8fafab9019af9c1a144ec54524d63ec9cdfce800cfa0d54b6302918f6d454793",
+     "snapshot": "63d6322e1c74bd039146a5fd58086e5109360d14577039a1a8f0311a99c15edf"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "4b7f3fa72ce98d834000790240a0eee46a0595e94e5886a89abde1bf22a97290",
+     "snapshot": "f239da81a8a29bb263fafba60b761d821bcba995f60af83e687d45d4a684771d"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "2c11f67c5f3d95255ece112ac521cecdf9b24ac13f58fb86225eb2e86534a1e1",
+     "snapshot": "6be2623c7c98a9639b57a981f68fd23db59e7cd97a0b1ac36e1cf783f48da389"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "4e3d40cbf9a374ff359c35adb226c292a4f9eaea7d47defbf78e6fe56d662550",
+     "snapshot": "325086f8af1eb82536687064d4374b01adba41e14e46d5bc45fb6fddb20dbf25"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "090bd39c3fc03a05e83752fcaa935cb6ab44574b73881546d6d5af2b3707d761",
+     "snapshot": "413adc6e55430de238d97c8c0f06714f6f73ff8aba6c00b600ec5b763221c29e"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 0,
+    "qA": 49,
+    "qB": 31,
+    "fracA": 0.6125,
+    "lnOmegaA": 57.966689373158445,
+    "lnOmegaB": 45.71505975181812,
+    "lnOmega": 103.68174912497656,
+    "S": 1.4314810324764978e-21,
+    "lnOmegaDeficit": 0.9956462262613286,
+    "TA": 1213.6017879614412,
+    "TB": 874.0237190342705,
+    "pNow": 0.023197475196595763,
+    "mostProbable": 40,
+    "NL": 0
+   }
+  },
+  {
+   "name": "urn gathered mid-run",
+   "seed": 1,
+   "params": {
+    "mode": 1,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [
+    {
+     "at": 50000,
+     "action": "gather"
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "5a9e64d5ff54543aa6558ca3d59d963d183b7faf1d10f9b7be683523357cf99d",
+     "snapshot": "b4a61e0ef0edb3299d4161674cf0f5590b3d68de3f376a02e34e9e579248b731"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "eac3195dcbc819ace2f63156de0ca0dc0eb326d01f639867b8d31f0189d36177",
+     "snapshot": "23752fec6f7f4391dba8226144def64b769e9724942880cddaa71fb268a52ab2"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "de77c3b49160c6e9b70f4db941862f76fb327b3ed8c99097df30701d46598208",
+     "snapshot": "0b711f1934b9300626eeed80bc41198eb6af5ba9be77f7442210ea1e3205fae2"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "4380a612fd0588d0d0af023e85366ae1e108f40ad83b525104779a2a2f5cddb8",
+     "snapshot": "3b90bf0127a0475abefa7347ff7e399fcda8340eaf2474e96521c553eae0af1a"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "2ed63fb62dab29143fe328c5e5575e1737dfb8d90b90f193236ece657add53b7",
+     "snapshot": "84e3d43f1f320faa50fc2f58991f1acd66ccb12fcc1e09ad9c3199e1c5fbd14d"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "530de1831e8f14dc19bd6fb04f4077bacde1e07998ffabec20129a1a593dad6c",
+     "snapshot": "93082bf2600d5a8ff0e69126e4abf8a466e6ab800dbdf0c5beb7f3c7046f9717"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "318c1d1251024e9485b49c961d9dba57b55fc89c00a05f4a04a56365ba47c3a8",
+     "snapshot": "05ff0d1f9c3517c90142c8bc0ea715ac7fdf2cf0698be970bf426c039859bd4a"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "414e0f00a0451623602710e78caa5e3f8517db68ad480e52f459b996f8174aa9",
+     "snapshot": "493f49cea77e8c717ed2ac2b794b3a7bd7d6ed897a95d8a955e52b105ab475d6"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "13fc1fb3bf958bd2e7089a05e5454aca2bbeb50c11b6419e79a99757daf2ac64",
+     "snapshot": "b947bf838fa0a0839d7ab84560af6fed1bb0323edd68dde396a8823f8d3cdd53"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "39dd8f66de4a566398819c4e17fdc649eb0a4f418e7afb6ac674add44a768578",
+     "snapshot": "5ef7ca3c38ca12207f9ef5f695cffec677cf4636cc3f415963f2d30c33bb71ea"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 1,
+    "qA": 0,
+    "qB": 0,
+    "fracA": 0.52,
+    "lnOmegaA": 66.70461560425048,
+    "lnOmegaB": 0,
+    "lnOmega": 66.70461560425048,
+    "S": 9.209566082939282e-22,
+    "lnOmegaDeficit": 0.07922604776695152,
+    "TA": 0,
+    "TB": 0,
+    "pNow": 0.07352701040670961,
+    "mostProbable": 50,
+    "NL": 52
+   }
+  },
+  {
+   "name": "urn gathered mid-run",
+   "seed": 2,
+   "params": {
+    "mode": 1,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [
+    {
+     "at": 50000,
+     "action": "gather"
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "5a9e64d5ff54543aa6558ca3d59d963d183b7faf1d10f9b7be683523357cf99d",
+     "snapshot": "00907f04c784725048fa18f190ed4b152f381454ef80a2e8278eb096bf3523a3"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "923f1b0bb171fbd1caba7f28ea585dcb6f07acad485f2f61123b3345ac4c5187",
+     "snapshot": "dd4a3810c5c05d63f536af689ca4c41f937c665accb83c18023eaee4335093fa"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "e52b23b4f28fbc87d734362c66c2b1c6d932fe963b80aaf29b9c3c0bfcad8422",
+     "snapshot": "5aa5a5cbe05a33d37526e04747c239c212c3205e1bf7401a485d18d09ea73e59"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "4380a612fd0588d0d0af023e85366ae1e108f40ad83b525104779a2a2f5cddb8",
+     "snapshot": "b4187a825d2aafc23b5db8ffda66121693587ee79bc4e28b11d4473ae3550671"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "bc30af01d99cec287a5f1702c27640205444ee50d8188ea110524a920b27564f",
+     "snapshot": "9a7728e27359530f819ca9542cc256ee9641a7bf78d58ce3eace0b334073a98c"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "52eae8a55aa6561e94fc350f73ebb72476938c58bbb657f4b6a4067c1b6b64e0",
+     "snapshot": "728b42d5e3e73ac668b0a3490650ed1c120142ab923a64227867a35d5f46cbf7"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "6c89d7e4014ffcef544cdedd38d2c213e93d71b65973c8b3067674839e7106c7",
+     "snapshot": "a035021cd37aedbca3b62f8663dcbf8810dc7c801054b8eab4be0b28ec31fe62"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "d4b07273689cb235a20aae2d92e7f5d1794e9e6e68a4b564e8b28b2d2c3fe1cf",
+     "snapshot": "a982312fef28ac1b3ca05afc74557c122a79d0b46cf52571e3bbf9ff9978d47e"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "5bbabd5b23e1e5099d7fb09e2265e552308a2ce9ab6d205e5551cf155f4c5dc8",
+     "snapshot": "75a675a40f80dded7fc9c2068c1040390c4f409d224ade7970fc98c8ba1525ae"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "ca10a35741aa9ff090a916ffbe544ad6e778dec52400962af48ecb03ebd69e9a",
+     "snapshot": "60bf54c3513fda55bb8bb876d1b2473b1fd4910a2bb2ae421ae4c63089fbdde9"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 1,
+    "qA": 0,
+    "qB": 0,
+    "fracA": 0.46,
+    "lnOmegaA": 66.46668825675201,
+    "lnOmegaB": 0,
+    "lnOmega": 66.46668825675201,
+    "S": 9.176716667499641e-22,
+    "lnOmegaDeficit": 0.3171533952654215,
+    "TA": 0,
+    "TB": 0,
+    "pNow": 0.05795839814029805,
+    "mostProbable": 50,
+    "NL": 46
+   }
+  },
+  {
+   "name": "urn gathered mid-run",
+   "seed": 3,
+   "params": {
+    "mode": 1,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [
+    {
+     "at": 50000,
+     "action": "gather"
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "e6e8aad12dce1b16a1553096d08a6dfeeb68f79cd1829a5ad733ef5ea8d8bf8d",
+     "snapshot": "c4dc0a43137d39060d2465d2160b55316be6316e638b073ab1d037e22375c3d3"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "923f1b0bb171fbd1caba7f28ea585dcb6f07acad485f2f61123b3345ac4c5187",
+     "snapshot": "3d7009b66709c9638ebcd0bd9587c46e6157bdc4e04747982c3563490a4d4dde"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "7533ac104704fc0a287b2219fa9c18abc3d17eb6abafb84ef743cab74a7b4f69",
+     "snapshot": "61120c904aa7b94819632e33fc67fda37bf79c252cc6d83e4a0b2d887a3aca7b"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "64d101ab2a5c8bbfd1c6b874a78ad9ee2605381e6dc7893f8defee7efc04afc4",
+     "snapshot": "37ae269ba90799e057d6d5cc99160bf7d89f44a371686c475a7b5c6da49b0581"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "c6e8ebf22c45e320f3424b297b2ab41aab4c295317e72f68087c49bbb582be73",
+     "snapshot": "a65f6967983c02a0e21187c668d4fe83464182b8bfb27e6a800ac6976bd66cd6"
+    },
+    {
+     "step": 60000,
+     "epoch": 1,
+     "obs": "fca585f333a300572109a15f42064123b3e037c168679f7eb7e3267c6c47a442",
+     "snapshot": "19c69c3b3f4d92af7742d835d1e99e16a0024cba078697ba00daa944fc384bdd"
+    },
+    {
+     "step": 70000,
+     "epoch": 1,
+     "obs": "1147e4fe8b3f1667afc185d75977fe5affb086d1d577ecb7ea3e120e1e07ddd1",
+     "snapshot": "cadce018eaf90fd58bb0ab7ae84be7db974ec1b48a543076d9df23fc8223ba9b"
+    },
+    {
+     "step": 80000,
+     "epoch": 1,
+     "obs": "947d853cf7ba8e84a59c4178d3371da1a9eab359f1fdd40b3d84d0a2c6b2b833",
+     "snapshot": "ba17623d7403b6ba7d2d472004c4e3c266d418f02ef3d8b0cea903730d1d1dd3"
+    },
+    {
+     "step": 90000,
+     "epoch": 1,
+     "obs": "a188a6d5b507d30001d6eec744f0871a1cf3b7c55d45a8f01771fa0dc2252516",
+     "snapshot": "4353e63a3c84fc0e3af8f5137a9e47763af38cdd5149171b9e6489ec492a9dac"
+    },
+    {
+     "step": 100000,
+     "epoch": 1,
+     "obs": "5f4b8b8ad038975332ebe5bcf213297312eb4cafee1552d274d057b792c936cc",
+     "snapshot": "d63fd4445dcc2cc49024eb6c3b4438c048252005d4aeb9915a50bb9bd7065a97"
+    }
+   ],
+   "final": {
+    "t": 100000,
+    "mode": 1,
+    "qA": 0,
+    "qB": 0,
+    "fracA": 0.5,
+    "lnOmegaA": 66.78384165201743,
+    "lnOmegaB": 0,
+    "lnOmega": 66.78384165201743,
+    "S": 9.220504419301622e-22,
+    "lnOmegaDeficit": 0,
+    "TA": 0,
+    "TB": 0,
+    "pNow": 0.07958923738717888,
+    "mostProbable": 50,
+    "NL": 50
+   }
+  },
+  {
+   "name": "quanta changed mid-run (fresh init)",
+   "seed": 1,
+   "params": {
+    "mode": 0,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [
+    {
+     "at": 50000,
+     "params": {
+      "q": 200
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "0c574283e0fb7a4499799e797217b4af48640ae95b4c8795a1d949f4b0317962",
+     "snapshot": "eac7fcfb88573eef5c544404010b01a0b7c71762ba8b32a3210d19b5668331b9"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "c40869cf4f7bc62a910df3db59e3d2b3a4fbdf98da773033be3df7938a541503",
+     "snapshot": "4de28ad93cbf7cf779bac32418236d9aa69cbe82614f7b145d6412289969d9f3"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "eed7b9b3a93b09caa015e9733e954fb2e5cee922ca5f3bbc794b312d41da9f7b",
+     "snapshot": "a7a4df7dded3be6974717b9a1ca24199eebbbdbbe8485479236aca7259d46fc8"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "61a7e85e347adc4e8ac95d941e27c9795d03bb0b7c02eeccdd0e64ed37abd63f",
+     "snapshot": "3cf9a4d04c09fd85e1158331304a9f7fd063c560e792b2a7936e7de0c505ad19"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "131bcf269111ad6d6dfb5fc23354c27a95ccf53989afca4f892d796a5f08a416",
+     "snapshot": "4e49f9980137eea8a1b27b322881e277158c6c57d960fc677d2f43f1d2461e1a"
+    },
+    {
+     "step": 60000,
+     "epoch": 2,
+     "obs": "d1f60a49389311cb2e7fac498fa823e71966013859445998eaf7a3d4f9ceb4a5",
+     "snapshot": "b36e9141d6ca0aa9e0c6ebd0061851629e85c5ab483c80d2a20549e76b4f1321"
+    },
+    {
+     "step": 70000,
+     "epoch": 2,
+     "obs": "651c16d40f27ce939013e883ce1bd8b27992b74e3392f32e258363250dadf1dd",
+     "snapshot": "58f4e6f33fae765c64ed71946cb8761a81ce39c8992145ed7d694d9ed361d24d"
+    },
+    {
+     "step": 80000,
+     "epoch": 2,
+     "obs": "9654049ced975410249919d5d6654c68596e76af7e8a9ba1e9b74c0815696fd9",
+     "snapshot": "98a4613061161682e635e6710a37d1812540fe3eb103922ebc0f4d06ed93715f"
+    },
+    {
+     "step": 90000,
+     "epoch": 2,
+     "obs": "cc28af08e0b8ed4b6588b39b39fff8714ab2684ae2ee7d4a46bfd019d94ef9ac",
+     "snapshot": "ed00bab4507f86adc952287e862869a5f347be8b27fc77644e3083243e74a567"
+    },
+    {
+     "step": 100000,
+     "epoch": 2,
+     "obs": "4712b6d2e499865d447fba683ec96562a31975e1a64c73efe6df3dc4a4c838c2",
+     "snapshot": "86c82420fff29599be39dd2b55ab1700872afb2f0d8e3d8df4b8e0e7ed4d77c3"
+    }
+   ],
+   "final": {
+    "t": 50000,
+    "mode": 0,
+    "qA": 92,
+    "qB": 108,
+    "fracA": 0.46,
+    "lnOmegaA": 77.19097470081745,
+    "lnOmegaB": 82.44560343605868,
+    "lnOmega": 159.63657813687612,
+    "S": 2.204020819680999e-21,
+    "lnOmegaDeficit": 0.17845367928100586,
+    "TA": 321.4429124296768,
+    "TB": 368.30263975899607,
+    "pNow": 0.025140699359034926,
+    "mostProbable": 100,
+    "NL": 0
+   }
+  },
+  {
+   "name": "quanta changed mid-run (fresh init)",
+   "seed": 2,
+   "params": {
+    "mode": 0,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [
+    {
+     "at": 50000,
+     "params": {
+      "q": 200
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "e6cfd2073c6545601abfc1c3c92808a651a4ccec858f32a598c5f552d99ac511",
+     "snapshot": "c6effe8cca0de03b8df1a5037d99b38b11f9bcf853932b594fa5a3a08664cf24"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "d9f6af6c77b8525612e0a6137fb8f2c42e619e043228ec30742d492de8defe37",
+     "snapshot": "d1c8a5c6a8e3dc390bcb3e85a3b9df44cc904e9c05b8a4c207c4b6976f274338"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "d68b8f66bb2cbcd8fb4f3dee1116bcb927a6d6e3760f29adf2c1b58045ab5bc8",
+     "snapshot": "d4b1b33e034d656d14b7765ade818f7a61af45dc949c25c42d961b3f431334fa"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "debae52a35b719ae7e70fe76b6a833c0dd5941563ffb85a406f7266ca7558482",
+     "snapshot": "9c988d37bc156127f3a65c92b5da71d5bec919dceb1ba1fec703c50714032cb0"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "b259548212455365359f7c603b57c267cc06c5fa1c8ee3f6973e554d5866c646",
+     "snapshot": "b6e8853d5518df24c2c5db391f6dfbae0db40c40e5fbc8ef2c8c5e756669e94a"
+    },
+    {
+     "step": 60000,
+     "epoch": 2,
+     "obs": "6fd4272b525aa1bc1033fcb8c32bcdcd3110bf3ebc470c6a2ae7b100d4ea2019",
+     "snapshot": "732069bf41ca94a0d4f319e53ccbfa109df818802036045496f3f776c0418e4c"
+    },
+    {
+     "step": 70000,
+     "epoch": 2,
+     "obs": "0a8ba78146bb67dab14e55c600c630dcf2fab667c3741f50fd26982e47bdba7f",
+     "snapshot": "ac385f18605611739cc20161e6225a17a22b1002be8cbd7c3f6ffffa658dcc91"
+    },
+    {
+     "step": 80000,
+     "epoch": 2,
+     "obs": "a16944a11e8647decfc3c1b71a647343a6c34ced32d5d0a97e6857ae13b77c40",
+     "snapshot": "c9ff905fd38308811e0da634e7029eb3f1bf4d63304d7ef4d85a8fa91a5960c4"
+    },
+    {
+     "step": 90000,
+     "epoch": 2,
+     "obs": "de87276bdf190c181408adef0d001dcaf98b712a48914bbac7a47b5b7fec4b29",
+     "snapshot": "aeeb2cb10a31ca1ebc0a13549dba65a17782305a5df0c7010bc9e34e41b74447"
+    },
+    {
+     "step": 100000,
+     "epoch": 2,
+     "obs": "7b26e045400dd683b98d28fa6b0d447f08b560ef82f22b0d5247f65b9b703c79",
+     "snapshot": "3fa45f71ed7bec6e0c775eb43ff8180511b8359ae4e13830c5be705c4f725cb6"
+    }
+   ],
+   "final": {
+    "t": 50000,
+    "mode": 0,
+    "qA": 89,
+    "qB": 111,
+    "fracA": 0.445,
+    "lnOmegaA": 76.12088827669517,
+    "lnOmegaB": 83.35603886053043,
+    "lnOmega": 159.4769271372256,
+    "S": 2.201816599750834e-21,
+    "lnOmegaDeficit": 0.3381046789315292,
+    "TA": 312.64190138602174,
+    "TB": 377.0765837820923,
+    "pNow": 0.02143096891970351,
+    "mostProbable": 100,
+    "NL": 0
+   }
+  },
+  {
+   "name": "quanta changed mid-run (fresh init)",
+   "seed": 3,
+   "params": {
+    "mode": 0,
+    "NA": 40,
+    "NB": 40,
+    "q": 80,
+    "startA": 1,
+    "contact": 1,
+    "eps": 1.6021766339999998e-21,
+    "balls": 100,
+    "startL": 1
+   },
+   "steps": 100000,
+   "every": 10000,
+   "events": [
+    {
+     "at": 50000,
+     "params": {
+      "q": 200
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 10000,
+     "epoch": 1,
+     "obs": "4cc3fe0755d05c3a4ee2aed48190849c0e3aa650b83ee69f0070bc4dbd88295f",
+     "snapshot": "fce41dfc4377a0124fac1cff5c7f5f4c943c3a27e8c3f13920de22319ebe836f"
+    },
+    {
+     "step": 20000,
+     "epoch": 1,
+     "obs": "c801bd587ee64ac1d0634e893988906defba24d899b3f3cc4da20bb2e082e205",
+     "snapshot": "c95ab580705c17e51d059777676d6f14545ddf58c24ca38d20c61ed0a5618825"
+    },
+    {
+     "step": 30000,
+     "epoch": 1,
+     "obs": "e9085821c79f331623ec4feb44a1b21d627319a92be83acd0708e89887777e3c",
+     "snapshot": "c5790b4956a14cca855011ab20231517b626155d74e7861f5054fae8a47cb3a9"
+    },
+    {
+     "step": 40000,
+     "epoch": 1,
+     "obs": "5a5d18c9758bd8db47d46ba1a02c55e653901fc9803a45f24c30f3f5a33b5875",
+     "snapshot": "3df3be2337cf8bcf4ecd92037de221f2c18c6ca4bcc6c5cd65c57715ceee6e39"
+    },
+    {
+     "step": 50000,
+     "epoch": 1,
+     "obs": "fd8c1f71baa91cb5e3b249d5d1fc1ad18944bfbf6f363516cb94dd87812e0b5e",
+     "snapshot": "65bf493c4a8511506fa59edf55616211379bf36839a81b5c2c43dd9c95d9d13e"
+    },
+    {
+     "step": 60000,
+     "epoch": 2,
+     "obs": "99ca82dc6097444844fe9ae1576e1c39bebf7604ae1ed18f12bbb556933630b8",
+     "snapshot": "497cd3472e4a281df4d0249f12ac2806a220ed1eeccc0da18c292fbb7ff87dd1"
+    },
+    {
+     "step": 70000,
+     "epoch": 2,
+     "obs": "489168ac445c5cd1bc97bcfe4a463d1e9afb44cf3467bab5801e08e9a53ac8da",
+     "snapshot": "4abcad7f639ef52d52e550e25921f1fa483ca43ef6e7c80bbb92d3bfb4ed50cf"
+    },
+    {
+     "step": 80000,
+     "epoch": 2,
+     "obs": "87a98420665acd5e64d2579c27bfc0e1971a0212867880f7fa59bf3774f541f7",
+     "snapshot": "29ec8a2edd21a31f1e8531bc9c06733aae8fb3eb5fe5ba0ef119bfaf67a33349"
+    },
+    {
+     "step": 90000,
+     "epoch": 2,
+     "obs": "403b22bb862953137d01d7f128c137865be1ec56d0fd8d6367e43fea2b71ec5d",
+     "snapshot": "5033e99c0c469aca3af15252112db0f0cb8f8d1f4f0f4ca4a5728cf9662e22e1"
+    },
+    {
+     "step": 100000,
+     "epoch": 2,
+     "obs": "64fa4876f3419da11e9748434c4cd5a87622c36b4107da56ab6587530a361efd",
+     "snapshot": "da5c08f9249e33fa08b7b6205e3754da4447f6021ae1a5319064a0ca118bc64e"
+    }
+   ],
+   "final": {
+    "t": 50000,
+    "mode": 0,
+    "qA": 112,
+    "qB": 88,
+    "fracA": 0.56,
+    "lnOmegaA": 83.65481982605031,
+    "lnOmegaB": 75.75749438250774,
+    "lnOmega": 159.41231420855806,
+    "S": 2.200924521997315e-21,
+    "lnOmegaDeficit": 0.4027176075990724,
+    "TA": 380.0005055511748,
+    "TB": 309.70699217853905,
+    "pNow": 0.020090038456468014,
+    "mostProbable": 100,
+    "NL": 0
+   }
+  }
+ ]
+}

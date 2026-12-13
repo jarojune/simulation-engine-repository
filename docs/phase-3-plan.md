@@ -1,7 +1,7 @@
 # Phase 3 plan: stochastic engines and the runtime
 
 **Status: accepted (2026-12-12).** The owner answered yes to all six questions (section 7),
-so every decision in section 2 is decided. Steps 0 to 3 are done (2026-12-13); step 4 is next.
+so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13); step 5 is next.
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -244,6 +244,24 @@ merge. Then:
 
 - Bring in the four engines and their tests, unchanged, with their git history. Every golden
   trace from step 0 reproduces, and all 71 tests pass, before any change.
+
+**Done (2026-12-13).** The eight files came in with the 15 thermo-explore commits that touched
+them, each with an `Imported-From` trailer, rewritten on a throwaway full clone at `4dedd6c`
+and merged with `--allow-unrelated-histories` (ADR 0009). No file was ever renamed.
+`engines/particle-lab/`, `piston-lab/`, `quanta-exchange/` and `monte-carlo/` are workspace
+packages at 0.1.0, private until step 8.
+
+- Four lines changed: each test's `./<id>` import gained `.js`. The engine sources are
+  byte-identical to thermo-explore.
+- The 71 tests pass, with names and results identical to the step 0 inventory.
+- All 129 golden traces are reproduced bit for bit, each package checking its own copy of
+  the step 0 recording. Shifting one of Quanta Exchange's draws fails the check at step 10 000.
+- Engines may now import `@simengr/equations` (P3-D2); each of the four takes it and the kernel
+  as peer dependencies.
+- Three checks learned that an engine can be imported but not yet on contract v2, and let it
+  wait only while it is private: `sync-engine-versions` skips private packages, which
+  changesets does not version; the bibliography check skips a private engine with no v2
+  export; and the gallery requires a page for every engine that is not private.
 
 ### Step 5: the four engines on contract v2
 

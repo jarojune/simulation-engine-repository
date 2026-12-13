@@ -21,8 +21,12 @@ function syncEngine(dir: string): string[] {
   const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as {
     name: string;
     version: string;
+    private?: boolean;
   };
   const changes: string[] = [];
+  // Changesets does not version private packages (an engine before its first release, which
+  // may have no manifest or model card yet), so there is nothing to sync.
+  if (pkg.private) return changes;
 
   const manifestFile = join(dir, 'src/manifest.ts');
   const manifest = readFileSync(manifestFile, 'utf8');

@@ -9,7 +9,7 @@ import {
   type PistonLabParams,
   decodePistonSnapshot,
   pistonLab as lab,
-} from './piston-lab';
+} from './piston-lab.js';
 import { ARGON, reducedUnits } from '@simengr/kernel';
 import { DIM } from '@simengr/kernel';
 import { k_B } from '@simengr/kernel/constants';

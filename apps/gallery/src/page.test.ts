@@ -42,18 +42,21 @@ function problems(src: EngineSources): readonly string[] {
 }
 
 describe('gallery pages', () => {
-  it('lists every engine package in engines/', () => {
-    const dirs = readdirSync(join(REPO, 'engines'), { withFileTypes: true })
+  it('lists every engine package in engines/ that can be released', () => {
+    const pkgs = readdirSync(join(REPO, 'engines'), { withFileTypes: true })
       .filter((d) => d.isDirectory())
       .map(
         (d) =>
-          (
-            JSON.parse(readFileSync(join(REPO, 'engines', d.name, 'package.json'), 'utf8')) as {
-              name: string;
-            }
-          ).name,
+          JSON.parse(readFileSync(join(REPO, 'engines', d.name, 'package.json'), 'utf8')) as {
+            name: string;
+            private?: boolean;
+          },
       );
-    expect(ENGINE_PACKAGES.map((e) => e.packageName).sort()).toEqual(dirs.sort());
+    const listed = ENGINE_PACKAGES.map((e) => e.packageName);
+    // A private engine may wait for its page (phase 3's engines get theirs in step 7), but it
+    // cannot be released without one.
+    for (const p of pkgs) if (!p.private) expect(listed).toContain(p.name);
+    for (const name of listed) expect(pkgs.map((p) => p.name)).toContain(name);
   });
 
   describe.each(real.map((src) => [src.packageName, src] as const))('%s', (_, src) => {

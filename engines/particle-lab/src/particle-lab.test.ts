@@ -19,7 +19,7 @@ import {
   PARTICLE_LAB_UNITS,
   SNAPSHOT_HEADER,
   WALLS,
-} from './particle-lab';
+} from './particle-lab.js';
 import { defaultParams } from '@simengr/kernel';
 import { createRng } from '@simengr/kernel';
 import { blockAverage, ksTest, variance } from '@simengr/kernel';

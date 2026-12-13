@@ -8,7 +8,7 @@ import {
   decodeQuantaSnapshot,
   einsteinTemperature,
   quantaExchange as qx,
-} from './quanta-exchange';
+} from './quanta-exchange.js';
 import {
   lnMultiplicity,
   multiplicity,

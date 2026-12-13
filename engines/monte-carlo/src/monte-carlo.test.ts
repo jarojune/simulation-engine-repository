@@ -10,7 +10,7 @@ import {
   monteCarlo,
   sweep,
   totals,
-} from './monte-carlo';
+} from './monte-carlo.js';
 import { defaultParams } from '@simengr/kernel';
 import { createRng } from '@simengr/kernel';
 import {
