@@ -274,8 +274,8 @@ To find a claim's test, search the test files for `@claim:particle-lab/<id>` or
 ### Claims, measured errors and tolerances
 
 "Fixed seed" and "Worst of 200" are as in part 1; the sweep is the second one, run on both
-engines' claim tests at base seeds 1–200. Where a claim's tolerance depends on the run (four standard
-errors plus an allowance), its values are given as fractions of that tolerance.
+engines' claim tests at base seeds 1–200. Where a claim's tolerance depends on the run (four
+standard errors plus an allowance), its values are given as fractions of that tolerance.
 
 **Particle Lab** (25 claims, all passed at every seed):
 
@@ -337,12 +337,12 @@ SWEEP-NOTES
 
 ### Changed under P3-D10
 
-The plan lists all 20 changed tests with what the sweep found and the estimated failure rate. Most
-run longer, average independent runs or measure better, and keep their limits. Look hardest at the
-nine changed limits, in bold in the plan's table, since each loosens or tightens a claim. Seven are
-below; the other two are `equipartition` (3 → 4 standard errors + 0.005, since a ten-block error bar
-is itself noisy) and the zeroth-law ledger check (0.5 % of the heat passed → 1 % of the gas's
-energy, since the residual wanders over a long run):
+The plan lists all 20 changed tests with what the sweep found and the estimated failure rate.
+Most run longer, average independent runs or measure better, and keep their limits. Look hardest
+at the nine changed limits, in bold in the plan's table, since each loosens or tightens a claim.
+Seven are below; the other two are `equipartition` (3 → 4 standard errors + 0.005, since a
+ten-block error bar is itself noisy) and the zeroth-law ledger check (0.5 % of the heat passed →
+1 % of the gas's energy, since the residual wanders over a long run):
 
 - **`energy-conservation` and `timestep-scaling`: 2e-3 → 5e-3.** Velocity Verlet's error does
   not drift, but an unusually hard collision can jump it: over 1000 seeds, 6 and 31 runs passed
