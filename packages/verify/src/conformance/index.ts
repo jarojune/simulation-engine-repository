@@ -6,10 +6,12 @@
 export { conformance, DEFAULT_CASE, defaultCases, type ConformanceOptions } from './suite.js';
 export {
   checkDeterminism,
+  checkIdempotentInputs,
   checkInputs,
   checkLedgers,
   checkObservables,
   checkParams,
+  checkSnapshotNeutrality,
   checkSnapshots,
   type RandomRuns,
 } from './checks.js';
@@ -38,14 +40,22 @@ export {
   type Values,
 } from './run.js';
 export { sampleInputs, sampleParamChange, sampleParams } from './sample.js';
-export { claim, CLAIM_TAG, type ClaimMeasurement, type ClaimRecord } from './claim.js';
+export {
+  claim,
+  CLAIM_TAG,
+  DEFAULT_FAILURE_RATE,
+  type ClaimMeasurement,
+  type ClaimRecord,
+} from './claim.js';
 export {
   buildVerification,
   writeVerification,
+  type AnyVerification,
   type CheckResult,
   type ClaimResult,
   type Verification,
   type VerificationMeta,
+  type VerificationV1,
   type VitestJsonReport,
 } from './verification.js';
 export { suiteName } from './names.js';

@@ -22,10 +22,10 @@ import {
   type ParamSpec,
 } from '@simengr/kernel';
 import type {
+  AnyVerification,
   CheckResult,
   ClaimResult,
   GoldenFile,
-  Verification,
 } from '@simengr/verify/conformance';
 import {
   doiUrl,
@@ -162,6 +162,8 @@ export interface ClaimRow {
   /** |measured| / tolerance, when both are recorded. */
   readonly ratio?: number;
   readonly seeds?: string;
+  /** A statistical claim's designed failure rate, as "1 in 1,000" (P3-D9). */
+  readonly failureRate?: string;
   readonly test: string;
   readonly testUrl: string;
 }
@@ -211,6 +213,8 @@ export interface EnginePage {
     readonly generated: string;
     readonly commit: string;
     readonly commitUrl: string;
+    /** The base seed, when the run derived its seeds from one (P3-D7). */
+    readonly seedBase?: number;
     readonly claims: readonly ClaimRow[];
     readonly claimsPassed: number;
     readonly checks: readonly CheckResult[];
@@ -301,6 +305,11 @@ export function parseChangelog(md: string): ChangelogEntry[] {
   return out;
 }
 
+/** A rate as "1 in 1,000". */
+function oneIn(rate: number): string {
+  return `1 in ${Math.round(1 / rate).toLocaleString('en-US')}`;
+}
+
 /** Markdown links become their text and code spans lose their backticks: the page shows text. */
 function plainText(s: string): string {
   return s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/`([^`]+)`/g, '$1');
@@ -309,10 +318,13 @@ function plainText(s: string): string {
 function verificationProblems(v: unknown, manifest: EngineManifest): string[] {
   if (v === undefined)
     return ['verification/verification.json is missing: run the engine’s tests (pnpm test) first'];
-  const r = v as Partial<Verification> | null;
+  const r = v as Partial<AnyVerification> | null;
   if (typeof r !== 'object' || r === null) return ['verification.json is not an object'];
   const out: string[] = [];
-  if (r.schema !== 1) out.push(`verification.json has schema ${String(r.schema)}, not 1`);
+  // Schema 2 (phase 3) adds the seed mode and designed failure rates; versions released
+  // before it ship schema 1.
+  if (r.schema !== 1 && r.schema !== 2)
+    out.push(`verification.json has schema ${String(r.schema)}, not 1 or 2`);
   if (r.engine !== manifest.id)
     out.push(`verification.json is for engine "${String(r.engine)}", not "${manifest.id}"`);
   if (r.version !== manifest.version)
@@ -414,7 +426,8 @@ export function buildEnginePage(src: EngineSources): EnginePage {
     problems.push(`${src.golden.file} is not a golden-trace file for ${manifest.id}`);
   if (problems.length) return fail();
 
-  const verification = src.verification as Verification;
+  const verification = src.verification as AnyVerification;
+  const seeds = verification.schema === 2 ? verification.seeds : undefined;
   const params = engine.params as Readonly<Record<string, ParamSpec>>;
   const repo = repoUrl(src.pkg);
   const dir = src.pkg.repository?.directory ?? `engines/${manifest.id}`;
@@ -436,6 +449,7 @@ export function buildEnginePage(src: EngineSources): EnginePage {
       ...(c.tolerance !== undefined && { tolerance: num(c.tolerance) }),
       ...(ratio !== undefined && { ratio }),
       ...(c.seeds?.length && { seeds: c.seeds.join(', ') }),
+      ...(c.failureRate !== undefined && { failureRate: oneIn(c.failureRate) }),
       test: c.test.replace(/\s*@(claim|concept):\S+/g, ''),
       testUrl: fileUrl(c.file),
     };
@@ -551,6 +565,7 @@ export function buildEnginePage(src: EngineSources): EnginePage {
       generated: verification.generated,
       commit: verification.commit,
       commitUrl: ref === 'main' ? `${repo}/tree/main` : `${repo}/commit/${ref}`,
+      ...(seeds?.mode === 'random' && { seedBase: seeds.base }),
       claims,
       claimsPassed: verification.summary.claimsPassed,
       checks: verification.conformance,

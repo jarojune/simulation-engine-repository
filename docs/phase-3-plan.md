@@ -1,7 +1,8 @@
 # Phase 3 plan: stochastic engines and the runtime
 
 **Status: accepted (2026-12-12).** The owner answered yes to all six questions (section 7),
-so every decision in section 2 is decided. Step 0 is done (2026-12-13); step 1 is next.
+so every decision in section 2 is decided. Steps 0, 1 and 2 are done (2026-12-13); step 3 is
+next.
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -191,6 +192,18 @@ so the kernel and the suite agree.
   residual); `measure` is not called across a param change; `relevantWhen` observables are
   present exactly when relevant; re-applying the inputs in effect changes nothing; and taking
   a snapshot changes no observable.
+
+**Done (2026-12-13).** `testSeed` is in a new Node-only entry point, `@simengr/verify/seeds`,
+since it reads the running test's name from Vitest and the main entry point stays pure (ADR
+0013, amended). It derives seeds as the step 0 sweep did, so the sweep's failures reproduce.
+A Vitest global setup, `@simengr/verify/seed-setup`, draws and prints the base once per run,
+so every test file uses the same one; Heat Grid's and Thermal Network's configs list it.
+`testSeed(n)` also seeds fast-check. `claim()` takes `statistical: true` (1 in 1,000 runs) or
+`statistical: { failureRate }`, and records the rate and the run's base seed.
+`verification.json` is schema 2, with the seed mode, and the gallery reads schema 1 and 2 and
+shows both on the page. All five follow-ups are in: two of them are new tests in the generated
+suite, which Heat Grid and Thermal Network pass. Heat Grid's tests pass in the random mode,
+and its `verification.json` then records the base.
 
 ### Step 3: `@simengr/runtime` 0.1.0
 

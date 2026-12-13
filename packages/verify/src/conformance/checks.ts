@@ -11,7 +11,7 @@ import {
   decodeSnapshot,
   defaultParams,
 } from '@simengr/kernel';
-import type { Observables, ParamSpec, Rng } from '@simengr/kernel';
+import type { ObservableSpec, Observables, ParamSpec, Rng } from '@simengr/kernel';
 import { firstDifference, traceCase } from './golden.js';
 import {
   type AnyEngine,
@@ -100,10 +100,17 @@ export function checkDeterminism(
   return out;
 }
 
+/** Whether an observable applies under these params (`relevantWhen`). */
+function relevant(o: ObservableSpec, params: Values): boolean {
+  return !o.relevantWhen || o.relevantWhen.values.includes(params[o.relevantWhen.key]!);
+}
+
 /**
  * Observables against their declarations, at every checkpoint of every case: each declared
- * key present, no undeclared key, every value finite. `measure` likewise for the interval
- * observables. Neither returns `<key>.se`: the host's estimator does (P3-D3).
+ * key present exactly when it is relevant (`relevantWhen`), no undeclared key, every value
+ * finite. `measure` likewise for the interval observables, between consecutive checkpoints
+ * with the same params: a host does not compare observables across a param change, which may
+ * change what they mean. Neither returns `<key>.se`: the host's estimator does (P3-D3).
  */
 export function checkObservables(
   engine: AnyEngineV2,
@@ -112,35 +119,83 @@ export function checkObservables(
 ): string[] {
   const problems = new Problems();
   const specs = engine.manifest.observables;
-  const keys = (kinds: (k: string) => boolean) => {
-    const out = new Set<string>();
-    for (const o of specs) if (kinds(o.kind)) out.add(o.key);
-    return out;
-  };
-  const fromObserve = keys((k) => k !== 'interval');
-  const fromMeasure = keys((k) => k === 'interval');
-  const check = (fn: string, got: Observables, want: Set<string>, where: string) => {
-    for (const k of want)
-      if (!(k in got)) problems.add(`${fn} lacks the declared observable "${k}"`, where);
+  const byKey = new Map(specs.map((o) => [o.key, o]));
+  const fromObserve = specs.filter((o) => o.kind !== 'interval');
+  const fromMeasure = specs.filter((o) => o.kind === 'interval');
+  const check = (
+    fn: string,
+    got: Observables,
+    want: readonly ObservableSpec[],
+    params: Values,
+    where: string,
+  ) => {
+    const wanted = new Set<string>();
+    for (const o of want) {
+      if (!relevant(o, params)) continue;
+      wanted.add(o.key);
+      if (!(o.key in got)) problems.add(`${fn} lacks the declared observable "${o.key}"`, where);
+    }
     for (const [k, v] of Object.entries(got)) {
-      if (!want.has(k))
+      const spec = byKey.get(k);
+      if (wanted.has(k)) {
+        if (!Number.isFinite(v)) problems.add(`${fn} returns ${v} for "${k}"`, where);
+      } else if (spec && want.includes(spec)) {
+        const r = spec.relevantWhen!;
+        problems.add(
+          `${fn} returns "${k}", which is relevant only when "${r.key}" is ${r.values.join(' or ')}, and it is ${params[r.key]}`,
+          where,
+        );
+      } else
         problems.add(
           k.endsWith('.se')
             ? `${fn} returns "${k}": standard errors come from the host's estimator, not the engine (P3-D3)`
             : `${fn} returns "${k}", which is not declared`,
           where,
         );
-      else if (!Number.isFinite(v)) problems.add(`${fn} returns ${v} for "${k}"`, where);
     }
   };
   for (const c of cases) {
-    let prev: Observables | undefined;
-    simulate(engine, c, seed, ({ step, state, params }) => {
+    let prev: { obs: Observables; params: Values; epoch: number } | undefined;
+    simulate(engine, c, seed, ({ step, epoch, state, params }) => {
       const where = `"${c.name}", step ${step}`;
       const o = observe(engine, state, params);
-      check('observe()', o, fromObserve, where);
-      if (engine.measure && prev) check('measure()', engine.measure(prev, o), fromMeasure, where);
-      prev = o;
+      check('observe()', o, fromObserve, params, where);
+      if (engine.measure && prev && prev.params === params && prev.epoch === epoch)
+        check('measure()', engine.measure(prev.obs, o), fromMeasure, params, where);
+      prev = { obs: o, params, epoch };
+    });
+  }
+  return problems.list();
+}
+
+/**
+ * Taking a snapshot changes nothing a host computes: each case run with a snapshot taken at
+ * every checkpoint gives bit-identical observables to the same run without. A snapshot may
+ * reset buffers kept only for drawing, such as the gases' wall hits (ADR 0011, phase 3).
+ */
+export function checkSnapshotNeutrality(
+  engine: AnyEngine,
+  cases: readonly RunCase[],
+  seed: number,
+): string[] {
+  if (!engine.snapshot) return [];
+  const problems = new Problems();
+  for (const c of cases) {
+    const plain: Observables[] = [];
+    simulate(engine, c, seed, ({ state, params }) => plain.push(observe(engine, state, params)));
+    let i = 0;
+    simulate(engine, c, seed, ({ step, state, params }) => {
+      engine.snapshot!(state);
+      const o = observe(engine, state, params);
+      const p = plain[i++]!;
+      for (const k of new Set([...Object.keys(p), ...Object.keys(o)]))
+        if (!Object.is(p[k], o[k])) {
+          problems.add(
+            `taking snapshots changes the run: observable "${k}" is ${o[k]} against ${p[k]} without them`,
+            `"${c.name}", step ${step}`,
+          );
+          break;
+        }
     });
   }
   return problems.list();
@@ -298,6 +353,43 @@ export function checkInputs(engine: AnyEngineV2, opts: RandomRuns): string[] {
       if (same)
         problems.add(`applying unchanged inputs before each step changes the run: ${same}`, where);
     }
+  }
+  return problems.list();
+}
+
+/**
+ * `applyInputs` is idempotent: applying the inputs in effect again changes nothing. Over random
+ * runs, two copies get the same random inputs, then other ones halfway; one has them applied
+ * before every step, as a host does, the other only when they change. The two must stay
+ * bit-identical. thermo-explore's Monte Carlo fails this: its `setConditions` recomputes the
+ * energy from scratch, which changes its last bits (docs/spikes/phase3-contract-review.md).
+ */
+export function checkIdempotentInputs(engine: AnyEngineV2, opts: RandomRuns): string[] {
+  const apply = engine.applyInputs;
+  if (!apply || !engine.manifest.inputs?.length) return [];
+  const problems = new Problems();
+  const rng = createRng(opts.seed >>> 0);
+  for (let r = 0; r < opts.runs; r++) {
+    const seed = opts.seed + r;
+    const p = sampleParams(engine, rng);
+    const x = sampleInputs(engine, rng);
+    const y = sampleInputs(engine, rng);
+    const a = start(engine, p, seed);
+    const b = start(engine, p, seed);
+    const dt = engine.timestep(p);
+    for (let i = 0; i < 2 * opts.steps; i++) {
+      const inputs = i < opts.steps ? x : y;
+      apply.call(engine, a.state, inputs, p);
+      if (i === 0 || i === opts.steps) apply.call(engine, b.state, inputs, p);
+      engine.step(a.state, p, dt, a.rng);
+      engine.step(b.state, p, dt, b.rng);
+    }
+    const diff = difference(engine, { state: a.state, params: p }, { state: b.state, params: p });
+    if (diff)
+      problems.add(
+        `applying the inputs in effect again before each step changes the run: ${diff}`,
+        `seed ${seed}, params ${fmt(p)}, inputs ${fmt(x)} then ${fmt(y)}`,
+      );
   }
   return problems.list();
 }

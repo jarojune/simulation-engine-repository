@@ -127,6 +127,28 @@ describe('gallery pages', () => {
         'verification.json is for version 0.0.9',
       );
     });
+
+    it('reads schema 1 and schema 2, with its seed mode and failure rates, and nothing else', () => {
+      const v = src.verification as { schema: number; claims: object[] };
+      const { seeds: _, ...rest } = v as { seeds?: unknown };
+      const v1 = { ...rest, schema: 1 };
+      expect(problems({ ...src, verification: v1 })).toEqual([]);
+      expect(buildEnginePage({ ...src, verification: v1 }).verified.seedBase).toBeUndefined();
+      const v2 = {
+        ...v,
+        schema: 2,
+        seeds: { mode: 'random', base: 42 },
+        claims: v.claims.map((c, i) => (i === 0 ? { ...c, failureRate: 1e-3 } : c)),
+      };
+      expect(problems({ ...src, verification: v2 })).toEqual([]);
+      const page2 = buildEnginePage({ ...src, verification: v2 });
+      expect(page2.verified.seedBase).toBe(42);
+      expect(page2.verified.claims[0]!.failureRate).toBe('1 in 1,000');
+      expect(page2.verified.claims.slice(1).every((c) => c.failureRate === undefined)).toBe(true);
+      expect(problems({ ...src, verification: { ...v, schema: 3 } })).toEqual([
+        'verification.json has schema 3, not 1 or 2',
+      ]);
+    });
   });
 
   it('marks the references the bibliography says need checking', () => {

@@ -6,9 +6,20 @@
  *   it('conserves energy on an insulated plate @claim:heat-grid/energy @concept:conduction', (ctx) => {
  *     claim(ctx, { measured: Math.abs(o.balance) / U0, tolerance: 1e-13 });
  *   });
+ *
+ * A statistical claim fails by chance now and then, at a rate its test is designed for: a KS or
+ * χ² test at α = 0.001, or a tolerance of 3.3 standard errors (P3-D9). It says so, and the rate
+ * is recorded, so the random-seed runs can tell bad luck from a claim that does not hold:
+ *
+ *   claim(ctx, { measured: d, tolerance: dCritical, statistical: true });             // 1 in 1,000
+ *   claim(ctx, { measured: d, tolerance: dCritical, statistical: { failureRate: 1e-4 } });
  */
 
 import type { TestContext } from 'vitest';
+import { seedMode } from '../seeds/seeds.js';
+
+/** A statistical claim's designed failure rate unless it gives one: 1 in 1,000 runs (P3-D9). */
+export const DEFAULT_FAILURE_RATE = 1e-3;
 
 export interface ClaimMeasurement {
   /** The measured error (its absolute value is compared). */
@@ -17,10 +28,19 @@ export interface ClaimMeasurement {
   /** Seeds the measurement used, for a stochastic claim. */
   readonly seeds?: readonly number[];
   readonly note?: string;
+  /**
+   * A statistical claim: one designed to fail by chance in a given fraction of runs (P3-D9).
+   * `true` means `DEFAULT_FAILURE_RATE`. Leave it out for a claim that should never fail.
+   */
+  readonly statistical?: true | { readonly failureRate: number };
 }
 
-export interface ClaimRecord extends ClaimMeasurement {
+export interface ClaimRecord extends Omit<ClaimMeasurement, 'statistical'> {
   readonly id: string;
+  /** The designed failure rate of a statistical claim. */
+  readonly failureRate?: number;
+  /** The base seed, when the run derived its seeds from one (`SIMENGR_SEEDS=random`, P3-D7). */
+  readonly seedBase?: number;
 }
 
 declare module 'vitest' {
@@ -44,7 +64,22 @@ export function claim(ctx: Pick<TestContext, 'task'>, m: ClaimMeasurement): void
     throw new Error(`${ids[0]}: the measured error is ${m.measured}`);
   if (!(m.tolerance > 0))
     throw new Error(`${ids[0]}: the tolerance ${m.tolerance} is not positive`);
-  (ctx.task.meta.claims ??= []).push({ id: ids[0]!, ...m });
+  const { statistical, ...measurement } = m;
+  const failureRate =
+    statistical === undefined
+      ? undefined
+      : statistical === true
+        ? DEFAULT_FAILURE_RATE
+        : statistical.failureRate;
+  if (failureRate !== undefined && !(failureRate > 0 && failureRate < 1))
+    throw new Error(`${ids[0]}: the designed failure rate ${failureRate} is not between 0 and 1`);
+  const seeds = seedMode();
+  (ctx.task.meta.claims ??= []).push({
+    id: ids[0]!,
+    ...measurement,
+    ...(failureRate !== undefined && { failureRate }),
+    ...(seeds.mode === 'random' && { seedBase: seeds.base }),
+  });
   if (!(Math.abs(m.measured) <= m.tolerance))
     throw new Error(`${ids[0]}: measured ${m.measured}, beyond the tolerance ${m.tolerance}`);
 }

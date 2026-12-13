@@ -6,6 +6,10 @@
  * Observables are hashed with SHA-256 as IEEE-754 binary64 bits, keys sorted (key, NUL, 8 bytes
  * little-endian); the snapshot as its stored bytes (binary32). The format is the one the phase
  * 2 baseline was recorded in (docs/spikes/phase2-baseline/).
+ *
+ * `checkGolden` hashes only the observables the recording had (the keys of each trace's
+ * `final`), so an engine may add an observable, such as a ledger residual, and still reproduce
+ * its baseline. Every recorded observable must still be there, with the same bits.
  */
 
 import { createHash } from 'node:crypto';
@@ -49,11 +53,12 @@ export interface GoldenFile {
   readonly traces: readonly CaseTrace[];
 }
 
-export function hashObservables(obs: Observables): string {
+/** Hash the observables, or only those in `keys`. */
+export function hashObservables(obs: Observables, keys?: readonly string[]): string {
   const h = createHash('sha256');
   const bytes = new DataView(new ArrayBuffer(8));
   const nul = new Uint8Array(1);
-  for (const key of Object.keys(obs).sort()) {
+  for (const key of (keys ?? Object.keys(obs)).toSorted()) {
     h.update(key, 'utf8');
     h.update(nul);
     bytes.setFloat64(0, obs[key]!, true);
@@ -69,14 +74,22 @@ export function hashSnapshot(buf: Float32Array | undefined): string {
     .digest('hex');
 }
 
-/** Run a case and hash it at each checkpoint. */
-export function traceCase(engine: AnyEngine, c: RunCase, seed: number): CaseTrace {
+/**
+ * Run a case and hash it at each checkpoint: every observable, or only those in `keys`. `final`
+ * has every observable either way.
+ */
+export function traceCase(
+  engine: AnyEngine,
+  c: RunCase,
+  seed: number,
+  keys?: readonly string[],
+): CaseTrace {
   const checkpoints: Checkpoint[] = [];
   const last = simulate(engine, c, seed, ({ step, epoch, state, params }) => {
     checkpoints.push({
       step,
       epoch,
-      obs: hashObservables(engine.observe(state, params) as Observables),
+      obs: hashObservables(engine.observe(state, params) as Observables, keys),
       snapshot: hashSnapshot(engine.snapshot?.(state)),
     });
   });
@@ -137,6 +150,13 @@ export function compareGolden(expected: GoldenFile, actual: GoldenFile): string[
       out.push(`${expected.engine}: ${key(e)}: missing`);
       continue;
     }
+    const lost = Object.keys(e.final).filter((k) => !(k in a.final));
+    if (lost.length) {
+      out.push(
+        `${expected.engine}: ${key(e)}: the observable${lost.length > 1 ? 's' : ''} ${lost.map((k) => `"${k}"`).join(', ')} recorded at the baseline ${lost.length > 1 ? 'are' : 'is'} missing`,
+      );
+      continue;
+    }
     const step = firstDifference(e, a);
     if (step !== undefined)
       out.push(`${expected.engine}: ${key(e)}: first differs at step ${step}`);
@@ -144,13 +164,17 @@ export function compareGolden(expected: GoldenFile, actual: GoldenFile): string[
   return out;
 }
 
-/** Rerun every trace of a recording on `engine` and compare (empty when all match). */
+/**
+ * Rerun every trace of a recording on `engine` and compare (empty when all match), hashing only
+ * the observables each trace recorded.
+ */
 export function checkGolden(engine: AnyEngine, expected: GoldenFile): string[] {
   const traces = expected.traces.map((t) =>
     traceCase(
       engine,
       { name: t.name, params: t.params, steps: t.steps, every: t.every, events: t.events },
       t.seed,
+      Object.keys(t.final),
     ),
   );
   return compareGolden(expected, { ...expected, traces });

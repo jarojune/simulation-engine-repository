@@ -7,5 +7,7 @@ export default defineConfig({
     reporters: ['default', 'json'],
     outputFile: { json: 'verification/vitest-heat-grid.json' },
     include: ['src/**/*.test.ts'],
+    // SIMENGR_SEEDS=random draws one base seed for the run (P3-D7).
+    globalSetup: ['@simengr/verify/seed-setup'],
   },
 });

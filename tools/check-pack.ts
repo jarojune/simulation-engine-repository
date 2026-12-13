@@ -9,7 +9,7 @@
  *   4. imports each package from a plain Node script (no bundler, no TypeScript loader);
  *   5. type checks a consumer file against the shipped .d.ts files with NodeNext resolution:
  *      with no environment types for the plain entry points, and as a Vitest test file in Node
- *      for the test-runner ones (`@simengr/verify/conformance`, ADR 0013);
+ *      for the test-runner ones (`@simengr/verify/conformance` and `/seeds`, ADR 0013);
  *   6. for each engine, also checks that MODEL.md, CHANGELOG.md and verification.json ship,
  *      then runs the installed engine: its manifest passes `checkManifest` from the installed
  *      kernel, every preset steps to finite observables, its verification.json is for this
@@ -38,7 +38,11 @@ interface Manifest {
 }
 
 /** Entry points meant for Vitest tests in Node (ADR 0013): type checked with Node's types. */
-const TEST_RUNNER_ENTRIES = new Set(['@simengr/verify/conformance']);
+const TEST_RUNNER_ENTRIES = new Set([
+  '@simengr/verify/conformance',
+  '@simengr/verify/seeds',
+  '@simengr/verify/seed-setup',
+]);
 /** What a test-runner consumer installs besides the tarballs. */
 const TEST_RUNNER_DEPS = { vitest: '^5.1.2', '@types/node': '^22.20.7' };
 

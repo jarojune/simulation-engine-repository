@@ -1,15 +1,17 @@
 import { createRng } from '@simengr/kernel';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { checkAllocation } from './allocation.js';
 import {
   checkDeterminism,
+  checkIdempotentInputs,
   checkInputs,
   checkLedgers,
   checkObservables,
   checkParams,
+  checkSnapshotNeutrality,
   checkSnapshots,
 } from './checks.js';
-import { claim } from './claim.js';
+import { type ClaimRecord, DEFAULT_FAILURE_RATE, claim } from './claim.js';
 import { cooling, coolingManifest, coolingParams } from './fixtures/cooling.js';
 import { checkGolden, recordGolden } from './golden.js';
 import type { AnyEngineV2, RunCase } from './run.js';
@@ -55,8 +57,11 @@ describe('conformance checks pass a correct engine', () => {
   it('allocation', () => expect(checkAllocation(cooling)).toEqual([]));
   it('observables', () => expect(checkObservables(cooling, cases, 1)).toEqual([]));
   it('snapshots', () => expect(checkSnapshots(cooling, cases, 1)).toEqual([]));
+  it('snapshots change no observable', () =>
+    expect(checkSnapshotNeutrality(cooling, cases, 1)).toEqual([]));
   it('params', () => expect(checkParams(cooling, random)).toEqual([]));
   it('inputs', () => expect(checkInputs(cooling, random)).toEqual([]));
+  it('inputs re-applied', () => expect(checkIdempotentInputs(cooling, random)).toEqual([]));
   it('ledgers', () => expect(checkLedgers(cooling, random)).toEqual([]));
   it('golden traces', () => {
     const golden = recordGolden(cooling, cases, { seeds: [1, 2], source: 'test' });
@@ -148,6 +153,80 @@ describe('each check fails an engine that breaks its rule', () => {
     ]);
   });
 
+  it('observables: present exactly when relevant', () => {
+    // A heater power that means something only in mode b.
+    const manifest = {
+      observables: [
+        ...coolingManifest.observables,
+        {
+          key: 'Ph',
+          dimension: { kg: 1, m: 2, s: -3 },
+          kind: 'instant' as const,
+          relevantWhen: { key: 'mode', values: [1] },
+        },
+      ],
+    };
+    const modeCases: RunCase[] = [
+      { name: 'mode a', params: { mode: 0 }, steps: 100, every: 50 },
+      { name: 'mode b', params: { mode: 1 }, steps: 100, every: 50 },
+      {
+        name: 'a then b',
+        params: { mode: 0 },
+        steps: 100,
+        every: 50,
+        events: [{ at: 50, params: { mode: 1 } }],
+      },
+    ];
+    const withPh = (when: (mode: number) => boolean) =>
+      broken({
+        manifest,
+        observe: (s, p) => ({ ...cooling.observe(s, p), ...(when(p.mode) && { Ph: 0 }) }),
+      });
+    expect(
+      checkObservables(
+        withPh((m) => m === 1),
+        modeCases,
+        1,
+      ),
+    ).toEqual([]);
+    expect(
+      checkObservables(
+        withPh(() => true),
+        modeCases,
+        1,
+      ),
+    ).toEqual([
+      'observe() returns "Ph", which is relevant only when "mode" is 1, and it is 0 (first at "mode a", step 50)',
+    ]);
+    expect(
+      checkObservables(
+        withPh(() => false),
+        modeCases,
+        1,
+      ),
+    ).toEqual(['observe() lacks the declared observable "Ph" (first at "mode b", step 50)']);
+  });
+
+  it('observables: measure only between checkpoints with the same params', () => {
+    const calls: [number, number][] = [];
+    const measuring = broken({
+      manifest: {
+        observables: [
+          ...coolingManifest.observables,
+          { key: 'P', quantity: 'P', kind: 'interval' },
+        ],
+      },
+      measure: (a, b) => {
+        calls.push([a.t, b.t]);
+        return { P: 1 };
+      },
+    });
+    expect(checkObservables(measuring, cases, 1)).toEqual([]);
+    // "defaults": all five intervals. The other case changes Tamb in place after step 100 and
+    // C, which re-initialises, after step 200, so it skips 100–150 and 200–250.
+    expect(calls).toHaveLength(5 + 3);
+  });
+
   it('snapshots: wrong length, and a header that is not finite', () => {
     const long = broken({ snapshot: (s) => Float32Array.of(s.T, s.Tamb, s.Q, s.Qext, 0) });
     expect(checkSnapshots(long, cases, 1)[0]).toMatch(
@@ -155,6 +234,33 @@ describe('each check fails an engine that breaks its rule', () => {
     );
     const nan = broken({ snapshot: (s) => Float32Array.of(s.T, Number.NaN, s.Q, s.Qext) });
     expect(checkSnapshots(nan, cases, 1)[0]).toMatch(/^snapshot header field "Tamb" is NaN/);
+  });
+
+  it('snapshots: one that changes the run, and one that resets a render buffer', () => {
+    const rounding = broken({
+      snapshot: (s) => {
+        s.Q = Math.fround(s.Q);
+        return cooling.snapshot!(s);
+      },
+    });
+    expect(checkSnapshotNeutrality(rounding, cases, 1)[0]).toMatch(
+      /^taking snapshots changes the run: observable "Q" is .* without them \(first at "defaults", step \d+\)$/,
+    );
+    // Heat added since the last snapshot, kept only for drawing: a snapshot may reset it.
+    const sinceLast = new WeakMap<object, number>();
+    const buffered = broken({
+      step: (s, p, dt, r) => {
+        const q0 = s.Q;
+        cooling.step(s, p, dt, r);
+        sinceLast.set(s, (sinceLast.get(s) ?? 0) + s.Q - q0);
+      },
+      snapshot: (s) => {
+        const heat = sinceLast.get(s) ?? 0;
+        sinceLast.set(s, 0);
+        return Float32Array.of(s.T, s.Tamb, heat, s.Qext);
+      },
+    });
+    expect(checkSnapshotNeutrality(buffered, cases, 1)).toEqual([]);
   });
 
   it('params: an invalid default, and in-place changes that are not undone exactly', () => {
@@ -210,6 +316,20 @@ describe('each check fails an engine that breaks its rule', () => {
     );
   });
 
+  it('inputs: re-applying the ones in effect changes the run', () => {
+    // Like a setConditions that recomputes a derived quantity from scratch each time.
+    const recomputing = broken({
+      applyInputs: (s, inputs) => {
+        if (s.Tamb === inputs.Tamb) s.T = s.T * (1 + Number.EPSILON);
+        s.Tamb = inputs.Tamb;
+      },
+    });
+    expect(checkIdempotentInputs(recomputing, random)[0]).toMatch(
+      /^applying the inputs in effect again before each step changes the run: observable "T" .*\(first at seed 7, params .*, inputs \{"Tamb":.*\} then \{"Tamb":.*\}\)$/,
+    );
+    expect(checkIdempotentInputs(broken({ manifest: { inputs: [] } }), random)).toEqual([]);
+  });
+
   it('ledgers: a leak, a bound too tight, and a residual that does not shrink with the step', () => {
     const leak = broken({
       step: (s, p, dt, r) => {
@@ -260,6 +380,22 @@ describe('each check fails an engine that breaks its rule', () => {
     expect(checkGolden(changed, golden)).toEqual([
       'cooling: defaults · seed 1: first differs at step 50',
       'cooling: heater, changes and inputs · seed 1: first differs at step 50',
+    ]);
+  });
+
+  it('golden traces: an observable added since the baseline is fine, one removed is not', () => {
+    const golden = recordGolden(cooling, cases, { seeds: [1], source: 'test' });
+    const added = broken({ observe: (s, p) => ({ ...cooling.observe(s, p), Tsq: s.T * s.T }) });
+    expect(checkGolden(added, golden)).toEqual([]);
+    const removed = broken({
+      observe: (s, p) => {
+        const { S: _, Sin: __, ...rest } = cooling.observe(s, p);
+        return rest as ReturnType<Cooling['observe']>;
+      },
+    });
+    expect(checkGolden(removed, golden)).toEqual([
+      'cooling: defaults · seed 1: the observables "Sin", "S" recorded at the baseline are missing',
+      'cooling: heater, changes and inputs · seed 1: the observables "Sin", "S" recorded at the baseline are missing',
     ]);
   });
 });
@@ -349,6 +485,9 @@ describe('random runs stay inside the envelope', () => {
 describe('claim()', () => {
   const ctx = (name: string) =>
     ({ task: { name, meta: {} } }) as unknown as Parameters<typeof claim>[0];
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
 
   it('records the measurement in the test metadata', () => {
     const c = ctx('conserves energy @claim:cooling/energy @concept:x');
@@ -372,6 +511,31 @@ describe('claim()', () => {
       /is NaN/,
     );
     expect(() => claim(ctx('x @claim:a/b'), { measured: 0, tolerance: 0 })).toThrow(/not positive/);
+  });
+
+  it('records a statistical claim’s designed failure rate (P3-D9)', () => {
+    const c = ctx('speeds follow Maxwell–Boltzmann @claim:gas/speeds');
+    claim(c, { measured: 0.01, tolerance: 0.02, statistical: true });
+    claim(c, { measured: 0.01, tolerance: 0.02, statistical: { failureRate: 1e-4 } });
+    expect(c.task.meta.claims).toEqual([
+      { id: 'gas/speeds', measured: 0.01, tolerance: 0.02, failureRate: DEFAULT_FAILURE_RATE },
+      { id: 'gas/speeds', measured: 0.01, tolerance: 0.02, failureRate: 1e-4 },
+    ]);
+    expect(DEFAULT_FAILURE_RATE).toBe(0.001);
+    for (const failureRate of [0, 1, Number.NaN])
+      expect(() =>
+        claim(ctx('x @claim:a/b'), { measured: 0, tolerance: 1, statistical: { failureRate } }),
+      ).toThrow(/the designed failure rate .* is not between 0 and 1/);
+  });
+
+  it('records the base seed of a random-seed run (P3-D7)', () => {
+    vi.stubEnv('SIMENGR_SEEDS', 'random');
+    vi.stubEnv('SIMENGR_SEED_BASE', '42');
+    const c = ctx('x @claim:a/b');
+    claim(c, { measured: 0, tolerance: 1, seeds: [9] });
+    expect(c.task.meta.claims).toEqual([
+      { id: 'a/b', measured: 0, tolerance: 1, seeds: [9], seedBase: 42 },
+    ]);
   });
 });
 
@@ -432,11 +596,12 @@ describe('buildVerification', () => {
       },
     );
     expect(v).toEqual({
-      schema: 1,
+      schema: 2,
       engine: 'cooling',
       version: '0.1.0',
       commit: 'abc',
       generated: '2026-12-11T00:00:00.000Z',
+      seeds: { mode: 'fixed' },
       conformance: [
         { check: 'determinism', status: 'passed' },
         { check: 'ledgers', status: 'failed' },
@@ -460,6 +625,51 @@ describe('buildVerification', () => {
       ],
       summary: { claims: 2, claimsPassed: 2, checks: 2, checksPassed: 1, checksSkipped: 0 },
     });
+  });
+
+  const report = (claims: ClaimRecord[]) => ({
+    testResults: [
+      {
+        name: '/repo/engines/gas/src/gas.test.ts',
+        assertionResults: [
+          {
+            title: 'speeds @claim:gas/speeds',
+            fullName: 'gas speeds @claim:gas/speeds',
+            ancestorTitles: ['gas'],
+            status: 'passed',
+            meta: { claims },
+          },
+        ],
+      },
+    ],
+  });
+  const meta = { engine: 'gas', version: '0.1.0', commit: 'abc', root: '/repo' };
+
+  it('records the designed failure rate and the base seed the claims recorded', () => {
+    const v = buildVerification(
+      report([
+        { id: 'gas/speeds', measured: 1, tolerance: 2, failureRate: 1e-3, seedBase: 42 },
+        { id: 'gas/speeds', measured: 1.5, tolerance: 2, failureRate: 1e-3, seedBase: 42 },
+      ]),
+      meta,
+    );
+    expect(v.seeds).toEqual({ mode: 'random', base: 42 });
+    expect(v.claims[0]).toMatchObject({ measured: 1.5, failureRate: 1e-3 });
+    expect(
+      buildVerification(report([]), { ...meta, seeds: { mode: 'random', base: 7 } }).seeds,
+    ).toEqual({ mode: 'random', base: 7 });
+  });
+
+  it('refuses claims from runs with different base seeds', () => {
+    expect(() =>
+      buildVerification(
+        report([
+          { id: 'gas/speeds', measured: 1, tolerance: 2, seedBase: 1 },
+          { id: 'gas/speeds', measured: 1, tolerance: 2, seedBase: 2 },
+        ]),
+        meta,
+      ),
+    ).toThrow('the claims recorded different base seeds (1, 2): one run has one base');
   });
 });
 

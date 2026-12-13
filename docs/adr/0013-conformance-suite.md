@@ -60,3 +60,23 @@ Where the plan's wording is replaced:
   decided that Thermal Network declares no inputs in phase 2. Heat Grid
   passed everything except a guessed entropy bound, which step 4 sets from measurements.
 - Engine packages depend on vitest only through their tests, so hosts are unaffected.
+
+## Amendment: phase 3, step 2 (2026-12-13)
+
+- **A third Node-only entry point, `@simengr/verify/seeds`,** holds `testSeed(n)` (P3-D7). It
+  reads the running test's name from Vitest, so it cannot live in the pure main entry point.
+  `@simengr/verify/seed-setup` is a Vitest global setup that draws the base seed once per run,
+  so every test file uses the same one. The layering rule covers both, like the conformance
+  entry point.
+- **`verification.json` is schema 2.** It records the run's seed mode and base, and each
+  statistical claim's designed failure rate from `claim(ctx, { …, statistical })` (P3-D9).
+  The gallery reads schema 1 and 2, since released versions ship schema 1.
+- **Golden traces are checked on the observables they recorded.** `checkGolden` hashes only the
+  keys of each trace's `final`, so an engine may add an observable, such as a ledger residual,
+  and still reproduce its baseline. A recorded observable that is gone is reported by name.
+- **Four more conformance checks**, from the step 1 contract review
+  ([spike](../spikes/phase3-contract-review.md)): an observable with `relevantWhen` is present
+  exactly when relevant; `measure` is called only between checkpoints with the same params and
+  epoch; re-applying the inputs in effect before every step changes nothing; and taking a
+  snapshot at every checkpoint changes no observable. The generated suite has two more tests,
+  and the observables test is renamed to say it checks relevance.
