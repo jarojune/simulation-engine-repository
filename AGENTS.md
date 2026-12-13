@@ -82,8 +82,8 @@ possible here.
   A claim with a measured error calls `claim(ctx, { measured, tolerance })` from
   `@simengr/verify/conformance`; a statistical one also passes `statistical`. A pass/fail
   claim is the tagged test alone. One claim may span several tests, such as one per case of
-  an `it.each`.
-  Keep any `@concept:` and `@eq:` tags that came from thermo-explore; its site counts them.
+  an `it.for` (not `it.each`, which passes no test context to `claim`). Keep any `@concept:`
+  and `@eq:` tags that came from thermo-explore; its site counts them.
 - **Every claim class that applies needs at least one claim**: conservation, convergence,
   exact or analytic limit, statistical, independent routes, reference data. A class that does
   not apply is named in the model card, with the reason.
@@ -105,8 +105,8 @@ possible here.
 Follow an existing engine (`engines/heat-grid` is the simplest):
 
 - `src/<id>.ts`: the engine, a plain object implementing contract v2.
-- `src/manifest.ts`: params, inputs, observables (with quantity ids), ledgers, snapshot
-  layout, envelope, cost, references.
+- `src/manifest.ts`: params, inputs, observables (each with a quantity id or a dimension),
+  ledgers, snapshot layout, envelope, cost, references.
 - `src/contract.test.ts`: the conformance suite and golden traces for the engine's cases.
 - Claims, in `src/claims.test.ts` or the engine's own test files.
 - `MODEL.md`: the model card, with the same sections as Heat Grid's (equations,
