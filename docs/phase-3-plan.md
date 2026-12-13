@@ -161,13 +161,36 @@ fixes each under P3-D10, with the sweep as evidence, and a second sweep checks t
   entropy), and which params become inputs under P2-D3's rule. Add what is missing, as
   additions only.
 
+**Done (2026-12-13).** The [review](spikes/phase3-contract-review.md) went through every part
+of the contract, engine by engine. Kernel 0.3.0 redefines `se: true` (P3-D3) and adds, all
+optional:
+
+- `relevantWhen` on an observable: Particle Lab's wall pressure exists only with walls;
+- `keyIsQuantity: false` on an observable: Monte Carlo's `m` is magnetisation per spin, not
+  the registry's particle mass, and its `t`, like Quanta Exchange's, is not in seconds;
+- `timeUnit` in the manifest: a sweep, or a hop attempt;
+- `applyInputs` must be idempotent: re-applying Monte Carlo's conditions changed its energy's
+  last bits in 15 of 15 runs;
+- `snapshot` may reset render-only buffers: both gases consume their wall hits.
+
+Every snapshot fits ADR 0012's layouts as they are. Quanta Exchange's is two consecutive
+arrays, the second empty in urn mode. The inputs are Piston Lab's H, u and Td, Quanta
+Exchange's contact and eps, and Monte Carlo's kT and h. Particle Lab has none, since its
+timestep depends on every param it applies in place. ADR 0011 has an amendment, and the owner
+accepted the five additions on 2026-12-13 (answer 7). The conformance suite's `.se` check moved here from step 2,
+so the kernel and the suite agree.
+
 ### Step 2: verify 0.3.0
 
 - `testSeed()` and the random-seed mode (P3-D7).
 - `claim()` takes a statistical claim's designed failure rate (P3-D9), and `verification.json`
   records it with the seed mode and base. If the schema changes, it becomes schema 2, and
   the gallery reads both.
-- Conformance checks that `observe` and `measure` return no `.se` keys (P3-D3).
+- From the step 1 [review](spikes/phase3-contract-review.md): golden traces compare the
+  observables recorded at the baseline, so a moved engine may add one (Particle Lab's ledger
+  residual); `measure` is not called across a param change; `relevantWhen` observables are
+  present exactly when relevant; re-applying the inputs in effect changes nothing; and taking
+  a snapshot changes no observable.
 
 ### Step 3: `@simengr/runtime` 0.1.0
 
@@ -209,8 +232,12 @@ Two pull requests: Monte Carlo and Quanta Exchange first, then Particle Lab and 
 
 ### Step 8: release
 
-- Changesets for kernel 0.3.0, verify 0.3.0, runtime 0.1.0 and the four engines at 0.1.0. A
-  dry run of the thermo-explore switch against packed tarballs first, as in phase 2.
+- Changesets for kernel 0.3.0, verify 0.3.0, runtime 0.1.0 and the four engines at 0.1.0,
+  added here rather than in earlier steps, so no release opens before the contract settles.
+  Kernel 0.3.0's entry covers step 1 (the `se` meaning and the five additions), and verify's
+  covers steps 1 and 2. A simulation of `changeset version` in step 1 bumped only the kernel
+  and verify, to 0.3.0. A dry run of the thermo-explore switch against packed tarballs first,
+  as in phase 2.
 - `@simengr/runtime` and the four engines need trusted publishing set up on npm before their
   first release, or a one-time token, since npm configures it per package. Heat Grid and
   Thermal Network need no release: their kernel range already admits 0.3.0.
@@ -280,6 +307,7 @@ Two pull requests: Monte Carlo and Quanta Exchange first, then Particle Lab and 
 ## 7. Owner's answers
 
 Answered on 2026-12-12, on the pull request that proposed this plan: yes to all six.
+Answered on 2026-12-13: 7, during step 1.
 
 1. **P3-D2.** Particle Lab, Piston Lab and Quanta Exchange may depend on `@simengr/equations`
    as a peer dependency. The admission criterion in the [concept](concept.md#admission-criteria-definition-of-done-for-an-engine)
@@ -293,5 +321,9 @@ Answered on 2026-12-12, on the pull request that proposed this plan: yes to all 
    was tuned to its seed, with the evidence and the owner's review.
 6. **P3-D11.** Live demos on all six engine pages, with a simple generic picture for grid
    snapshots (the Heat Grid field, the Ising lattice).
+
+7. **Step 1.** The five additions to contract v2 in ADR 0011's amendment are accepted as
+   written: `relevantWhen` and `keyIsQuantity: false` on an observable, `timeUnit` in the
+   manifest, idempotent `applyInputs`, and `snapshot` resetting only render buffers.
 
 No open questions remain for phase 3.

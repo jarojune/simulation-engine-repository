@@ -30,6 +30,7 @@ export function checkManifest(engine: EngineV2<any, any, any, any>): string[] {
   if (m.contract !== '2') out.push(`contract is "${String(m.contract)}", not "2"`);
   if (!SEMVER.test(m.version)) out.push(`version "${m.version}" is not semver`);
   if (!m.model.trim()) out.push('model is empty');
+  if (m.timeUnit !== undefined && !m.timeUnit.trim()) out.push('timeUnit is empty');
 
   const measures = (where: string, x: Measures) => {
     if (x.quantity !== undefined) {
@@ -70,9 +71,29 @@ export function checkManifest(engine: EngineV2<any, any, any, any>): string[] {
     if (o.key.endsWith('.se'))
       out.push(`${where}: declare standard errors with se: true on "${o.key.slice(0, -3)}"`);
     measures(where, o);
-    sameDimension(where, o, o.key, 'its key names the quantity');
+    if (o.keyIsQuantity === false) {
+      if (!getQuantity(o.key))
+        out.push(`${where}: keyIsQuantity is false, but no registry quantity has this key`);
+    } else sameDimension(where, o, o.key, 'its key names the quantity');
     if (o.kind === 'interval' && !engine.measure)
       out.push(`${where} is an interval measurement, but the engine has no measure()`);
+    if (o.se && o.kind === 'cumulative')
+      out.push(`${where} is cumulative, so it is never averaged and has no standard error`);
+    if (o.relevantWhen) {
+      const spec = params[o.relevantWhen.key];
+      if (!spec)
+        out.push(
+          `${where} is relevant when param "${o.relevantWhen.key}", which the engine does not have`,
+        );
+      else if (o.relevantWhen.values.length === 0)
+        out.push(`${where}: relevantWhen lists no values`);
+      else
+        for (const v of o.relevantWhen.values)
+          if (!(v >= spec.min && v <= spec.max))
+            out.push(
+              `${where}: relevantWhen value ${v} is outside param "${o.relevantWhen.key}"'s range [${spec.min}, ${spec.max}]`,
+            );
+    }
   }
   const cumulative = new Set(engine.cumulative ?? []);
   for (const o of m.observables) {

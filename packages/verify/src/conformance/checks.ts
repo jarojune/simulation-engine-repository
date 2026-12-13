@@ -103,7 +103,7 @@ export function checkDeterminism(
 /**
  * Observables against their declarations, at every checkpoint of every case: each declared
  * key present, no undeclared key, every value finite. `measure` likewise for the interval
- * observables.
+ * observables. Neither returns `<key>.se`: the host's estimator does (P3-D3).
  */
 export function checkObservables(
   engine: AnyEngineV2,
@@ -114,11 +114,7 @@ export function checkObservables(
   const specs = engine.manifest.observables;
   const keys = (kinds: (k: string) => boolean) => {
     const out = new Set<string>();
-    for (const o of specs)
-      if (kinds(o.kind)) {
-        out.add(o.key);
-        if (o.se) out.add(`${o.key}.se`);
-      }
+    for (const o of specs) if (kinds(o.kind)) out.add(o.key);
     return out;
   };
   const fromObserve = keys((k) => k !== 'interval');
@@ -127,7 +123,13 @@ export function checkObservables(
     for (const k of want)
       if (!(k in got)) problems.add(`${fn} lacks the declared observable "${k}"`, where);
     for (const [k, v] of Object.entries(got)) {
-      if (!want.has(k)) problems.add(`${fn} returns "${k}", which is not declared`, where);
+      if (!want.has(k))
+        problems.add(
+          k.endsWith('.se')
+            ? `${fn} returns "${k}": standard errors come from the host's estimator, not the engine (P3-D3)`
+            : `${fn} returns "${k}", which is not declared`,
+          where,
+        );
       else if (!Number.isFinite(v)) problems.add(`${fn} returns ${v} for "${k}"`, where);
     }
   };

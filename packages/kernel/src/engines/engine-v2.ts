@@ -26,11 +26,25 @@ export type ObservableSpec = Measures & {
   readonly key: string;
   readonly kind: ObservableKind;
   /**
-   * The engine also reports a standard error for this observable, as the separate number
-   * `<key>.se` in the same output, in the same unit (P2-D4, concept E8). Numbers, not
-   * objects, so `measure` stays allocation-free.
+   * Averages of this observable carry a block-averaged standard error, reported as the
+   * separate number `<key>.se`, in the same unit (concept E8). The host's estimator computes
+   * it from the time series (`Estimator` in @simengr/runtime), not the engine: a single
+   * `observe` or `measure` has no standard error, so both return values only (P3-D3, amending
+   * P2-D4). Only for `instant` and `interval` observables: cumulative totals are never averaged.
    */
   readonly se?: boolean;
+  /**
+   * The observable exists only while the param `key` has one of `values`; otherwise the output
+   * omits it. Particle Lab's wall pressure needs walls: with periodic boundaries it is absent.
+   */
+  readonly relevantWhen?: { readonly key: string; readonly values: readonly number[] };
+  /**
+   * `false` when the key is the engine's own name and only shares an id with a registry
+   * quantity: Monte Carlo's `m` is magnetisation per spin, not the particle mass `m`. Hosts then
+   * do not match it to equations by key, and `checkManifest` does not require the quantity's
+   * dimension. Omitted: a key that names a registry quantity measures that quantity.
+   */
+  readonly keyIsQuantity?: false;
   readonly label?: string;
   readonly description?: string;
 };
@@ -159,6 +173,12 @@ export interface EngineManifest {
   readonly references: readonly Citation[];
   /** Named starting points (the gallery needs at least two). */
   readonly presets?: readonly Preset[];
+  /**
+   * What the timestep and the time observable `t` count, when that is not seconds of physical
+   * time: 'sweep' for a Monte Carlo sweep of the lattice, 'hop attempt' for one exchange. A
+   * host's `advance(n)` then means n of these. Omitted: seconds.
+   */
+  readonly timeUnit?: string;
 }
 
 /**
@@ -182,6 +202,10 @@ export interface Diagnostic {
 /**
  * A v1 engine with a manifest, live inputs and diagnostics (P2-D2). The v1 members keep
  * their meaning, so hosts written for v1 run a v2 engine unchanged.
+ *
+ * `snapshot` may reset buffers kept only for rendering (Particle Lab hands over the wall hits
+ * since the last snapshot, then forgets them), but must not change anything `step`, `observe`
+ * or `measure` computes: a host may take snapshots as often as it draws.
  */
 export interface EngineV2<
   P extends Record<string, number>,
@@ -193,7 +217,8 @@ export interface EngineV2<
   /**
    * Apply live inputs to a running state, before a step. Never forces a fresh `init`, and
    * must not allocate. `params` are the run's current params; where an input has the same
-   * key as a param (P2-D3), the input's value wins.
+   * key as a param (P2-D3), the input's value wins. Applying the values already in effect
+   * changes nothing, bit for bit, so a host may call it before every step.
    */
   applyInputs?(state: S, inputs: I, params: P): void;
   /** Problems a host should know about: outside the envelope, ledger drift, heavy substepping. */

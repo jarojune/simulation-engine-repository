@@ -436,9 +436,103 @@ describe('checkManifest', () => {
       variant({ manifest: { presets: [{ id: 'x', label: 'X', params: { T0: 1500 } }] } }),
       'preset "x": param "T0" = 1500 is not a value it accepts (it would become 1000)',
     ],
+    [
+      'standard error on a cumulative observable (P3-D3)',
+      variant({
+        manifest: {
+          observables: manifest.observables.map((o) => (o.key === 'Q' ? { ...o, se: true } : o)),
+        },
+      }),
+      'observable "Q" is cumulative, so it is never averaged and has no standard error',
+    ],
+    [
+      'relevantWhen names an unknown param',
+      variant({
+        manifest: {
+          observables: [
+            ...manifest.observables,
+            {
+              key: 'Tw',
+              quantity: 'T',
+              kind: 'instant',
+              relevantWhen: { key: 'walls', values: [1] },
+            },
+          ],
+        },
+      }),
+      'observable "Tw" is relevant when param "walls", which the engine does not have',
+    ],
+    [
+      'relevantWhen lists no values',
+      variant({
+        manifest: {
+          observables: [
+            ...manifest.observables,
+            { key: 'Tw', quantity: 'T', kind: 'instant', relevantWhen: { key: 'C', values: [] } },
+          ],
+        },
+      }),
+      'observable "Tw": relevantWhen lists no values',
+    ],
+    [
+      'relevantWhen value outside the param range',
+      variant({
+        manifest: {
+          observables: [
+            ...manifest.observables,
+            {
+              key: 'Tw',
+              quantity: 'T',
+              kind: 'instant',
+              relevantWhen: { key: 'hA', values: [0.5, 200] },
+            },
+          ],
+        },
+      }),
+      'observable "Tw": relevantWhen value 200 is outside param "hA"\'s range [0.01, 100]',
+    ],
+    [
+      'keyIsQuantity false on a key no quantity has',
+      variant({
+        manifest: {
+          observables: [
+            ...manifest.observables,
+            { key: 'mag', dimension: {}, kind: 'instant', keyIsQuantity: false },
+          ],
+        },
+      }),
+      'observable "mag": keyIsQuantity is false, but no registry quantity has this key',
+    ],
+    ['empty timeUnit', variant({ manifest: { timeUnit: ' ' } }), 'timeUnit is empty'],
   ];
 
   it.each(cases)('finds exactly the problem: %s', (_name, engine, problem) => {
     expect(checkManifest(engine)).toEqual([problem]);
+  });
+
+  it('accepts the phase 3 additions when they are consistent', () => {
+    const engine = variant({
+      manifest: {
+        timeUnit: 'sweep',
+        observables: [
+          ...manifest.observables.map((o) => (o.key === 'T' ? { ...o, se: true } : o)),
+          // Monte Carlo's m: magnetisation per spin, which shares its key with the particle mass.
+          { key: 'm', dimension: {}, kind: 'instant', keyIsQuantity: false, se: true },
+          { key: 'Tw', quantity: 'T', kind: 'instant', relevantWhen: { key: 'hA', values: [1] } },
+        ],
+      },
+    });
+    expect(checkManifest(engine)).toEqual([]);
+  });
+
+  it('without keyIsQuantity: false, a key that names a quantity must measure it', () => {
+    const engine = variant({
+      manifest: {
+        observables: [...manifest.observables, { key: 'm', dimension: {}, kind: 'instant' }],
+      },
+    });
+    expect(checkManifest(engine)).toEqual([
+      'observable "m": its key names the quantity "m" (kg), but it declares 1',
+    ]);
   });
 });
