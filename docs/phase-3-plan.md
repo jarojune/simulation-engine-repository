@@ -1,7 +1,8 @@
 # Phase 3 plan: stochastic engines and the runtime
 
 **Status: accepted (2026-12-12).** The owner answered yes to all six questions (section 7),
-so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13); step 5 is next.
+so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13). Step 5 is under way: its first pull request, Monte
+Carlo and Quanta Exchange, is done (2026-12-13).
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -277,6 +278,63 @@ Two pull requests: Monte Carlo and Quanta Exchange first, then Particle Lab and 
   seeds (longer runs, more or thinner samples, tolerances from standard errors), each listed
   in this plan with its evidence (P3-D10), then a second 200-seed sweep.
 - Model cards, the golden traces checked in CI, and bibliography entries.
+
+**First pull request done (2026-12-13): Monte Carlo and Quanta Exchange.** Both are on
+contract v2, with manifests, inputs (`kT` and `h`; `contact` and `eps`), snapshot layouts,
+envelopes, cost, references, four and five presets, model cards, and claims tagged
+`@claim:monte-carlo/<id>` (8) and `@claim:quanta-exchange/<id>` (10; its `verification.json`
+lists 11, since `reservoir-boltzmann` is one test for each of $N_A$ = 1 and 3). Each passes the
+conformance suite, golden traces included: the step 0 recordings are reproduced bit for bit,
+and the conformance suite's own golden cases replace the step 4 golden tests. Every test seeds
+through `testSeed()`. The [physics review guide](phase3-physics-review.md) is ready for
+P3-D12. Both engines stay private until step 8.
+
+- **One P3-D10 change: Quanta Exchange's `reservoir-boltzmann`,** two of the 22 tests step 0
+  found failing (one per $N_A$). Its χ² test took one sample of $q_A$ per $M = N_A + N_B$ hop
+  attempts, 20 000 of them, as if independent. Measured on the engine, the autocorrelation of $q_A$ is 0.80 at lag $M$, 0.18 at $10M$, 0.044 at $20M$
+  and 0.010 at $30M$; the integrated autocorrelation time is about $5.7M$. The test now takes
+  one sample per $30M$, 2000 of them, after a burn-in of $20M$. Over seeds 1–200 (the engine
+  seeded directly):
+
+  | Sampling                             | p < 0.001, $N_A$ = 1 and 3 | KS of the p-values against uniform |
+  | ------------------------------------ | -------------------------- | ---------------------------------- |
+  | One per $M$, 20 000 samples (before) | 116 and 92 of 200          | p = 3.5e-115 and 1.6e-90           |
+  | One per $30M$, 2000 samples (after)  | 0 and 1 of 200             | p = 0.75 and 0.46                  |
+
+  Its power check, that a reservoir 10 % colder is rejected, used a random histogram at
+  p < 1e-10; with independent samples that p had median 1e-8 and worst 0.033 over the 200
+  seeds. It now uses the expected histogram at p < 1e-6 (1.6e-7 and 9e-24). The test still
+  passes at its seed, 11. Its claim states a failure rate of 1 in 500 (two tests at α = 0.001).
+
+- **No other test changed.** The other 20 tests step 0 found failing are in Particle Lab and
+  Piston Lab, which the second pull request takes.
+- **Second sweep, for these two engines:** all 24 tests, with `SIMENGR_SEEDS=random` at base
+  seeds 1–200, as in step 0. **No test failed at any base.** The closest any statistical claim
+  came to its tolerance was 0.87 of it (Monte Carlo's `critical-temperature`, whose value
+  moves in steps of the scan's grid). `reservoir-boltzmann`'s smaller p-value of its two tests
+  fell below 0.05 in 23 of its 400 runs, below 0.01 in 2 and below 0.001 in none, as a
+  calibrated pair of tests should. The physics review guide lists each claim's worst case.
+- **`@simengr/kernel`: `next()` written out.** The conformance suite's allocation check
+  found a Monte Carlo sweep allocating about 15 bytes per attempted flip: V8 did not inline
+  `next()` into the sweep, so each double came back boxed. `next()` now does its two 32-bit
+  steps over local variables, with the same arithmetic. A test checks it against two calls of
+  `nextUint32()` over 10 000 draws at five seeds; mixed sequences of every draw over 200 seeds
+  end in the same state. A sweep now allocates nothing and runs about a fifth faster. It goes
+  into kernel 0.3.0's changeset at step 8.
+- **`@simengr/verify`: `recounts`.** Monte Carlo recounts its energy from the spins when `h`
+  or `J` changes, while the running total it replaces carries rounding, so a param changed
+  and back moves the last bits of $E$. Making the running total exact would change the golden
+  traces. The conformance option `recounts` lets an engine name such params, each with a
+  reason; their round trips are checked to 1e-12 relative instead of bit for bit. Monte Carlo
+  no longer recounts on a change of $k_BT$ alone, which made re-applying inputs bit-identical
+  (ADR 0011 and 0013, amended).
+- **Monte Carlo no longer takes `@simengr/equations` as a peer:** its source imports only the
+  kernel. The exact results stay a dev dependency of its tests.
+- **For step 8:** the engines' manifests use kernel 0.3.0's additions (`se`, `keyIsQuantity`,
+  `timeUnit`), so their kernel peer range becomes `>=0.3.0 <1.0.0` when the kernel's version
+  is bumped. The workspace kernel is still at 0.2.0, so the range cannot change before then.
+- **Bibliography:** eight entries from thermo-explore, copied verbatim, and one new,
+  `yang-1952`, marked `needsChecking` until its DOI is checked against Crossref.
 
 ### Step 6: the nightly workflow
 

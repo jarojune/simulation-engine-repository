@@ -46,25 +46,45 @@ class Problems {
 
 const fmt = (v: Values) => JSON.stringify(v);
 
-/** The first observable that differs between two runs, or a snapshot difference. */
+/** How far apart two values may be, relative to max(1, |a|, |b|); 0 means bit for bit. */
+function close(a: number | undefined, b: number | undefined, rel: number): boolean {
+  if (Object.is(a, b)) return true;
+  if (rel === 0 || a === undefined || b === undefined) return false;
+  return Math.abs(a - b) <= rel * Math.max(1, Math.abs(a), Math.abs(b));
+}
+
+/** One float32 rounding, relative: snapshots of values that differ by rounding may differ by it. */
+const FLOAT32_EPSILON = 2 ** -23;
+
+/**
+ * The first observable that differs between two runs, or a snapshot difference. With `rel`,
+ * values may differ by that much relative (snapshot elements by one float32 rounding more);
+ * without, they must be bit-identical.
+ */
 function difference(
   engine: AnyEngine,
   a: { state: unknown; params: Values },
   b: { state: unknown; params: Values },
+  rel = 0,
 ): string | undefined {
   const oa = observe(engine, a.state, a.params);
   const ob = observe(engine, b.state, b.params);
   for (const k of new Set([...Object.keys(oa), ...Object.keys(ob)]))
-    if (!Object.is(oa[k], ob[k])) return `observable "${k}" is ${oa[k]} against ${ob[k]}`;
+    if (!close(oa[k], ob[k], rel)) return `observable "${k}" is ${oa[k]} against ${ob[k]}`;
   const sa = engine.snapshot?.(a.state);
   const sb = engine.snapshot?.(b.state);
   if (sa && sb) {
     if (sa.length !== sb.length) return `snapshot lengths ${sa.length} and ${sb.length}`;
+    const relSnap = rel === 0 ? 0 : rel + FLOAT32_EPSILON;
     for (let i = 0; i < sa.length; i++)
-      if (!Object.is(sa[i], sb[i])) return `snapshot element ${i} is ${sa[i]} against ${sb[i]}`;
+      if (!close(sa[i], sb[i], relSnap))
+        return `snapshot element ${i} is ${sa[i]} against ${sb[i]}`;
   }
   return undefined;
 }
+
+/** How closely a param that recounts a running total must undo a change (`recounts`). */
+export const RECOUNT_TOLERANCE = 1e-12;
 
 interface Live {
   state: unknown;
@@ -227,11 +247,22 @@ export function checkSnapshots(
 /**
  * Params: the defaults are valid values, clamping is idempotent, and a param that
  * `reconfigure` changes in place, changed there and back, leaves the run exactly as it was.
+ *
+ * `recounts` lists params whose in-place change recounts a running total from scratch. The
+ * recount is exact, while the total it replaces carries the rounding of the sum that built it,
+ * so changed there and back such a param leaves the run as it was to `RECOUNT_TOLERANCE`
+ * relative, not bit for bit: Monte Carlo's energy when the field or the coupling changes.
  */
-export function checkParams(engine: AnyEngine, opts: RandomRuns): string[] {
+export function checkParams(
+  engine: AnyEngine,
+  opts: RandomRuns,
+  recounts: readonly string[] = [],
+): string[] {
   const problems = new Problems();
   const specs = engine.params as Readonly<Record<string, ParamSpec>>;
   const keys = Object.keys(specs);
+  for (const k of recounts)
+    if (!specs[k]) problems.add(`recounts lists "${k}", which is not a param`);
   const defaults = defaultParams(engine.params) as Values;
   const clamped = clampParams(engine.params, defaults) as Values;
   for (const k of keys)
@@ -278,10 +309,16 @@ export function checkParams(engine: AnyEngine, opts: RandomRuns): string[] {
     }
     advance(engine, a, p, dt, opts.steps);
     advance(engine, b, p, dt, opts.steps);
-    const diff = difference(engine, { state: a.state, params: p }, { state: b.state, params: p });
+    const rel = recounts.includes(key) ? RECOUNT_TOLERANCE : 0;
+    const diff = difference(
+      engine,
+      { state: a.state, params: p },
+      { state: b.state, params: p },
+      rel,
+    );
     if (diff)
       problems.add(
-        `changing "${key}" in place and back changes the run: ${diff}`,
+        `changing "${key}" in place and back changes the run${rel ? `, beyond ${rel} relative` : ''}: ${diff}`,
         `${p[key]} → ${q[key]} → ${p[key]}, seed ${seed}, params ${fmt(p)}`,
       );
   }

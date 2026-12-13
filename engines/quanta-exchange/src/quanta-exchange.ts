@@ -16,10 +16,11 @@
  * Time is counted in steps (one hop attempt per step, timestep 1).
  */
 
-import type { Engine, ParamSchema } from '@simengr/kernel';
+import type { EngineV2, ParamSchema } from '@simengr/kernel';
 import { lnMultiplicity, sharedQuanta } from '@simengr/equations/models/einstein-solid';
 import { lnBinomial } from '@simengr/kernel';
 import { k_B as K_B } from '@simengr/kernel/constants';
+import { QUANTA_EXCHANGE_MANIFEST } from './manifest.js';
 
 const k_B = K_B.value;
 const EV = 1.602_176_634e-19;
@@ -41,6 +42,12 @@ export interface QuantaExchangeParams extends Record<string, number> {
   balls: number;
   /** Urn mode: fraction of balls that start in the left urn. */
   startL: number;
+}
+
+/** Live inputs (P2-D3): contact and the size of a quantum, which a running system takes in place. */
+export interface QuantaExchangeInputs extends Record<string, number> {
+  contact: number;
+  eps: number;
 }
 
 export interface QuantaExchangeState {
@@ -242,14 +249,29 @@ function scatter(
   }
 }
 
-export const quantaExchange: Engine<
+/**
+ * Apply live inputs (P2-D3): the changes `reconfigure` makes for contact and eps, so the run is
+ * bit-identical to changing the params in place. Contact is either/or, so a value between
+ * rounds to the nearer, as clamping a param does.
+ */
+export function applyQuantaExchangeInputs(
+  s: QuantaExchangeState,
+  inputs: QuantaExchangeInputs,
+): void {
+  s.contact = inputs.contact >= 0.5 ? CONTACT.touching : CONTACT.isolated;
+  s.eps = inputs.eps;
+}
+
+export const quantaExchange: EngineV2<
   QuantaExchangeParams,
+  QuantaExchangeInputs,
   QuantaExchangeState,
   QuantaExchangeObservables
 > = {
   id: 'quanta-exchange',
   title: 'Quanta Exchange',
   params,
+  manifest: QUANTA_EXCHANGE_MANIFEST,
 
   init(p, rng) {
     const urn = p.mode === QUANTA_MODES.urn;
@@ -376,6 +398,8 @@ export const quantaExchange: Engine<
     s.eps = next.eps;
     return true;
   },
+
+  applyInputs: (s, inputs) => applyQuantaExchangeInputs(s, inputs),
 
   actions: {
     /** Solids: every quantum back into A. Urn: every ball back into the left urn. */

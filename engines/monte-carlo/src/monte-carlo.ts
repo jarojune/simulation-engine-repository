@@ -14,8 +14,10 @@
  * balance, so the chain samples the Boltzmann distribution e^{−E/k_BT}/Z.
  */
 
-import type { Engine, ParamSchema } from '@simengr/kernel';
+import { envelopeDiagnostics } from '@simengr/kernel';
+import type { Diagnostic, EngineV2, ParamSchema } from '@simengr/kernel';
 import type { Rng } from '@simengr/kernel';
+import { MONTE_CARLO_MANIFEST } from './manifest.js';
 
 export const MC_MODELS = { paramagnet: 0, ising: 1 } as const;
 export const MC_START = { random: 0, up: 1 } as const;
@@ -31,6 +33,12 @@ export interface MonteCarloParams extends Record<string, number> {
   h: number;
   /** Starting configuration: random (hot) or all up (cold). */
   start: number;
+}
+
+/** Live inputs (P2-D3): temperature and field, which a running lattice takes in place. */
+export interface MonteCarloInputs extends Record<string, number> {
+  kT: number;
+  h: number;
 }
 
 export interface MonteCarloState {
@@ -201,13 +209,19 @@ export function createLattice(
   return s;
 }
 
-/** Change temperature, field or coupling of a running lattice. */
+/**
+ * Change temperature, field or coupling of a running lattice. The energy depends on J and h,
+ * not on the temperature, so it is recounted only when one of them changes: a recount is exact,
+ * while the running total carries the rounding of its flip-by-flip sum, so recounting when
+ * nothing changed would move its last bits (docs/spikes/phase3-contract-review.md).
+ */
 export function setConditions(s: MonteCarloState, J: number, kT: number, h: number): void {
+  const recount = J !== s.J || h !== s.h;
   s.J = J;
   s.kT = kT;
   s.h = h;
   fillAcceptance(s);
-  s.E = totals(s).E;
+  if (recount) s.E = totals(s).E;
 }
 
 /** One Metropolis sweep: N attempted flips at random sites. */
@@ -289,10 +303,30 @@ export function measureAt(
   };
 }
 
-export const monteCarlo: Engine<MonteCarloParams, MonteCarloState, MonteCarloObservables> = {
+/**
+ * Apply live inputs (P2-D3): the change `reconfigure` makes for kT and h, so the run is
+ * bit-identical to changing the params in place. Values already in effect change nothing, and
+ * cost nothing.
+ */
+export function applyMonteCarloInputs(s: MonteCarloState, inputs: MonteCarloInputs): void {
+  if (inputs.kT !== s.kT || inputs.h !== s.h) setConditions(s, s.J, inputs.kT, inputs.h);
+}
+
+/** What a host should know (contract v2): a temperature in effect outside the envelope. */
+export function monteCarloDiagnostics(s: MonteCarloState, p: MonteCarloParams): Diagnostic[] {
+  return envelopeDiagnostics(MONTE_CARLO_MANIFEST, p, { kT: s.kT, h: s.h });
+}
+
+export const monteCarlo: EngineV2<
+  MonteCarloParams,
+  MonteCarloInputs,
+  MonteCarloState,
+  MonteCarloObservables
+> = {
   id: 'monte-carlo',
   title: 'Monte Carlo spins',
   params,
+  manifest: MONTE_CARLO_MANIFEST,
 
   init(p, rng) {
     return createLattice(
@@ -332,6 +366,9 @@ export const monteCarlo: Engine<MonteCarloParams, MonteCarloState, MonteCarloObs
     setConditions(s, next.model === MC_MODELS.ising ? 1 : 0, next.kT, next.h);
     return true;
   },
+
+  applyInputs: (s, inputs) => applyMonteCarloInputs(s, inputs),
+  diagnostics: (s, p) => monteCarloDiagnostics(s, p),
 
   actions: {
     /** Every spin up: the ordered, zero-temperature state. */

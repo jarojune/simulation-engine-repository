@@ -118,3 +118,19 @@ they are on 2026-12-13. They are optional, so Heat Grid and Thermal Network need
   for bit, so a host may call it before every step.
 - **`snapshot` may reset render-only buffers**, such as the wall hits since the last snapshot,
   but must not change anything `step`, `observe` or `measure` computes.
+
+## Amendment: phase 3, step 5 (2026-12-13)
+
+Monte Carlo and Quanta Exchange are on contract v2 as the step 1 review planned: Monte Carlo
+with the inputs `kT` and `h`, `timeUnit: 'sweep'` and `keyIsQuantity: false` on `t` and `m`;
+Quanta Exchange with the inputs `contact` and `eps`, `timeUnit: 'hop attempt'`, and a snapshot
+of two consecutive arrays. The conformance suite confirmed each input against `reconfigure`.
+Two things differ from the review:
+
+- **Monte Carlo recounts its energy only when J or h changes.** A change of temperature leaves
+  the energy as it is, so changing `kT` and back is bit-for-bit neutral, and re-applying the
+  inputs in effect costs nothing. A change of `h` or `model` still recounts, and the suite
+  allows that to undo only up to rounding ([ADR 0013](0013-conformance-suite.md), phase 3
+  step 5).
+- **Quanta Exchange has no `diagnostics`:** it has no envelope ranges, no ledger and no
+  substeps, so it has nothing to report. The member is optional.

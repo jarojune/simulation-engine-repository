@@ -11,6 +11,7 @@ export {
   checkLedgers,
   checkObservables,
   checkParams,
+  RECOUNT_TOLERANCE,
   checkSnapshotNeutrality,
   checkSnapshots,
   type RandomRuns,
