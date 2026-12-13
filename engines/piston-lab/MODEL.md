@@ -187,6 +187,10 @@ in the [plan, step 5](../../docs/phase-3-plan.md#step-5-the-four-engines-on-cont
 step 0 sweep. Step 5 changed them under P3-D10, and the plan lists each change with its
 evidence; the claims still pass at their original seeds.
 
+One claim fails more often than its design: probed over 2100 seeds, `mixing` passed its 0.12
+in 7, about 3 runs in 1,000, since one run's share spreads by 0.040. Whether to average it
+longer is an open question in the plan.
+
 **Independent routes:** `piston-work` compares the work from the energy each hit transfers
 with the work from the pressure each hit's momentum gives. **Statistical claims about
 distributions** (speeds against Maxwell–Boltzmann) are Particle Lab's: the gas is the same,

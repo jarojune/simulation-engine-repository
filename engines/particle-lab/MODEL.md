@@ -189,6 +189,10 @@ smoothed rather than raw wall impulse, a profile with the second virial term ins
 ideal one, and tolerances from the measured spread. The plan lists each change with its
 evidence, and the claims still pass at their original seeds.
 
+One claim fails more often than its design: probed over 4000 seeds, `first-law` passed its
+5e-3 of Q in 12, about 3 runs in 1,000, from the same rare hard collisions as
+`energy-conservation`. Whether to widen it is an open question in the plan.
+
 **Independent routes:** `pressure-routes` compares the wall pressure with the virial
 pressure, which share no code beyond the particles' motion. **Reference-data claims do not
 apply:** the gas is two-dimensional, and argon sets only the units; no real 2D gas has

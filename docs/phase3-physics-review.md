@@ -333,7 +333,18 @@ one other check failed once, below):
 `adiabatic` and `isothermal` record their distance from the middle of their band (2.05 and
 1.06). `demon-sorts` records 150 K over the temperature difference, so that larger is worse.
 
-SWEEP-NOTES
+The one failure was not a claim's own measurement: at base 84, `demon-sorts`'s bound on the
+energy ledger (3e-3 of the gas's energy, thermo-explore's) saw 3.3e-3. A probe of 4000 more seeds
+puts that at about 1 run in 2,000, so the bound is unchanged.
+
+Four claims came within 10 % of their tolerance, and probes over thousands of seeds followed
+(the plan, step 5, has the numbers). Two fail by chance about 3 times in 1,000, more than
+P3-D9's 1 in 1,000: Particle Lab's `first-law` (rare hard collisions, as in
+`energy-conservation`) and Piston Lab's `mixing` (one run's share spreads by 0.040, so 0.12 is
+3.0 sd). Both are thermo-explore's tests, unchanged. The plan asks the owner whether to change
+them; it recommends 1e-2 of Q for `first-law`, as Piston Lab's `first-law` has, and a three
+times longer average for `mixing`. `free-expansion` (about 5e-4) and Piston Lab's
+`energy-order` (about 2e-4) are within their rates.
 
 ### Changed under P3-D10
 

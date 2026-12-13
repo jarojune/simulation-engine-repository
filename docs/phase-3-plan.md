@@ -414,13 +414,44 @@ Lab's first law, $\Delta(E + E_p) = Q + W$. Both engines stay private until step
   particle per step: V8 did not always inline the wall function into `step`, so the coordinate
   it returned was boxed. Both now write the coordinate into the state's array, with the same
   arithmetic; the golden traces are unchanged, and a step allocates nothing.
-- **Second sweep, for these two engines:** SECOND-SWEEP
+- **Second sweep, for these two engines:** both engines' claim tests, with
+  `SIMENGR_SEEDS=random` at base seeds 1–200. Every claim's measurement was within its
+  tolerance at every base, and every changed test passed. One check failed once: at base 84,
+  `demon-sorts`'s bound on the energy ledger, thermo-explore's 3e-3 of the gas's energy, saw
+  3.3e-3. It is not one of the 20, and step 0's sweep never saw it fail. Over 4000 more seeds
+  the residual had median 2.0e-4 and largest 3.1e-3, and passed 3e-3 once; with the sweep's
+  failure that is 2 runs in 4,200, about 1 in 2,000, within the claim's rate. The check is
+  unchanged. The physics review guide lists each claim's worst case.
+- **Close calls, probed further.** Four claims came within 10 % of their tolerance in the
+  sweep, so each was rerun outside the suite over more seeds:
+
+  | Engine | Claim            | Worst of 200 | Probe                                                                                        | Rate        |
+  | ------ | ---------------- | -----------: | -------------------------------------------------------------------------------------------- | ----------- |
+  | PL     | `first-law`      |  0.98 of tol | 4000 seeds: 12 past 5e-3 of Q, largest 8.6e-3; hard collisions, as for `energy-conservation` | **3e-3**    |
+  | PiL    | `mixing`         |  0.96 of tol | 2100 seeds: 7 past 0.12, spread 0.040 (3.0 sd)                                               | **3e-3**    |
+  | PiL    | `free-expansion` |  0.92 of tol | 2100 seeds: 1 past 0.08, spread 0.024 (3.4 sd)                                               | 5e-4        |
+  | PiL    | `energy-order`   |  0.97 of tol | the sweep's 0.29 is beyond all 400 groups of the design probe (0.23)                         | 2e-4 (tail) |
+
+  Two of them, both thermo-explore's tests unchanged, fail by chance about 3 times in 1,000,
+  above P3-D9's 1 in 1,000, though neither failed in the two sweeps' 400 runs. P3-D10
+  covers tests the sweeps found failing, so neither is changed here; the question is the
+  owner's, below. `energy-order`'s design estimate, 3e-5, was optimistic; a tail fit to the
+  sweep gives 2e-4, still within its rate.
+
 - **Bibliography:** fourteen entries from thermo-explore, copied verbatim: `frenkel-smit`,
   `allen-tildesley`, `leff-rex`, `maxwell-1871`, `alder-wainwright-1959`, `verlet-1967`,
   `wca-1971`, `lennard-jones-1924`, `maxwell-1860`, `einstein-1905`, `joule-1850`,
   `szilard-1929`, `landauer-1961` and `bennett-1982`.
 - **For the owner:** the two proposed amendments (ADR 0011, `nanWhen`; ADR 0013, `sets` and
-  `resets`), and the nine changed limits above, which the physics review covers.
+  `resets`), and the nine changed limits above, which the physics review covers. And one open
+  question:
+  - **Open: the two claims that fail about 3 times in 1,000.** Should they change under
+    P3-D10 although no sweep saw them fail? **Recommendation: yes, in a follow-up pull
+    request, flagged for the physics review.** For `mixing`, average the share over 150 000
+    steps instead of 50 000: over 800 seeds its spread falls to 0.026, so the unchanged 0.12
+    is 4.7 sd (about 3e-6). For Particle Lab's `first-law`, widen 5e-3 → 1e-2 of Q, as Piston
+    Lab's `first-law` was: none of the 4000 seeds passed 8.6e-3 (tail fit 2e-6). The
+    alternative is to keep both tests and have each declare its measured rate, 1 in 300.
 
 ### Step 6: the nightly workflow
 
