@@ -4,7 +4,7 @@
  *   equations → kernel (verify in tests only)
  *   verify    → kernel
  *   runtime   → kernel (its tests may also use verify and engines)
- *   engines   → kernel (their tests may also use equations, verify and runtime)
+ *   engines   → kernel and equations (P3-D2; their tests may also use verify and runtime)
  *   apps      → anything; nothing depends on an app (the gallery, phase 2 step 5)
  * No package has third-party or Node built-in runtime dependencies, and packages reach
  * each other only through their package names. The one exception is
@@ -60,11 +60,12 @@ module.exports = {
       to: { path: '^packages/(?!runtime/|kernel/|verify/)' },
     },
     {
-      name: 'engines-only-kernel',
-      comment: 'An engine depends only on the kernel. Its tests may also use equations and verify.',
+      name: 'engines-only-kernel-and-equations',
+      comment:
+        'An engine depends only on the kernel and equations (P3-D2). Its tests may also use verify and runtime.',
       severity: 'error',
       from: { path: '^engines/([^/]+)/', pathNot: '\\.test\\.ts$' },
-      to: { path: '^(packages/(?!kernel/)|engines/(?!$1/))' },
+      to: { path: '^(packages/(?!kernel/|equations/)|engines/(?!$1/))' },
     },
     {
       name: 'engine-tests-only-kernel-equations-verify-runtime',

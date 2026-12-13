@@ -1,0 +1,50 @@
+{
+  "name": "@simengr/particle-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Particle Lab: a 2D gas of soft disks in a box (WCA or Lennard-Jones, velocity Verlet, cell lists), with reflecting, thermal or periodic walls, gravity and a tracer.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jarojune/simulation-engine-repository.git",
+    "directory": "engines/particle-lab"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/particle-lab.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "verification",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/particle-lab.d.ts",
+        "import": "./dist/particle-lab.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@simengr/equations": "workspace:>=0.1.1 <1.0.0",
+    "@simengr/kernel": "workspace:>=0.2.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@simengr/equations": "workspace:*",
+    "@simengr/kernel": "workspace:*",
+    "@simengr/verify": "workspace:*",
+    "vitest": "^5.1.2"
+  }
+}

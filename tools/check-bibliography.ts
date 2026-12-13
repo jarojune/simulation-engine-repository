@@ -17,11 +17,13 @@ const root = join(import.meta.dirname, '..');
 const problems: string[] = [];
 const cited = new Set<string>();
 const refs = REFERENCES as Record<string, Reference>;
+const skipped: string[] = [];
 
 for (const id of readdirSync(join(root, 'engines')).sort()) {
   const dir = join(root, 'engines', id);
   const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as {
     exports: Record<string, string>;
+    private?: boolean;
   };
   const mod = (await import(pathToFileURL(join(dir, pkg.exports['.']!)).href)) as Record<
     string,
@@ -33,6 +35,12 @@ for (const id of readdirSync(join(root, 'engines')).sort()) {
         typeof x === 'object' && x !== null && 'step' in x && isEngineV2(x as never),
     )
     .map((e) => (e as unknown as { manifest: EngineManifest }).manifest);
+  // An engine imported but not yet on contract v2 (phase 3, steps 4 and 5) cites nothing yet;
+  // it is still private, so it cannot be released like that.
+  if (manifests.length === 0 && pkg.private) {
+    skipped.push(id);
+    continue;
+  }
   if (manifests.length !== 1) {
     problems.push(`engines/${id}: exports ${manifests.length} contract v2 engines, not 1`);
     continue;
@@ -66,6 +74,8 @@ if (problems.length) {
 console.log(
   `Bibliography: ${Object.keys(refs).length} entries, all cited; every engine's citations resolve.`,
 );
+if (skipped.length)
+  console.log(`Not yet on contract v2, so not checked: ${skipped.join(', ')} (private).`);
 const unchecked = Object.entries(refs).filter(([, r]) => r.needsChecking);
 if (unchecked.length) {
   console.log(`${unchecked.length} marked as needing checking:`);
