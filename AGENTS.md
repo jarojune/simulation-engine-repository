@@ -15,7 +15,8 @@ evidence that its results are correct. Read these before changing anything subst
 - [`docs/adr/README.md`](docs/adr/README.md): every decision so far. If a rule below seems
   wrong, the ADR it comes from says why it exists.
 
-The owner is James (GitHub `jarojune`). Decisions are his. Plans and ADRs propose; he accepts.
+The owner is JRJune (GitHub `jarojune`). Decisions are the owner's. Plans and ADRs propose; the
+owner accepts.
 
 ## Layout
 
@@ -38,7 +39,7 @@ The owner is James (GitHub `jarojune`). Decisions are his. Plans and ADRs propos
   check. CI runs the same steps.
 - `pnpm --filter @simengr/<name> test` runs one package's tests while working.
 - `pnpm format` fixes formatting. Markdown is checked too, with `proseWrap: preserve`: wrap
-  prose by hand at about 95 columns, and let Prettier align tables.
+  prose by hand at up to 100 columns (Prettier's `printWidth`), and let Prettier align tables.
 - Golden traces are checked in CI against a checkout of thermo-explore (`pnpm golden`,
   `pnpm golden:phase3`). Don't regenerate them unless the current step says to.
 - `pnpm check:references` checks DOIs against Crossref. Cloud sessions can't reach Crossref,
@@ -55,11 +56,15 @@ a rule to make a change pass.
 - **Layered.** The kernel depends on nothing. Equations, verify and runtime depend only on the
   kernel. Engines depend only on the kernel and equations. Engine tests may also use verify
   and runtime. Nothing depends on `apps/`.
-- **No runtime dependencies** from npm in any package. Dev dependencies are fine.
+- **No runtime dependencies.** Package sources import no npm packages and no Node built-ins,
+  so they run unchanged in Node, a Web Worker or a browser. Tests may, and so may verify's
+  Node-only `conformance` and `seeds` entry points (ADR 0013). Dev dependencies are fine.
 - **Import other packages by name** (`@simengr/kernel`), never by relative path across
   package folders.
 - **SI at the boundary.** Params, inputs, timesteps and observables are SI values, each tied
-  to a quantity id from the kernel's registry. Engines may use reduced units inside.
+  to a quantity id from the kernel's registry, or pure numbers with dimension `{}` where the
+  model has no physical scale (Monte Carlo). A key that shares an id with a quantity but not
+  its meaning says `keyIsQuantity: false`. Engines may use reduced units inside.
 - **Allocation-free stepping.** The conformance suite allows 32 bytes per step, measured over
   10,000 steps (ADR 0013). Size buffers in `init`, not in `step`.
 
@@ -68,14 +73,25 @@ a rule to make a change pass.
 These protect the evidence the packages publish. Breaking one silently is the worst mistake
 possible here.
 
-- **Never change a claim's tolerance, seed or statement, or a test's assertion, to make it
-  pass.** If physics or numerics changed, say so in the pull request and let the owner decide.
-- **A claim is a test** whose name carries exactly one `@claim:<engine>/<id>` tag and which
-  calls `claim(ctx, { measured, tolerance })` from `@simengr/verify/conformance` (ADR 0017).
+- **Never change a claim's tolerance, seed or statement, or a test's assertion, just to make
+  it pass.** If physics or numerics changed, say so in the pull request and let the owner
+  decide. Where the phase plan allows a change (P3-D10: a test that passes only at its seed),
+  record the seed sweep's evidence in the plan, keep the test passing at its original seed,
+  and flag it for the physics review.
+- **A claim is a test whose name carries exactly one `@claim:<engine>/<id>` tag** (ADR 0017).
+  A claim with a measured error calls `claim(ctx, { measured, tolerance })` from
+  `@simengr/verify/conformance`; a statistical one also passes `statistical`. A pass/fail
+  claim is the tagged test alone. One claim may span several tests, such as one per case of
+  an `it.each`.
   Keep any `@concept:` and `@eq:` tags that came from thermo-explore; its site counts them.
 - **Every claim class that applies needs at least one claim**: conservation, convergence,
   exact or analytic limit, statistical, independent routes, reference data. A class that does
   not apply is named in the model card, with the reason.
+- **Seeds go through `testSeed(n)`** from `@simengr/verify/seeds` in every test, so the same
+  tests can run with random seeds (`SIMENGR_SEEDS=random`, with `SIMENGR_SEED_BASE` to repeat
+  a run) (P3-D7).
+- **A statistical claim states how often it may fail by chance**: at most 1 in 1,000 runs
+  unless it declares its own rate (P3-D9). A sweep of 200 random seeds checks it.
 - **Golden traces** change only in a minor (or major) release, and the changelog names the
   claims re-verified. A patch release must reproduce every trace of the version before it.
 - **A change that alters an engine's numbers needs a new physics review** of the affected
@@ -107,19 +123,26 @@ Follow an existing engine (`engines/heat-grid` is the simplest):
 - Add a changeset (`pnpm changeset`) with a change that should be released, **unless the
   current phase plan says changesets wait for its release step**. Phase plans often do this,
   so that no release opens before the contract settles.
+- A new engine package stays `"private": true` until its phase's release step. The version
+  sync, the bibliography check and the gallery skip private engines until then.
 - Releases publish from CI through npm trusted publishing. Never publish from a session.
 
 ## Decisions and documents
 
-- **ADRs are never edited to change a decision.** A new ADR supersedes the old one, and the
-  index in `docs/adr/README.md` records it. Number ADRs in sequence.
-- **Don't decide for the owner.** When a question is his to answer, write it as an open
+- **ADRs are never edited to change a decision.** A new ADR supersedes or amends the old one
+  (with an "Amends:" or "Superseded by" line), and the index in `docs/adr/README.md` records
+  it. A detail that extends a decision without changing it is appended as a dated
+  "Amendment" section, and the status line says so. Number ADRs in sequence.
+- **Don't decide for the owner.** When a question is the owner's to answer, write it as an open
   question (in the plan, or as a "proposed" ADR) with a recommendation, and stop there. An
-  ADR is "accepted" only after he has said so, and its status line says when.
+  ADR is "accepted" only after the owner has said so, and its status line says when.
 - **Work follows the phase plan.** One step, or one part of a step, per pull request. Update
   the plan's status line when a step finishes, and record measurements in `docs/spikes/`.
+  Evidence for a P3-D10 change goes in the plan, next to its step.
 - **Moving code from thermo-explore keeps its history** (ADR 0009): import it with
-  `git filter-repo` as the plans describe, not by copying files.
+  `git filter-repo` as the plans describe, not by copying files. A pull request that carries
+  imported history must be merged with a merge commit, never squashed or rebased; say so at
+  the top of its description.
 - **Writing style:** British spelling (organisation, behaviour). Plain words, short
   sentences, the point first. Every number comes with its unit and source.
 
