@@ -69,7 +69,7 @@ module.exports = {
       severity: 'error',
       from: {
         path: '^(packages|engines)/[^/]+/src/',
-        pathNot: ['\\.test\\.ts$', '^packages/verify/src/conformance/'],
+        pathNot: ['\\.test\\.ts$', '^packages/verify/src/(conformance|seeds)/'],
       },
       to: {
         dependencyTypes: [
@@ -87,9 +87,9 @@ module.exports = {
     {
       name: 'conformance-only-node-and-vitest',
       comment:
-        '@simengr/verify/conformance may use Node built-ins and vitest (a peer dependency), and no other third-party package (ADR 0013).',
+        '@simengr/verify/conformance and /seeds may use Node built-ins and vitest (a peer dependency), and no other third-party package (ADR 0013).',
       severity: 'error',
-      from: { path: '^packages/verify/src/conformance/', pathNot: '\\.test\\.ts$' },
+      from: { path: '^packages/verify/src/(conformance|seeds)/', pathNot: '\\.test\\.ts$' },
       to: {
         dependencyTypes: [
           'npm',

@@ -16,14 +16,16 @@ const short = v.commit.slice(0, 7);
   <p>
     <strong>{v.claimsPassed} of {v.claims.length}</strong> claims and{' '}
     <strong>{v.checksPassed} of {applicable}</strong> applicable conformance checks passed for
-    version {page.version}, at commit <a href={v.commitUrl}><code>{short}</code></a> on {date}.
-    This is the <code>verification/verification.json</code> that ships in the package.
+    version {page.version}, at commit <a href={v.commitUrl}><code>{short}</code></a> on {date}{
+      v.seedBase !== undefined && <>, with random seeds from base {v.seedBase}</>
+    }. This is the <code>verification/verification.json</code> that ships in the package.
   </p>
 
   <h3 id="claims">Claims</h3>
   <p>
     Each claim is a test that compares the engine with an exact result, a reference value or
-    itself. Measured is the worst error the test recorded, in the same terms as its tolerance.
+    itself. Measured is the worst error the test recorded, in the same terms as its tolerance. A
+    statistical claim is designed to fail by chance in a stated fraction of runs.
   </p>
   <div class="table">
     <table>
@@ -45,6 +47,7 @@ const short = v.commit.slice(0, 7);
                 <span class="desc">
                   <a href={c.testUrl}>{c.test}</a>
                   {c.seeds && ` (seeds ${c.seeds})`}
+                  {c.failureRate && `. Statistical: designed to fail in ${c.failureRate} runs`}
                 </span>
               </td>
               <td>

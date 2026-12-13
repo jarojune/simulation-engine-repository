@@ -8,10 +8,12 @@ import { describe, expect, it } from 'vitest';
 import { type AllocationOptions, checkAllocation } from './allocation.js';
 import {
   checkDeterminism,
+  checkIdempotentInputs,
   checkInputs,
   checkLedgers,
   checkObservables,
   checkParams,
+  checkSnapshotNeutrality,
   checkSnapshots,
 } from './checks.js';
 import { type GoldenFile, checkGolden } from './golden.js';
@@ -70,11 +72,14 @@ export function conformance(engine: AnyEngineV2, options: ConformanceOptions): v
     it('allocation: step stays within the budget', opts, () => {
       expect(checkAllocation(engine, options.allocation)).toEqual([]);
     });
-    it('observables: every declared one present and finite, no others', opts, () => {
+    it('observables: every declared one present when relevant and finite, no others', opts, () => {
       expect(checkObservables(engine, cases, seed)).toEqual([]);
     });
     it.skipIf(!m.snapshot)('snapshots: decode against the layout', opts, () => {
       expect(checkSnapshots(engine, cases, seed)).toEqual([]);
+    });
+    it.skipIf(!m.snapshot)('snapshots: taking one changes no observable', opts, () => {
+      expect(checkSnapshotNeutrality(engine, cases, seed)).toEqual([]);
     });
     it('params: valid defaults, idempotent clamping, in-place changes undone exactly', opts, () => {
       expect(checkParams(engine, random)).toEqual([]);
@@ -82,6 +87,13 @@ export function conformance(engine: AnyEngineV2, options: ConformanceOptions): v
     it.skipIf(!m.inputs?.length)('inputs: applyInputs matches reconfigure (P2-D3)', opts, () => {
       expect(checkInputs(engine, random)).toEqual([]);
     });
+    it.skipIf(!m.inputs?.length)(
+      'inputs: re-applying the inputs in effect changes nothing',
+      opts,
+      () => {
+        expect(checkIdempotentInputs(engine, random)).toEqual([]);
+      },
+    );
     it.skipIf(!m.ledgers?.length)('ledgers: close over random runs in the envelope', opts, () => {
       expect(checkLedgers(engine, random)).toEqual([]);
     });
