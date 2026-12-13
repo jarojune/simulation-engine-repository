@@ -1,7 +1,12 @@
 /** Test doubles for SimHost: a manual animation-frame scheduler and an in-process worker. */
 
-import { createWorkerEndpoint, type FromWorker, type ToWorker } from './protocol';
-import type { Scheduler, WorkerLike } from './sim-host';
+import {
+  createWorkerEndpoint,
+  type EngineRegistry,
+  type FromWorker,
+  type ToWorker,
+} from './protocol.js';
+import type { Scheduler, WorkerLike } from './sim-host.js';
 
 export class ManualScheduler implements Scheduler {
   private queue = new Map<number, (t: number) => void>();
@@ -42,9 +47,13 @@ export class InProcessWorker implements WorkerLike {
   readonly sent: ToWorker[] = [];
   private outbox: FromWorker[] = [];
   private inbox: ToWorker[] = [];
-  private handle = createWorkerEndpoint((msg, transfer) => {
-    this.outbox.push(structuredClone(msg, { transfer }));
-  });
+  private handle: (msg: ToWorker) => void;
+
+  constructor(engines: EngineRegistry) {
+    this.handle = createWorkerEndpoint(engines, (msg, transfer) => {
+      this.outbox.push(structuredClone(msg, { transfer }));
+    });
+  }
 
   postMessage(msg: ToWorker): void {
     this.sent.push(msg);

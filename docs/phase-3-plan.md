@@ -1,8 +1,7 @@
 # Phase 3 plan: stochastic engines and the runtime
 
 **Status: accepted (2026-12-12).** The owner answered yes to all six questions (section 7),
-so every decision in section 2 is decided. Steps 0, 1 and 2 are done (2026-12-13); step 3 is
-next.
+so every decision in section 2 is decided. Steps 0 to 3 are done (2026-12-13); step 4 is next.
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -211,6 +210,35 @@ and its `verification.json` then records the base.
   with their history and tests, as phase 2 imported the engines.
 - Change the driver to take engine objects and add `serveEngines` (P3-D6), `runUntil` and
   `Estimator` (P3-D4, P3-D5). Determinism tests in Node's main thread and `worker_threads`.
+
+**Done (2026-12-13).** `packages/runtime` came in by `git filter-repo` with the 3
+thermo-explore commits that touched its files (ADR 0009), identical to 4dedd6c in the import
+merge. Then:
+
+- The driver takes engine objects, and `createDriver(engine, { params, seed })` makes one.
+  thermo-explore's driver never called `applyInputs`; this one holds live inputs
+  (`setInputs`), applies them before every step once any is set, and lets a mirrored input
+  follow its param. Frames carry the inputs and the engine's diagnostics. `action`,
+  `advance(time)`, which carries the part of a step left over, and `runUntil(predicate,
+{ maxSteps, every })` are new.
+- `serveEngines(registry, scope)` replaces the bundled worker entry (P3-D6). SimHost takes the
+  engine object and creates a worker only through the host's `createWorker`. A worker that
+  does not serve the engine reports a fatal error, and SimHost falls back to the main thread
+  with the same params, inputs and seed. Nothing in the package needs DOM or Node types.
+- `WeightedSamples` is `Estimator`, its arithmetic unchanged. `Averages` keeps one per
+  observable over a run's frames, restarting as thermo-explore's Recorder does, and reports
+  `<key>.se` for `se: true` observables (P3-D3).
+- Tests: 23 of the 41 runtime tests moved: the driver's 8, SimHost's 11 and the 4
+  `WeightedSamples` tests, under the name `Estimator`. The other 18 (connect, params, URL
+  state, `RingBuffer` and `Recorder`) stay in thermo-explore. The driver and SimHost tests ran
+  on Particle Lab, which arrives in step 4, so they run on a small stochastic fixture engine
+  with the same kinds of members; the Heat Grid paint test is unchanged. 25 new tests cover
+  inputs, `advance`, `runUntil`, diagnostics, `Averages`, `serveEngines` and the fall-back,
+  and one runs SimHost against a real `worker_threads` worker through a script of params,
+  inputs, actions, a re-initialisation and a reset, matching the main thread frame for frame.
+- The package is `private` at 0.1.0 until step 8, so nothing releases it early. Layering:
+  the runtime depends only on the kernel; its tests may use verify and engines, and engine
+  tests may use the runtime.
 
 ### Step 4: import the engines with their history
 

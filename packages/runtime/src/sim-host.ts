@@ -7,11 +7,22 @@
  * slow engine lowers the frame rate instead of building a queue (back-pressure). The number
  * of physics steps per tick adapts to a time budget, so a heavy setting slows simulated time
  * rather than the page.
+ *
+ * The host passes the engine object, and for worker mode a function that creates the worker
+ * (P3-D6), whose module calls `serveEngines` with the same engine. SimHost never creates a
+ * worker itself, and touches nothing of the DOM, so it runs in Node.
  */
 
-import { clampParams } from '@thermo/core';
-import { EngineDriver, type Frame, type Params, getEngine } from './driver';
-import type { FromWorker, ToWorker } from './protocol';
+import { clampParams } from '@simengr/kernel';
+import {
+  type AnyEngine,
+  EngineDriver,
+  type Frame,
+  type Params,
+  followParams,
+  nextInputs,
+} from './driver.js';
+import type { FromWorker, ToWorker } from './protocol.js';
 
 export type SimMode = 'worker' | 'main';
 
@@ -29,15 +40,16 @@ export interface Scheduler {
 }
 
 export interface SimHostOptions {
-  engine: string;
+  engine: AnyEngine;
   params?: Partial<Params>;
   seed?: number;
-  /** 'auto' (default) uses a worker when the platform has one. */
+  /** 'auto' (default) uses a worker when `createWorker` is given. */
   mode?: SimMode | 'auto';
   /** Requested physics steps per frame (the speed control). */
   stepsPerFrame?: number;
   /** Milliseconds of stepping allowed per frame before steps are reduced. */
   budgetMs?: number;
+  /** Creates a worker whose module serves this engine (`serveEngines`). */
   createWorker?: () => WorkerLike;
   scheduler?: Scheduler;
 }
@@ -56,26 +68,35 @@ export interface SimStats {
 
 export type FrameListener = (frame: Frame, stats: SimStats) => void;
 
-const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+// The globals SimHost uses, which exist in a browser, a worker or Node, typed here so the
+// package needs neither the DOM's nor Node's type declarations.
+const env = globalThis as unknown as {
+  performance?: { now(): number };
+  requestAnimationFrame?: (cb: (time: number) => void) => number;
+  cancelAnimationFrame?: (handle: number) => void;
+  setTimeout(cb: () => void, ms: number): unknown;
+  clearTimeout(handle: unknown): void;
+  console: { error(...args: unknown[]): void };
+};
+
+const now = () => env.performance?.now() ?? Date.now();
 
 export const defaultScheduler: Scheduler =
-  typeof requestAnimationFrame === 'function'
-    ? { request: (cb) => requestAnimationFrame(cb), cancel: (h) => cancelAnimationFrame(h) }
+  typeof env.requestAnimationFrame === 'function'
+    ? {
+        request: (cb) => env.requestAnimationFrame!(cb),
+        cancel: (h) => env.cancelAnimationFrame!(h),
+      }
     : {
-        request: (cb) => setTimeout(() => cb(now()), 16) as unknown as number,
-        cancel: (h) => clearTimeout(h),
+        request: (cb) => env.setTimeout(() => cb(now()), 16) as number,
+        cancel: (h) => env.clearTimeout(h),
       };
-
-function defaultWorker(): WorkerLike {
-  return new Worker(new URL('./engine-worker.ts', import.meta.url), {
-    type: 'module',
-  }) as unknown as WorkerLike;
-}
 
 const smooth = (prev: number, next: number, a = 0.1) =>
   Number.isFinite(prev) && prev > 0 ? prev + a * (next - prev) : next;
 
 export class SimHost {
+  readonly engine: AnyEngine;
   readonly engineId: string;
   private driver: EngineDriver | null = null;
   private worker: WorkerLike | null = null;
@@ -87,6 +108,7 @@ export class SimHost {
   private pending: number | null = null;
   private _running = false;
   private _params: Params;
+  private _inputs: Params | null = null;
   private _seed: number;
   private requested: number;
   private budgetMs: number;
@@ -96,22 +118,22 @@ export class SimHost {
   private last: Frame | null = null;
 
   constructor(opts: SimHostOptions) {
-    this.engineId = opts.engine;
+    this.engine = opts.engine;
+    this.engineId = opts.engine.id;
     this._seed = opts.seed ?? 1;
     this.scheduler = opts.scheduler ?? defaultScheduler;
     this.requested = opts.stepsPerFrame ?? 20;
     this.budgetMs = opts.budgetMs ?? 8;
-    // The local driver validates the engine id and parameters even in worker mode.
+    // The local driver validates the parameters even in worker mode.
     const local = new EngineDriver(opts.engine, opts.params ?? {}, this._seed);
     this._params = local.params;
     const mode = opts.mode ?? 'auto';
-    const wantWorker =
-      mode === 'worker' ||
-      (mode === 'auto' && (opts.createWorker !== undefined || typeof Worker !== 'undefined'));
+    if (mode === 'worker' && !opts.createWorker)
+      throw new Error("SimHost: mode 'worker' needs createWorker");
     let started = false;
-    if (wantWorker) {
+    if (mode !== 'main' && opts.createWorker) {
       try {
-        this.startWorker(opts.createWorker ?? defaultWorker);
+        this.startWorker(opts.createWorker);
         started = true;
       } catch {
         // Fall back to the main thread below.
@@ -135,13 +157,18 @@ export class SimHost {
     this.worker = w;
   }
 
-  /** A failed worker (e.g. blocked by policy) degrades to the main thread, same state. */
+  /**
+   * A failed worker (blocked by policy, or not serving this engine) degrades to the main
+   * thread with the same params, inputs and seed. Actions run in the worker are not replayed.
+   */
   private fallBackToMain(): void {
     if (!this.worker) return;
     this.worker.terminate();
     this.worker = null;
     this.inFlight = false;
-    this.driver = new EngineDriver(this.engineId, this._params, this._seed);
+    this.pending = null;
+    this.driver = new EngineDriver(this.engine, this._params, this._seed);
+    if (this._inputs) this.driver.setInputs(this._inputs);
     this._stats = { ...this._stats, mode: 'main' };
     this.refresh();
   }
@@ -149,7 +176,11 @@ export class SimHost {
   private onWorkerMessage(msg: FromWorker): void {
     if (this.destroyed) return;
     if (msg.type === 'error') {
-      console.error(`[SimHost ${this.engineId}] ${msg.message}`);
+      env.console.error(`[SimHost ${this.engineId}] ${msg.message}`);
+      if (msg.fatal) {
+        this.fallBackToMain();
+        return;
+      }
       this.inFlight = false;
       return;
     }
@@ -220,6 +251,10 @@ export class SimHost {
   get params(): Params {
     return this._params;
   }
+  /** The live inputs in effect, or null until any is set. */
+  get inputs(): Params | null {
+    return this._inputs;
+  }
   get seed(): number {
     return this._seed;
   }
@@ -257,11 +292,22 @@ export class SimHost {
 
   setParams(partial: Partial<Params>): void {
     // Clamp locally with the same rule the driver uses, so the host's view matches the engine's.
-    const next = clampParams(getEngine(this.engineId).params, { ...this._params, ...partial });
+    const next = clampParams(this.engine.params, { ...this._params, ...partial });
     if (Object.keys(next).every((k) => next[k] === this._params[k])) return;
+    if (this._inputs) this._inputs = followParams(this.engine, this._inputs, this._params, next);
     this._params = next;
     this.driver?.setParams(next);
     this.worker?.postMessage({ type: 'params', params: next });
+    this.refresh();
+  }
+
+  /** Set live inputs (contract v2), as `EngineDriver.setInputs`. */
+  setInputs(partial: Partial<Params>): void {
+    const next = nextInputs(this.engine, this._params, this._inputs, partial);
+    if (this._inputs && Object.keys(next).every((k) => next[k] === this._inputs![k])) return;
+    this._inputs = next;
+    this.driver?.setInputs(next);
+    this.worker?.postMessage({ type: 'inputs', inputs: next });
     this.refresh();
   }
 

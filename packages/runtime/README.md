@@ -1,0 +1,59 @@
+# @simengr/runtime
+
+Runs contract engines from any `@simengr` engine package: a deterministic driver, a host that
+runs it in a Web Worker or on the main thread with identical frames, and an estimator for
+running means with block-averaged standard errors. Headless and dependency-free: nothing here
+touches the DOM, so it runs in a browser, a worker or Node.
+
+**Direct**, for a game loop, a Node service or a test:
+
+```ts
+import { createDriver } from '@simengr/runtime';
+import { heatGrid } from '@simengr/heat-grid';
+
+const sim = createDriver(heatGrid, { params: { scene: 5, nx: 64 }, seed: 1 });
+sim.action('paint', [20, 10, 3, 1, 0]);
+sim.setInputs({ T0: 280 }); // applied before every step from now on
+const frame = sim.advance(60); // whole steps, carrying the remainder to the next call
+frame.obs; // observables, SI
+frame.diagnostics; // [] inside the verified envelope
+
+const { reached, steps } = sim.runUntil(
+  (f) => Math.abs(f.obs.flowHot! - f.obs.flowCold!) < 1e-6 * Math.abs(f.obs.flowHot!),
+  { maxSteps: 400_000, every: 500 },
+);
+```
+
+**In a worker**, for interactive pages. The page writes a small worker module that serves
+the engines it runs, so it bundles only those:
+
+```ts
+// sim.worker.ts
+import { serveEngines } from '@simengr/runtime';
+import { heatGrid } from '@simengr/heat-grid';
+serveEngines({ 'heat-grid': heatGrid });
+
+// the page
+import { SimHost } from '@simengr/runtime';
+const host = new SimHost({
+  engine: heatGrid,
+  createWorker: () => new Worker(new URL('./sim.worker.ts', import.meta.url), { type: 'module' }),
+});
+host.subscribe((frame, stats) => draw(frame.snapshot));
+host.play(); // one tick per animation frame, one tick in flight at a time
+```
+
+Without `createWorker`, or if the worker fails, SimHost runs the engine on the main thread with
+the same frames.
+
+**Averages with error bars**: `Estimator` keeps time-weighted samples in bounded memory and
+estimates the mean and its standard error from 10 blocks. `Averages` keeps one per observable
+over a run's frames, restarting on a change, and reports `<key>.se` for the observables an
+engine declares `se: true`.
+
+Takes `@simengr/kernel` 0.2.0 or any later 0.x release as a peer dependency.
+
+Part of the [Simulation Engine Repository](https://github.com/jarojune/simulation-engine-repository).
+The code comes from thermo-explore's `@thermo/runtime`; its history was imported with it.
+
+Licence: MIT.

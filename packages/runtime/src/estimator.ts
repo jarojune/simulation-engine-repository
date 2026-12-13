@@ -1,51 +1,21 @@
 /**
- * Recorder (architecture §7): time series for plots, running averages with honest error bars,
- * and CSV export.
+ * Estimator (P3-D4): running means with honest error bars, from thermo-explore's recorder,
+ * where it was `WeightedSamples`. Its arithmetic is unchanged.
  *
  * Averages are time-weighted (each frame counts for the simulated time it covers), so the
  * average of a rate measurement such as pressure is the ratio of totals: Σ impulse / Σ time.
  * Error bars come from block averaging over a fixed number of blocks that lengthen as data
  * accumulates. That is right for observables whose correlations die out within a block. For the
  * Particle Lab's wall pressure, momentum transport makes block means anti-correlated and the
- * bars come out 2–3× too large, i.e. conservative (docs/spikes/phase0.md).
+ * bars come out 2–3× too large, i.e. conservative (thermo-explore, docs/spikes/phase0.md).
+ *
+ * `Averages` keeps one Estimator per observable over a run's frames and reports `<key>.se`
+ * for the observables a contract v2 engine declares `se: true` (P3-D3).
  */
 
-import type { Observables } from '@thermo/core';
-import type { Frame } from './driver';
-
-/** Fixed-capacity ring buffer of numbers. */
-export class RingBuffer {
-  private data: Float64Array;
-  private start = 0;
-  private count = 0;
-
-  constructor(readonly capacity: number) {
-    this.data = new Float64Array(capacity);
-  }
-
-  get length(): number {
-    return this.count;
-  }
-
-  push(v: number): void {
-    const i = (this.start + this.count) % this.capacity;
-    this.data[i] = v;
-    if (this.count < this.capacity) this.count++;
-    else this.start = (this.start + 1) % this.capacity;
-  }
-
-  /** Oldest first. */
-  toArray(): Float64Array {
-    const out = new Float64Array(this.count);
-    for (let k = 0; k < this.count; k++) out[k] = this.data[(this.start + k) % this.capacity]!;
-    return out;
-  }
-
-  clear(): void {
-    this.start = 0;
-    this.count = 0;
-  }
-}
+import { isEngineV2 } from '@simengr/kernel';
+import type { Observables } from '@simengr/kernel';
+import type { AnyEngine, Frame } from './driver.js';
 
 /**
  * Weighted samples with bounded memory. When full, adjacent pairs merge into one sample
@@ -54,7 +24,7 @@ export class RingBuffer {
  * same number of raw samples, so equal-count blocks stay equal-length blocks; that is what
  * block averaging needs.
  */
-export class WeightedSamples {
+export class Estimator {
   private v: Float64Array;
   private w: Float64Array;
   private n = 0;
@@ -149,124 +119,88 @@ export interface Average {
   weight: number;
 }
 
-export interface RecorderOptions {
-  /** Points kept for time-series plots. */
-  capacity?: number;
-  /** Blocks used for error bars. */
-  blocks?: number;
-  /** Observable keys to leave out entirely. */
-  exclude?: readonly string[];
-  /** Running totals: kept in the series (and CSV) but never averaged. */
-  cumulative?: readonly string[];
+export interface Average {
+  mean: number;
+  /** Standard error of the mean (NaN until there are enough samples). */
+  stderr: number;
+  samples: number;
+  blocks: number;
+  /** Total weight (simulated seconds) behind the average. */
+  weight: number;
 }
 
-export class Recorder {
-  private readonly capacity: number;
-  private readonly blocks: number;
-  private readonly exclude: Set<string>;
+/**
+ * Running averages of a run's observables and interval measurements, from its frames, as
+ * thermo-explore's Recorder keeps them: a param, input or action change restarts them, a
+ * re-initialisation too, cumulative observables are never averaged, and a frame that adds no
+ * time (a refresh) adds nothing. Frames need the observable `t`.
+ */
+export class Averages {
   private readonly cumulative: Set<string>;
-  private readonly series = new Map<string, RingBuffer>();
-  private readonly averages = new Map<string, WeightedSamples>();
-  private readonly time: RingBuffer;
-  private paramsVersion = -1;
+  private readonly se: Set<string>;
+  private readonly blocks: number;
+  private readonly estimators = new Map<string, Estimator>();
   private epoch = -1;
+  private paramsVersion = -1;
   private prevT: number | null = null;
-  private listeners = new Set<() => void>();
 
-  constructor(opts: RecorderOptions = {}) {
-    this.capacity = opts.capacity ?? 2048;
-    this.blocks = opts.blocks ?? 10;
-    this.exclude = new Set(opts.exclude ?? []);
-    this.cumulative = new Set(opts.cumulative ?? []);
-    this.time = new RingBuffer(this.capacity);
+  constructor(engine: AnyEngine, options: { readonly blocks?: number } = {}) {
+    this.blocks = options.blocks ?? 10;
+    const v2 = isEngineV2(engine) ? engine.manifest.observables : [];
+    this.cumulative = new Set([
+      ...(engine.cumulative ?? []),
+      ...v2.filter((o) => o.kind === 'cumulative').map((o) => o.key),
+    ]);
+    this.se = new Set(v2.filter((o) => o.se).map((o) => o.key));
   }
 
-  /** Record one frame. A parameter change or re-initialisation restarts the averages. */
+  /** Add one frame. */
   push(frame: Frame): void {
     if (frame.epoch !== this.epoch) {
       this.clear();
       this.epoch = frame.epoch;
     }
+    // The steps since the last frame all ran after the change, so its time still counts.
     if (frame.paramsVersion !== this.paramsVersion) {
-      this.resetAverages();
+      this.estimators.clear();
       this.paramsVersion = frame.paramsVersion;
     }
     const t = frame.obs.t;
-    if (t === undefined) throw new Error('Recorder needs an observable "t" (time, s)');
+    if (t === undefined) throw new Error('Averages needs an observable "t"');
     const dt = this.prevT === null ? 0 : t - this.prevT;
-    if (frame.steps === 0 && this.prevT !== null && dt === 0) return; // a refresh, not new data
     this.prevT = t;
-    this.time.push(t);
+    if (!(dt > 0)) return;
     const all: Observables = { ...frame.obs, ...frame.measured };
     for (const [k, v] of Object.entries(all)) {
-      if (k === 't' || this.exclude.has(k)) continue;
-      let ring = this.series.get(k);
-      if (!ring) {
-        ring = new RingBuffer(this.capacity);
-        // Pad so every series lines up with the time axis.
-        for (let i = 1; i < this.time.length; i++) ring.push(NaN);
-        this.series.set(k, ring);
-      }
-      ring.push(v);
-      if (dt > 0 && !this.cumulative.has(k)) {
-        let acc = this.averages.get(k);
-        if (!acc) this.averages.set(k, (acc = new WeightedSamples()));
-        acc.push(v, dt);
-      }
+      if (k === 't' || this.cumulative.has(k)) continue;
+      let e = this.estimators.get(k);
+      if (!e) this.estimators.set(k, (e = new Estimator()));
+      e.push(v, dt);
     }
-    // Keys absent from this frame (e.g. measurements on the first frame) get a gap.
-    for (const [k, ring] of this.series) if (!(k in all)) ring.push(NaN);
-    for (const l of this.listeners) l();
   }
 
-  keys(): string[] {
-    return [...this.series.keys()];
+  /** The average of one key, or null before any time has passed. */
+  get(key: string): Average | null {
+    return this.estimators.get(key)?.estimate(this.blocks) ?? null;
   }
 
-  /** Time axis and values for one key, oldest first. */
-  getSeries(key: string): { t: Float64Array; v: Float64Array } {
-    const ring = this.series.get(key);
-    const t = this.time.toArray();
-    return { t, v: ring ? ring.toArray() : new Float64Array(t.length).fill(NaN) };
-  }
-
-  average(key: string): Average | null {
-    return this.averages.get(key)?.estimate(this.blocks) ?? null;
-  }
-
-  resetAverages(): void {
-    for (const acc of this.averages.values()) acc.clear();
+  /**
+   * Every average as plain numbers: `<key>` the mean, and `<key>.se` its standard error for
+   * the observables declared `se: true` (NaN until there are enough samples).
+   */
+  values(): Observables {
+    const out: Record<string, number> = {};
+    for (const k of this.estimators.keys()) {
+      const a = this.get(k);
+      if (!a) continue;
+      out[k] = a.mean;
+      if (this.se.has(k)) out[`${k}.se`] = a.stderr;
+    }
+    return out;
   }
 
   clear(): void {
-    this.time.clear();
-    this.series.clear();
-    this.averages.clear();
+    this.estimators.clear();
     this.prevT = null;
-    for (const l of this.listeners) l();
-  }
-
-  onChange(listener: () => void): () => void {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  }
-
-  /** CSV of the recorded window: a time column then one column per key (SI units). */
-  toCSV(keys: readonly string[] = this.keys(), units: Record<string, string> = {}): string {
-    const head = ['t', ...keys].map((k) => {
-      const u = k === 't' ? 's' : units[k];
-      return u ? `${k} (${u})` : k;
-    });
-    const t = this.time.toArray();
-    const cols = keys.map((k) => this.getSeries(k).v);
-    const lines = [head.join(',')];
-    for (let i = 0; i < t.length; i++) {
-      lines.push(
-        [t[i]!, ...cols.map((c) => c[i]!)]
-          .map((x) => (Number.isFinite(x) ? String(x) : ''))
-          .join(','),
-      );
-    }
-    return lines.join('\n') + '\n';
   }
 }

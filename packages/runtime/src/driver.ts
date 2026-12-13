@@ -1,27 +1,22 @@
 /**
- * EngineDriver: owns one engine's state, parameters and seeded PRNG, and advances it in
- * ticks. The same class runs inside the Web Worker and on the main thread, so both modes
- * produce identical frames for identical commands.
+ * EngineDriver: owns one engine's state, parameters, inputs and seeded PRNG, and advances it
+ * in ticks. The same class runs inside a worker and on the main thread, so both modes produce
+ * identical frames for identical commands.
+ *
+ * The driver takes the engine object, not an id (P3-D6), so a host bundles only the engines it
+ * runs. For a contract v2 engine it also holds live inputs, applied before every step once
+ * any is set, and reports the engine's diagnostics with each frame.
  */
 
-import {
-  type Engine,
-  type Observables,
-  type Rng,
-  ENGINES,
-  clampParams,
-  createRng,
-  defaultParams,
-} from '@thermo/core';
+import { clampInputs, clampParams, createRng, defaultParams, isEngineV2 } from '@simengr/kernel';
+import type { Diagnostic, Engine, EngineV2, Observables, Rng } from '@simengr/kernel';
 
 export type Params = Record<string, number>;
-export type AnyEngine = Engine<Params, unknown, Observables>;
-
-export function getEngine(id: string): AnyEngine {
-  const engine = (ENGINES as Record<string, unknown>)[id];
-  if (!engine) throw new Error(`Unknown engine "${id}"`);
-  return engine as AnyEngine;
-}
+/** Any engine, whatever its params, state and observables. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the driver treats state generically
+export type AnyEngine = Engine<any, any, any>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- as above
+type AnyEngineV2 = EngineV2<any, any, any, any>;
 
 /** What the host receives after each tick. All physical values are SI. */
 export interface Frame {
@@ -29,14 +24,21 @@ export interface Frame {
   readonly seq: number;
   /** Increments whenever the state is re-initialised (reset, or a structural change). */
   readonly epoch: number;
-  /** Increments on every parameter change; measurements across a change are not comparable. */
+  /**
+   * Increments on every change of params or inputs, on every action and on reset:
+   * measurements across a change are not comparable.
+   */
   readonly paramsVersion: number;
   readonly seed: number;
   readonly params: Params;
+  /** The live inputs in effect (contract v2), or null until the host sets any. */
+  readonly inputs: Params | null;
   /** Instantaneous observables at the end of the tick. */
   readonly obs: Observables;
   /** Interval measurements over this tick (engine.measure), {} on the first frame. */
   readonly measured: Observables;
+  /** The engine's diagnostics at the end of the tick (contract v2), [] for a v1 engine. */
+  readonly diagnostics: readonly Diagnostic[];
   /** Render data (transferred from the worker), or null if not requested. */
   readonly snapshot: Float32Array | null;
   /** Physics steps taken in this tick. */
@@ -45,22 +47,96 @@ export interface Frame {
   readonly stepMs: number;
 }
 
-const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+/** The step budget of `runUntil`. */
+export interface RunBudget {
+  /** Steps after which it gives up. */
+  readonly maxSteps: number;
+  /** Steps between checks of the predicate. Default 1. */
+  readonly every?: number;
+}
+
+/** How `runUntil` ended. */
+export interface RunResult {
+  /** Whether the predicate held before the budget ran out. */
+  readonly reached: boolean;
+  /** Steps taken. */
+  readonly steps: number;
+  /** The last frame checked, without a snapshot. */
+  readonly frame: Frame;
+}
+
+export interface DriverOptions {
+  /** Overrides of the engine's default params; clamped to the schema. */
+  readonly params?: Partial<Params>;
+  /** Seed of the run's generator. Default 1. */
+  readonly seed?: number;
+}
+
+const clock = (globalThis as { performance?: { now(): number } }).performance;
+const now = () => clock?.now() ?? Date.now();
+
+/** An engine's inputs at their defaults, with each mirrored param's value (P2-D3). */
+function startInputs(engine: AnyEngineV2, params: Params): Params {
+  const out: Params = {};
+  for (const spec of engine.manifest.inputs ?? [])
+    out[spec.key] = spec.param !== undefined ? (params[spec.param] ?? spec.default) : spec.default;
+  return clampInputs(engine.manifest, out);
+}
+
+const sameValues = (a: Params, b: Params) => Object.keys(a).every((k) => a[k] === b[k]);
+
+/**
+ * The inputs after setting `partial` on top of `current` (or, before any were set, on top of
+ * the defaults with each mirrored param's value), clamped to their declared ranges. Throws
+ * for an engine without inputs or a key it does not declare. The driver and SimHost share
+ * this rule, so the host's view matches the engine's.
+ */
+export function nextInputs(
+  engine: AnyEngine,
+  params: Params,
+  current: Params | null,
+  partial: Partial<Params>,
+): Params {
+  if (!isEngineV2(engine) || !engine.applyInputs || !engine.manifest.inputs?.length)
+    throw new Error(`Engine "${engine.id}" takes no inputs`);
+  for (const k of Object.keys(partial))
+    if (!engine.manifest.inputs.some((s) => s.key === k))
+      throw new Error(`Engine "${engine.id}" has no input "${k}"`);
+  return clampInputs(engine.manifest, { ...(current ?? startInputs(engine, params)), ...partial });
+}
+
+/** Held inputs after a param change: an input that mirrors a changed param follows it (P2-D3). */
+export function followParams(
+  engine: AnyEngine,
+  inputs: Params,
+  prev: Params,
+  next: Params,
+): Params {
+  if (!isEngineV2(engine)) return inputs;
+  const mirrored: Params = {};
+  for (const spec of engine.manifest.inputs ?? [])
+    if (spec.param !== undefined && next[spec.param] !== prev[spec.param])
+      mirrored[spec.key] = next[spec.param]!;
+  return clampInputs(engine.manifest, { ...inputs, ...mirrored });
+}
 
 export class EngineDriver {
   readonly engine: AnyEngine;
   private _params: Params;
+  private _inputs: Params | null = null;
   private _seed: number;
   private state: unknown;
   private rng!: Rng;
   private dt!: number;
+  /** Time owed to `advance` from earlier calls: less than one step. */
+  private carry = 0;
   private lastObs: Observables | null = null;
   private seq = 0;
   private epoch = 0;
   private paramsVersion = 0;
 
-  constructor(engine: AnyEngine | string, params: Partial<Params> = {}, seed = 1) {
-    this.engine = typeof engine === 'string' ? getEngine(engine) : engine;
+  constructor(engine: AnyEngine, params: Partial<Params> = {}, seed = 1) {
+    this.engine = engine;
     this._params = clampParams(this.engine.params, {
       ...defaultParams(this.engine.params),
       ...params,
@@ -73,6 +149,11 @@ export class EngineDriver {
     return this._params;
   }
 
+  /** The live inputs in effect, or null until any is set. */
+  get inputs(): Params | null {
+    return this._inputs;
+  }
+
   get seed(): number {
     return this._seed;
   }
@@ -81,6 +162,7 @@ export class EngineDriver {
     this.rng = createRng(this._seed);
     this.state = this.engine.init(this._params, this.rng);
     this.dt = this.engine.timestep(this._params);
+    this.carry = 0;
     this.lastObs = null;
     this.epoch++;
   }
@@ -92,14 +174,29 @@ export class EngineDriver {
     const prev = this._params;
     this._params = next;
     this.paramsVersion++;
+    if (this._inputs) this._inputs = followParams(this.engine, this._inputs, prev, next);
     const kept = this.engine.reconfigure?.(this.state, prev, next, this.rng) ?? false;
     if (!kept) {
       this.init();
       return true;
     }
     this.dt = this.engine.timestep(next);
+    this.carry = 0;
     this.lastObs = null; // start a fresh measurement interval
     return false;
+  }
+
+  /**
+   * Set live inputs (contract v2), clamped to their declared ranges. From the first call on,
+   * the inputs in effect are applied before every step; inputs not given keep their value,
+   * starting from the defaults, with each mirrored param's value (P2-D3).
+   */
+  setInputs(partial: Partial<Params>): void {
+    const next = nextInputs(this.engine, this._params, this._inputs, partial);
+    if (this._inputs && sameValues(next, this._inputs)) return;
+    this._inputs = next;
+    this.paramsVersion++;
+    this.lastObs = null;
   }
 
   /** Re-initialise with the same parameters (and the same seed unless one is given). */
@@ -117,7 +214,12 @@ export class EngineDriver {
     this.lastObs = null;
   }
 
-  /** Timestep for the current parameters, s. */
+  /** Run an action, as `dispatch`. */
+  action(name: string, args?: readonly number[]): void {
+    this.dispatch(name, args);
+  }
+
+  /** Timestep for the current parameters, in the engine's time unit (s unless it says). */
   get timestep(): number {
     return this.dt;
   }
@@ -125,12 +227,17 @@ export class EngineDriver {
   /** Advance by a whole number of steps and report a frame. */
   tick(steps: number, withSnapshot = true): Frame {
     const n = Math.max(0, Math.floor(steps));
+    const engine = this.engine as AnyEngineV2;
+    const inputs = this._inputs;
     const start = now();
-    for (let i = 0; i < n; i++) this.engine.step(this.state, this._params, this.dt, this.rng);
+    for (let i = 0; i < n; i++) {
+      if (inputs) engine.applyInputs!(this.state, inputs, this._params);
+      engine.step(this.state, this._params, this.dt, this.rng);
+    }
     const stepMs = now() - start;
-    const obs = this.engine.observe(this.state, this._params);
+    const obs = engine.observe(this.state, this._params);
     const measured =
-      this.lastObs && n > 0 && this.engine.measure ? this.engine.measure(this.lastObs, obs) : {};
+      this.lastObs && n > 0 && engine.measure ? engine.measure(this.lastObs, obs) : {};
     if (n > 0 || !this.lastObs) this.lastObs = obs;
     return {
       seq: this.seq++,
@@ -138,11 +245,52 @@ export class EngineDriver {
       paramsVersion: this.paramsVersion,
       seed: this._seed,
       params: this._params,
+      inputs,
       obs,
       measured,
-      snapshot: withSnapshot && this.engine.snapshot ? this.engine.snapshot(this.state) : null,
+      diagnostics:
+        isEngineV2(engine) && engine.diagnostics
+          ? engine.diagnostics(this.state, this._params)
+          : [],
+      snapshot: withSnapshot && engine.snapshot ? engine.snapshot(this.state) : null,
       steps: n,
       stepMs,
     };
   }
+
+  /**
+   * Advance by `time` in the engine's time unit: as many whole steps as fit, carrying the
+   * remainder to the next call, so many short calls keep pace with simulated time.
+   */
+  advance(time: number, withSnapshot = false): Frame {
+    const owed = Math.max(0, time) + this.carry;
+    // The small allowance stops 0.3 / 0.1 = 2.9999999999999996 from losing a step.
+    const n = Math.floor((owed / this.dt) * (1 + 1e-12));
+    this.carry = Math.max(0, owed - n * this.dt);
+    return this.tick(n, withSnapshot);
+  }
+
+  /**
+   * Step until `until(frame)` holds, checking every `budget.every` steps, or until
+   * `budget.maxSteps` steps are taken: for steady states and events.
+   */
+  runUntil(until: (frame: Frame) => boolean, budget: RunBudget): RunResult {
+    const every = Math.max(1, Math.floor(budget.every ?? 1));
+    const max = Math.max(0, Math.floor(budget.maxSteps));
+    let steps = 0;
+    let frame = this.tick(0, false);
+    if (until(frame)) return { reached: true, steps, frame };
+    while (steps < max) {
+      const n = Math.min(every, max - steps);
+      frame = this.tick(n, false);
+      steps += n;
+      if (until(frame)) return { reached: true, steps, frame };
+    }
+    return { reached: false, steps, frame };
+  }
+}
+
+/** A driver for `engine` (concept, "How host programs consume an engine"). */
+export function createDriver(engine: AnyEngine, options: DriverOptions = {}): EngineDriver {
+  return new EngineDriver(engine, options.params ?? {}, options.seed ?? 1);
 }

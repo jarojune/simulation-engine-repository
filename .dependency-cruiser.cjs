@@ -3,7 +3,8 @@
  *   kernel    → nothing
  *   equations → kernel (verify in tests only)
  *   verify    → kernel
- *   engines   → kernel (their tests may also use equations and verify)
+ *   runtime   → kernel (its tests may also use verify and engines)
+ *   engines   → kernel (their tests may also use equations, verify and runtime)
  *   apps      → anything; nothing depends on an app (the gallery, phase 2 step 5)
  * No package has third-party or Node built-in runtime dependencies, and packages reach
  * each other only through their package names. The one exception is
@@ -42,6 +43,23 @@ module.exports = {
       to: { path: '^packages/(?!verify/|kernel/)' },
     },
     {
+      name: 'runtime-only-kernel',
+      comment:
+        '@simengr/runtime depends only on the kernel. Its tests may also use verify and engines.',
+      severity: 'error',
+      from: {
+        path: '^packages/runtime/',
+        pathNot: ['\\.test\\.ts$', '^packages/runtime/src/fixtures/'],
+      },
+      to: { path: '^(packages/(?!runtime/|kernel/)|engines/)' },
+    },
+    {
+      name: 'runtime-tests-only-kernel-verify-engines',
+      severity: 'error',
+      from: { path: '^packages/runtime/.+\\.test\\.ts$' },
+      to: { path: '^packages/(?!runtime/|kernel/|verify/)' },
+    },
+    {
       name: 'engines-only-kernel',
       comment: 'An engine depends only on the kernel. Its tests may also use equations and verify.',
       severity: 'error',
@@ -49,10 +67,10 @@ module.exports = {
       to: { path: '^(packages/(?!kernel/)|engines/(?!$1/))' },
     },
     {
-      name: 'engine-tests-only-kernel-equations-verify',
+      name: 'engine-tests-only-kernel-equations-verify-runtime',
       severity: 'error',
       from: { path: '^engines/([^/]+)/.+\\.test\\.ts$' },
-      to: { path: '^(packages/(?!kernel/|equations/|verify/)|engines/(?!$1/))' },
+      to: { path: '^(packages/(?!kernel/|equations/|verify/|runtime/)|engines/(?!$1/))' },
     },
     {
       name: 'cross-package-by-name',
@@ -69,7 +87,12 @@ module.exports = {
       severity: 'error',
       from: {
         path: '^(packages|engines)/[^/]+/src/',
-        pathNot: ['\\.test\\.ts$', '^packages/verify/src/(conformance|seeds)/'],
+        pathNot: [
+          '\\.test\\.ts$',
+          '^packages/verify/src/(conformance|seeds)/',
+          // Test fixtures, not shipped: the worker_threads worker for the cross-thread test.
+          '^packages/runtime/src/fixtures/',
+        ],
       },
       to: {
         dependencyTypes: [
