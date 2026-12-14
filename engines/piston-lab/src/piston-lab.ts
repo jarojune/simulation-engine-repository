@@ -13,13 +13,15 @@
  *   diathermal partition is a thin wall with a small heat capacity of its own: a particle that
  *   hits it leaves with a velocity drawn at the wall's temperature, and the wall's energy changes
  *   by the opposite amount. Heat passes from the hotter chamber to the colder one through it. The
- *   action `removePartition` takes it away (free expansion, mixing).
+ *   action `removePartition` takes it away (free expansion, mixing), once no pair across it is
+ *   within the force cutoff, so that no interaction switches on and the first law holds.
  * - Maxwell's demon (curriculum 6.3): a frictionless door in the partition. For every particle
  *   that arrives the demon records one bit — fast (kinetic energy above k_B·T_d) or slow — and
  *   lets fast ones through from the left and slow ones from the right; the rest bounce. The
  *   right chamber warms and the left cools with no work done. It opens only when the particle
  *   touches no neighbour on either side, so no energy appears from the cut forces. Observables
- *   compare the gas's entropy change with the Landauer cost of erasing the demon's records.
+ *   compare the gas's entropy change with the cost of erasing the demon's records as full bits
+ *   (Landauer's k_B ln 2 each).
  * - Two species (colours, and optionally masses), one per chamber.
  *
  * Energy ledger: E_gas + E_partition changes by exactly Q + W, up to integrator error.
@@ -257,6 +259,11 @@ export interface PistonLabState {
   /** Partition mode while closed; `open` once removed. */
   partition: number;
   open: boolean;
+  /**
+   * Removal asked for, but a pair across the partition is within the force cutoff: the
+   * partition stays until none is, so no interaction switches on (see `removePartition`).
+   */
+  opening: boolean;
   /** Energy of the diathermal partition, reduced (k_B T_p × its heat capacity). */
   Ep: number;
   x: Float64Array;
@@ -318,7 +325,11 @@ export interface PistonLabObservables extends Record<string, number> {
   Q: number;
   /** Cumulative work done on the gas by the piston, J. */
   W: number;
-  /** Cumulative heat the partition passed from the left gas to the right gas, J. */
+  /**
+   * Cumulative energy the conducting partition has taken from the left gas, J. Once the
+   * partition's own energy settles this is the heat passed to the right gas; during a
+   * transient it includes energy stored in the partition.
+   */
   Qpart: number;
   /** Change in gas + partition energy since the start, J. */
   dE: number;
@@ -337,7 +348,10 @@ export interface PistonLabObservables extends Record<string, number> {
   passes: number;
   /** Ideal-gas entropy change of the gas since the start, J/K (N_s k[ln T_s + ln(A_s/N_s)] per chamber). */
   dSgas: number;
-  /** Entropy the demon must dump to erase its records: bits × k_B ln 2, J/K. */
+  /**
+   * Cost of erasing the demon's records as full bits: bits × k_B ln 2, J/K. The least cost is
+   * the records' Shannon entropy, which is lower if they are biased or correlated.
+   */
   Sdemon: number;
 }
 
@@ -420,6 +434,29 @@ function touches(s: PistonLabState, i: number, px: number, py: number, left: boo
     const dx = px - s.x[j]!;
     const dy = py - s.y[j]!;
     if (dx * dx + dy * dy < rc2) return true;
+  }
+  return false;
+}
+
+/**
+ * Whether any pair on opposite sides of the partition is within the force cutoff, so that
+ * removing the partition would switch on its interaction. The partition reflects particle
+ * centres, so two disks can sit almost on top of each other across it.
+ */
+function straddles(s: PistonLabState): boolean {
+  const mid = PISTON_LAB_WIDTH / 2;
+  const rc = s.cells.rc;
+  const rc2 = rc * rc;
+  for (let i = 0; i < s.n; i++) {
+    const xi = s.x[i]!;
+    if (xi >= mid || mid - xi >= rc) continue;
+    for (let j = 0; j < s.n; j++) {
+      const xj = s.x[j]!;
+      if (xj < mid || xj - mid >= rc) continue;
+      const dx = xi - xj;
+      const dy = s.y[i]! - s.y[j]!;
+      if (dx * dx + dy * dy < rc2) return true;
+    }
   }
   return false;
 }
@@ -592,6 +629,7 @@ export const pistonLab: EngineV2<
       Tw: reducedT(p.Tw),
       partition: p.partition,
       open: false,
+      opening: false,
       Ep: 0,
       x: new Float64Array(n),
       y: new Float64Array(n),
@@ -751,6 +789,12 @@ export const pistonLab: EngineV2<
       y[i] = yi;
     }
     computeForces(s);
+    // A removal waiting for the pairs across the partition to part: with none within the
+    // cutoff, opening changes no force and no energy, so the forces just computed stand.
+    if (s.opening && !straddles(s)) {
+      s.opening = false;
+      s.open = true;
+    }
     for (let i = 0; i < n; i++) {
       const invM = 1 / mass[i]!;
       vx[i]! += h * fx[i]! * invM;
@@ -837,9 +881,19 @@ export const pistonLab: EngineV2<
   },
 
   actions: {
-    /** Take the partition away: the gas can now spread through the whole cylinder. */
+    /**
+     * Take the partition away: the gas can now spread through the whole cylinder. If a pair
+     * across the partition is within the force cutoff, taking it away now would switch on
+     * their interaction, a jump in energy that is neither heat nor work (and can be huge, since
+     * the partition lets disks overlap across it). So the partition goes at the end of the
+     * first step at which no such pair remains, usually at once.
+     */
     removePartition(s) {
       if (s.open || s.partition === PARTITION.none) return;
+      if (straddles(s)) {
+        s.opening = true;
+        return;
+      }
       s.open = true;
       computeForces(s);
     },

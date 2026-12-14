@@ -409,7 +409,7 @@ one other check failed once, below):
 | `insulated-first-law` | Conservation | 1.8e-4 of W           | 2.8e-3 of W           | 5e-3 of W           |     1.8× |
 | `first-law`           | Conservation | 4.8e-4 of \|Q\|+\|W\| | 8.0e-3 of \|Q\|+\|W\| | 1e-2 of \|Q\|+\|W\| |     1.3× |
 | `energy-order`        | Convergence  | 0.020 in the order    | 0.29 in the order     | 0.3                 |    1.04× |
-| `piston-work`         | Routes       | 5.9e-12 relative      | 1.1e-11 relative      | 1e-9 relative       |      88× |
+| `piston-work`         | Analytic     | 5.9e-12 relative      | 1.1e-11 relative      | 1e-9 relative       |      88× |
 | `adiabatic`           | Exact limit  | 0.051 in T₂/T₁        | 0.116 in T₂/T₁        | 0.15 (1.9 to 2.2)   |     1.3× |
 | `isothermal`          | Exact limit  | 0.032 of the ideal W  | 0.057 of the ideal W  | 0.09 (0.97 to 1.15) |     1.6× |
 | `zeroth-law`          | Exact limit  | 0.031                 | 0.090                 | 0.1                 |     1.1× |
@@ -472,7 +472,8 @@ ten-block error bar is itself noisy) and the zeroth-law ledger check (0.5 % of t
 - **`piston-work`: 1 % → 1e-9.** Sampling the pressure every step instead of every 20 makes
   the work integral exact up to rounding, so the claim is now an identity: it checks that the
   work tallied from energy equals the work from momentum. Is that still worth stating as an
-  independent route, or is it now bookkeeping?
+  independent route, or is it now bookkeeping? **Answered:** bookkeeping; it is now an analytic
+  claim (JRJune, 2026-12-14).
 
 ### Points that need a physicist's judgment
 
@@ -517,15 +518,21 @@ ten-block error bar is itself noisy) and the zeroth-law ledger check (0.5 % of t
 
 - **Adiabatic compression at 40 m/s.** $T_2/T_1$ averages 2.09, against 2 for a 2D ideal gas,
   and spreads by 0.058 between runs. The card attributes the excess to the disks' own area and
-  the finite speed. Is the band 1.9–2.2 right, and is six compressions enough?
+  the finite speed. Is the band 1.9–2.2 right, and is six compressions enough? **Answered:**
+  accepted as a finite-speed, finite-area comparison, not a precision ideal-gas result.
 - **Isothermal compression** averages six slow and eight fast compressions; the slow
-  work sits about 5 % above $Nk_BT\ln 2$. Is the band 0.97–1.15 right?
+  work sits about 5 % above $Nk_BT\ln 2$. Is the band 0.97–1.15 right? **Answered:** accepted;
+  the wording no longer implies exact ideal convergence.
 - **The zeroth law** averages $T_L - T_R$ over eight conducting runs, since two gases of 40
-  fluctuate slowly and widely. Is the 10 % limit meaningful at that size?
+  fluctuate slowly and widely. Is the 10 % limit meaningful at that size? **Answered:**
+  accepted, with a check that the partition reaches the gases' temperature too.
 - **The demon's entropy** uses the ideal-gas entropy of each chamber. The second-law claim holds
-  by a wide margin, so the approximation does not decide it. Is that acceptable?
+  by a wide margin, so the approximation does not decide it. Is that acceptable? **Answered:**
+  acceptable as a qualified educational estimate, after the erasure cost was corrected.
 - **Removing the partition** steps the first-law ledger by the potential energy of pairs that
-  could not interact before. Should that energy be booked as work instead?
+  could not interact before. Should that energy be booked as work instead? **Answered:** the
+  step could be huge, so the partition now waits until no pair across it interacts; see
+  [the changes after the review](#piston-lab-changes-after-the-review-comments).
 
 **References**
 
@@ -616,7 +623,10 @@ not required before release.
 
 ### Particle Lab: second review comments
 
-JRJune reviewed the changes above on 2026-12-14 (comment on PR #39):
+JRJune reviewed the changes above on 2026-12-14 (comment on PR #39). That review re-checked
+the claims whose tests changed after the first comments (`diffusion`, `msd-walls`,
+`maxwell-boltzmann` and `maxwell-boltzmann-mass`), so they need no further review before the
+sign-off. It asked for two things:
 
 1. **The diffusion text** no longer presents the infinite-system $\ln t$ growth as the finite
    simulation's behaviour. The card uses the recommended wording: the
@@ -634,6 +644,77 @@ JRJune reviewed the changes above on 2026-12-14 (comment on PR #39):
    (2026-12-14) an optional `note` on a ledger, added to contract v2 in a follow-up (ADR 0011,
    amendment after the physics review). Particle Lab's qualification is now its energy
    ledger's note, and the gallery shows it in the ledger's row.
+
+### Piston Lab: changes after the review comments
+
+JRJune reviewed Piston Lab on 2026-12-14 (comment on PR #33): six findings, judgments on the
+P3-D10 changes, and notes. One finding changed the engine; the golden traces still reproduce
+bit for bit.
+
+1. **Removing the partition no longer injects energy.** The partition reflects particle
+   centres, so two disks can sit almost on top of each other across it; switching their
+   repulsion on at once added an energy that was neither heat nor work. Measured over 200
+   seeds, it was not "a few $k_BT$" as the card said: in the mixing preset after 4000 steps, 12
+   removals jumped the energy by up to 690 times the gas's energy, and in dense cylinders (200
+   disks under a piston at 30 σ) more than a quarter did, by far more. Of the options the
+   review gave, the engine now prevents interacting pairs at removal: `removePartition` opens
+   the partition at once if no pair across it is within the force cutoff (identical to the old
+   behaviour), and otherwise at the end of the first step at which none is. 27 to 35 % of
+   removals in dense cylinders waited, for at most 1441 steps (about 2 τ); afterwards the
+   ledger was within $1.2 \times 10^{-3}$ of E. A new test removes the partition with such a
+   pair present and checks the ledger through it. None of the golden traces' removals met such
+   a pair, so they are unchanged. This changes the engine's numbers in the runs that would have
+   jumped, so `free-expansion` and `mixing` are flagged for review again.
+2. **`Sdemon` is the full-bit erasure cost.** Its label, description and the card now say it
+   erases each record as an independent, maximally uncertain bit, an upper bound on the least
+   cost. The records' Shannon entropy was measured with an instrumented copy of the engine (100
+   seeds of the demon claim): a record is fast 57 % of the time, carrying 0.985 bits on average
+   (smallest 0.928), and blocks of up to four records agree within 1 %, so correlations are
+   small. The gas loses 3.6 to 7.3 times less entropy than that, so the claim holds at the
+   least cost too. The key `Sdemon` is unchanged, as the golden traces record it.
+3. **The timestep envelope was tested, not narrowed.** Over 30 seeds of 200 disks compressed
+   from 100 σ: to 30 σ at 300 m/s from 100 K (8 times hotter, a piston with $mu^2/k_B$ of
+   430 K) and to 20 σ (13 times), the energy error stayed within $2.1 \times 10^{-3}$ of $W$,
+   as in the claims' own compression ($2.5 \times 10^{-3}$). It grows with the run's length
+   instead: a compression at 10 m/s lasting 1.4 million steps reached $5.7 \times 10^{-3}$ of
+   $W$. The card and the manifest now say so, rather than that the step has room for the
+   heating.
+4. **`piston-work` is an analytic claim,** an identity that checks the bookkeeping. Piston
+   Lab now names independent routes as a class that does not apply, with the reason; the gas's
+   pressure routes are Particle Lab's `pressure-routes`.
+5. **`mixing` checks both species.** It measures the larger of gas A's and gas B's share of the
+   left half, against the unchanged 0.12. Over 119 seeds each share's deviation from ½ spreads by
+   0.027 (gas A) and 0.026 (gas B), and the larger reached 0.071, so 0.12 is over 4 spreads away
+   for each. The masses stay equal (the gases are told
+   apart by colour); the card says so, and that the preset makes B helium.
+6. **The ledger declares its scales** in its `note` (ADR 0011's amendment): the bound of
+   $2 \times 10^{-3}$ of E holds for runs of thousands of steps; long runs with thermal
+   surfaces wander, and the claims over them allow $10^{-2}$ of E, $5 \times 10^{-3}$ of the
+   work or $10^{-2}$ of $|Q| + |W|$. Removal now keeps the ledger closed (point 1).
+
+From the notes:
+
+- **`zeroth-law`** also checks that the partition's temperature, averaged over the eight runs,
+  matches the gases'. One run's time-averaged $T_p$ sits 1.2 % above the gases' mean, spreading by
+  3.7 % (81 seeds, skewed upwards); the eight-run average spreads by 1.3 %, and the test allows
+  6 %. The tolerance is new, so the review may want to check it.
+- **The piston's last step** is documented: it moves at the average velocity that lands it on
+  the target, not at $u$ and then stopping.
+- **Isothermal wording:** the quasistatic work of WCA disks stays a few per cent above
+  $Nk_BT \ln 2$; the claim's statement and the test say so.
+- **"T times A"** is written out in the adiabatic claim and the card.
+- **`Qpart`** is described as what it records: energy taken from the left gas, which includes
+  energy stored in the partition during a transient.
+- **The ideal-gas entropy** is called an educational estimate; the rates, engineering
+  estimates and gates.
+
+**Accepted under P3-D10 (2026-12-14):** the insulated first law's 5e-3 of W and the thermal
+first law's 1e-2 of $|Q| + |W|$; the pooled 16-replica `energy-order` estimator (its small
+headroom, 1.04×, to be watched in the nightly runs); the 1e-9 `piston-work` check, now
+reclassified; six adiabatic compressions and the 1.9–2.2 band; six slow and eight fast
+isothermal compressions and the 0.97–1.15 band; eight conducting runs for the zeroth law; the
+150 000-step `mixing` average, now checking both species. `free-expansion`'s tolerance was
+acceptable only once the removal energy was accounted for, which point 1 does.
 
 ## Recording the outcome
 

@@ -135,7 +135,9 @@ describe('Piston Lab: the first law @concept:first-law', () => {
     }
     const o = lab1.obs();
     // Each hit transfers energy −U·Δp to the gas, at the piston's velocity U in that step. With
-    // the pressure sampled every step, the sum is exact up to rounding. (Sampled every 20
+    // the pressure sampled every step, the sum is exact up to rounding: W and −∫P dA come from
+    // the same impulses and step velocities, so this is an identity, a check of the
+    // bookkeeping, not an independent route (physics review, 2026-12-14). (Sampled every 20
     // steps, the last interval, in which the piston stops partway, was off by up to 1.5 %.)
     const error = Math.abs(integral / o.W - 1);
     expect(error).toBeLessThan(1e-9);
@@ -185,7 +187,7 @@ describe('Piston Lab: the integrator', () => {
 });
 
 describe('Piston Lab: processes @concept:processes-and-heat-capacities', () => {
-  it('slow adiabatic compression of the 2D gas follows T·A = constant (γ = 2) @claim:piston-lab/adiabatic', (ctx) => {
+  it('slow adiabatic compression of the 2D gas follows T times A = constant (γ = 2), within a finite-speed, finite-area band @claim:piston-lab/adiabatic', (ctx) => {
     // How much T rises depends on the run: the work a piston moving at 40 m/s does varies
     // from one microstate to the next, so T₂/T₁ spreads by 0.058 between runs (200 seeds) and
     // by only 0.003 within one. The claim averages six independent compressions.
@@ -215,7 +217,7 @@ describe('Piston Lab: processes @concept:processes-and-heat-capacities', () => {
     });
   });
 
-  it('isothermal compression with thermal walls: W approaches NkT ln(A₁/A₂) as the piston slows, and the heat leaves @claim:piston-lab/isothermal', (ctx) => {
+  it('isothermal compression with thermal walls: W falls towards NkT ln(A₁/A₂) as the piston slows, staying a few per cent above it at finite density, and the heat leaves @claim:piston-lab/isothermal', (ctx) => {
     const Tw = 300;
     const N = 60;
     const seeds: number[] = [];
@@ -252,7 +254,8 @@ describe('Piston Lab: processes @concept:processes-and-heat-capacities', () => {
     const slow = compress(10, [1, 2, 3, 4, 5, 6]);
     // A moving piston meets the gas harder than a still one (pressure rises by ~2u/v̄), and the
     // gas runs a little warm because heat needs time to leave: both fade as u → 0. The disks'
-    // own area adds a few percent that does not.
+    // own area adds a few percent that does not: even the quasistatic work of WCA disks is
+    // above the ideal gas's N k_B T ln 2.
     expect(fast.W).toBeGreaterThan(slow.W);
     expect(slow.W / ideal).toBeGreaterThan(0.97);
     expect(slow.W / ideal).toBeLessThan(1.15);
@@ -287,20 +290,24 @@ describe('Piston Lab: chambers @concept:zeroth-law', () => {
     const seeds: number[] = []; // the first conducting run shares the insulating run's seed
     let difference = 0;
     let mean = 0;
+    let partition = 0;
     for (let r = 0; r < 8; r++) {
       const dia = start(params({ ...base, partition: PARTITION.diathermal }), 1 + r);
       seeds.push(dia.seed);
       dia.run(100_000);
       let TL = 0;
       let TR = 0;
+      let Tp = 0;
       let k = 0;
       dia.run(400_000, (o) => {
         TL += o.TL;
         TR += o.TR;
+        Tp += o.Tp;
         k++;
       });
       difference += (TL - TR) / ((TL + TR) / 2) / 8;
       mean += (TL + TR) / 2 / k / 8;
+      partition += Tp / k / 8;
       const o = dia.obs();
       expect(o.Qpart).toBeGreaterThan(0); // heat went from the hot left to the cold right
       // The first law, up to the integrator's error, which wanders like a random walk over a
@@ -311,6 +318,11 @@ describe('Piston Lab: chambers @concept:zeroth-law', () => {
     expect(Math.abs(difference)).toBeLessThan(0.1);
     expect(mean).toBeGreaterThan(370);
     expect(mean).toBeLessThan(430);
+    // The partition reaches the same temperature as the gases (physics review, 2026-12-14).
+    // One run's time-averaged T_p sits 1.2 % above the gases' mean on average, spreading by
+    // 3.7 % (81 seeds, skewed upwards: −6.4 % to +12 %); the average of eight spreads by 1.3 %,
+    // so 0.06 is 3.7 of its spreads above the bias.
+    expect(Math.abs(partition / mean - 1)).toBeLessThan(0.06);
     claim(ctx, {
       measured: difference,
       tolerance: 0.1,
@@ -355,6 +367,39 @@ describe('Piston Lab: free expansion and mixing @concept:entropy-as-counting', (
     });
   });
 
+  it('removing the partition waits for the pairs across it to part, so the first law holds through it', () => {
+    // The partition reflects centres, so disks can overlap across it; switching their repulsion
+    // on at once jumped the energy by up to 690 E in the mixing preset (12 of 200 seeds after
+    // 4000 steps). In a dense cylinder about a third of removals find such a pair.
+    const p = params({ N: 200, H: sigma(30), partition: PARTITION.adiabatic, T: 600, T2: 600 });
+    let tried = 0;
+    let lab1 = start(p, 101);
+    for (;;) {
+      lab1.run(4000);
+      const before = lab1.obs();
+      lab1.act('removePartition');
+      if (!lab1.s.open) {
+        expect(lab1.s.opening).toBe(true);
+        expect(lab1.obs().partition).toBe(PARTITION.adiabatic); // still standing
+        let wait = 0;
+        while (!lab1.s.open) {
+          lab1.run(1);
+          wait++;
+        }
+        // 1441 steps at most over 200 seeds (dense, 100 K)
+        expect(wait).toBeLessThan(5000);
+        lab1.run(2000);
+        const after = lab1.obs();
+        expect(Math.abs(after.ledger - before.ledger) / Math.abs(after.E)).toBeLessThan(5e-3);
+        expect(after.partition).toBe(0);
+        break;
+      }
+      tried++;
+      expect(tried).toBeLessThan(40); // about 1 removal in 3 has to wait
+      lab1 = start(p, 101 + tried);
+    }
+  });
+
   it('mixing: two gases, once the partition goes, end up evenly spread @claim:piston-lab/mixing', (ctx) => {
     const lab1 = start(
       params({ N: 120, H: sigma(60), partition: PARTITION.adiabatic, species: 1 }),
@@ -362,23 +407,31 @@ describe('Piston Lab: free expansion and mixing @concept:entropy-as-counting', (
     expect(lab1.obs().fAL).toBe(1);
     lab1.act('removePartition');
     lab1.run(200_000);
+    // Two gases of equal mass, told apart by colour (the mixing preset makes B helium). Both
+    // must spread: gas A's share of the left half, and gas B's, from the count on the left.
+    const nA = 60;
+    const nB = 60;
     // Averaged over 50 000 steps, the share spread by 0.040 between seeds (2100 seeds), so 7
     // passed 0.12; over 150 000 steps it spreads by 0.026 (800 seeds), and 0.12 is 4.7 standard
     // deviations (P3-D10, accepted by the owner on 2026-12-14).
     let f = 0;
+    let fB = 0;
     let k = 0;
     lab1.run(150_000, (o) => {
       f += o.fAL;
+      fB += (o.NL - o.fAL * nA) / nB;
       k++;
     });
-    expect(f / k).toBeGreaterThan(0.38);
-    expect(f / k).toBeLessThan(0.62);
+    for (const share of [f / k, fB / k]) {
+      expect(share).toBeGreaterThan(0.38);
+      expect(share).toBeLessThan(0.62);
+    }
     claim(ctx, {
-      measured: Math.abs(f / k - 0.5),
+      measured: Math.max(Math.abs(f / k - 0.5), Math.abs(fB / k - 0.5)),
       tolerance: 0.12,
       seeds: [lab1.seed],
       statistical: true,
-      note: 'share of gas A in the left half, minus ½',
+      note: 'the larger of gas A’s and gas B’s share of the left half, minus ½',
     });
   });
 });
@@ -448,12 +501,15 @@ describe('Piston Lab: Maxwell’s demon @concept:information-and-thermodynamics'
     });
   });
 
-  it('the gas loses entropy, but less than the demon’s records cost to erase @claim:piston-lab/demon-second-law', () => {
+  it('the gas loses entropy, but less than the cost of erasing the demon’s records as full bits @claim:piston-lab/demon-second-law', () => {
     const lab1 = start(params({ N: 200, partition: PARTITION.demon, T: 300, Td: 300 }), 4);
     lab1.run(50_000);
     const o = lab1.obs();
     expect(o.dSgas).toBeLessThan(0);
-    // second law for gas + memory: ΔS_gas + N_bits k ln 2 ≥ 0, here by a wide margin
+    // second law for gas + memory: ΔS_gas + N_bits k ln 2 ≥ 0, here by a wide margin. N_bits
+    // k ln 2 erases each record as a full, independent bit; the records' Shannon entropy, the
+    // least cost, is about 0.98 bits per record here (100 seeds, smallest 0.92), so the margin
+    // (3.6 to 7.3 times over those seeds) holds for it too.
     expect(o.Sdemon).toBeGreaterThan(-o.dSgas);
     expect(o.Sdemon).toBeCloseTo(o.bits * k_B.value * Math.LN2, 30);
   });
