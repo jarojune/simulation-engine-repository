@@ -164,9 +164,10 @@ test expects, now uses the expected histogram, since with independent samples a 
 calculation, the probability that a random histogram rejects the colder reservoir. It
 still passes at its original seed, 11. The evidence is in the
 [plan, step 5](../../docs/phase-3-plan.md#step-5-the-four-engines-on-contract-v2). Its failure
-rate is two tests at α = 0.001 that nearly always agree, so at most 1 in 500 per test. Measured
-at 1,000 seeds, each test failed once, both references together, and its p-values are uniform:
-about 1.1 in 1,000 per test, and so about 2 in 1,000 for the claim's two tests together
+rate is two tests at α = 0.001 that nearly always agree, so at most 1 in 500 per test, a rate
+JRJune accepted on 2026-12-14. Measured at 1,000 seeds, each test failed once, both references
+together, and its p-values are uniform: about 1.1 in 1,000 per test, and so about 2 in 1,000
+for the claim's two tests together
 ([calibration](../../docs/spikes/phase3-quanta-exchange-calibration.md)).
 
 **How often the others fail.** Each is designed to fail by chance in at most 1 run in 1,000

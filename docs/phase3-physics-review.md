@@ -157,6 +157,8 @@ $20M$ hop attempts.
 most 1 in 500, which the claim states. P3-D9 asks for at most 1 in 1,000 by default; a claim may
 state its own rate, as this one does. Is 1 in 500 acceptable, or should α be halved?
 
+**Answered:** JRJune accepted 1 in 500 on 2026-12-14 (comment on PR #38). α stays at 0.001.
+
 ## Points that need a physicist's judgment
 
 These are questions, not findings. Each is your call.
