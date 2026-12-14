@@ -165,7 +165,9 @@ These are questions, not findings. Each is your call.
   some seed of 200. None failed. A sweep of 200 cannot show a rate of 1 in 1,000, only that the
   rate is not much above 1 in 100. Do the tolerances look like they come from standard errors,
   or from one lucky seed? The critical claims' measured values come from a scan on a grid of
-  temperatures, so they move in steps.
+  temperatures, so they move in steps. (For Monte Carlo the
+  [calibration](spikes/phase3-monte-carlo-calibration.md) now answers this: each tolerance in
+  standard deviations, at 1,000 seeds.)
 - **Reference-data claims are skipped**, since neither engine claims a property of a real
   material. Do you accept that reason?
 - **The dynamics is fictitious.** Both cards say only equilibrium averages carry claims, and
@@ -182,8 +184,9 @@ These are questions, not findings. Each is your call.
   not independent. Does that matter for how their rates are stated?
 - **`exact-4x4`** compares with complete enumeration, the strongest test here. Are its three
   temperatures and one field case enough?
-- **The susceptibility** uses $\langle m^2 \rangle - \langle |m| \rangle^2$, the usual finite
-  lattice choice (Newman and Barkema). Is that what the card should recommend to hosts?
+- **The susceptibility** (now named the modified susceptibility χ′, see below) uses
+  $\langle m^2 \rangle - \langle |m| \rangle^2$, the usual finite lattice choice (Newman and
+  Barkema). Is that what the card should recommend to hosts?
 - **The recounts allowance.** A change of $h$ or $J$ recounts the energy from the spins, which
   is exact, while the running total it replaces carries rounding. So changing `h` and back
   moves the last bits of $E$ (allowed: 1e-12 relative). Not physics, but worth knowing.
@@ -235,6 +238,38 @@ Crossref in thermo-explore.
 | `einstein-1907`        | A. Einstein, "Die Plancksche Theorie der Strahlung und die Theorie der spezifischen Wärme", _Ann. Phys._ 327 (old numbering 22), 180–190 (1907)     | Quanta Exchange: the Einstein solid                                    | [doi:10.1002/andp.19063270110](https://doi.org/10.1002/andp.19063270110)             |
 | `boltzmann-1877`       | L. Boltzmann, _Wiener Berichte_ 76, 373–435 (1877), cited in the English translation by K. Sharp and F. Matschinsky, _Entropy_ 17, 1971–2009 (2015) | Quanta Exchange: $S = k_B \ln \Omega$                                  | [doi:10.3390/e17041971](https://doi.org/10.3390/e17041971) (free)                    |
 | `kac-1947`             | M. Kac, "Random walk and the theory of Brownian motion", _Am. Math. Monthly_ 54, 369–391 (1947)                                                     | Quanta Exchange: the Ehrenfest urn's exact solution                    | [doi:10.1080/00029890.1947.11990189](https://doi.org/10.1080/00029890.1947.11990189) |
+
+## Monte Carlo: changes after the first review comments
+
+JRJune reviewed Monte Carlo on 2026-12-14 (comment on PR #30) and asked for four changes. All
+four change text and labels only. No number, tolerance, seed, assertion or golden trace
+changed.
+
+1. **Energy units and the envelope.** Energies, $h$ and $k_BT$ are now in units of a
+   simulation energy scale $\varepsilon$, with $J = \varepsilon$ only in the Ising model. Before,
+   the paramagnet's $h$ and $k_BT$ were "in units of $J$", where $J = 0$. The envelope's
+   domain-trapping reason is now stated as the Ising model's, and how far off the averages are
+   depends on the start and the observable. The changes are in the model card (Units,
+   Envelope), the manifest's descriptions and envelope notes, and the params' symbols
+   ($k_BT/\varepsilon$, $\mu B/\varepsilon$).
+2. **The failure rate.** The cards no longer say that two clean sweeps of 200 bound the rate.
+   They pass P3-D9's gate, and they bound it only below 0.75 %. 1 in 1,000 is the designed
+   rate. Its basis is now measured: every comparison's scatter at 1,000 seeds, with the
+   multiple comparisons and the shared scan counted
+   ([calibration](spikes/phase3-monte-carlo-calibration.md)). Every claim is within 1 in 1,000
+   by a normal and a more cautious exponential-tail extrapolation. The closest is `exact-4x4`
+   at 6e-4 on the cautious one. Quanta Exchange's card had the same wrong sentence and now
+   says the same. Its calibration is not yet written down.
+3. **The modified susceptibility.** The claims'
+   $\chi' = N(\langle m^2 \rangle - \langle |m| \rangle^2)/k_BT$ is now named the modified
+   (absolute-magnetisation) susceptibility. The card says why it locates a finite lattice's
+   peak, and how it differs from the linear-response
+   $\chi = N(\langle m^2 \rangle - \langle m \rangle^2)/k_BT$: it is about $0.36\chi$ above
+   $T_c$, and not the response to a field. `critical-peaks`'s test is now titled "the modified
+   susceptibility χ′ and the heat capacity peak near T_c". Its statement is otherwise unchanged.
+4. **The all-up start** is now "All up (ordered)". It was "All up (absolutely cold)". The card
+   says it is a ground state when $h \ge 0$ (one of two at $h = 0$), and that when $h < 0$ the
+   ground state is all down. The `allUp` action's comment says the same.
 
 ## Part 2: Particle Lab and Piston Lab
 

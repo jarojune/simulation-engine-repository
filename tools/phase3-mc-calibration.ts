@@ -16,7 +16,7 @@
  */
 
 import { appendFileSync, readFileSync } from 'node:fs';
-import { createRng } from '../packages/kernel/src/numerics/rng.ts';
+import { createRng } from '../packages/kernel/src/numerics/rng.js';
 import {
   ISING_TC,
   isingDensityOfStates,
@@ -24,8 +24,8 @@ import {
   isingExact,
   isingSpontaneousMagnetization,
   paramagnet,
-} from '../packages/equations/src/models/stat-mech.ts';
-import { MC_START, createLattice, measureAt } from '../engines/monte-carlo/src/monte-carlo.ts';
+} from '../packages/equations/src/models/stat-mech.js';
+import { MC_START, createLattice, measureAt } from '../engines/monte-carlo/src/monte-carlo.js';
 
 const EXACT_CASES = [
   [1.5, 0],
@@ -147,41 +147,41 @@ function components(rows: Row[]): Component[] {
             : 0.02;
     out.push({ name: k, claim, values, lo: -tol, hi: tol });
   }
-  const at = (r: Row, kT: number) => TEMPS.indexOf(kT);
+  const at = (kT: number) => TEMPS.indexOf(kT);
   // critical-temperature: four assertions. The halfway one passes when every scan point up to
   // 2.1 has ⟨|m|⟩ ≥ 0.5 and some point from 2.2 to 2.4 has ⟨|m|⟩ < 0.5.
   out.push({
     name: '⟨|m|⟩ @2.0 (> 0.85)',
     claim: 'critical-temperature',
-    values: rows.map((r) => r.scan.absM[at(r, 2.0)]!),
+    values: rows.map((r) => r.scan.absM[at(2.0)]!),
     lo: 0.85,
     hi: Infinity,
   });
   out.push({
     name: '⟨|m|⟩ @2.6 (< 0.3)',
     claim: 'critical-temperature',
-    values: rows.map((r) => r.scan.absM[at(r, 2.6)]!),
+    values: rows.map((r) => r.scan.absM[at(2.6)]!),
     lo: -Infinity,
     hi: 0.3,
   });
   out.push({
     name: '⟨|m|⟩ @3.5 (< 0.1)',
     claim: 'critical-temperature',
-    values: rows.map((r) => r.scan.absM[at(r, 3.5)]!),
+    values: rows.map((r) => r.scan.absM[at(3.5)]!),
     lo: -Infinity,
     hi: 0.1,
   });
   out.push({
     name: 'min ⟨|m|⟩ up to 2.1 (≥ 0.5)',
     claim: 'critical-temperature',
-    values: rows.map((r) => Math.min(...r.scan.absM.slice(0, at(r, 2.1) + 1))),
+    values: rows.map((r) => Math.min(...r.scan.absM.slice(0, at(2.1) + 1))),
     lo: 0.5,
     hi: Infinity,
   });
   out.push({
     name: '⟨|m|⟩ @2.4 (< 0.5)',
     claim: 'critical-temperature',
-    values: rows.map((r) => r.scan.absM[at(r, 2.4)]!),
+    values: rows.map((r) => r.scan.absM[at(2.4)]!),
     lo: -Infinity,
     hi: 0.5,
   });

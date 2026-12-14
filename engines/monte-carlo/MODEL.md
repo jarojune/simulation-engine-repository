@@ -172,12 +172,46 @@ to fail by chance in at most 1 run in 1,000 (P3-D9).
 | Exact limit  | `critical-temperature`      | ⟨\|m\|⟩ collapses near $T_c$: it first drops below 0.5 within 0.15 J/$k_B$ of $T_c$        | 0.15 J/$k_B$         | 1 in 1,000      |
 | Exact limit  | `critical-peaks`            | The modified susceptibility χ′ and the heat capacity peak within 0.2 J/$k_B$ of $T_c$      | 0.2 J/$k_B$          | 1 in 1,000      |
 
-**How often they fail.** The tolerances are thermo-explore's, set at one seed. In the step 0
-sweep, none of the 11 tests failed at any of 200 random base seeds, and the step 5 sweep of
-the claims as they are here found the same
-([plan, step 5](../../docs/phase-3-plan.md#step-5-the-four-engines-on-contract-v2)). That
-bounds each rate well below what P3-D9 tolerates, though no sweep of this size can show 1 in
-1,000. The 32² scan runs once per test file, so its four claims share their seed.
+**How often they fail.** Each statistical claim is designed to fail by chance in at most 1
+run in 1,000 (P3-D9). That is a design rate, and these are its grounds.
+
+- **The sweeps pass the gate but bound nothing tighter.** In the step 0 sweep none of the 11
+  tests failed at any of 200 random base seeds, and the step 5 sweep found the same
+  ([plan, step 5](../../docs/phase-3-plan.md#step-5-the-four-engines-on-contract-v2)). That
+  passes P3-D9's gate. But no failure in 400 runs bounds a rate only below 0.75 %
+  (95 % confidence), not below 1 in 1,000.
+- **The calibration.** The basis is a separate measurement of every comparison the claims make,
+  at 1,000 seeds: its scatter, and how many standard deviations its tolerance is
+  ([calibration](../../docs/spikes/phase3-monte-carlo-calibration.md)). A normal fit to the
+  scatter, and a more cautious exponential fit to the tail nearest the bound, give each claim's
+  chance of failing.
+- **Multiple comparisons.** A claim fails if any of its comparisons fails, so its rate is at
+  most their sum. One comparison dominates each sum.
+
+| Claim                       | Comparisons | Binding comparison     | Tolerance in sd | Rate, normal | Rate, exp. tail |
+| --------------------------- | ----------: | ---------------------- | --------------: | ------------ | --------------- |
+| `exact-4x4`                 |           9 | ⟨e⟩ at 3.5, h = 0.4    |             3.9 | 9e-5         | 6e-4            |
+| `paramagnet`                |           6 | ⟨m⟩ at 4, h = 0.3      |             5.5 | 5e-8         | 7e-6            |
+| `spontaneous-magnetisation` |           3 | ⟨\|m\|⟩ at 2.0         |      heavy tail | —            | 4e-5            |
+| `onsager-energy`            |           5 | ⟨e⟩ at 2.6             |             4.7 | 2e-6         | 5e-5            |
+| `critical-temperature`      |           5 | ⟨\|m\|⟩ < 0.5 at 2.4   |             3.7 | 1e-4         | 3e-4            |
+| `critical-peaks`            |           2 | χ′ peak inside 2.1–2.4 |             3.9 | 6e-5         | 2e-4            |
+
+By both fits, every claim is within 1 in 1,000. The tolerances are thermo-explore's, set at one
+seed. The calibration only measures what they mean. `exact-4x4`'s were set at about 4 standard
+errors, and the closest is 3.9. Two of the claims are decided on the scan's grid of
+temperatures, so the calibration follows the quantities that decide them: ⟨|m|⟩ against 0.5,
+and the ratio of each peak inside the window to the largest value outside it.
+
+**The shared scan.** The 32² scan runs once per test file, so `spontaneous-magnetisation`,
+`onsager-energy`, `critical-temperature` and `critical-peaks` read one run, and their failures
+are not independent: one bad run can fail several at once. Together they fail in at most
+2e-4 (normal) to 6e-4 (exponential tail) of runs. A nightly failure of more than one of them at
+the same base is one event.
+
+**The limit of the evidence.** Both fits extrapolate from 1,000 seeds. A failure mode rarer
+than about 1 in 1,000 runs would escape them both. The nightly random-seed runs (P3-D8) watch
+for one.
 
 **Independent routes:** `exact-4x4` compares sampling with complete enumeration, which shares
 no code with the engine. **Reference-data claims do not apply:** the model is in reduced units
