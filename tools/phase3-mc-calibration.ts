@@ -233,6 +233,10 @@ function analyse(files: string[], json: boolean): void {
       z: Math.min(zLo, zHi),
       pNormal: Q(zLo) + Q(zHi),
       failed,
+      // Is the normal tail a fair extrapolation? Skewness, and how many values lie beyond
+      // 3 sd on the side of the bound, against the normal's 0.135 %.
+      skew: mean(c.values.map((v) => ((v - m) / s) ** 3)),
+      beyond3: c.values.filter((v) => (zHi <= zLo ? v > m + 3 * s : v < m - 3 * s)).length,
     };
   });
   const claims = [...new Set(comps.map((c) => c.claim))].map((claim) => {
@@ -287,10 +291,12 @@ function analyse(files: string[], json: boolean): void {
   const g = (x: number) =>
     Math.abs(x) >= 1e-3 && Math.abs(x) < 1e4 ? x.toFixed(4) : x.toExponential(2);
   console.log(`${rows.length} seeds\n`);
-  console.log('claim | component | mean | sd | worst |x| | z to bound | P(fail), normal | failed');
+  console.log(
+    'claim | component | mean | sd | worst |x| | z to bound | P(fail), normal | skew | beyond 3 sd | failed',
+  );
   for (const c of comps)
     console.log(
-      `${c.claim} | ${c.name} | ${g(c.mean)} | ${g(c.sd)} | ${g(c.worst)} | ${c.z.toFixed(2)} | ${c.pNormal.toExponential(1)} | ${c.failed}`,
+      `${c.claim} | ${c.name} | ${g(c.mean)} | ${g(c.sd)} | ${g(c.worst)} | ${c.z.toFixed(2)} | ${c.pNormal.toExponential(1)} | ${c.skew.toFixed(2)} | ${c.beyond3} (normal ${(c.n * 0.00135).toFixed(1)}) | ${c.failed}`,
     );
   console.log('\nclaim | components | smallest z | union bound | failed');
   for (const c of claims)
