@@ -26,6 +26,7 @@ import {
   paramagnet,
 } from '../packages/equations/src/models/stat-mech.js';
 import { MC_START, createLattice, measureAt } from '../engines/monte-carlo/src/monte-carlo.js';
+import { type Comparison, claimStats, printStats } from './calibration-stats.js';
 
 const EXACT_CASES = [
   [1.5, 0],
@@ -90,42 +91,8 @@ function one(i: number, dos: ReturnType<typeof isingDensityOfStates>): Row {
 
 // ---------- analysis ----------
 
-const mean = (x: number[]) => x.reduce((a, b) => a + b, 0) / x.length;
-const sd = (x: number[]) => {
-  const m = mean(x);
-  return Math.sqrt(x.reduce((a, b) => a + (b - m) ** 2, 0) / (x.length - 1));
-};
-/** Upper normal tail, Q(z) = P(Z > z), by the complementary error function. */
-function Q(z: number): number {
-  // Abramowitz and Stegun 7.1.26 is too coarse in the far tail; use the continued fraction.
-  if (z < 0) return 1 - Q(-z);
-  if (z < 3) {
-    // erfc by series via erf
-    const t = z / Math.SQRT2;
-    let sum = t,
-      term = t;
-    for (let n = 1; n < 200; n++) {
-      term *= (-t * t) / n;
-      sum += term / (2 * n + 1);
-    }
-    return 0.5 * (1 - (2 / Math.sqrt(Math.PI)) * sum);
-  }
-  let f = 0;
-  for (let n = 60; n >= 1; n--) f = n / (z + f);
-  return Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI) / (z + f);
-}
-
-interface Component {
-  name: string;
-  claim: string;
-  values: number[];
-  /** Passes when lo < value < hi. */
-  lo: number;
-  hi: number;
-}
-
-function components(rows: Row[]): Component[] {
-  const out: Component[] = [];
+function components(rows: Row[]): Comparison[] {
+  const out: Comparison[] = [];
   const keys = Object.keys(rows[0]!.err);
   for (const k of keys) {
     const values = rows.map((r) => r.err[k]!);
@@ -214,97 +181,43 @@ function analyse(files: string[], json: boolean): void {
       .filter(Boolean)
       .map((l) => JSON.parse(l) as Row),
   );
-  const comps = components(rows).map((c) => {
-    const m = mean(c.values);
-    const s = sd(c.values);
-    const zLo = Number.isFinite(c.lo) ? (m - c.lo) / s : Infinity;
-    const zHi = Number.isFinite(c.hi) ? (c.hi - m) / s : Infinity;
-    const failed = c.values.filter((v) => !(v > c.lo && v < c.hi)).length;
-    return {
-      claim: c.claim,
-      name: c.name,
-      n: c.values.length,
-      mean: m,
-      sd: s,
-      se: s / Math.sqrt(c.values.length),
-      worst: Math.max(...c.values.map((v) => Math.abs(v))),
-      zLo,
-      zHi,
-      z: Math.min(zLo, zHi),
-      pNormal: Q(zLo) + Q(zHi),
-      failed,
-      // Is the normal tail a fair extrapolation? Skewness, and how many values lie beyond
-      // 3 sd on the side of the bound, against the normal's 0.135 %.
-      skew: mean(c.values.map((v) => ((v - m) / s) ** 3)),
-      beyond3: c.values.filter((v) => (zHi <= zLo ? v > m + 3 * s : v < m - 3 * s)).length,
-    };
-  });
-  const claims = [...new Set(comps.map((c) => c.claim))].map((claim) => {
-    const cs = comps.filter((c) => c.claim === claim);
-    return {
-      claim,
-      components: cs.length,
-      zMin: Math.min(...cs.map((c) => c.z)),
-      pUnion: cs.reduce((a, c) => a + c.pNormal, 0),
-      failed: rows.filter((_, r) =>
-        components([rows[r]!])
-          .filter((c) => c.claim === claim)
-          .some((c) => !(c.values[0]! > c.lo && c.values[0]! < c.hi)),
-      ).length,
-    };
-  });
+  const stats = claimStats(components(rows));
   // The four scan claims share one run: how often does any of them fail?
-  const scanClaims = new Set([
-    'spontaneous-magnetisation',
-    'onsager-energy',
-    'critical-temperature',
-    'critical-peaks',
-  ]);
-  const scanUnion = claims.filter((c) => scanClaims.has(c.claim)).reduce((a, c) => a + c.pUnion, 0);
-  const peakTemps = (pick: (r: Row) => number[]) => {
+  const scan = stats.claims.filter((c) =>
+    [
+      'spontaneous-magnetisation',
+      'onsager-energy',
+      'critical-temperature',
+      'critical-peaks',
+    ].includes(c.claim),
+  );
+  const scanUnion = {
+    normal: scan.reduce((a, c) => a + c.pNormal, 0),
+    tail: scan.reduce((a, c) => a + c.pTail, 0),
+  };
+  const histogram = (pick: (r: Row) => number) => {
     const n: Record<string, number> = {};
-    for (const r of rows) {
-      const v = pick(r);
-      const k = TEMPS[v.indexOf(Math.max(...v))]!;
-      n[k] = (n[k] ?? 0) + 1;
-    }
+    for (const r of rows) n[pick(r)] = (n[pick(r)] ?? 0) + 1;
     return n;
   };
-  const half: Record<string, number> = {};
-  for (const r of rows) {
-    const k = TEMPS.find((_, j) => r.scan.absM[j]! < 0.5)!;
-    half[k] = (half[k] ?? 0) + 1;
-  }
+  const argmax = (v: number[]) => TEMPS[v.indexOf(Math.max(...v))]!;
   const result = {
     seeds: rows.length,
-    components: comps,
-    claims,
+    ...stats,
     scanUnion,
-    halfway: half,
-    chiPeak: peakTemps((r) => r.scan.chi),
-    cPeak: peakTemps((r) => r.scan.C),
+    halfway: histogram((r) => TEMPS.find((_, j) => r.scan.absM[j]! < 0.5)!),
+    chiPeak: histogram((r) => argmax(r.scan.chi)),
+    cPeak: histogram((r) => argmax(r.scan.C)),
   };
   if (json) {
     console.log(JSON.stringify(result, null, 2));
     return;
   }
-  const g = (x: number) =>
-    Math.abs(x) >= 1e-3 && Math.abs(x) < 1e4 ? x.toFixed(4) : x.toExponential(2);
-  console.log(`${rows.length} seeds\n`);
+  printStats(rows.length, stats);
   console.log(
-    'claim | component | mean | sd | worst |x| | z to bound | P(fail), normal | skew | beyond 3 sd | failed',
+    `\nscan claims together (union): ${scanUnion.normal.toExponential(1)} normal, ${scanUnion.tail.toExponential(1)} exp. tail`,
   );
-  for (const c of comps)
-    console.log(
-      `${c.claim} | ${c.name} | ${g(c.mean)} | ${g(c.sd)} | ${g(c.worst)} | ${c.z.toFixed(2)} | ${c.pNormal.toExponential(1)} | ${c.skew.toFixed(2)} | ${c.beyond3} (normal ${(c.n * 0.00135).toFixed(1)}) | ${c.failed}`,
-    );
-  console.log('\nclaim | components | smallest z | union bound | failed');
-  for (const c of claims)
-    console.log(
-      `${c.claim} | ${c.components} | ${c.zMin.toFixed(2)} | ${c.pUnion.toExponential(1)} | ${c.failed}`,
-    );
-  console.log(`\nscan claims together (union): ${scanUnion.toExponential(1)}`);
-  console.log('first scan temperature with ⟨|m|⟩ < 0.5:', half);
+  console.log('first scan temperature with ⟨|m|⟩ < 0.5:', result.halfway);
   console.log('χ′ peak at:', result.chiPeak);
   console.log('C peak at:', result.cPeak);
 }
