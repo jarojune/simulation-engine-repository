@@ -284,8 +284,6 @@ export const REFERENCES = {
     volume: '1',
     pages: '18–21',
     doi: '10.1103/PhysRevA.1.18',
-    needsChecking:
-      'added at the physics review (comment on PR #39); title, pages and DOI not yet checked against Crossref',
   },
   'verlet-1967': {
     kind: 'article',
@@ -395,7 +393,6 @@ export const REFERENCES = {
     volume: '85',
     pages: '808–816',
     doi: '10.1103/PhysRev.85.808',
-    needsChecking: 'the DOI has not been checked against Crossref (pnpm check:references)',
   },
 } satisfies Record<string, Reference>;
 

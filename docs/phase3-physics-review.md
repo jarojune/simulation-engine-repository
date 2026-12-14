@@ -229,7 +229,7 @@ These are questions, not findings. Each is your call.
 
 The full entries are in [`bibliography/references.ts`](../bibliography/references.ts). Links
 are given where the bibliography has a DOI. The DOIs other than Yang's were checked against
-Crossref in thermo-explore.
+Crossref in thermo-explore; Yang's was checked on 2026-12-14 (`pnpm check:references`).
 
 | Key                    | Source                                                                                                                                              | Cited for                                                              | Link                                                                                 |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -237,7 +237,7 @@ Crossref in thermo-explore.
 | `newman-barkema`       | M. E. J. Newman, G. T. Barkema, _Monte Carlo Methods in Statistical Physics_, Oxford University Press, 1999                                         | Monte Carlo chs. 2–3 (Metropolis Ising, equilibration, susceptibility) | book                                                                                 |
 | `ising-1925`           | E. Ising, "Beitrag zur Theorie des Ferromagnetismus", _Z. Phys._ 31, 253–258 (1925)                                                                 | Monte Carlo: the Ising model                                           | [doi:10.1007/BF02980577](https://doi.org/10.1007/BF02980577)                         |
 | `onsager-1944`         | L. Onsager, "Crystal statistics. I.", _Phys. Rev._ 65, 117–149 (1944)                                                                               | Monte Carlo: exact energy and $T_c$                                    | [doi:10.1103/PhysRev.65.117](https://doi.org/10.1103/PhysRev.65.117)                 |
-| `yang-1952`            | C. N. Yang, _Phys. Rev._ 85, 808–816 (1952)                                                                                                         | Monte Carlo: exact spontaneous magnetisation                           | [doi:10.1103/PhysRev.85.808](https://doi.org/10.1103/PhysRev.85.808) (to check)      |
+| `yang-1952`            | C. N. Yang, _Phys. Rev._ 85, 808–816 (1952)                                                                                                         | Monte Carlo: exact spontaneous magnetisation                           | [doi:10.1103/PhysRev.85.808](https://doi.org/10.1103/PhysRev.85.808)                 |
 | `schroeder`            | D. V. Schroeder, _An Introduction to Thermal Physics_, Addison Wesley Longman, 2000 (Oxford University Press, 2021)                                 | both engines (sections above)                                          | book                                                                                 |
 | `moore-schroeder-1997` | T. A. Moore, D. V. Schroeder, "A different approach to introducing statistical mechanics", _Am. J. Phys._ 65, 26–36 (1997)                          | Quanta Exchange: Einstein solids exchanging quanta, by computer        | [doi:10.1119/1.18490](https://doi.org/10.1119/1.18490)                               |
 | `einstein-1907`        | A. Einstein, "Die Plancksche Theorie der Strahlung und die Theorie der spezifischen Wärme", _Ann. Phys._ 327 (old numbering 22), 180–190 (1907)     | Quanta Exchange: the Einstein solid                                    | [doi:10.1002/andp.19063270110](https://doi.org/10.1002/andp.19063270110)             |
@@ -530,8 +530,8 @@ ten-block error bar is itself noisy) and the zeroth-law ledger check (0.5 % of t
 **References**
 
 - Fourteen entries come from thermo-explore, where their DOIs were checked against Crossref.
-  One was added at the second review comments, `alder-wainwright-1970`, and still needs that
-  check. Are `frenkel-smit` and `allen-tildesley` (cited without locators) the right
+  One was added at the second review comments, `alder-wainwright-1970`, and passed that check
+  on 2026-12-14. Are `frenkel-smit` and `allen-tildesley` (cited without locators) the right
   textbooks, and is `schroeder` at the right sections for each engine?
 
 ### References (part 2)
