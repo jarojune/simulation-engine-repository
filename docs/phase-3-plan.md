@@ -453,6 +453,13 @@ Lab's first law, $\Delta(E + E_p) = Q + W$. Both engines stay private until step
     Lab's `first-law` was: none of the 4000 seeds passed 8.6e-3 (tail fit 2e-6). The
     alternative is to keep both tests and have each declare its measured rate, 1 in 300.
 
+**Follow-up done (2026-12-14): the owner's decisions.** The amendments to ADR 0011 and ADR 0013
+are accepted. Particle Lab's `first-law` tolerance is 1e-2 of Q, and Piston Lab's `mixing`
+averages over 150 000 steps, both under P3-D10 and both flagged for the physics review. Each
+still passes at its original seed (`first-law` 1.6e-3 of Q, `mixing` 0.022). A sweep of the two
+changed tests at base seeds 1–200 passed every run: `first-law`'s worst was 4.9e-3 of Q, half
+its tolerance, and `mixing`'s 0.076, against 0.115 before the change.
+
 ### Step 6: the nightly workflow
 
 - `nightly.yml`, `nightly.json`, `pnpm nightly:report` and the issue on failure (P3-D8). The
