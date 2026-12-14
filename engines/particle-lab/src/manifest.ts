@@ -264,6 +264,11 @@ export const PARTICLE_LAB_MANIFEST: EngineManifest = {
       supports: 'the ideal gas and equipartition, the Boltzmann factor, the Maxwell distribution',
     },
     {
+      key: 'alder-wainwright-1970',
+      supports:
+        'the long-time tail of the velocity autocorrelation function, which in 2D prevents a strictly constant diffusion coefficient',
+    },
+    {
       key: 'einstein-1905',
       supports: 'diffusion: the mean squared displacement grows linearly in time',
     },

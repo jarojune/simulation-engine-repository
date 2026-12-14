@@ -529,8 +529,9 @@ ten-block error bar is itself noisy) and the zeroth-law ledger check (0.5 % of t
 
 **References**
 
-- No new entries: all fourteen come from thermo-explore, where their DOIs were checked against
-  Crossref. Are `frenkel-smit` and `allen-tildesley` (cited without locators) the right
+- Fourteen entries come from thermo-explore, where their DOIs were checked against Crossref.
+  One was added at the second review comments, `alder-wainwright-1970`, and still needs that
+  check. Are `frenkel-smit` and `allen-tildesley` (cited without locators) the right
   textbooks, and is `schroeder` at the right sections for each engine?
 
 ### References (part 2)
@@ -542,6 +543,7 @@ ten-block error bar is itself noisy) and the zeroth-law ledger check (0.5 % of t
 | `wca-1971`              | J. D. Weeks, D. Chandler, H. C. Andersen, _J. Chem. Phys._ 54, 5237–5247 (1971)                                        | both: the WCA potential                           | [doi:10.1063/1.1674820](https://doi.org/10.1063/1.1674820)                 |
 | `lennard-jones-1924`    | J. E. Lennard-Jones, _Proc. R. Soc. Lond. A_ 106, 463–477 (1924)                                                       | Particle Lab: the Lennard-Jones potential         | [doi:10.1098/rspa.1924.0082](https://doi.org/10.1098/rspa.1924.0082)       |
 | `maxwell-1860`          | J. C. Maxwell, "Illustrations of the dynamical theory of gases. Part I.", _Phil. Mag._ 19, 19–32 (1860)                | Particle Lab: the speed distribution              | [doi:10.1080/14786446008642818](https://doi.org/10.1080/14786446008642818) |
+| `alder-wainwright-1970` | B. J. Alder, T. E. Wainwright, "Decay of the velocity autocorrelation function", _Phys. Rev. A_ 1, 18–21 (1970)        | Particle Lab: the 2D long-time tail               | [doi:10.1103/PhysRevA.1.18](https://doi.org/10.1103/PhysRevA.1.18)         |
 | `einstein-1905`         | A. Einstein, _Ann. Phys._ 322, 549–560 (1905)                                                                          | Particle Lab: diffusion                           | [doi:10.1002/andp.19053220806](https://doi.org/10.1002/andp.19053220806)   |
 | `frenkel-smit`          | D. Frenkel, B. Smit, _Understanding Molecular Simulation_, 2nd ed., Academic Press, 2002                               | Particle Lab: cell lists, virial, thermal walls   | book                                                                       |
 | `allen-tildesley`       | M. P. Allen, D. J. Tildesley, _Computer Simulation of Liquids_, 2nd ed., Oxford University Press, 2017                 | Particle Lab: molecular dynamics of simple fluids | book                                                                       |
@@ -564,8 +566,9 @@ claims' tests changed at the owner's request, with new evidence below; the rest 
    square. Over 600 seeds this moved one run's late/early slope ratio from +7.5 % to
    +1.4 ± 0.9 %: the "+8 % long-time tail" was mostly the drift. A 12-run average spreads by
    0.058, so the unchanged tolerance of 0.3 is 5 sd. The claim is stated for its window, 20 to
-   61 τ, and the card and the test say that in 2D $D$ grows as $\ln t$, so it is not strict
-   asymptotic linearity. The `msd` observable is unchanged (changing it would change the golden
+   61 τ, and the card and the test say it is not strict asymptotic linearity: in an infinite
+   2D fluid the velocity correlations' $1/t$ tail prevents a constant $D$, and the finite
+   periodic box cuts it off (wording from the second review comments, below). The `msd` observable is unchanged (changing it would change the golden
    traces); its description now says it includes the drift.
 2. **`msd-walls` checks a band at two times.** Four runs are measured at 30 000 and 60 000
    steps (76 and 152 τ), and both averages must lie within 0.08 $L^2$ of $L^2/3$; a frozen gas
@@ -609,6 +612,26 @@ four thermal-wall replicas; the longer Boyle run; ten-snapshot condensation aver
 median-of-five `energy-order` estimator, with its duration corrected. The 12-run diffusion
 average was judged insufficient alone, hence point 1. A force-shifted attractive potential is
 not required before release.
+
+### Particle Lab: second review comments
+
+JRJune reviewed the changes above on 2026-12-14 (comment on PR #39):
+
+1. **The diffusion text** no longer presents the infinite-system $\ln t$ growth as the finite
+   simulation's behaviour. The card uses the recommended wording: the
+   centre-of-mass-corrected MSD is approximately linear over the tested window; in the infinite
+   2D fluid the long-time correlations prevent a strictly constant asymptotic $D$, and a
+   finite periodic box cuts this off and introduces finite-size dependence. The test's comment
+   says the same. A new reference supports it: `alder-wainwright-1970`, B. J. Alder and
+   T. E. Wainwright, "Decay of the velocity autocorrelation function", _Phys. Rev. A_ 1, 18–21
+   (1970), [doi:10.1103/PhysRevA.1.18](https://doi.org/10.1103/PhysRevA.1.18). It is marked
+   `needsChecking` until `pnpm check:references` checks it against Crossref.
+2. **The ledger's order 2 stays unconditional** in the manifest, as a recorded limitation,
+   provided the qualifying note is shown with the ledger. The gallery's datasheet now says,
+   under the ledgers table, that the tolerances hold within the verified envelope and that its
+   notes qualify them, with a link. Hosts read the manifest itself, where the note is in
+   `envelope.notes`; a per-ledger note field would need a contract change (an open question in
+   the pull request).
 
 ## Recording the outcome
 

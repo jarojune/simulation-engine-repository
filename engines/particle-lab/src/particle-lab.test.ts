@@ -917,9 +917,10 @@ describe('Particle Lab: tracer displacement (curriculum 5.4)', () => {
     expect(ballistic).toBeLessThan(0.02);
     // Diffusive: after many collisions the slope settles, ⟨r²⟩(2t) ≈ 2⟨r²⟩(t) − const. The
     // claim holds over this window, 20 to 61 τ after the origin (44 to 131 ps). It is not strict
-    // asymptotic linearity: in 2D the velocity correlations decay only as 1/t, so the
-    // diffusion coefficient creeps up as ln t without limit. Over this window that tail raises
-    // the late slope by 1.4 ± 0.9 % (600 seeds), well inside the scatter.
+    // asymptotic linearity: in an infinite 2D fluid the velocity correlations decay only as
+    // 1/t (Alder and Wainwright 1970), so no constant asymptotic D exists; this finite periodic
+    // box cuts the tail off, with finite-size effects. Over this window the late slope is
+    // 1.4 ± 0.9 % above the early one (600 seeds), well inside the scatter.
     const slope = (a: number, b: number) =>
       (samples[b]!.msd - samples[a]!.msd) / (samples[b]!.t - samples[a]!.t);
     const error = Math.abs(slope(3, 5) / slope(1, 3) - 1);

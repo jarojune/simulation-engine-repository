@@ -61,12 +61,14 @@ side enters on the other, and gravity is off.
   balance $dP/dy = -nmg$ with $P = nk_BT(1 + B_2 n)$, which gives
   $\ln n + 2B_2 n = C - y/H$ with $H = k_BT/mg$.
 - **Diffusion:** the mean squared displacement grows as $\langle v^2\rangle t^2$ before the
-  first collision and linearly, $4Dt$ in 2D, long after (Einstein 1905). Two qualifications.
-  The `msd` observable is in the laboratory frame, and the random start leaves the gas a small
-  net momentum that a periodic box conserves, so it includes the centre of mass's ballistic
-  drift $|V_\mathrm{cm}|^2 t^2$; the `diffusion` claim subtracts it. And in 2D the velocity
-  correlations decay only as $1/t$, so $D$ creeps up as $\ln t$ without limit: the claim is
-  linearity over a finite window, not strict asymptotic linearity.
+  first collision. After the ballistic regime, the centre-of-mass-corrected MSD is
+  approximately linear, $4Dt$ in 2D (Einstein 1905), over the tested intermediate-time window.
+  In the infinite two-dimensional fluid, long-time velocity correlations, which decay as $1/t$
+  (Alder and Wainwright 1970), prevent a strictly constant asymptotic diffusion coefficient; a
+  finite periodic box cuts off this behaviour and introduces finite-size dependence. The `msd`
+  observable is in the laboratory frame: the random start leaves the gas a small net momentum,
+  which a periodic box conserves, so it includes the centre of mass's ballistic drift
+  $|V_\mathrm{cm}|^2 t^2$, and the `diffusion` claim subtracts it.
 
 ## Discretisation
 
@@ -283,6 +285,8 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 - **allen-tildesley**: molecular dynamics of simple liquids and gases.
 - **schroeder** (§1.2–1.3, §6.1 and §6.4): the ideal gas, equipartition, the Boltzmann factor
   and the Maxwell distribution.
+- **alder-wainwright-1970**: the long-time tail of the velocity autocorrelation function,
+  which in 2D prevents a strictly constant diffusion coefficient.
 - **einstein-1905**: diffusion, with the mean squared displacement linear in time.
 
 ## Physics review

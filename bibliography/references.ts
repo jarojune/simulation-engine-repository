@@ -275,6 +275,18 @@ export const REFERENCES = {
     pages: '459–466',
     doi: '10.1063/1.1730376',
   },
+  'alder-wainwright-1970': {
+    kind: 'article',
+    authors: ['B. J. Alder', 'T. E. Wainwright'],
+    year: 1970,
+    title: 'Decay of the velocity autocorrelation function',
+    journal: 'Physical Review A',
+    volume: '1',
+    pages: '18–21',
+    doi: '10.1103/PhysRevA.1.18',
+    needsChecking:
+      'added at the physics review (comment on PR #39); title, pages and DOI not yet checked against Crossref',
+  },
   'verlet-1967': {
     kind: 'article',
     authors: ['L. Verlet'],
