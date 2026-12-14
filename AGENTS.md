@@ -42,6 +42,9 @@ owner accepts.
   prose by hand at up to 100 columns (Prettier's `printWidth`), and let Prettier align tables.
 - Golden traces are checked in CI against a checkout of thermo-explore (`pnpm golden`,
   `pnpm golden:phase3`). Don't regenerate them unless the current step says to.
+- `pnpm nightly:report --fetch` adds up the nightly random-seed runs GitHub keeps (P3-D8):
+  each failing claim's failures against its designed rate. A failure's issue gives the command
+  that reproduces it.
 - `pnpm check:references` checks DOIs against Crossref. Cloud sessions can't reach Crossref,
   so say in the pull request that it still needs running, rather than skipping it silently.
 

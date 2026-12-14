@@ -1,0 +1,184 @@
+# The nightly random-seed runs (P3-D8, docs/phase-3-plan.md step 6). Every engine's tests run at
+# ten base seeds drawn for the night (SIMENGR_SEEDS=random, P3-D7), in parallel jobs. The night
+# is kept as the `nightly` artifact (nightly.json, 90 days), the tally over the nights kept goes
+# to the run's summary (`pnpm nightly:report`), and each failing claim gets one issue, with later
+# failures as comments, and the command that reproduces it.
+name: Nightly
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      bases:
+        description: 'Base seeds, comma-separated (empty: draw ten at random)'
+        required: false
+        default: ''
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  bases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      bases: ${{ steps.draw.outputs.bases }}
+      list: ${{ steps.draw.outputs.list }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Draw the night's base seeds
+        id: draw
+        env:
+          # Through the environment, not spliced into the script: an input is untrusted text.
+          GIVEN: ${{ inputs.bases }}
+        run: |
+          bases=$(pnpm -s nightly bases --count 10 --given "$GIVEN")
+          echo "bases=$bases" >> "$GITHUB_OUTPUT"
+          echo "list=$(echo "$bases" | tr -d '[] ')" >> "$GITHUB_OUTPUT"
+          echo "Base seeds: $bases" >> "$GITHUB_STEP_SUMMARY"
+
+  run:
+    needs: bases
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        base: ${{ fromJSON(needs.bases.outputs.bases) }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Every engine's tests at base ${{ matrix.base }}
+        run: pnpm nightly run --base ${{ matrix.base }} --out nightly-base-${{ matrix.base }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-base-${{ matrix.base }}
+          path: nightly-base-${{ matrix.base }}
+          retention-days: 7
+
+  report:
+    needs: [bases, run]
+    if: always() && needs.bases.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read # to download the nights kept, for the tally
+    outputs:
+      failures: ${{ steps.collect.outputs.failures }}
+      problems: ${{ steps.collect.outputs.problems }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nightly-base-*
+          path: reports
+
+      - name: The night
+        id: collect
+        run: pnpm nightly collect --in reports --bases "${{ needs.bases.outputs.list }}" --out nightly.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nightly
+          path: nightly.json
+          retention-days: 90
+
+      - name: The tally over the nights kept
+        run: pnpm nightly:report --fetch --dir .cache/nightly --include nightly.json --json tally.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tally
+          path: tally.json
+          retention-days: 7
+
+  issues:
+    # Only for the schedule and runs by hand on main: a branch's failures are its own business.
+    needs: report
+    if: always() && needs.report.result == 'success' && needs.report.outputs.failures != '0' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: nightly
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: tally
+
+      - name: One issue per failing claim
+        run: pnpm nightly issues --nightly nightly.json --tally tally.json
+
+  verdict:
+    # Red when any test failed or any engine left no report, so the run shows it at a glance.
+    needs: [report]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every test passed at every base
+        env:
+          RESULT: ${{ needs.report.result }}
+          FAILURES: ${{ needs.report.outputs.failures }}
+          PROBLEMS: ${{ needs.report.outputs.problems }}
+        run: |
+          echo "report: $RESULT, failures: $FAILURES, engines without a report: $PROBLEMS"
+          [ "$RESULT" = success ] && [ "$FAILURES" = 0 ] && [ "$PROBLEMS" = 0 ]
