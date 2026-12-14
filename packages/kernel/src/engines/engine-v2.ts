@@ -39,6 +39,13 @@ export type ObservableSpec = Measures & {
    */
   readonly relevantWhen?: { readonly key: string; readonly values: readonly number[] };
   /**
+   * When the observable has no value although it is relevant, in words: then it is NaN. Piston
+   * Lab's temperature of the right chamber is NaN while the gas is all in the left one. Hosts
+   * read NaN as "no value" and leave it out of averages. Omitted: the value is always finite
+   * where it is relevant, which the conformance suite checks.
+   */
+  readonly nanWhen?: string;
+  /**
    * `false` when the key is the engine's own name and only shares an id with a registry
    * quantity: Monte Carlo's `m` is magnetisation per spin, not the particle mass `m`. Hosts then
    * do not match it to equations by key, and `checkManifest` does not require the quantity's

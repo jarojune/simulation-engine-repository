@@ -24,7 +24,12 @@
  * public parameters and observables are SI.
  */
 
-import { type Engine, type ParamSchema } from '@simengr/kernel';
+import {
+  type Diagnostic,
+  type EngineV2,
+  type ParamSchema,
+  envelopeDiagnostics,
+} from '@simengr/kernel';
 import { ARGON, reducedUnits } from '@simengr/kernel';
 import { DIM, dim } from '@simengr/kernel';
 import type { Rng } from '@simengr/kernel';
@@ -32,6 +37,7 @@ import { WCA_CUTOFF, wcaSecondVirial2d } from '@simengr/equations/models/virial'
 import { ljPotential, ljSecondVirial } from '@simengr/equations/models/real-gas';
 import { idealGasLaw2d } from '@simengr/equations';
 import { m_u } from '@simengr/kernel/constants';
+import { PARTICLE_LAB_MANIFEST } from './manifest.js';
 
 export const PARTICLE_LAB_UNITS = reducedUnits(ARGON);
 const U = PARTICLE_LAB_UNITS;
@@ -240,6 +246,11 @@ export interface ParticleLabState {
   dy: Float64Array;
   /** Time of the tracking origin, reduced. */
   originTime: number;
+  /**
+   * The energy ledger's reference, reduced: E − E₀ − Q stays zero but for the integrator's
+   * error. Set at `init`; a param changed in place that moves the energy moves it too.
+   */
+  E0: number;
 }
 
 interface CellList {
@@ -269,6 +280,10 @@ export interface ParticleLabObservables extends Record<string, number> {
   Ek: number;
   /** Total energy (kinetic + potential), J. */
   E: number;
+  /** Total kinetic energy, J: the scale of the energy ledger. */
+  K: number;
+  /** E − E₀ − Q, J: zero but for the integrator's error (the energy ledger). */
+  ledger: number;
   /** Mean square speed ⟨v²⟩, m²/s². */
   v2: number;
   /** Mean square x-velocity ⟨v_x²⟩, m²/s². */
@@ -458,8 +473,14 @@ function emitNormal(rng: Rng, Tstar: number, mass: number): number {
 }
 
 /**
- * Apply the boundary along one axis to a particle whose new coordinate is `pos`. Returns the
- * coordinate to keep; updates the velocity components in place and tallies impulse and heat.
+ * Apply the boundary along one axis to a particle whose new coordinate is `pos`. Writes the
+ * coordinate to keep into `coord[i]`; updates the velocity components in place and tallies
+ * impulse and heat.
+ *
+ * It writes rather than returns the coordinate, and `step` calls it only for a particle that
+ * has left the box: V8 does not always inline this into `step`, and a number passed to or
+ * returned from a call that is not inlined is boxed, which allocated 16 bytes per particle per
+ * step. Same arithmetic, same numbers.
  */
 function boundary(
   s: ParticleLabState,
@@ -469,11 +490,18 @@ function boundary(
   normal: Float64Array,
   tangential: Float64Array,
   isX: boolean,
-): number {
+  coord: Float64Array,
+): void {
   const L = s.L;
   const below = pos < 0;
-  if (!below && pos <= L) return pos;
-  if (s.walls === WALLS.periodic) return below ? pos + L : pos - L;
+  if (!below && pos <= L) {
+    coord[i] = pos;
+    return;
+  }
+  if (s.walls === WALLS.periodic) {
+    coord[i] = below ? pos + L : pos - L;
+    return;
+  }
   const vin = Math.abs(normal[i]!);
   let vout = vin;
   if (s.walls === WALLS.thermal) {
@@ -491,7 +519,7 @@ function boundary(
   // Mirror the overshoot, travelled at the new speed after the bounce.
   const over = (below ? -pos : pos - L) * (vin > 0 ? vout / vin : 0);
   const back = Math.min(L, over);
-  return below ? back : L - back;
+  coord[i] = below ? back : L - back;
 }
 
 /**
@@ -506,10 +534,16 @@ function reducedTimestep(p: ParticleLabParams): number {
   return (0.004 * (p.d / ARGON.sigma) * Math.sqrt(reducedM(p.m))) / Math.sqrt(hottest);
 }
 
-export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLabObservables> = {
+export const particleLab: EngineV2<
+  ParticleLabParams,
+  Record<string, never>,
+  ParticleLabState,
+  ParticleLabObservables
+> = {
   id: 'particle-lab',
   title: 'Particle Lab',
   params: particleLabParams,
+  manifest: PARTICLE_LAB_MANIFEST,
   cumulative: ['impulse', 'impulseSmooth', 'virialIntegral', 'Q'],
 
   init(p, rng: Rng) {
@@ -544,6 +578,7 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
       dx: new Float64Array(n),
       dy: new Float64Array(n),
       originTime: 0,
+      E0: 0,
     };
     // Jittered square lattice: no overlaps at start, no visible pattern after a few collisions.
     const per = Math.ceil(Math.sqrt(n));
@@ -563,6 +598,7 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
     }
     setTemperature(s, reducedT(p.T));
     computeForces(s);
+    s.E0 = kineticEnergy(s) + s.potential;
     return s;
   },
 
@@ -583,8 +619,14 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
       vy[i]! += h * ay[i]!;
       const x0 = x[i]!;
       const y0 = y[i]!;
-      x[i] = boundary(s, rng, i, x0 + dt * vx[i]!, vx, vy, true);
-      y[i] = boundary(s, rng, i, y0 + dt * vy[i]!, vy, vx, false);
+      // Inside the box, the new coordinate stands; only a crossing needs `boundary` (whose
+      // own first test is this one). A call V8 does not inline boxes the number it is given.
+      const nx = x0 + dt * vx[i]!;
+      if (nx >= 0 && nx <= s.L) x[i] = nx;
+      else boundary(s, rng, i, nx, vx, vy, true, x);
+      const ny = y0 + dt * vy[i]!;
+      if (ny >= 0 && ny <= s.L) y[i] = ny;
+      else boundary(s, rng, i, ny, vy, vx, false, y);
       // Unwrapped displacement: undo a jump across a periodic edge.
       let ddx = x[i]! - x0;
       let ddy = y[i]! - y0;
@@ -634,6 +676,8 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
       d: U.toSI(s.diameter, DIM.length),
       Ek: U.toSI(ek, DIM.energy),
       E: U.toSI(ek * s.n + s.potential, DIM.energy),
+      K: U.toSI(ek * s.n, DIM.energy),
+      ledger: U.toSI(ek * s.n + s.potential - s.E0 - s.heat, DIM.energy),
       v2: U.toSI(v2, SPEED2),
       vx2: U.toSI(vx2 / s.n, SPEED2),
       vy2: U.toSI(vy2 / s.n, SPEED2),
@@ -671,6 +715,9 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
     markOrigin(s);
     if (Math.round(next.N) !== s.n) return false;
     if (next.d !== prev.d) return false; // overlapping disks would explode: start afresh
+    // A change below that moves the energy (a heater, a piston, new forces) is not heat from
+    // the walls: the ledger's reference moves with it.
+    const before = kineticEnergy(s) + s.potential;
     if (next.walls !== prev.walls) {
       s.walls = wallMode(next.walls);
       computeForces(s);
@@ -708,7 +755,21 @@ export const particleLab: Engine<ParticleLabParams, ParticleLabState, ParticleLa
       setTemperature(s, T);
     }
     if (next.T !== prev.T) setTemperature(s, reducedT(next.T));
+    s.E0 += kineticEnergy(s) + s.potential - before;
     return true;
+  },
+
+  diagnostics(s, p): Diagnostic[] {
+    const out = envelopeDiagnostics(PARTICLE_LAB_MANIFEST, p);
+    // init's lattice: ⌈√N⌉ sites a side, which must be at least 1.05 d apart.
+    if (s.L / Math.ceil(Math.sqrt(s.n)) < 1.05 * s.diameter)
+      out.push({
+        code: 'crowded',
+        severity: 'warning',
+        key: 'L',
+        message: `${s.n} disks of diameter ${p.d.toPrecision(3)} m have no room to start apart in a box of side ${p.L.toPrecision(3)} m: they start overlapping, and the run is not valid`,
+      });
+    return out;
   },
 
   actions: {

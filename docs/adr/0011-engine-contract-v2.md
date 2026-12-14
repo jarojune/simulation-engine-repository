@@ -2,7 +2,8 @@
 
 - **Status:** accepted by the owner on 2026-12-11 (P2-D2 and P2-D4). Amended in phase 3, step 1
   (2026-12-13): the owner accepted the change to standard errors with the phase 3 plan, and
-  the five additions on 2026-12-13 (see the last amendment).
+  the five additions on 2026-12-13 (see the phase 3, step 1 amendment). The amendment for
+  step 5's second part (`nanWhen`) is proposed and awaits the owner.
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 1
 
@@ -134,3 +135,20 @@ Two things differ from the review:
   step 5).
 - **Quanta Exchange has no `diagnostics`:** it has no envelope ranges, no ledger and no
   substeps, so it has nothing to report. The member is optional.
+
+## Amendment: phase 3, step 5, second part (2026-12-13, proposed)
+
+**Proposed; not yet accepted by the owner.** Particle Lab and Piston Lab are on contract v2.
+Particle Lab has no inputs, as the step 1 review found: its timestep depends on every param it
+applies in place. Piston Lab has the inputs `H`, `u` and `Td`, and its `diagnostics` reads
+the inputs in effect back from the state, so a target height set through `applyInputs` is
+checked against the envelope too. One addition to the manifest, in kernel 0.3.0:
+
+- **`nanWhen` on an observable:** a sentence saying when the observable is undefined, and so
+  NaN. Piston Lab's chamber temperatures `TL` and `TR` have no value while their chamber is
+  empty, and the partition's temperature `Tp` none while no conducting partition stands.
+  thermo-explore returned NaN for them, and the golden traces record it, so returning 0 or
+  dropping the key would break the traces and mislead a host. The conformance suite allows
+  NaN only for an observable that declares `nanWhen` (never Infinity), and `checkManifest`
+  rejects an empty one. `relevantWhen` does not fit: these depend on the state, not on a
+  param.

@@ -133,6 +133,20 @@ describe('each check fails an engine that breaks its rule', () => {
     expect(checkObservables(nan, cases, 1)).toEqual([
       'observe() returns NaN for "T" (first at "defaults", step 50)',
     ]);
+    // NaN is allowed where the manifest says when there is no value; Infinity never is.
+    const withNan = (T: number) =>
+      broken({
+        manifest: {
+          observables: coolingManifest.observables.map((o) =>
+            o.key === 'T' ? { ...o, nanWhen: 'never, in this test' } : o,
+          ),
+        },
+        observe: (s, p) => ({ ...cooling.observe(s, p), T }),
+      });
+    expect(checkObservables(withNan(Number.NaN), cases, 1)).toEqual([]);
+    expect(checkObservables(withNan(Infinity), cases, 1)).toEqual([
+      'observe() returns Infinity for "T" (first at "defaults", step 50)',
+    ]);
     const measured = broken({
       manifest: {
         observables: [
@@ -316,6 +330,51 @@ describe('each check fails an engine that breaks its rule', () => {
     );
     expect(checkParams(cooling, random, ['nope'])).toEqual([
       'recounts lists "nope", which is not a param',
+    ]);
+  });
+
+  it('params: a change that sets the state, and observables every change restarts, where declared', () => {
+    // Like Particle Lab's T, which rescales the velocities: changing it back does not undo it.
+    const setting = broken({
+      reconfigure: (s, prev, next, r) => {
+        const kept = cooling.reconfigure!(s, prev, next, r);
+        if (kept && prev.Tamb !== next.Tamb) s.T = next.Tamb;
+        return kept;
+      },
+    });
+    expect(checkParams(setting, random).join('\n')).toMatch(
+      /changing "Tamb" in place and back changes the run: observable/,
+    );
+    expect(checkParams(setting, random, [], { sets: ['Tamb'] })).toEqual([]);
+    // Like Particle Lab's displacement origin, which every change marks afresh.
+    const marking = broken({
+      reconfigure: (s, prev, next, r) => {
+        const kept = cooling.reconfigure!(s, prev, next, r);
+        if (kept) s.t = 0;
+        return kept;
+      },
+    });
+    expect(checkParams(marking, random).join('\n')).toMatch(
+      /in place and back changes the run: observable "t"/,
+    );
+    expect(checkParams(marking, random, [], { resets: ['t'] })).toEqual([]);
+    // Only the observable named is let off.
+    const both = broken({
+      reconfigure: (s, prev, next, r) => {
+        const kept = cooling.reconfigure!(s, prev, next, r);
+        if (kept) [s.t, s.Q] = [0, 0];
+        return kept;
+      },
+    });
+    expect(checkParams(both, random, [], { resets: ['t'] }).join('\n')).toMatch(
+      /in place and back changes the run: observable "Q"/,
+    );
+    expect(
+      checkParams(cooling, random, ['Tamb'], { sets: ['Tamb', 'nope'], resets: ['nah'] }),
+    ).toEqual([
+      '"Tamb" is listed both in sets and in recounts',
+      'sets lists "nope", which is not a param',
+      'resets lists "nah", which is not an observable',
     ]);
   });
 

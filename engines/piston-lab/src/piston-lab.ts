@@ -29,12 +29,13 @@
  * Lab's, for a rectangle and with pairs on opposite sides of a closed partition skipped.
  */
 
-import type { Engine, ParamSchema } from '@simengr/kernel';
-import { ARGON, reducedUnits } from '@simengr/kernel';
+import type { Diagnostic, EngineV2, ParamSchema } from '@simengr/kernel';
+import { ARGON, envelopeDiagnostics, reducedUnits } from '@simengr/kernel';
 import { DIM, dim } from '@simengr/kernel';
 import type { Rng } from '@simengr/kernel';
 import { WCA_CUTOFF } from '@simengr/equations/models/virial';
 import { k_B, m_u } from '@simengr/kernel/constants';
+import { PISTON_LAB_MANIFEST } from './manifest.js';
 
 const U = reducedUnits(ARGON);
 const KB = k_B.value;
@@ -73,6 +74,17 @@ export interface PistonLabParams extends Record<string, number> {
   /** Mass of species B, kg. */
   mB: number;
   /** Demon's threshold: a particle is "fast" if its kinetic energy exceeds k_B·Td, K. */
+  Td: number;
+}
+
+/**
+ * The inputs (P2-D3): the piston's target height and speed, and the demon's threshold. Each
+ * mirrors the param of the same name; none sets the timestep, so a host may change them
+ * between any two steps.
+ */
+export interface PistonLabInputs extends Record<string, number> {
+  H: number;
+  u: number;
   Td: number;
 }
 
@@ -455,8 +467,12 @@ function emitNormal(rng: Rng, T: number, m: number): number {
 
 /**
  * A particle crossed a fixed wall whose inward normal is +1 or −1 along one axis. Reflect it,
- * or re-emit it at T_w (adding the energy change to the heat tally). Returns the corrected
- * coordinate.
+ * or re-emit it at T_w (adding the energy change to the heat tally). Writes the corrected
+ * coordinate into `coord[i]`.
+ *
+ * It writes rather than returns the coordinate: a number returned from a call that V8 does not
+ * inline is boxed, and the variable it lands in in `step` then boxed every particle's
+ * coordinate, 32 bytes per particle per step. Same arithmetic, same numbers.
  */
 function fixedWall(
   s: PistonLabState,
@@ -468,7 +484,8 @@ function fixedWall(
   wallPos: number,
   inward: 1 | -1,
   thermal: boolean,
-): number {
+  coord: Float64Array,
+): void {
   const m = s.mass[i]!;
   const vin = Math.abs(normal[i]!);
   let vout = vin;
@@ -480,7 +497,7 @@ function fixedWall(
   }
   normal[i] = inward * vout;
   const back = Math.min(over * (vin > 0 ? vout / vin : 0), 0.5);
-  return wallPos + inward * back;
+  coord[i] = wallPos + inward * back;
 }
 
 /** Reduced timestep: the Particle Lab's, for the lightest species and hottest temperature. */
@@ -543,10 +560,23 @@ function placeLattice(
   }
 }
 
-export const pistonLab: Engine<PistonLabParams, PistonLabState, PistonLabObservables> = {
+/** Set what the inputs control: the piston's target and speed, and the demon's threshold. */
+function setControls(s: PistonLabState, H: number, u: number, Td: number): void {
+  s.demonE = reducedT(Td);
+  s.target = Math.min(H_MAX, Math.max(H_MIN, reducedLen(H)));
+  s.speed = reducedV(u);
+}
+
+export const pistonLab: EngineV2<
+  PistonLabParams,
+  PistonLabInputs,
+  PistonLabState,
+  PistonLabObservables
+> = {
   id: 'piston-lab',
   title: 'Piston Lab',
   params: pistonLabParams,
+  manifest: PISTON_LAB_MANIFEST,
   cumulative: ['Q', 'W', 'Qpart', 'pistonImpulse', 'bits', 'passes'],
 
   init(p, rng) {
@@ -651,10 +681,12 @@ export const pistonLab: Engine<PistonLabParams, PistonLabState, PistonLabObserva
       let yi = y[i]! + dt * vy[i]!;
       // Left and right walls.
       if (xi < 0) {
-        xi = fixedWall(s, rng, i, vx, vy, -xi, 0, 1, thermal);
+        fixedWall(s, rng, i, vx, vy, -xi, 0, 1, thermal, x);
+        xi = x[i]!;
         recordHit(s, 0, yi, mass[i]! * 2 * Math.abs(vx[i]!));
       } else if (xi > W) {
-        xi = fixedWall(s, rng, i, vx, vy, xi - W, W, -1, thermal);
+        fixedWall(s, rng, i, vx, vy, xi - W, W, -1, thermal, x);
+        xi = x[i]!;
         recordHit(s, W, yi, mass[i]! * 2 * Math.abs(vx[i]!));
       }
       // The partition.
@@ -699,7 +731,8 @@ export const pistonLab: Engine<PistonLabParams, PistonLabState, PistonLabObserva
       }
       // Bottom wall.
       if (yi < 0) {
-        yi = fixedWall(s, rng, i, vy, vx, -yi, 0, 1, thermal);
+        fixedWall(s, rng, i, vy, vx, -yi, 0, 1, thermal, y);
+        yi = y[i]!;
         recordHit(s, xi, 0, mass[i]! * 2 * Math.abs(vy[i]!));
       }
       // The piston: reflect in its frame. Covers particles it has overtaken on its way down.
@@ -784,12 +817,23 @@ export const pistonLab: Engine<PistonLabParams, PistonLabState, PistonLabObserva
     for (const k of ['N', 'T', 'T2', 'partition', 'leftOnly', 'species', 'm', 'mB'] as const) {
       if (prev[k] !== next[k]) return false;
     }
-    s.demonE = reducedT(next.Td ?? 300);
-    s.target = Math.min(H_MAX, Math.max(H_MIN, reducedLen(next.H)));
-    s.speed = reducedV(next.u);
+    setControls(s, next.H, next.u, next.Td ?? 300);
     s.walls = next.walls;
     s.Tw = reducedT(next.Tw);
     return true;
+  },
+
+  applyInputs(s, inputs) {
+    setControls(s, inputs.H, inputs.u, inputs.Td);
+  },
+
+  diagnostics(s, p): Diagnostic[] {
+    // The inputs in effect, from the state: a host may have changed them since the params.
+    return envelopeDiagnostics(PISTON_LAB_MANIFEST, p, {
+      H: U.toSI(s.target, DIM.length),
+      u: U.toSI(s.speed, DIM.speed),
+      Td: U.toSI(s.demonE, DIM.temperature),
+    });
   },
 
   actions: {

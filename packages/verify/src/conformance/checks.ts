@@ -66,11 +66,13 @@ function difference(
   a: { state: unknown; params: Values },
   b: { state: unknown; params: Values },
   rel = 0,
+  ignore: ReadonlySet<string> = new Set(),
 ): string | undefined {
   const oa = observe(engine, a.state, a.params);
   const ob = observe(engine, b.state, b.params);
   for (const k of new Set([...Object.keys(oa), ...Object.keys(ob)]))
-    if (!close(oa[k], ob[k], rel)) return `observable "${k}" is ${oa[k]} against ${ob[k]}`;
+    if (!ignore.has(k) && !close(oa[k], ob[k], rel))
+      return `observable "${k}" is ${oa[k]} against ${ob[k]}`;
   const sa = engine.snapshot?.(a.state);
   const sb = engine.snapshot?.(b.state);
   if (sa && sb) {
@@ -85,6 +87,22 @@ function difference(
 
 /** How closely a param that recounts a running total must undo a change (`recounts`). */
 export const RECOUNT_TOLERANCE = 1e-12;
+
+/** What the params check leaves out of its round trips, each named by the engine with a reason. */
+export interface RoundTripExemptions {
+  /**
+   * Params whose in-place change sets part of the state on purpose, so that changing them back
+   * does not restore the run (Particle Lab's `T` rescales the velocities to the new
+   * temperature). Their round trip is not compared; `reconfigure` must still keep the state
+   * both ways.
+   */
+  readonly sets?: readonly string[];
+  /**
+   * Observables that every in-place change restarts on purpose (Particle Lab's mean squared
+   * displacement, measured from the last change). The round trips compare every other one.
+   */
+  readonly resets?: readonly string[];
+}
 
 interface Live {
   state: unknown;
@@ -128,7 +146,7 @@ function relevant(o: ObservableSpec, params: Values): boolean {
 /**
  * Observables against their declarations, at every checkpoint of every case: each declared
  * key present exactly when it is relevant (`relevantWhen`), no undeclared key, every value
- * finite. `measure` likewise for the interval observables, between consecutive checkpoints
+ * finite, or NaN where the observable declares when it has no value (`nanWhen`). `measure` likewise for the interval observables, between consecutive checkpoints
  * with the same params: a host does not compare observables across a param change, which may
  * change what they mean. Neither returns `<key>.se`: the host's estimator does (P3-D3).
  */
@@ -158,7 +176,8 @@ export function checkObservables(
     for (const [k, v] of Object.entries(got)) {
       const spec = byKey.get(k);
       if (wanted.has(k)) {
-        if (!Number.isFinite(v)) problems.add(`${fn} returns ${v} for "${k}"`, where);
+        if (!Number.isFinite(v) && !(Number.isNaN(v) && spec!.nanWhen))
+          problems.add(`${fn} returns ${v} for "${k}"`, where);
       } else if (spec && want.includes(spec)) {
         const r = spec.relevantWhen!;
         problems.add(
@@ -257,13 +276,26 @@ export function checkParams(
   engine: AnyEngine,
   opts: RandomRuns,
   recounts: readonly string[] = [],
+  exempt: RoundTripExemptions = {},
 ): string[] {
   const problems = new Problems();
   const specs = engine.params as Readonly<Record<string, ParamSpec>>;
   const keys = Object.keys(specs);
   for (const k of recounts)
     if (!specs[k]) problems.add(`recounts lists "${k}", which is not a param`);
+  const sets = exempt.sets ?? [];
+  for (const k of sets) {
+    if (!specs[k]) problems.add(`sets lists "${k}", which is not a param`);
+    if (recounts.includes(k)) problems.add(`"${k}" is listed both in sets and in recounts`);
+  }
   const defaults = defaultParams(engine.params) as Values;
+  const resets = new Set(exempt.resets ?? []);
+  if (resets.size) {
+    const first = start(engine, defaults, opts.seed);
+    const known = observe(engine, first.state, defaults);
+    for (const k of resets)
+      if (!(k in known)) problems.add(`resets lists "${k}", which is not an observable`);
+  }
   const clamped = clampParams(engine.params, defaults) as Values;
   for (const k of keys)
     if (!Object.is(defaults[k], clamped[k]))
@@ -307,6 +339,7 @@ export function checkParams(
       );
       continue;
     }
+    if (sets.includes(key)) continue;
     advance(engine, a, p, dt, opts.steps);
     advance(engine, b, p, dt, opts.steps);
     const rel = recounts.includes(key) ? RECOUNT_TOLERANCE : 0;
@@ -315,6 +348,7 @@ export function checkParams(
       { state: a.state, params: p },
       { state: b.state, params: p },
       rel,
+      resets,
     );
     if (diff)
       problems.add(

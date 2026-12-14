@@ -1,3 +1,15 @@
+/**
+ * Piston Lab: the first law, processes, chambers, free expansion, irreversibility and the
+ * demon. Each claim is tagged @claim:piston-lab/<id> and records its measured error; tags
+ * @concept:… map tests to thermo-explore's "Verified" panels.
+ *
+ * Every seed goes through testSeed, so SIMENGR_SEEDS=random runs the same tests at other
+ * seeds (P3-D7). A statistical claim is designed to fail by chance in at most 1 run in 1,000
+ * (P3-D9); docs/phase-3-plan.md (step 5) has the seed sweeps behind each design.
+ */
+
+import { claim } from '@simengr/verify/conformance';
+import { testSeed } from '@simengr/verify/seeds';
 import { describe, expect, it, vi } from 'vitest';
 import { createRng } from '@simengr/kernel';
 import { defaultParams } from '@simengr/kernel';
@@ -14,8 +26,9 @@ import { ARGON, reducedUnits } from '@simengr/kernel';
 import { DIM } from '@simengr/kernel';
 import { k_B } from '@simengr/kernel/constants';
 
-// Molecular dynamics runs of a few hundred thousand steps: seconds each, not milliseconds.
-vi.setConfig({ testTimeout: 30_000 });
+// Molecular dynamics runs of a few hundred thousand steps: seconds each, not milliseconds. The
+// claims that average several runs take up to half a minute alone, more on a busy machine.
+vi.setConfig({ testTimeout: 120_000 });
 
 const U = reducedUnits(ARGON);
 const sigma = (x: number) => U.toSI(x, DIM.length);
@@ -24,14 +37,16 @@ function params(over: Partial<PistonLabParams> = {}): PistonLabParams {
   return { ...defaultParams(lab.params), ...over } as PistonLabParams;
 }
 
-/** A running lab with helpers to advance it and change its settings mid-run. */
-function start(p: PistonLabParams, seed = 1) {
+/** A running lab, from the seed `testSeed(n)`, with helpers to advance it and change it. */
+function start(p: PistonLabParams, n = 1) {
+  const seed = testSeed(n);
   const rng = createRng(seed);
   const s = lab.init(p, rng);
   let cur = p;
   const obs = () => lab.observe(s, cur);
   return {
     s,
+    seed,
     obs,
     run(steps: number, each?: (o: PistonLabObservables, prev: PistonLabObservables) => void) {
       const dt = lab.timestep(cur);
@@ -63,18 +78,27 @@ function start(p: PistonLabParams, seed = 1) {
 }
 
 describe('Piston Lab: the first law @concept:first-law', () => {
-  it('insulated cylinder: the gas energy changes by exactly the work the piston does @concept:heat-and-work', () => {
+  it('insulated cylinder: the gas energy changes by exactly the work the piston does @claim:piston-lab/insulated-first-law @concept:heat-and-work', (ctx) => {
     const lab1 = start(params({ N: 100, H: sigma(80), u: 60 }));
     lab1.set({ H: sigma(40) });
     lab1.settlePiston(2000);
     const o = lab1.obs();
     expect(o.W).toBeGreaterThan(0); // compression: work done on the gas
     expect(o.Q).toBe(0);
-    expect(Math.abs(o.ledger) / o.W).toBeLessThan(2e-3);
-    expect(o.dE).toBeCloseTo(o.W, 21);
+    // The residual ΔE − W is the integrator's error, which jumps in rare hard collisions: over
+    // 1000 seeds it passed 2e-3 of W in 2.6 %, and its tail puts 1 run in 1000 at 4e-3.
+    const error = Math.abs(o.ledger) / o.W;
+    expect(error).toBeLessThan(5e-3);
+    claim(ctx, {
+      measured: error,
+      tolerance: 5e-3,
+      seeds: [lab1.seed],
+      statistical: true,
+      note: 'relative to W',
+    });
   });
 
-  it('thermal walls and a moving piston: ΔE = Q + W', () => {
+  it('thermal walls and a moving piston: ΔE = Q + W @claim:piston-lab/first-law', (ctx) => {
     const lab1 = start(
       params({ N: 100, H: sigma(80), u: 30, walls: PISTON_WALLS.thermal, Tw: 300 }),
     );
@@ -84,79 +108,171 @@ describe('Piston Lab: the first law @concept:first-law', () => {
     lab1.settlePiston(5000);
     const o = lab1.obs();
     expect(Math.abs(o.Q)).toBeGreaterThan(0);
+    // The integrator's error again, now against |Q| + |W|, which partly cancel: over 400 seeds
+    // it passed 5e-3 in 1.5 %, and its tail puts 1 run in 1000 at 9e-3.
     const scale = Math.abs(o.Q) + Math.abs(o.W);
-    expect(Math.abs(o.ledger) / scale).toBeLessThan(5e-3);
+    const error = Math.abs(o.ledger) / scale;
+    expect(error).toBeLessThan(1e-2);
+    claim(ctx, {
+      measured: error,
+      tolerance: 1e-2,
+      seeds: [lab1.seed],
+      statistical: true,
+      note: 'relative to |Q| + |W|',
+    });
   });
 
-  it('the piston’s work equals −∫P dA, with P measured from the hits on the piston @concept:heat-and-work', () => {
+  it('the piston’s work equals −∫P dA, with P measured from the hits on the piston @claim:piston-lab/piston-work @concept:heat-and-work', (ctx) => {
     const lab1 = start(params({ N: 100, H: sigma(90), u: 60 }));
     lab1.set({ H: sigma(45) });
     let integral = 0;
+    let prev = lab1.obs();
     while (lab1.s.Y !== lab1.s.target) {
-      lab1.run(20, (o, prev) => {
-        integral -= lab.measure!(prev, o).P2! * (o.A - prev.A);
-      });
+      lab1.run(1);
+      const o = lab1.obs();
+      integral -= lab.measure!(prev, o).P2! * (o.A - prev.A);
+      prev = o;
     }
     const o = lab1.obs();
-    // Each hit transfers energy −U·Δp to the gas, so the sum is exact up to how finely the
-    // pressure is sampled while the piston moves.
-    expect(integral / o.W).toBeGreaterThan(0.99);
-    expect(integral / o.W).toBeLessThan(1.01);
+    // Each hit transfers energy −U·Δp to the gas, at the piston's velocity U in that step. With
+    // the pressure sampled every step, the sum is exact up to rounding. (Sampled every 20
+    // steps, the last interval, in which the piston stops partway, was off by up to 1.5 %.)
+    const error = Math.abs(integral / o.W - 1);
+    expect(error).toBeLessThan(1e-9);
+    claim(ctx, { measured: error, tolerance: 1e-9, seeds: [lab1.seed], note: 'relative' });
+  });
+});
+
+describe('Piston Lab: the integrator', () => {
+  it('the energy error falls as dt², as velocity Verlet’s should @claim:piston-lab/energy-order', (ctx) => {
+    // A dense cylinder (200 disks, piston at 30 σ), run for 100 steps at dt, 200 at dt/2 and
+    // 400 at dt/4 from the same start. The energy's r.m.s. fluctuation about its mean is the
+    // integrator's error. Over so short a run some replicas see no hard collision, and their
+    // fluctuation is rounding; so the claim pools the variance of 16 replicas, then takes the
+    // order, log₂ of the ratio of the pooled r.m.s., for each halving of the step.
+    const p = params({ N: 200, H: sigma(30) });
+    const dt = lab.timestep(p);
+    const ns = Array.from({ length: 16 }, (_, i) => 61 + i);
+    const pooled = [1, 2, 4].map((f) => {
+      let sum = 0;
+      for (const n of ns) {
+        const rng = createRng(testSeed(n));
+        const s = lab.init(p, rng);
+        const E = new Float64Array(100 * f);
+        for (let i = 0; i < E.length; i++) {
+          lab.step(s, p, dt / f, rng);
+          E[i] = lab.observe(s, p).E;
+        }
+        let mean = 0;
+        for (const e of E) mean += e / E.length;
+        for (const e of E) sum += (e - mean) ** 2 / E.length;
+      }
+      return Math.sqrt(sum);
+    }) as [number, number, number];
+    const error = Math.max(
+      Math.abs(Math.log2(pooled[0] / pooled[1]) - 2),
+      Math.abs(Math.log2(pooled[1] / pooled[2]) - 2),
+    );
+    expect(error).toBeLessThan(0.3);
+    claim(ctx, {
+      measured: error,
+      tolerance: 0.3,
+      seeds: ns.map((n) => testSeed(n)),
+      statistical: true,
+      note: 'the larger of the two measured orders’ distances from 2',
+    });
   });
 });
 
 describe('Piston Lab: processes @concept:processes-and-heat-capacities', () => {
-  it('slow adiabatic compression of the 2D gas follows T·A = constant (γ = 2)', () => {
-    const lab1 = start(params({ N: 80, H: sigma(100), u: 40, T: 200 }));
-    const before = lab1.obs();
-    lab1.set({ H: sigma(50) });
-    lab1.settlePiston(5000);
-    const after = lab1.obs();
-    // Average over a short window: one snapshot of T fluctuates by ~1/√N.
-    let T = 0;
-    lab1.run(20_000, (o) => (T += o.T));
-    T /= 1000;
+  it('slow adiabatic compression of the 2D gas follows T·A = constant (γ = 2) @claim:piston-lab/adiabatic', (ctx) => {
+    // How much T rises depends on the run: the work a piston moving at 40 m/s does varies
+    // from one microstate to the next, so T₂/T₁ spreads by 0.058 between runs (200 seeds) and
+    // by only 0.003 within one. The claim averages six independent compressions.
+    const seeds: number[] = [];
+    let ratio = 0;
+    for (const n of [1, 2, 3, 4, 5, 6]) {
+      const lab1 = start(params({ N: 80, H: sigma(100), u: 40, T: 200 }), n);
+      seeds.push(lab1.seed);
+      const before = lab1.obs();
+      lab1.set({ H: sigma(50) });
+      lab1.settlePiston(5000);
+      expect(lab1.obs().Q).toBe(0);
+      // Average over a short window: one snapshot of T fluctuates by ~1/√N.
+      let T = 0;
+      lab1.run(5_000, (o) => (T += o.T));
+      ratio += T / 250 / before.T / 6;
+    }
     // Ideal: 2. The disks' own area makes the measured ratio a few percent higher.
-    expect(T / before.T).toBeGreaterThan(1.9);
-    expect(T / before.T).toBeLessThan(2.2);
-    expect(after.Q).toBe(0);
+    expect(ratio).toBeGreaterThan(1.9);
+    expect(ratio).toBeLessThan(2.2);
+    claim(ctx, {
+      measured: ratio - 2.05,
+      tolerance: 0.15,
+      seeds,
+      statistical: true,
+      note: 'T₂/T₁ minus 2.05, so the band is 1.9 to 2.2',
+    });
   });
 
-  it('isothermal compression with thermal walls: W approaches NkT ln(A₁/A₂) as the piston slows, and the heat leaves', () => {
+  it('isothermal compression with thermal walls: W approaches NkT ln(A₁/A₂) as the piston slows, and the heat leaves @claim:piston-lab/isothermal', (ctx) => {
     const Tw = 300;
     const N = 60;
-    const compress = (u: number) => {
-      const lab1 = start(params({ N, H: sigma(100), u, walls: PISTON_WALLS.thermal, Tw, T: Tw }));
-      lab1.set({ H: sigma(50) });
-      let T = 0;
-      let k = 0;
-      while (lab1.s.Y !== lab1.s.target) {
-        lab1.run(200, (o) => {
-          T += o.T;
-          k++;
-        });
+    const seeds: number[] = [];
+    /** The mean over independent compressions at speed u, from the seeds testSeed(n). */
+    const compress = (u: number, ns: number[]) => {
+      const sum = { W: 0, Q: 0, T: 0 };
+      for (const n of ns) {
+        const lab1 = start(
+          params({ N, H: sigma(100), u, walls: PISTON_WALLS.thermal, Tw, T: Tw }),
+          n,
+        );
+        seeds.push(lab1.seed);
+        lab1.set({ H: sigma(50) });
+        let T = 0;
+        let k = 0;
+        while (lab1.s.Y !== lab1.s.target) {
+          lab1.run(200, (o) => {
+            T += o.T;
+            k++;
+          });
+        }
+        const o = lab1.obs();
+        sum.W += o.W / ns.length;
+        sum.Q += o.Q / ns.length;
+        sum.T += T / k / ns.length;
       }
-      return { o: lab1.obs(), T: T / k };
+      return sum;
     };
     const ideal = N * k_B.value * Tw * Math.log(2);
-    const fast = compress(40);
-    const slow = compress(10);
+    // One compression's work spreads by 0.11 (fast) and 0.05 (slow) of the ideal between seeds,
+    // and the gas's mean temperature by 0.029 of Tw (200 seeds): average eight fast and six
+    // slow compressions.
+    const fast = compress(40, [1, 2, 3, 4, 5, 6, 7, 8]);
+    const slow = compress(10, [1, 2, 3, 4, 5, 6]);
     // A moving piston meets the gas harder than a still one (pressure rises by ~2u/v̄), and the
     // gas runs a little warm because heat needs time to leave: both fade as u → 0. The disks'
     // own area adds a few percent that does not.
-    expect(fast.o.W).toBeGreaterThan(slow.o.W);
-    expect(slow.o.W / ideal).toBeGreaterThan(0.97);
-    expect(slow.o.W / ideal).toBeLessThan(1.15);
+    expect(fast.W).toBeGreaterThan(slow.W);
+    expect(slow.W / ideal).toBeGreaterThan(0.97);
+    expect(slow.W / ideal).toBeLessThan(1.15);
     expect(slow.T / Tw).toBeGreaterThan(0.97);
     expect(slow.T / Tw).toBeLessThan(1.08);
     // The heat leaves through the walls: (almost) all the work, give or take the gas's own
-    // energy fluctuations (about √N k_B T).
-    expect(Math.abs(slow.o.W + slow.o.Q)).toBeLessThan(3 * Math.sqrt(N) * k_B.value * Tw);
+    // energy fluctuations (about √N k_B T in one run).
+    expect(Math.abs(slow.W + slow.Q)).toBeLessThan(3 * Math.sqrt(N) * k_B.value * Tw);
+    claim(ctx, {
+      measured: slow.W / ideal - 1.06,
+      tolerance: 0.09,
+      seeds,
+      statistical: true,
+      note: 'W/(NkT ln 2) of the slow compressions minus 1.06, so the band is 0.97 to 1.15',
+    });
   });
 });
 
 describe('Piston Lab: chambers @concept:zeroth-law', () => {
-  it('an insulating partition keeps a hot and a cold gas apart; a conducting one brings them to one temperature', () => {
+  it('an insulating partition keeps a hot and a cold gas apart; a conducting one brings them to one temperature @claim:piston-lab/zeroth-law', (ctx) => {
     const base = { N: 80, H: sigma(60), T: 600, T2: 200 };
     const ins = start(params({ ...base, partition: PARTITION.adiabatic }));
     ins.run(60_000);
@@ -165,30 +281,48 @@ describe('Piston Lab: chambers @concept:zeroth-law', () => {
     expect(a.TR).toBeLessThan(300);
     expect(a.NL).toBe(40); // nobody crossed
 
-    const dia = start(params({ ...base, partition: PARTITION.diathermal }));
-    dia.run(100_000);
-    let TL = 0;
-    let TR = 0;
-    let k = 0;
-    // Two gases of 40 sharing energy fluctuate by ~10 % about equality: average a long window.
-    dia.run(400_000, (o) => {
-      TL += o.TL;
-      TR += o.TR;
-      k++;
+    // Two gases of 40 sharing energy through the partition fluctuate by ~16 % each, and slowly:
+    // one run's T_L − T_R, averaged over 400 000 steps, still spreads by 7 % of T between seeds
+    // (200 seeds). So the claim averages the difference over eight independent runs.
+    const seeds: number[] = []; // the first conducting run shares the insulating run's seed
+    let difference = 0;
+    let mean = 0;
+    for (let r = 0; r < 8; r++) {
+      const dia = start(params({ ...base, partition: PARTITION.diathermal }), 1 + r);
+      seeds.push(dia.seed);
+      dia.run(100_000);
+      let TL = 0;
+      let TR = 0;
+      let k = 0;
+      dia.run(400_000, (o) => {
+        TL += o.TL;
+        TR += o.TR;
+        k++;
+      });
+      difference += (TL - TR) / ((TL + TR) / 2) / 8;
+      mean += (TL + TR) / 2 / k / 8;
+      const o = dia.obs();
+      expect(o.Qpart).toBeGreaterThan(0); // heat went from the hot left to the cold right
+      // The first law, up to the integrator's error, which wanders like a random walk over a
+      // run this long: after 500 000 steps its median is 4.4e-4 of E, its largest 4.5e-3 (200
+      // seeds).
+      expect(Math.abs(o.ledger) / Math.abs(o.E)).toBeLessThan(1e-2);
+    }
+    expect(Math.abs(difference)).toBeLessThan(0.1);
+    expect(mean).toBeGreaterThan(370);
+    expect(mean).toBeLessThan(430);
+    claim(ctx, {
+      measured: difference,
+      tolerance: 0.1,
+      seeds,
+      statistical: true,
+      note: '(T_L − T_R) over their mean, averaged over the conducting runs',
     });
-    TL /= k;
-    TR /= k;
-    expect(Math.abs(TL - TR) / ((TL + TR) / 2)).toBeLessThan(0.1);
-    expect((TL + TR) / 2).toBeGreaterThan(370);
-    expect((TL + TR) / 2).toBeLessThan(430);
-    const o = dia.obs();
-    expect(o.Qpart).toBeGreaterThan(0); // heat went from the hot left to the cold right
-    expect(Math.abs(o.ledger) / Math.abs(o.Qpart)).toBeLessThan(5e-3);
   });
 });
 
 describe('Piston Lab: free expansion and mixing @concept:entropy-as-counting', () => {
-  it('free expansion: the gas spreads to fill the cylinder, with no work, no heat and (almost) no change in temperature', () => {
+  it('free expansion: the gas spreads to fill the cylinder, with no work, no heat and (almost) no change in temperature @claim:piston-lab/free-expansion', (ctx) => {
     const lab1 = start(
       params({ N: 120, H: sigma(60), partition: PARTITION.adiabatic, leftOnly: 1 }),
     );
@@ -212,9 +346,16 @@ describe('Piston Lab: free expansion and mixing @concept:entropy-as-counting', (
     // Repulsive disks spread out: their small potential energy turns into kinetic energy.
     expect(T / k / T0).toBeGreaterThan(0.99);
     expect(T / k / T0).toBeLessThan(1.04);
+    claim(ctx, {
+      measured: Math.abs(NL / k / 120 - 0.5),
+      tolerance: 0.08,
+      seeds: [lab1.seed],
+      statistical: true,
+      note: 'share of the gas in the left half, minus ½',
+    });
   });
 
-  it('mixing: two gases, once the partition goes, end up evenly spread', () => {
+  it('mixing: two gases, once the partition goes, end up evenly spread @claim:piston-lab/mixing', (ctx) => {
     const lab1 = start(
       params({ N: 120, H: sigma(60), partition: PARTITION.adiabatic, species: 1 }),
     );
@@ -229,13 +370,22 @@ describe('Piston Lab: free expansion and mixing @concept:entropy-as-counting', (
     });
     expect(f / k).toBeGreaterThan(0.38);
     expect(f / k).toBeLessThan(0.62);
+    claim(ctx, {
+      measured: Math.abs(f / k - 0.5),
+      tolerance: 0.12,
+      seeds: [lab1.seed],
+      statistical: true,
+      note: 'share of gas A in the left half, minus ½',
+    });
   });
 });
 
 describe('Piston Lab: irreversibility @concept:entropy-and-irreversibility', () => {
-  it('a fast compression and expansion leaves the gas hotter; a slow one returns it (nearly) to where it started', () => {
+  it('a fast compression and expansion leaves the gas hotter; a slow one returns it (nearly) to where it started @claim:piston-lab/irreversibility', (ctx) => {
+    const seeds: number[] = [];
     const cycle = (u: number) => {
       const lab1 = start(params({ N: 80, H: sigma(80), u, T: 300 }));
+      seeds.push(lab1.seed);
       lab1.set({ H: sigma(40) });
       lab1.settlePiston();
       lab1.set({ H: sigma(80) });
@@ -249,6 +399,13 @@ describe('Piston Lab: irreversibility @concept:entropy-and-irreversibility', () 
     const slowNet = slow.W / (80 * k_B.value * 300);
     expect(fastNet).toBeGreaterThan(0.6);
     expect(Math.abs(slowNet)).toBeLessThan(0.15);
+    claim(ctx, {
+      measured: slowNet,
+      tolerance: 0.15,
+      seeds,
+      statistical: true,
+      note: 'net work of the slow cycle, in units of Nk_BT; the fast one must exceed 0.6',
+    });
   });
 });
 
@@ -268,7 +425,7 @@ describe('Piston Lab plumbing', () => {
 });
 
 describe('Piston Lab: Maxwell’s demon @concept:information-and-thermodynamics', () => {
-  it('the door sorts fast from slow: the right warms, the left cools, and no work is done', () => {
+  it('the door sorts fast from slow: the right warms, the left cools, and no work is done @claim:piston-lab/demon-sorts', (ctx) => {
     const lab1 = start(params({ N: 200, partition: PARTITION.demon, T: 300, Td: 300 }), 3);
     lab1.run(50_000);
     const o = lab1.obs();
@@ -279,9 +436,16 @@ describe('Piston Lab: Maxwell’s demon @concept:information-and-thermodynamics'
     expect(Math.abs(o.ledger)).toBeLessThan(3e-3 * Math.abs(o.E));
     expect(o.W).toBe(0);
     expect(o.Q).toBe(0);
+    claim(ctx, {
+      measured: 150 / (o.TR - o.TL),
+      tolerance: 1,
+      seeds: [lab1.seed],
+      statistical: true,
+      note: '150 K over the temperature difference T_R − T_L',
+    });
   });
 
-  it('the gas loses entropy, but less than the demon’s records cost to erase', () => {
+  it('the gas loses entropy, but less than the demon’s records cost to erase @claim:piston-lab/demon-second-law', () => {
     const lab1 = start(params({ N: 200, partition: PARTITION.demon, T: 300, Td: 300 }), 4);
     lab1.run(50_000);
     const o = lab1.obs();

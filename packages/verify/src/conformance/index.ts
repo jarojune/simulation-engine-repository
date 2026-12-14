@@ -15,6 +15,7 @@ export {
   checkSnapshotNeutrality,
   checkSnapshots,
   type RandomRuns,
+  type RoundTripExemptions,
 } from './checks.js';
 export { checkWorkerDeterminism, traceInWorker, type EngineModule } from './worker-check.js';
 export { checkAllocation, bytesPerCall, type AllocationOptions } from './allocation.js';

@@ -2,7 +2,8 @@
 
 **Status: accepted (2026-12-12).** The owner answered yes to all six questions (section 7),
 so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13). Step 5 is under way: its first pull request, Monte
-Carlo and Quanta Exchange, is done (2026-12-13).
+Carlo and Quanta Exchange, is done (2026-12-13), and its second, Particle Lab and Piston Lab, is
+ready for review.
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -335,6 +336,122 @@ P3-D12. Both engines stay private until step 8.
   is bumped. The workspace kernel is still at 0.2.0, so the range cannot change before then.
 - **Bibliography:** eight entries from thermo-explore, copied verbatim, and one new,
   `yang-1952`, marked `needsChecking` until its DOI is checked against Crossref.
+
+**Second pull request done (2026-12-13): Particle Lab and Piston Lab.** Both are on contract
+v2, with manifests, snapshot layouts, envelopes, cost, references, model cards, six and seven
+presets, and claims tagged `@claim:particle-lab/<id>` (25) and `@claim:piston-lab/<id>` (12).
+Piston Lab has the inputs `H`, `u` and `Td`; Particle Lab has none, as step 1 found. Each passes
+the conformance suite with its golden traces, 42 and 36 of them, reproduced bit for bit, and
+the conformance suite's golden cases replace the step 4 golden tests. Every test seeds through
+`testSeed()`, and each engine has a ledger: Particle Lab's energy, $E - E_0 = Q$, and Piston
+Lab's first law, $\Delta(E + E_p) = Q + W$. Both engines stay private until step 8.
+
+- **P3-D10 changes: the other 20 tests step 0 found failing,** 14 in Particle Lab and 6 in
+  Piston Lab. None points at the physics. Most measured a fluctuating quantity in one run, too
+  short for its tolerance; a few compared with a theory that does not quite hold at their
+  setup. Each change below comes from a sweep of the original test's measurement over random
+  seeds, run outside the test suite on the engines as step 0 recorded them; the "rate" column
+  estimates how often the changed test fails by chance, from the sweep's spread or a tail fit
+  to it. Every changed test still passes at its original seed, which is the first of its
+  replicas where it has several. The physics review looks at each (P3-D12).
+
+  | Engine | Test (claim)            | Failed in 200 | What the sweep found                                                                                                                                                                                                                                                                               | Change                                                                                                                                                                                       | Rate   |
+  | ------ | ----------------------- | ------------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+  | PL     | `ideal-gas-pressure`    |            77 | The precision check (standard error under 0.5 %) fails: raw wall impulse scatters by 1.0 % per replica, smoothed impulse by 0.4 %                                                                                                                                                                  | `measurePressure` uses the smoothed impulse                                                                                                                                                  | 2e-4   |
+  | PL     | `pressure-temperature`  |             6 | The ratio of two pairs of replicas scatters by 1 % with raw impulse                                                                                                                                                                                                                                | As above: 0.4 %, so 2 % is 4.9 sd                                                                                                                                                            | <1e-5  |
+  | PL     | `pressure-area`         |             3 | The same, with a bias of +0.3 % at 50 σ                                                                                                                                                                                                                                                            | As above: 2 % is 4.2 sd                                                                                                                                                                      | 3e-5   |
+  | PL     | `pressure-routes`       |            54 | Raw wall over virial pressure scatters by 0.96 % at 40 000 steps, 0.49 % at 80 000, 0.22 % at 160 000                                                                                                                                                                                              | 160 000 steps                                                                                                                                                                                | <1e-5  |
+  | PL     | `kinetic-pressure`      |            50 | $Nm\langle v_x^2\rangle/A$ over $Nk_BT/A$ scatters by 0.85 % at 40 000 steps, and only 0.45 % at 160 000 (slow exchange between x and y)                                                                                                                                                           | **Tolerance 1 % → 3 %** at 40 000 steps (3.5 sd)                                                                                                                                             | 4e-4   |
+  | PL     | `barometric`            |            69 | The ideal formula is biased: the disks crowd the floor (B₂n ≈ 0.07), so the mean height is 0.352 L, not 0.343 L; 0.0053 L spread at 3200 frames                                                                                                                                                    | Compare with the profile that includes B₂ (ln n + 2B₂n = C − y/H); 6400 frames (spread about 0.004 L); **bottom/top ratio limit 4.5 → 4** (it is 5.33 ± 0.43 at 3200 frames, as B₂ predicts) | 2e-4   |
+  | PL     | `thermal-walls`         |            16 | One run's mean T over 200 000 steps spreads by 1.6 % (200 seeds), falling slower than one over the square root of the length                                                                                                                                                                       | Four runs of 200 000 steps (0.8 %, so 4 % is about 5 sd); the block error bar over all four                                                                                                  | 1.5e-4 |
+  | PL     | `diffusion`             |            29 | One run's late/early slope ratio is 1.086 ± 0.20 (350 seeds), with a long upper tail; the +8 % is the 2D long-time tail                                                                                                                                                                            | Average the displacement over 12 runs (sd 0.056)                                                                                                                                             | 6e-5   |
+  | PL     | `boyle-temperature`     |            11 | Near 90 K the pressure wanders slowly as loose clusters form and break: its error is 0.76 ± 0.51 % at 40 000 steps, with a fat tail                                                                                                                                                                | 160 000 steps: worst of the two temperatures 0.67 % median, 1.34 % at most in 200 seeds                                                                                                      | 4e-5   |
+  | PL     | `condensation`          |             4 | One snapshot's neighbour ratio is 3.85 ± 0.52; 11 of 400 seeds at or below 3                                                                                                                                                                                                                       | Average ten snapshots 1000 steps apart: 3.94, none of 400 below 3.39 (4.9 sd in log)                                                                                                         | <1e-5  |
+  | PL     | `timestep-scaling`      |             3 | Rare hard collisions jump the energy: 31 of 1000 seeds pass 2e-3 (largest 4.5e-3), mostly large 2 σ disks                                                                                                                                                                                          | **Tolerance 2e-3 → 5e-3**                                                                                                                                                                    | 5e-5   |
+  | PL     | `energy-conservation`   |             1 | The same: 6 of 1000 pass 2e-3 (largest 3.0e-3)                                                                                                                                                                                                                                                     | **Tolerance 2e-3 → 5e-3**, as above                                                                                                                                                          | 3e-6   |
+  | PL     | `equipartition`         |             1 | Ten blocks give a noisy error bar: 3 standard errors + 0.005 fails about 1 run in 500 (simulated)                                                                                                                                                                                                  | **4 standard errors + 0.005**; the separate "standard error under 0.02" check folds into it                                                                                                  | 3.5e-4 |
+  | PL     | snapshots (not a claim) |             3 | 8 of 1000 seeds had no wall hit by step 400; the latest first hit was at step 492                                                                                                                                                                                                                  | 1000 steps                                                                                                                                                                                   | 1e-6   |
+  | PiL    | `insulated-first-law`   |            18 | ΔE − W over W: 26 of 1000 seeds pass 2e-3, largest 4.6e-3; the extra check `toBeCloseTo(W, 21)` (5e-22 J, about 1e-3 of W) failed 109                                                                                                                                                              | **Tolerance 2e-3 → 5e-3**; the absolute check dropped, as the relative one covers it                                                                                                         | 2.5e-4 |
+  | PiL    | `first-law`             |             3 | Over 400 seeds, 6 pass 5e-3 of \|Q\| + \|W\|, largest 9.3e-3                                                                                                                                                                                                                                       | **Tolerance 5e-3 → 1e-2**                                                                                                                                                                    | 4e-4   |
+  | PiL    | `piston-work`           |             2 | Sampled every 20 steps, the last interval, in which the piston stops partway, was off by up to 1.5 %; every step, the sum is exact                                                                                                                                                                 | Sample the pressure every step; **tolerance 1 % → 1e-9**                                                                                                                                     | never  |
+  | PiL    | `adiabatic`             |            10 | T₂/T₁ spreads by 0.058 between runs (200 seeds) and by 0.003 within one: the work at 40 m/s depends on the microstate                                                                                                                                                                              | Average six compressions, 5000 steps each after settling (bootstrap)                                                                                                                         | 2e-5   |
+  | PiL    | `isothermal`            |            21 | Over 200 seeds one slow compression's work spreads by 0.047 of $Nk_BT\ln 2$, its gas temperature by 0.029, and the fast one's work by 0.10; each check failed 11–15 times                                                                                                                          | Average six slow and eight fast compressions                                                                                                                                                 | 2e-4   |
+  | PiL    | `zeroth-law`            |            72 | Two gases of 40 exchange energy slowly through the partition: one run's $(T_L - T_R)/T$ over 400 000 steps spreads by 0.072 (38 of 200 seeds past 0.1), with no bias (−0.002); and the ledger wanders (median 4.4e-4 of E after 500 000 steps, largest 4.5e-3), so 0.5 % of $Q_p$ failed 31 of 200 | Average the difference over eight conducting runs (sd 0.025); **ledger check 0.5 % of $Q_p$ → 1 % of E** in each run                                                                         | 1e-4   |
+
+  Nine limits changed, in bold. Seven widened where the measured spread showed the old one
+  could not hold at a run length a test can afford: the energy and first-law tolerances (rare
+  hard collisions, and a residual that wanders over long runs), the kinetic pressure, the
+  equipartition allowance, and the barometric ratio (the B₂ profile's own value). One tightened
+  (the piston's work), and one moved to a steadier scale (the zeroth-law ledger, now against E).
+  The other changes run longer, average independent runs, or measure better, and keep their
+  limits. The physics review guide asks about each widened limit.
+
+- **Two new convergence claims.** Neither engine had one, though velocity Verlet's energy error
+  should fall as $\Delta t^2$. `energy-order` runs the same start at $\Delta t$, $\Delta t/2$
+  and $\Delta t/4$ for a fixed short time (0.4 τ) and takes the order from the energy's r.m.s.
+  fluctuation. In Particle Lab a rare hard collision throws one run's estimate off, so the
+  claim takes the median of five replicas' ten estimates: within 0.05 of 2 in all of 320
+  groups (1600 seeds; tolerance 0.1, rate about 3e-5). In Piston Lab many short runs see no
+  hard collision and fluctuate at rounding level, so the claim pools 16 replicas' variances:
+  within 0.23 of 2 in 400 groups (6400 seeds; tolerance 0.3, rate about 3e-5). With
+  Lennard-Jones attraction the order is not 2 (median 1.5–1.8, widely spread), because the
+  force jumps at the 2.5 d cutoff; Particle Lab's model card names this as a limitation.
+- **Ledgers.** Over 40 random runs of 5000 steps per engine, Particle Lab's energy residual had
+  median $9 \times 10^{-5}$ and largest $2.2 \times 10^{-3}$ of the kinetic energy, and Piston
+  Lab's first-law residual median $1.5 \times 10^{-5}$ and largest $3.2 \times 10^{-4}$ of the
+  gas's energy. The manifests bound them by $5 \times 10^{-3}$ and $2 \times 10^{-3}$, second
+  order in the step; halving the step shrank them 3 to 7 and 3 to 4 times.
+- **`@simengr/verify`: `sets` and `resets`.** Particle Lab cannot round-trip two params bit for
+  bit, and the golden traces record both behaviours: changing `T` rescales the velocities, so
+  changing it back restores the temperature but not their last bits; and every change in place
+  restarts `msd` and `tMsd`, as `markOrigin` does. The conformance options `sets` and `resets`
+  declare these, each with a reason (ADR 0013, amendment proposed).
+- **`@simengr/kernel`: `nanWhen`.** Piston Lab's `TL` and `TR` are NaN while their chamber is
+  empty, and `Tp` while no conducting partition stands, as thermo-explore returns and the
+  golden traces record. An observable may now say when it is NaN; the suite allows NaN only
+  there (ADR 0011, amendment proposed).
+- **Allocation.** The conformance suite found both engines allocating 16 bytes or more per
+  particle per step: V8 did not always inline the wall function into `step`, so the coordinate
+  it returned was boxed. Both now write the coordinate into the state's array, with the same
+  arithmetic; the golden traces are unchanged, and a step allocates nothing.
+- **Second sweep, for these two engines:** both engines' claim tests, with
+  `SIMENGR_SEEDS=random` at base seeds 1–200. Every claim's measurement was within its
+  tolerance at every base, and every changed test passed. One check failed once: at base 84,
+  `demon-sorts`'s bound on the energy ledger, thermo-explore's 3e-3 of the gas's energy, saw
+  3.3e-3. It is not one of the 20, and step 0's sweep never saw it fail. Over 4000 more seeds
+  the residual had median 2.0e-4 and largest 3.1e-3, and passed 3e-3 once; with the sweep's
+  failure that is 2 runs in 4,200, about 1 in 2,000, within the claim's rate. The check is
+  unchanged. The physics review guide lists each claim's worst case.
+- **Close calls, probed further.** Four claims came within 10 % of their tolerance in the
+  sweep, so each was rerun outside the suite over more seeds:
+
+  | Engine | Claim            | Worst of 200 | Probe                                                                                        | Rate        |
+  | ------ | ---------------- | -----------: | -------------------------------------------------------------------------------------------- | ----------- |
+  | PL     | `first-law`      |  0.98 of tol | 4000 seeds: 12 past 5e-3 of Q, largest 8.6e-3; hard collisions, as for `energy-conservation` | **3e-3**    |
+  | PiL    | `mixing`         |  0.96 of tol | 2100 seeds: 7 past 0.12, spread 0.040 (3.0 sd)                                               | **3e-3**    |
+  | PiL    | `free-expansion` |  0.92 of tol | 2100 seeds: 1 past 0.08, spread 0.024 (3.4 sd)                                               | 5e-4        |
+  | PiL    | `energy-order`   |  0.97 of tol | the sweep's 0.29 is beyond all 400 groups of the design probe (0.23)                         | 2e-4 (tail) |
+
+  Two of them, both thermo-explore's tests unchanged, fail by chance about 3 times in 1,000,
+  above P3-D9's 1 in 1,000, though neither failed in the two sweeps' 400 runs. P3-D10
+  covers tests the sweeps found failing, so neither is changed here; the question is the
+  owner's, below. `energy-order`'s design estimate, 3e-5, was optimistic; a tail fit to the
+  sweep gives 2e-4, still within its rate.
+
+- **Bibliography:** fourteen entries from thermo-explore, copied verbatim: `frenkel-smit`,
+  `allen-tildesley`, `leff-rex`, `maxwell-1871`, `alder-wainwright-1959`, `verlet-1967`,
+  `wca-1971`, `lennard-jones-1924`, `maxwell-1860`, `einstein-1905`, `joule-1850`,
+  `szilard-1929`, `landauer-1961` and `bennett-1982`.
+- **For the owner:** the two proposed amendments (ADR 0011, `nanWhen`; ADR 0013, `sets` and
+  `resets`), and the nine changed limits above, which the physics review covers. And one open
+  question:
+  - **Open: the two claims that fail about 3 times in 1,000.** Should they change under
+    P3-D10 although no sweep saw them fail? **Recommendation: yes, in a follow-up pull
+    request, flagged for the physics review.** For `mixing`, average the share over 150 000
+    steps instead of 50 000: over 800 seeds its spread falls to 0.026, so the unchanged 0.12
+    is 4.7 sd (about 3e-6). For Particle Lab's `first-law`, widen 5e-3 → 1e-2 of Q, as Piston
+    Lab's `first-law` was: none of the 4000 seeds passed 8.6e-3 (tail fit 2e-6). The
+    alternative is to keep both tests and have each declare its measured rate, 1 in 300.
 
 ### Step 6: the nightly workflow
 
