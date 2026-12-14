@@ -194,7 +194,7 @@ describe('Ising model against Onsager @concept:ising-model', () => {
     });
   });
 
-  it('susceptibility and heat capacity peak near T_c @claim:monte-carlo/critical-peaks', (ctx) => {
+  it('the modified susceptibility χ′ and the heat capacity peak near T_c @claim:monte-carlo/critical-peaks', (ctx) => {
     const peak = (f: (p: (typeof scan)[number]) => number) =>
       scan.reduce((a, b) => (f(b) > f(a) ? b : a)).kT;
     expect(Math.abs(peak((p) => p.susceptibility) - ISING_TC)).toBeLessThan(0.2);
@@ -243,7 +243,7 @@ describe('Monte Carlo engine', () => {
     expect(st.J).toBe(0);
   });
 
-  it('actions set the cold and hot states, and flipping all spins keeps the zero-field energy', () => {
+  it('actions set the ordered and random states, and flipping all spins keeps the zero-field energy', () => {
     const p = defaultParams(monteCarlo.params);
     const rng = createRng(testSeed(4));
     const st = monteCarlo.init(p, rng);

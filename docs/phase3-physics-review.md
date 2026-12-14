@@ -60,9 +60,9 @@ work through the claims table against the tests.
 2. **The dynamics.** Both are fictitious and only sample equilibrium. Is each one's stationary
    distribution what the card says? Monte Carlo: random sequential single-spin Metropolis.
    Quanta Exchange: a symmetric hop between oscillators, an empty pick moving nothing.
-3. **Assumptions and envelope.** Monte Carlo's envelope is $k_BT \ge 0.5\,J$, set by how long
-   a random start takes to order, not by the sampling. Quanta Exchange has no ranges. Are both
-   right?
+3. **Assumptions and envelope.** Monte Carlo's envelope is $k_BT \ge 0.5\,\varepsilon$, set by
+   how long a random start takes to order, not by the sampling. Quanta Exchange has no ranges.
+   Are both right?
 4. **Claims.** For each one, check that the statement is correct physics, the test checks it
    against the right exact result, and the tolerance and failure rate are justified (tables
    below).

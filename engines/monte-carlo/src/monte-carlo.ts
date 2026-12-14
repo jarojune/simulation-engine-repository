@@ -7,8 +7,9 @@
  * the sum ⟨ij⟩ running over nearest-neighbour pairs (2N bonds). With J = 0 the spins ignore
  * each other: an ideal two-state paramagnet. With J = 1 it is the Ising model.
  *
- * Reduced units: energies, the field h (standing for μB) and k_BT are all in units of J, or
- * of an arbitrary energy unit when J = 0. One step is one sweep: N attempted flips of
+ * Reduced units: energies, the field h (standing for μB) and k_BT are all in units of one
+ * simulation energy scale ε. In the Ising model the coupling is that scale, J = ε; in the
+ * paramagnet J = 0 and ε is only the unit of h and k_BT. One step is one sweep: N attempted flips of
  * randomly chosen spins. A flip that changes the energy by ΔE is accepted with probability
  * min(1, e^{−ΔE/k_BT}); with the reverse move proposed equally often, this satisfies detailed
  * balance, so the chain samples the Boltzmann distribution e^{−E/k_BT}/Z.
@@ -27,11 +28,14 @@ export interface MonteCarloParams extends Record<string, number> {
   model: number;
   /** Lattice side. */
   L: number;
-  /** k_BT in units of J. */
+  /** k_BT in units of the energy scale ε (= J in the Ising model). */
   kT: number;
-  /** Field term h (μB), in units of J. */
+  /** Field term h (μB), in units of ε. */
   h: number;
-  /** Starting configuration: random (hot) or all up (cold). */
+  /**
+   * Starting configuration: random (the k_BT → ∞ state) or all up (ordered). All up is a ground
+   * state when h ≥ 0 (one of two at h = 0); when h < 0 the ground state is all down.
+   */
   start: number;
 }
 
@@ -106,7 +110,7 @@ const params: ParamSchema<MonteCarloParams> = {
     default: 2,
     step: 0.01,
     label: 'Temperature',
-    symbol: 'k_BT/J',
+    symbol: 'k_BT/\\varepsilon',
     unit: '1',
   },
   h: {
@@ -117,7 +121,7 @@ const params: ParamSchema<MonteCarloParams> = {
     default: 0,
     step: 0.01,
     label: 'Field',
-    symbol: 'h = \\mu B/J',
+    symbol: 'h = \\mu B/\\varepsilon',
     unit: '1',
   },
   start: {
@@ -128,7 +132,7 @@ const params: ParamSchema<MonteCarloParams> = {
     label: 'Start',
     options: [
       { value: MC_START.random, label: 'Random (infinitely hot)' },
-      { value: MC_START.up, label: 'All up (absolutely cold)' },
+      { value: MC_START.up, label: 'All up (ordered)' },
     ],
   },
 };
@@ -253,7 +257,11 @@ export interface ScanPoint {
   readonly e: number;
   /** C/(N k_B) = N(⟨e²⟩ − ⟨e⟩²)/(k_BT)². */
   readonly heatCapacity: number;
-  /** χ per spin = N(⟨m²⟩ − ⟨|m|⟩²)/k_BT (the finite-lattice convention). */
+  /**
+   * The modified (absolute-magnetisation) susceptibility per spin, χ′ = N(⟨m²⟩ − ⟨|m|⟩²)/k_BT.
+   * It locates the transition peak on a finite lattice in zero field, where ⟨m⟩ averages to
+   * zero as the sign wanders. It is not the linear-response χ = N(⟨m²⟩ − ⟨m⟩²)/k_BT.
+   */
   readonly susceptibility: number;
 }
 
@@ -371,7 +379,7 @@ export const monteCarlo: EngineV2<
   diagnostics: (s, p) => monteCarloDiagnostics(s, p),
 
   actions: {
-    /** Every spin up: the ordered, zero-temperature state. */
+    /** Every spin up: ordered, and a ground state when h ≥ 0 (all down is one when h ≤ 0). */
     allUp(s) {
       s.s.fill(1);
       const t = totals(s);

@@ -6,13 +6,14 @@
  * It imports nothing from the engine, so models and starts appear as numbers (see MC_MODELS
  * and MC_START in monte-carlo.ts); the tests check them by name.
  *
- * Everything is in reduced units: energies, the field h and k_BT in units of the coupling J.
- * So every observable is a pure number, and `t` counts sweeps, not seconds.
+ * Everything is in reduced units: energies, the field h and k_BT in units of one simulation
+ * energy scale ε. In the Ising model the coupling is that scale, J = ε; in the paramagnet
+ * J = 0, and ε is only the unit of h and k_BT. So every observable is a pure number, and `t` counts sweeps, not seconds.
  */
 
 import type { EngineManifest } from '@simengr/kernel';
 
-/** A pure number: magnetisation per spin, energy per spin in units of J, a fraction. */
+/** A pure number: magnetisation per spin, energy per spin in units of ε, a fraction. */
 const pure = {};
 
 export const MONTE_CARLO_MANIFEST: EngineManifest = {
@@ -55,7 +56,8 @@ export const MONTE_CARLO_MANIFEST: EngineManifest = {
       kind: 'instant',
       se: true,
       label: 'Magnetisation per spin, squared',
-      description: 'For the susceptibility: χ = N(⟨m²⟩ − ⟨|m|⟩²)/k_BT per spin.',
+      description:
+        'For the susceptibility. The modified (absolute-magnetisation) susceptibility per spin, χ′ = N(⟨m²⟩ − ⟨|m|⟩²)/k_BT, locates the transition peak on a finite lattice in zero field, and is what the claims use. It is not the linear-response susceptibility χ = N(⟨m²⟩ − ⟨m⟩²)/k_BT, which a host forms from `m` instead, for instance in a field.',
     },
     {
       key: 'e',
@@ -63,7 +65,7 @@ export const MONTE_CARLO_MANIFEST: EngineManifest = {
       kind: 'instant',
       se: true,
       label: 'Energy per spin',
-      description: 'E/N in units of J, field term included: E = −J Σ s_i s_j − h Σ s_i.',
+      description: 'E/N in units of ε, field term included: E = −J Σ s_i s_j − h Σ s_i.',
     },
     {
       key: 'e2',
@@ -97,7 +99,8 @@ export const MONTE_CARLO_MANIFEST: EngineManifest = {
       default: 2,
       param: 'kT',
       label: 'Temperature',
-      description: 'k_BT in units of J.',
+      description:
+        'k_BT in units of the energy scale ε, which is the coupling J in the Ising model.',
     },
     {
       key: 'h',
@@ -107,7 +110,7 @@ export const MONTE_CARLO_MANIFEST: EngineManifest = {
       default: 0,
       param: 'h',
       label: 'Field',
-      description: 'The field term h = μB, in units of J.',
+      description: 'The field term h = μB, in units of ε.',
     },
   ],
   snapshot: {
@@ -115,10 +118,10 @@ export const MONTE_CARLO_MANIFEST: EngineManifest = {
     header: [
       { key: 'L', description: 'Lattice side.' },
       { key: 'J', description: 'Coupling: 1 for the Ising model, 0 for the paramagnet.' },
-      { key: 'kT', description: 'k_BT in units of J.' },
-      { key: 'h', description: 'Field term, in units of J.' },
+      { key: 'kT', description: 'k_BT in units of ε.' },
+      { key: 'h', description: 'Field term, in units of ε.' },
       { key: 'm', description: 'Magnetisation per spin.' },
-      { key: 'e', description: 'Energy per spin, in units of J.' },
+      { key: 'e', description: 'Energy per spin, in units of ε.' },
       { key: 't', description: 'Sweeps done.' },
       { key: 'acceptRate', description: 'Fraction of flips accepted in the last sweep.' },
     ],
@@ -135,9 +138,9 @@ export const MONTE_CARLO_MANIFEST: EngineManifest = {
     inputs: { kT: { min: 0.5, max: 8 } },
     notes: [
       'Metropolis sampling satisfies detailed balance at every temperature and field, so the chain samples the Boltzmann distribution wherever it runs. The envelope is where the claims were run: detailed balance for k_BT from 0.2 to 6 and |h| ≤ 2, the paramagnet for k_BT from 0.5 to 4, and the Ising model against exact results for k_BT from 1.5 to 3.5.',
-      'Below k_BT = 0.5 almost no flip against a neighbour is accepted (e^{−8J/k_BT} < 10⁻⁶), so a lattice that starts random stays in domains for longer than any run: the averages are of a state that has not reached equilibrium.',
+      'The lower bound, k_BT ≥ 0.5 ε, is set by the interacting Ising model (J = ε). Below it almost no flip against a neighbour is accepted (e^{−8J/k_BT} < 10⁻⁶), so a lattice that starts random can stay in domains for longer than any run, and its averages are of a state that has not reached equilibrium. How far off depends on the start and the observable: from all up with h ≥ 0 the lattice starts in a ground state and stays near it, while from a random start ⟨|m|⟩ can be far from its equilibrium value and ⟨e⟩ is raised by the energy of the domain walls. The paramagnet has no neighbours to be trapped by; for it the bound is where its claims ran.',
       'Every claim is an equilibrium average. How many sweeps equilibrium takes is not bounded: near T_c the correlation time grows with the lattice (critical slowing down), and below T_c a random start coarsens slowly. The claims equilibrate for 50 to 2000 sweeps first.',
-      'Finite lattices round off the transition: on an L × L lattice the peaks of χ and C sit near T_c, not at it, and ⟨|m|⟩ stays above zero above T_c, by amounts that shrink as L grows.',
+      'Finite lattices round off the transition: on an L × L lattice the peaks of the modified susceptibility χ′ and of C sit near T_c, not at it, and ⟨|m|⟩ stays above zero above T_c, by amounts that shrink as L grows.',
     ],
   },
   cost: {
@@ -186,7 +189,7 @@ export const MONTE_CARLO_MANIFEST: EngineManifest = {
       id: 'near-critical',
       label: 'Ising model at T_c',
       description:
-        'From all up at k_BT = 2.27 J, just above T_c ≈ 2.269 J: the order dissolves into domains of every size, and it takes a long time.',
+        'From the ordered all-up state (a ground state in zero field) at k_BT = 2.27 J, just above T_c ≈ 2.269 J: the order dissolves into domains of every size, and it takes a long time.',
       params: { model: 1, kT: 2.27, h: 0, start: 1 },
     },
     {
@@ -199,7 +202,7 @@ export const MONTE_CARLO_MANIFEST: EngineManifest = {
       id: 'paramagnet',
       label: 'Paramagnet in a field',
       description:
-        'Independent spins in a field h = J at k_BT = 2 J line up on average as tanh(h/k_BT) ≈ 0.46.',
+        'Independent spins (J = 0) in a field h = 1 ε at k_BT = 2 ε line up on average as tanh(h/k_BT) ≈ 0.46.',
       params: { model: 0, kT: 2, h: 1, start: 0 },
     },
   ],
