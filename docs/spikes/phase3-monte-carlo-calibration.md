@@ -22,6 +22,9 @@ pnpm exec tsx tools/phase3-mc-calibration.ts run --from 1 --to 250 --out part0.j
 pnpm exec tsx tools/phase3-mc-calibration.ts analyse part*.jsonl
 ```
 
+The statistics are shared with Quanta Exchange's calibration, in
+[`tools/calibration-stats.ts`](../../tools/calibration-stats.ts).
+
 It ran on 2026-12-14 at `49e42e4` plus this branch's label changes, which change no number. It
 used four processes on the Intel Xeon 2.10 GHz cloud VM (4 vCPUs) and Node 22.23.5.
 
@@ -79,10 +82,10 @@ to the nearer bound, in standard deviations.
 | `critical-temperature`      | ⟨\|m\|⟩ at 2.0                | 0.9113  | 0.0022 | 0.8975 (low)   | > 0.85 | 27.7 | < 1e-20 | —         |
 |                             | ⟨\|m\|⟩ at 2.6                | 0.152   | 0.013  | 0.199          | < 0.3  | 11.0 | < 1e-20 | —         |
 |                             | ⟨\|m\|⟩ at 3.5                | 0.062   | 0.0019 | 0.068          | < 0.1  | 19.9 | < 1e-20 | —         |
-|                             | lowest ⟨\|m\|⟩ up to 2.1      | 0.869   | 0.0059 | —              | ≥ 0.5  | 63.0 | < 1e-20 | —         |
+|                             | lowest ⟨\|m\|⟩ up to 2.1      | 0.869   | 0.0059 | 0.833          | ≥ 0.5  | 63.0 | < 1e-20 | —         |
 |                             | ⟨\|m\|⟩ at 2.4                | 0.319   | 0.049  | 0.474          | < 0.5  |  3.7 | 9.7e-5  | 3.0e-4    |
-| `critical-peaks`            | χ′ margin (ln inside/outside) | 1.00    | 0.26   | —              | > 0    |  3.9 | 5.9e-5  | 2.2e-4    |
-|                             | C margin (ln inside/outside)  | 0.78    | 0.13   | —              | > 0    |  6.0 | 1.3e-9  | 7.5e-7    |
+| `critical-peaks`            | χ′ margin (ln inside/outside) | 1.00    | 0.26   | 0.263          | > 0    |  3.9 | 5.9e-5  | 2.2e-4    |
+|                             | C margin (ln inside/outside)  | 0.78    | 0.13   | 0.346          | > 0    |  6.0 | 1.3e-9  | 7.5e-7    |
 
 No comparison failed at any of the 1,000 seeds. The exponential tail is given where the normal
 estimate is above 1e-12. Below that, both are negligible.
