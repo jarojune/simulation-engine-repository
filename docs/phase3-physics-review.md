@@ -258,8 +258,11 @@ changed.
    multiple comparisons and the shared scan counted
    ([calibration](spikes/phase3-monte-carlo-calibration.md)). Every claim is within 1 in 1,000
    by a normal and a more cautious exponential-tail extrapolation. The closest is `exact-4x4`
-   at 6e-4 on the cautious one. Quanta Exchange's card had the same wrong sentence and now
-   says the same. Its calibration is not yet written down.
+   at 6e-4 on the cautious one. Quanta Exchange's card had the same wrong sentence, and at the
+   owner's request it has the same calibration
+   ([calibration](spikes/phase3-quanta-exchange-calibration.md)). Its four 1-in-1,000 claims
+   are within 6e-5 by both fits. `reservoir-boltzmann`'s tests each failed once in 1,000, as
+   α = 0.001 predicts, so its claim fails in about 2 runs in 1,000 across its two tests.
 3. **The modified susceptibility.** The claims'
    $\chi' = N(\langle m^2 \rangle - \langle |m| \rangle^2)/k_BT$ is now named the modified
    (absolute-magnetisation) susceptibility. The card says why it locates a finite lattice's

@@ -135,14 +135,43 @@ calibrated test. Its check that a reservoir 10 % colder is rejected now uses the
 histogram, since with independent samples a random one of 2000 does not always reject it. It
 still passes at its original seed, 11. The evidence is in the
 [plan, step 5](../../docs/phase-3-plan.md#step-5-the-four-engines-on-contract-v2). Its failure
-rate is two tests at α = 0.001 that nearly always agree, so at most 1 in 500.
+rate is two tests at α = 0.001 that nearly always agree, so at most 1 in 500 per test. Measured
+at 1,000 seeds, each test failed once, both references together, and its p-values are uniform:
+about 1.1 in 1,000 per test, and so about 2 in 1,000 for the claim's two tests together
+([calibration](../../docs/spikes/phase3-quanta-exchange-calibration.md)).
 
 **How often the others fail.** Each is designed to fail by chance in at most 1 run in 1,000
-(P3-D9). In the step 0 sweep none of the other 11 tests failed at any of 200 random base seeds,
-and the step 5 sweep found the same. That passes P3-D9's gate, but it does not show the
-designed rate: no failure in 400 runs bounds a rate only below 0.75 % (95 % confidence), and a
-bound of 1 in 1,000 would take about 3,000 clean runs. The calibration basis of each tolerance
-is not yet written down here; Monte Carlo's card shows what that looks like.
+(P3-D9). That is a design rate, and these are its grounds.
+
+- **The sweeps pass the gate but bound nothing tighter.** In the step 0 sweep none of the
+  other 11 tests failed at any of 200 random base seeds, and the step 5 sweep found the same.
+  That passes P3-D9's gate, but no failure in 400 runs bounds a rate only below 0.75 %
+  (95 % confidence).
+- **The calibration.** The basis is a separate measurement of every comparison the claims make,
+  at 1,000 seeds: its scatter, and how many standard deviations its tolerance is
+  ([calibration](../../docs/spikes/phase3-quanta-exchange-calibration.md)). A normal fit, and a
+  more cautious exponential fit to the tail nearest the bound, give each claim's chance of
+  failing.
+- **Multiple comparisons.** A claim fails if any of its comparisons fails, so its rate is at
+  most their sum.
+
+| Claim                | Comparisons | Binding comparison      | Tolerance in sd | Rate, normal | Rate, exp. tail |
+| -------------------- | ----------: | ----------------------- | --------------: | ------------ | --------------- |
+| `equal-likelihood`   |           7 | P(q_A = 6)              |             5.2 | 5e-7         | 6e-5            |
+| `second-law`         |           1 | largest of 200 deficits |             8.8 | 1e-18        | 7e-6            |
+| `ehrenfest-mean`     |           3 | mean N_L at t = 120     |             5.2 | 2e-7         | 5e-6            |
+| `ehrenfest-binomial` |          11 | P(N_L = 3)              |             8.2 | 5e-16        | 2e-8            |
+
+By both fits, every claim is well within 1 in 1,000. The tolerances are thermo-explore's, and
+the calibration only measures what they mean. Two of them are explained in more detail:
+
+- `equal-likelihood`'s "10σ + 1e-4" is about 5 standard deviations, since samples 5 steps
+  apart are correlated and the error is about twice the binomial σ.
+- `second-law`'s deficit of 15 has an analytic check. Near equilibrium a deficit is $z^2/2$ for
+  a normal $z$, so 200 checks exceed 15 in at most 8.6e-6 of runs.
+
+The fits extrapolate from 1,000 seeds: a failure mode rarer than about 1 in 1,000 runs would
+escape them both. The nightly random-seed runs (P3-D8) watch for one.
 
 **Independent routes:** `boltzmann-entropy` computes ln Ω two ways, from log-factorials and from
 exact big-integer counts, and `equal-likelihood` compares the dynamics with exact counting.
