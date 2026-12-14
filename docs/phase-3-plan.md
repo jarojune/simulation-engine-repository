@@ -502,6 +502,10 @@ well as its start-to-end change. `energy-conservation`'s largest start-to-end er
 against 5e-3; its largest excursion, in the same run, was 5.1e-3. The claims stay start to end
 and say so. The physics review guide lists every change.
 
+**Decided (2026-12-14):** JRJune concurred that the energy claims stay start to end, and the
+engine keeps its initial net momentum: no change to remove it, so `msd` stays in the
+laboratory frame and the golden traces stand.
+
 ### Step 6: the nightly workflow
 
 - `nightly.yml`, `nightly.json`, `pnpm nightly:report` and the issue on failure (P3-D8). The

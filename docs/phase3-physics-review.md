@@ -594,7 +594,10 @@ From the notes:
 - **Start-to-end energy claims:** their statements now say start to end. A sweep of 600 seeds
   also recorded the largest excursion. Recording it instead would have failed
   `energy-conservation` once (5.1e-3 at its worst moment, 4.9e-3 at its end); gravity's and
-  attraction's excursions stayed within 2e-3 (1.9e-3 and 5.1e-4 of K).
+  attraction's excursions stayed within 2e-3 (1.9e-3 and 5.1e-4 of K). **Decided:** JRJune
+  concurred on 2026-12-14 that the claims stay start to end.
+- **The initial net momentum** stays: JRJune decided on 2026-12-14 not to remove it in the
+  engine, so `msd` stays in the laboratory frame and the `diffusion` claim corrects for it.
 - **`condensation`** is called condensation-like clustering of 150 disks.
 - **Rates** are called engineering estimates and P3-D9 gates in the card, not demonstrated
   bounds.

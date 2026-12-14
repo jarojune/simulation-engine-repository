@@ -260,7 +260,8 @@ same numbers, and a step allocates nothing.
   conserved in a periodic box, so the laboratory-frame displacement grows by
   $|V_\mathrm{cm}|^2 t^2$ on top of diffusion: about 10 % of `msd` after 60 τ in the
   `diffusion` setup, and up to 39 % (600 seeds). The claim subtracts it; a host measuring
-  diffusion from `msd` should too.
+  diffusion from `msd` should too. The engine keeps the net momentum (a decision of
+  2026-12-14), so the golden traces are unchanged.
 - **Clustering, not a phase transition.** `condensation` shows condensation-like clustering of
   150 disks in a small box, a qualitative finite-size result, not a measured coexistence.
 - **The lattice start.** The disks start on a lattice with random velocities, not in
