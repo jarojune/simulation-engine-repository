@@ -30,7 +30,7 @@ import {
   type QuantaExchangeParams,
   quantaExchange as qx,
 } from '../engines/quanta-exchange/src/quanta-exchange.js';
-import { type Comparison, claimStats, printStats } from './calibration-stats.js';
+import { type Comparison, claimStats, mean, printStats, sd } from './calibration-stats.js';
 
 const BASE = 0x9e000000;
 const RISE = 'smallest rise in ln Ω while deficit > 20';
@@ -162,16 +162,15 @@ function comparisons(rows: Row[]): Comparison[] {
   const out: Comparison[] = [];
   for (const k of Object.keys(rows[0]!.v)) {
     const values = rows.map((r) => r.v[k]!);
-    if (values.every((x) => x === NOT_APPLIED)) continue;
+    // The rise check applies only in some runs; it is reported on its own.
+    if (k === RISE) continue;
     const [claim, lo, hi] = k.startsWith('P(q_A')
       ? ['equal-likelihood', -1, 1]
       : k.startsWith('largest ln')
         ? ['second-law', -Infinity, 15]
-        : k.startsWith('smallest rise')
-          ? ['second-law', 0, Infinity]
-          : k.startsWith('mean N_L')
-            ? ['ehrenfest-mean', -0.9, 0.9]
-            : ['ehrenfest-binomial', -0.01, 0.01];
+        : k.startsWith('mean N_L')
+          ? ['ehrenfest-mean', -0.9, 0.9]
+          : ['ehrenfest-binomial', -0.01, 0.01];
     out.push({ claim, name: k, values, lo, hi });
   }
   return out;
@@ -224,8 +223,13 @@ function analyse(files: string[], json: boolean): void {
     return;
   }
   printStats(n, stats);
-  const applied = rows.filter((r) => r.v[RISE]! !== NOT_APPLIED).length;
-  console.log(`\nsecond-law's rise check applied in ${applied} of ${n} runs`);
+  const rises = rows.map((r) => r.v[RISE]!).filter((x) => x !== NOT_APPLIED);
+  console.log(
+    `\nsecond-law's rise check (ln Ω must rise from block to block while its deficit is above 20) applied in ${rises.length} of ${n} runs` +
+      (rises.length
+        ? `; smallest rise ${Math.min(...rises).toFixed(1)}, mean ${mean(rises).toFixed(1)}, sd ${rises.length > 1 ? sd(rises).toFixed(1) : '—'}`
+        : ''),
+  );
   console.log(
     `\nreservoir-boltzmann (χ², α = 0.001): counts of p below 0.1, 0.01, 0.001 (uniform: ${n / 10}, ${n / 100}, ${n / 1000}); KS distance from uniform (5 % critical value ${(1.36 / Math.sqrt(n)).toFixed(3)})`,
   );
