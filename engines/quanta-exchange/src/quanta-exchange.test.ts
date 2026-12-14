@@ -2,6 +2,7 @@ import { claim } from '@simengr/verify/conformance';
 import { testSeed } from '@simengr/verify/seeds';
 import { describe, expect, it } from 'vitest';
 import { createRng } from '@simengr/kernel';
+import type { Rng } from '@simengr/kernel';
 import { defaultParams } from '@simengr/kernel';
 import {
   CONTACT,
@@ -34,7 +35,7 @@ function start(over: Partial<QuantaExchangeParams> = {}, seed = 1) {
 }
 
 describe('Quanta Exchange: counting microstates @concept:entropy-as-counting', () => {
-  it('in the long run every microstate is equally likely: the q_A histogram matches exact counting @claim:quanta-exchange/equal-likelihood', (ctx) => {
+  it('the q_A histogram matches the macrostate distribution that equal microstate probabilities imply, Ω_A Ω_B / Ω @claim:quanta-exchange/equal-likelihood', (ctx) => {
     // N_A = 3, N_B = 4, q = 6: P(q_A) = Ω_A Ω_B / Ω_total, from C(q + N − 1, q).
     const { p, rng, s } = start({ NA: 3, NB: 4, q: 6, startA: 1 });
     const exact = sharedQuanta(3, 4, 6).probability;
@@ -105,6 +106,135 @@ describe('Quanta Exchange: counting microstates @concept:entropy-as-counting', (
       note: 'in ln Ω',
     });
   });
+});
+
+/**
+ * An Rng that returns the given integers from `int`, in order, and records the range of each
+ * call. It lets a test drive `step` through every draw it can make, so the transition
+ * probabilities come from the engine's own code, exactly.
+ */
+function scriptedRng(draws: number[], ranges: number[]): Rng {
+  const fail = () => {
+    throw new Error('the hop step draws only integers');
+  };
+  return {
+    int(n: number) {
+      ranges.push(n);
+      const v = draws.shift();
+      if (v === undefined || v >= n) throw new Error(`no scripted draw below ${n}`);
+      return v;
+    },
+    next: fail,
+    nextUint32: fail,
+    uniform: fail,
+    normal: fail,
+    exponential: fail,
+  } as unknown as Rng;
+}
+
+/** Every way to put q quanta on m oscillators. */
+function occupancies(m: number, q: number): number[][] {
+  if (m === 1) return [[q]];
+  const out: number[][] = [];
+  for (let k = 0; k <= q; k++) for (const rest of occupancies(m - 1, q - k)) out.push([k, ...rest]);
+  return out;
+}
+
+/**
+ * The exact one-step transition probabilities between microstates, from `step` itself: each
+ * draw sequence has probability Π 1/range, and every sequence is tried. Probabilities are kept
+ * as integer multiples of 1/denominator, so the comparisons are exact.
+ */
+function transitions(p: QuantaExchangeParams, states: number[][]) {
+  const s = qx.init(p, createRng(testSeed(1)));
+  const urn = p.mode === QUANTA_MODES.urn;
+  const set = (v: number[]) => {
+    s.n.set(v);
+    s.qA = v.slice(0, s.NA).reduce((a, b) => a + b, 0);
+    s.NL = v.filter((x) => x === 0).length;
+  };
+  const key = (v: ArrayLike<number>) => Array.from(v).join(',');
+  const index = new Map(states.map((v, k) => [key(v), k]));
+  const M = s.n.length;
+  const denominator = urn ? M : M * M * s.NA * (M - s.NA);
+  const P = states.map(() => new Map<number, number>());
+  states.forEach((a, from) => {
+    const add = (weight: number) => {
+      const to = index.get(key(s.n));
+      expect(to, 'a step leaves the set of microstates').toBeDefined();
+      P[from]!.set(to!, (P[from]!.get(to!) ?? 0) + weight);
+    };
+    for (let i = 0; i < M; i++) {
+      set(a);
+      const ranges: number[] = [];
+      qx.step(s, p, 1, scriptedRng([i, 0], ranges));
+      if (ranges.length === 1) {
+        add(denominator / M); // one draw: an empty oscillator, or an urn ball
+        continue;
+      }
+      const range = ranges[1]!;
+      for (let j = 0; j < range; j++) {
+        set(a);
+        qx.step(s, p, 1, scriptedRng([i, j], []));
+        add(denominator / (M * range));
+      }
+    }
+  });
+  return { P, denominator };
+}
+
+describe('Quanta Exchange: the hop is symmetric @concept:entropy-as-counting', () => {
+  // Small enough to list every microstate: 35 for the solids, 16 for the urn.
+  it.for([
+    ['touching solids, N_A = 2, N_B = 3, q = 3', { NA: 2, NB: 3, q: 3, contact: CONTACT.touching }],
+    [
+      'separated solids, N_A = 2, N_B = 3, q = 3',
+      { NA: 2, NB: 3, q: 3, contact: CONTACT.isolated },
+    ],
+    ['an Ehrenfest urn of 4 balls', { mode: QUANTA_MODES.urn, balls: 4 }],
+  ] as const)(
+    '%s: every one-step transition is as likely as its reverse, so every microstate is equally likely in the stationary state @claim:quanta-exchange/hop-symmetry',
+    ([, over]) => {
+      const p = params(over);
+      const urn = p.mode === QUANTA_MODES.urn;
+      const states = urn
+        ? Array.from({ length: 16 }, (_, k) => [0, 1, 2, 3].map((b) => (k >> b) & 1))
+        : occupancies(5, 3);
+      const { P, denominator } = transitions(p, states);
+      // Each row is a probability distribution.
+      for (const row of P) expect([...row.values()].reduce((a, b) => a + b, 0)).toBe(denominator);
+      // Symmetric, exactly: P(a → b) = P(b → a). A symmetric stochastic matrix is doubly
+      // stochastic, so the uniform distribution over microstates is stationary.
+      P.forEach((row, a) => row.forEach((w, b) => expect(P[b]!.get(a) ?? 0).toBe(w)));
+      // Irreducible within what the dynamics conserves, so that stationary state is unique:
+      // every microstate reaches every other with the same q (touching), or the same q_A
+      // (separated). The urn reaches all 16.
+      const conserved = (v: number[]) =>
+        urn || p.contact === CONTACT.touching ? 0 : v[0]! + v[1]!;
+      for (let a = 0; a < states.length; a++) {
+        const seen = new Set([a]);
+        const queue = [a];
+        while (queue.length) {
+          for (const b of P[queue.shift()!]!.keys()) {
+            if (seen.has(b)) continue;
+            seen.add(b);
+            queue.push(b);
+          }
+        }
+        const expected = states.filter((v) => conserved(v) === conserved(states[a]!)).length;
+        expect(seen.size).toBe(expected);
+      }
+      // The urn has period 2: every step moves one ball, so N_L changes parity every step and
+      // its distribution at a fixed time does not converge. Only the time average does.
+      if (urn)
+        P.forEach((row, a) =>
+          row.forEach((_, b) => {
+            const nl = (v: number[]) => v.filter((x) => x === 0).length;
+            expect((nl(states[a]!) + nl(states[b]!)) % 2).toBe(1);
+          }),
+        );
+    },
+  );
 });
 
 describe('Quanta Exchange: the second law, from counting @concept:entropy-and-irreversibility', () => {
@@ -203,12 +333,15 @@ describe('Quanta Exchange: the second law, from counting @concept:entropy-and-ir
     });
   });
 
-  it('Ehrenfest urn: the long-run N_L distribution is binomial, C(N, N_L)/2^N @claim:quanta-exchange/ehrenfest-binomial', (ctx) => {
+  it('Ehrenfest urn: the stationary, time-averaged N_L distribution is binomial, C(N, N_L)/2^N @claim:quanta-exchange/ehrenfest-binomial', (ctx) => {
     const N = 10;
     const { p, rng, s } = start({ mode: QUANTA_MODES.urn, balls: N, startL: 1 });
     qx.step(s, p, 1000, rng);
     const counts = new Array(N + 1).fill(0);
     const samples = 100_000;
+    // The urn has period 2 (see hop-symmetry): N_L changes parity every step, so its
+    // distribution at a fixed time never settles. Sampling every 3 steps, an odd interval,
+    // alternates parity and measures the time average, which is the stationary distribution.
     for (let i = 0; i < samples; i++) {
       qx.step(s, p, 3, rng);
       counts[s.NL]++;
@@ -281,8 +414,9 @@ describe('a small solid in contact with a reservoir @concept:boltzmann-distribut
       const pExact = chiSquaredTest(counts, exact).pValue;
       expect(pBoltzmann).toBeGreaterThan(1e-3);
       expect(pExact).toBeGreaterThan(1e-3);
-      // And the test has the power to see a reservoir 10% colder: a typical histogram of this
-      // many samples, the expected counts, rejects it out of hand.
+      // And a sensitivity check: the expected histogram of this many samples is far from a
+      // reservoir 10% colder. That shows the expected separation, not the probability that a
+      // random histogram rejects it (the test's power).
       const typical = exact.map((P) => samples * P);
       expect(chiSquaredTest(typical, boltzmannQuanta(NA, 0.9 * x, p.q)).pValue).toBeLessThan(1e-6);
       claim(ctx, {

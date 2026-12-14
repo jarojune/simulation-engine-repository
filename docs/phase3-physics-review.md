@@ -92,7 +92,8 @@ Every tolerance below is thermo-explore's, unchanged, except `reservoir-boltzman
 | `critical-temperature`      | Exact limit  | 0.081 J/k_B       | 0.131 J/k_B       | 0.15 J/k_B     |     1.1× |
 | `critical-peaks`            | Exact limit  | 0.081 J/k_B       | 0.169 J/k_B       | 0.2 J/k_B      |     1.2× |
 
-**Quanta Exchange** (10 claims, all passed at every seed):
+**Quanta Exchange** (10 claims, all passed at every seed; an 11th, `hop-symmetry`, was added
+after the review, see below):
 
 | Claim                 | Class        | Fixed seed        | Worst of 200         | Tolerance | Headroom |
 | --------------------- | ------------ | ----------------- | -------------------- | --------- | -------: |
@@ -139,12 +140,14 @@ independent, and since the old ones carried about one independent sample per $5.
 thinned samples hold about as much information as the 20 000 did. The p-values are now
 uniform, which is what a calibrated test must show.
 
-**The power check.** The test also showed that χ² rejects a reservoir 10 % colder, by
+**The sensitivity check** (called the power check until the review). The test also showed
+that χ² rejects a reservoir 10 % colder, by
 computing p for a random histogram against the colder Boltzmann distribution and requiring
 p < 1e-10. With 2000 independent samples a random histogram does not always reach that: the
 median p over 200 seeds was 1e-8 and the worst 0.033 for $N_A = 1$. The check now uses the
-expected histogram, $2000\,P(q_A)$, which is what "the test has the power to tell them apart"
-means, and requires p < 1e-6. It gives 1.6e-7 for $N_A = 1$ and 9e-24 for $N_A = 3$.
+expected histogram, $2000\,P(q_A)$, and requires p < 1e-6. That shows the expected
+separation, not a full power calculation: the probability that a random histogram rejects the
+colder reservoir. It gives 1.6e-7 for $N_A = 1$ and 9e-24 for $N_A = 3$.
 
 **What did not change.** The statement, the two reference distributions, $N_B = 1000$,
 $q = 1000$, the α of 0.001 and the seed, 11: the test still passes at it. The burn-in is now
@@ -153,6 +156,8 @@ $20M$ hop attempts.
 **The designed failure rate** is two tests at α = 0.001 each, nearly always agreeing, so at
 most 1 in 500, which the claim states. P3-D9 asks for at most 1 in 1,000 by default; a claim may
 state its own rate, as this one does. Is 1 in 500 acceptable, or should α be halved?
+
+**Answered:** JRJune accepted 1 in 500 on 2026-12-14 (comment on PR #38). α stays at 0.001.
 
 ## Points that need a physicist's judgment
 
@@ -273,6 +278,45 @@ changed.
 4. **The all-up start** is now "All up (ordered)". It was "All up (absolutely cold)". The card
    says it is a ground state when $h \ge 0$ (one of two at $h = 0$), and that when $h < 0$ the
    ground state is all down. The `allUp` action's comment says the same.
+
+## Quanta Exchange: changes after the first review comments
+
+JRJune reviewed Quanta Exchange on 2026-12-14 (comment on PR #30) and asked for five changes.
+None changes the engine's code or numbers, a tolerance, a seed or a golden trace. One adds a
+claim, and three test titles changed with their claims' statements.
+
+1. **`equal-likelihood` is narrowed.** Its histogram of $q_A$ checks the macrostate
+   distribution that equal microstate probabilities imply, not the frequency of each occupancy
+   vector. Its statement now says so. A new analytic claim, `hop-symmetry`, covers the
+   microstate level. It drives the engine's own `step` through every draw it can make, with a
+   scripted random-number generator, for every microstate of two small solids (touching and
+   separated, $N_A = 2$, $N_B = 3$, $q = 3$: 35 microstates) and an urn of 4 balls (16). It
+   checks three things, exactly, in integer arithmetic:
+   - the transition matrix is symmetric, so the uniform distribution is stationary;
+   - it is irreducible within what the dynamics conserves, so that stationary distribution is
+     unique;
+   - the urn changes parity every step.
+
+   A deliberately biased hop fails it. It cannot fail by chance.
+
+2. **`ehrenfest-binomial` is qualified.** The urn has period 2. The claim is now "the
+   stationary, time-averaged N_L distribution is binomial". The card explains that the
+   distribution at a fixed time does not converge, and that the test's odd sampling interval
+   alternates parity. `hop-symmetry` checks the period.
+3. **`TA` and `TB` are relabelled** "Temperature of A (Stirling estimate)" and "… of B". The
+   card says they are not exact finite-system temperatures, gives the finite-difference form
+   for comparison, and calls 0 at $q = 0$ a limiting convention. Known limitations now gives
+   measured gaps at the most probable split: 10 % for solids of 10 and 30 oscillators sharing
+   40 quanta, 53 % for 5 and 20 sharing 10, and 1 % for 100 and 300 sharing 400.
+4. **The verification range is corrected.** The card and the manifest said the claims ran up
+   to 2000 oscillators. They now keep two sets of inputs apart:
+   - the engine's runs: up to 1000 oscillators, 1000 quanta and 50 balls, within the params'
+     limits;
+   - the analytic claims' inputs: up to $N_A = 2000$, $N_B = 3000$ and $q = 6000$, which
+     evaluate `@simengr/equations`, not the engine.
+5. **The power check is renamed the sensitivity check.** It shows the expected separation
+   from a reservoir 10 % colder, not a full power calculation. The change is in the test's
+   comment, the card, this guide and the plan.
 
 ## Part 2: Particle Lab and Piston Lab
 

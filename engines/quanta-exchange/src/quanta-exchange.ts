@@ -5,13 +5,15 @@
  * energy quanta. Each step picks an oscillator uniformly; if it holds a quantum, one quantum
  * hops to an oscillator picked uniformly (from both solids when they touch, else from the same
  * solid). The hop i → j and its reverse j → i are equally likely, so the dynamics is symmetric
- * and every microstate is equally likely in the long run: the fundamental assumption of
- * statistical mechanics, built in and testable. The macrostate q_A then wanders towards, and
+ * and every microstate is equally likely in the stationary distribution: the fundamental
+ * assumption of statistical mechanics, built in and testable (the hop-symmetry claim). The macrostate q_A then wanders towards, and
  * fluctuates about, the value with the most microstates, where ∂ln Ω_A/∂q_A = ∂ln Ω_B/∂q_B:
  * equal temperatures.
  *
  * Urn mode (Ehrenfest): N numbered balls in two urns; each step a random ball changes urn.
- * The same story in its simplest form: N_L drifts to N/2 and stays near it.
+ * The same story in its simplest form: N_L drifts to N/2 and stays near it. One ball moves
+ * every step, so the chain has period 2: the stationary distribution of N_L is binomial, and
+ * it is what a long time average gives, not the distribution at any one fixed time.
  *
  * Time is counted in steps (one hop attempt per step, timestep 1).
  */
@@ -204,7 +206,12 @@ const params: ParamSchema<QuantaExchangeParams> = {
   },
 };
 
-/** Temperature of an Einstein solid from its energy: k_B T / ε = 1 / ln(1 + N/q). */
+/**
+ * The large-solid (Stirling) estimate of an Einstein solid's temperature, k_B T / ε =
+ * 1 / ln(1 + N/q). It is not the exact temperature of a finite solid. At q = 0 it returns 0,
+ * the formula's limit as q → 0: a convention, since a solid with no quanta has no
+ * finite-difference temperature.
+ */
 export function einsteinTemperature(N: number, q: number, eps: number): number {
   return q > 0 ? eps / (k_B * Math.log1p(N / q)) : 0;
 }

@@ -302,9 +302,9 @@ P3-D12. Both engines stay private until step 8.
   | One per $M$, 20 000 samples (before) | 116 and 92 of 200          | p = 3.5e-115 and 1.6e-90           |
   | One per $30M$, 2000 samples (after)  | 0 and 1 of 200             | p = 0.75 and 0.46                  |
 
-  Its power check, that a reservoir 10 % colder is rejected, used a random histogram at
-  p < 1e-10; with independent samples that p had median 1e-8 and worst 0.033 over the 200
-  seeds. It now uses the expected histogram at p < 1e-6 (1.6e-7 and 9e-24). The test still
+  Its sensitivity check (called its power check until the physics review), that a reservoir
+  10 % colder is rejected, used a random histogram at p < 1e-10; with independent samples that
+  p had median 1e-8 and worst 0.033 over the 200 seeds. It now uses the expected histogram at p < 1e-6 (1.6e-7 and 9e-24). The test still
   passes at its seed, 11. Its claim states a failure rate of 1 in 500 (two tests at α = 0.001).
 
 - **No other test changed.** The other 20 tests step 0 found failing are in Particle Lab and
