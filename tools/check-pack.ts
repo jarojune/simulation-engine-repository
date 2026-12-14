@@ -19,11 +19,20 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 /** Folders whose subfolders are packages. Engines get the extra checks of step 6. */
 const FOLDERS = ['packages', 'engines'] as const;
 const TSC = join(ROOT, 'node_modules/typescript/bin/tsc');
@@ -53,6 +62,21 @@ function run(cmd: string, args: string[], cwd: string): string {
   return execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
+/**
+ * Runs pnpm or npm. On Windows both are .cmd scripts, which Node starts only through a shell,
+ * so there the command goes to the shell as one line, with any argument holding a space quoted.
+ */
+function runPackageManager(cmd: 'pnpm' | 'npm', args: string[], cwd: string): string {
+  if (process.platform !== 'win32') return run(cmd, args, cwd);
+  const line = [cmd, ...args].map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ');
+  return execFileSync(line, {
+    cwd,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    shell: true,
+  });
+}
+
 /** Every file path an exports map points at (leaves of the conditions tree). */
 function exportTargets(value: unknown): string[] {
   if (typeof value === 'string') return [value];
@@ -78,7 +102,7 @@ try {
       continue;
     }
 
-    run('pnpm', ['pack', '--pack-destination', work], pkgDir);
+    runPackageManager('pnpm', ['pack', '--pack-destination', work], pkgDir);
     const file = readdirSync(work).find(
       (f) => f.endsWith('.tgz') && f.startsWith(source.name.replace('@', '').replace('/', '-')),
     );
@@ -88,8 +112,11 @@ try {
     }
     const tgz = join(work, file);
 
-    const entries = new Set(run('tar', ['-tzf', tgz], work).split('\n').filter(Boolean));
-    const packed = JSON.parse(run('tar', ['-xzOf', tgz, 'package/package.json'], work)) as Manifest;
+    // tar gets the name relative to `work`: GNU tar reads a Windows path (C:\...) as host:file.
+    const entries = new Set(run('tar', ['-tzf', file], work).split('\n').filter(Boolean));
+    const packed = JSON.parse(
+      run('tar', ['-xzOf', file, 'package/package.json'], work),
+    ) as Manifest;
     const raw = JSON.stringify(packed);
 
     if (raw.includes('workspace:'))
@@ -131,7 +158,7 @@ try {
   if (problems.length === 0) {
     // Install the tarballs into a project that knows nothing about this workspace.
     const app = join(work, 'consumer');
-    run('mkdir', ['-p', app], work);
+    mkdirSync(app, { recursive: true });
     writeFileSync(
       join(app, 'package.json'),
       JSON.stringify(
@@ -148,7 +175,11 @@ try {
         2,
       ),
     );
-    run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--silent'], app);
+    runPackageManager(
+      'npm',
+      ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--silent'],
+      app,
+    );
 
     // Plain Node: no bundler and no TypeScript loader.
     const specifiers = tarballs.flatMap((t) => t.entries);
