@@ -51,6 +51,7 @@ export const HEAT_GRID_MANIFEST: EngineManifest = {
     {
       key: 'flowHot',
       dimension: powerPerDepth,
+      unit: 'W/m',
       kind: 'instant',
       label: 'Heat flow from the heaters',
       description: 'Heat the hot cells deliver per second, W/m, during the last substep.',
@@ -58,6 +59,7 @@ export const HEAT_GRID_MANIFEST: EngineManifest = {
     {
       key: 'flowCold',
       dimension: powerPerDepth,
+      unit: 'W/m',
       kind: 'instant',
       label: 'Heat flow into the coolers',
       description: 'Heat the cold cells absorb per second, W/m, during the last substep.',
@@ -65,6 +67,7 @@ export const HEAT_GRID_MANIFEST: EngineManifest = {
     {
       key: 'flowBnd',
       dimension: powerPerDepth,
+      unit: 'W/m',
       kind: 'instant',
       label: 'Heat flow out through the edges',
       description: 'W/m, during the last substep. Zero with insulated edges.',
@@ -72,6 +75,7 @@ export const HEAT_GRID_MANIFEST: EngineManifest = {
     {
       key: 'Qhot',
       dimension: heatPerDepth,
+      unit: 'J/m',
       kind: 'cumulative',
       label: 'Heat delivered by the heaters',
       description: 'J/m since the start.',
@@ -79,6 +83,7 @@ export const HEAT_GRID_MANIFEST: EngineManifest = {
     {
       key: 'Qcold',
       dimension: heatPerDepth,
+      unit: 'J/m',
       kind: 'cumulative',
       label: 'Heat absorbed by the coolers',
       description: 'J/m since the start.',
@@ -86,6 +91,7 @@ export const HEAT_GRID_MANIFEST: EngineManifest = {
     {
       key: 'Qbnd',
       dimension: heatPerDepth,
+      unit: 'J/m',
       kind: 'cumulative',
       label: 'Heat lost through the edges',
       description: 'J/m since the start.',
@@ -93,6 +99,7 @@ export const HEAT_GRID_MANIFEST: EngineManifest = {
     {
       key: 'balance',
       dimension: heatPerDepth,
+      unit: 'J/m',
       kind: 'instant',
       label: 'Energy balance residual',
       description:
@@ -101,6 +108,7 @@ export const HEAT_GRID_MANIFEST: EngineManifest = {
     {
       key: 'Sgen',
       dimension: entropyRatePerDepth,
+      unit: 'W/(m·K)',
       kind: 'instant',
       label: 'Entropy production rate',
       description:
@@ -109,6 +117,7 @@ export const HEAT_GRID_MANIFEST: EngineManifest = {
     {
       key: 'Sexport',
       dimension: entropyRatePerDepth,
+      unit: 'W/(m·K)',
       kind: 'instant',
       label: 'Entropy export rate',
       description:
@@ -117,6 +126,7 @@ export const HEAT_GRID_MANIFEST: EngineManifest = {
     {
       key: 'SgenTotal',
       dimension: entropyPerDepth,
+      unit: 'J/(m·K)',
       kind: 'cumulative',
       label: 'Entropy produced',
       description: 'J/(K·m) since the start.',
@@ -124,6 +134,7 @@ export const HEAT_GRID_MANIFEST: EngineManifest = {
     {
       key: 'SexpTotal',
       dimension: entropyPerDepth,
+      unit: 'J/(m·K)',
       kind: 'cumulative',
       label: 'Entropy exported',
       description: 'J/(K·m) since the start.',
@@ -131,6 +142,7 @@ export const HEAT_GRID_MANIFEST: EngineManifest = {
     {
       key: 'entropyBalance',
       dimension: entropyPerDepth,
+      unit: 'J/(m·K)',
       kind: 'instant',
       label: 'Entropy balance residual',
       description:

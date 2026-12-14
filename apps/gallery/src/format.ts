@@ -10,17 +10,33 @@ import {
   fromSI,
   getQuantity,
   type LedgerTolerance,
-  type Measures,
+  type DimensionSpec,
   type ParamSpec,
 } from '@simengr/kernel';
 
-/** The SI unit of a declared measure: the quantity's unit, or the dimension in base units. */
-export function unitOf(m: Partial<Measures> | undefined): string {
+/**
+ * A declared measure, or a param: a param's `unit` is a display unit, but a param never has a
+ * `dimension`, so `unitOf` reads it only through its quantity.
+ */
+type MeasureLike = {
+  readonly quantity?: string;
+  readonly dimension?: DimensionSpec;
+  readonly unit?: string;
+};
+
+/**
+ * The SI unit of a declared measure: the quantity's unit, the unit the engine names, or the
+ * dimension in base units.
+ */
+export function unitOf(m: MeasureLike | undefined): string {
   if (m?.quantity !== undefined) {
     const u = getQuantity(m.quantity)?.siUnit ?? '';
     return u === '1' ? '' : u; // a count or a ratio: no unit
   }
   if (m?.dimension !== undefined) {
+    // The engine names the SI unit (J for an energy residual, W/m per metre of depth); the
+    // dimension alone cannot, so it shows in base units otherwise.
+    if (m.unit !== undefined) return m.unit === '1' ? '' : m.unit;
     const d = formatDimension(dim(m.dimension));
     return d === '1' ? '' : d;
   }
@@ -32,7 +48,7 @@ export function unitOf(m: Partial<Measures> | undefined): string {
  * engine-specific dimension, whose unit (in base units) says it all: a dimension alone cannot
  * name a quantity (J/m and N share one).
  */
-export function measureOf(m: Partial<Measures> | undefined): string {
+export function measureOf(m: MeasureLike | undefined): string {
   if (m?.quantity !== undefined) return getQuantity(m.quantity)?.name ?? m.quantity;
   if (m?.dimension !== undefined && formatDimension(dim(m.dimension)) === '1') return 'pure number';
   return '';

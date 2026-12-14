@@ -56,7 +56,7 @@ Everything is SI. Temperatures are in K, heat capacities in J/K, conductance in 
 in J, heat flows in W, entropies in J/K and entropy rates in W/K. Each observable names its
 registry quantity in the manifest. The exceptions are:
 
-- `dU`: an energy residual in J, declared by dimension;
+- `dU`: an energy residual, declared by dimension with its unit named (`unit: 'J'`);
 - `layout` and `thermoAt`: pure numbers.
 
 ## Assumptions

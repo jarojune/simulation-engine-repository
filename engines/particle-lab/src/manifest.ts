@@ -50,6 +50,7 @@ export const PARTICLE_LAB_MANIFEST: EngineManifest = {
     {
       key: 'K',
       dimension: energy,
+      unit: 'J',
       kind: 'instant',
       label: 'Kinetic energy',
       description: 'Total kinetic energy, N·Ek: the scale of the energy ledger.',
@@ -59,6 +60,7 @@ export const PARTICLE_LAB_MANIFEST: EngineManifest = {
     {
       key: 'vy2',
       dimension: speed2,
+      unit: 'm²/s²',
       kind: 'instant',
       se: true,
       label: 'Mean square y-velocity',
@@ -67,6 +69,7 @@ export const PARTICLE_LAB_MANIFEST: EngineManifest = {
     {
       key: 'mvx2',
       dimension: energy,
+      unit: 'J',
       kind: 'instant',
       se: true,
       label: 'm⟨v_x²⟩',
@@ -75,14 +78,16 @@ export const PARTICLE_LAB_MANIFEST: EngineManifest = {
     {
       key: 'px',
       dimension: momentum,
+      unit: 'kg·m/s',
       kind: 'instant',
       label: 'Momentum, x',
       description: 'Total momentum: conserved only with periodic boundaries.',
     },
-    { key: 'py', dimension: momentum, kind: 'instant', label: 'Momentum, y' },
+    { key: 'py', dimension: momentum, unit: 'kg·m/s', kind: 'instant', label: 'Momentum, y' },
     {
       key: 'impulse',
       dimension: momentum,
+      unit: 'N·s',
       kind: 'cumulative',
       label: 'Wall impulse',
       description:
@@ -91,6 +96,7 @@ export const PARTICLE_LAB_MANIFEST: EngineManifest = {
     {
       key: 'impulseSmooth',
       dimension: momentum,
+      unit: 'N·s',
       kind: 'cumulative',
       label: 'Wall impulse, smoothed',
       description:
@@ -99,6 +105,7 @@ export const PARTICLE_LAB_MANIFEST: EngineManifest = {
     {
       key: 'virialIntegral',
       dimension: { kg: 1, m: 2, s: -1 },
+      unit: 'J·s',
       kind: 'cumulative',
       label: 'Virial integral',
       description: '∫ (E_k + ½ Σ r·F) dt; Δ / (Δt · A) is the virial pressure.',
@@ -112,6 +119,7 @@ export const PARTICLE_LAB_MANIFEST: EngineManifest = {
     {
       key: 'ledger',
       dimension: energy,
+      unit: 'J',
       kind: 'instant',
       label: 'Energy ledger residual',
       description:
@@ -164,6 +172,7 @@ export const PARTICLE_LAB_MANIFEST: EngineManifest = {
     {
       key: 'P2wall',
       dimension: pressure2d,
+      unit: 'N/m',
       kind: 'interval',
       se: true,
       relevantWhen: { key: 'walls', values: [0, 1] },
@@ -173,6 +182,7 @@ export const PARTICLE_LAB_MANIFEST: EngineManifest = {
     {
       key: 'P2vir',
       dimension: pressure2d,
+      unit: 'N/m',
       kind: 'interval',
       se: true,
       label: 'Virial pressure',

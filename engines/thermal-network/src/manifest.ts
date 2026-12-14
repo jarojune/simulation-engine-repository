@@ -90,6 +90,7 @@ export const THERMAL_NETWORK_MANIFEST: EngineManifest = {
     {
       key: 'dU',
       dimension: { kg: 1, m: 2, s: -2 },
+      unit: 'J',
       kind: 'instant',
       label: 'Energy balance residual',
       description:

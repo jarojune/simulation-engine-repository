@@ -65,14 +65,14 @@ $$\dot S_\text{export} = \frac{\dot Q_\text{bnd}}{T_0} + \frac{\dot Q_\text{cold
 ## Units
 
 Everything is SI. Temperatures are in K. The plate width `size` is in m; thermo-explore shows
-it in cm. Quantities per metre of depth:
+it in cm. Quantities per metre of depth, each with its unit named in the manifest (`unit`):
 
 | Observable                                 | Unit     | Base units        |
 | ------------------------------------------ | -------- | ----------------- |
 | `Qhot`, `Qcold`, `Qbnd`, `balance`         | J/m      | kg·m·s⁻²          |
 | `flowHot`, `flowCold`, `flowBnd`           | W/m      | kg·m·s⁻³          |
-| `SgenTotal`, `SexpTotal`, `entropyBalance` | J/(K·m)  | kg·m·s⁻²·K⁻¹      |
-| `Sgen`, `Sexport`                          | W/(K·m)  | kg·m·s⁻³·K⁻¹      |
+| `SgenTotal`, `SexpTotal`, `entropyBalance` | J/(m·K)  | kg·m·s⁻²·K⁻¹      |
+| `Sgen`, `Sexport`                          | W/(m·K)  | kg·m·s⁻³·K⁻¹      |
 | `spread2`                                  | m²       | m²                |
 | `t`; `Tmean`, `Tmin`, `Tmax`, `Tc`         | s; K     | registry `t`, `T` |
 | `substeps`                                 | (number) |                   |

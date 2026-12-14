@@ -598,21 +598,25 @@ Particle Lab's two pressure routes. Two ways:
    before its release in step 8.
 
 Recommendation: 2, since it keeps the quantity ids honest and the gallery then shows J for
-every engine, Thermal Network's `dU` included. JRJune chose 2. It lands as its own pull
-request before step 8: the kernel addition with its check, the gallery reading it, and the
-engines naming their units.
+every engine, Thermal Network's `dU` included. JRJune chose 2, and it is done (2026-12-14):
+`unit` on a measure declared by dimension (ADR 0011's amendment for the gallery), checked by
+`checkManifest`, read by the gallery, and named by all 31 such values in Heat Grid (W/m, J/m,
+W/(m·K), J/(m·K)), Thermal Network (`dU` in J), Particle Lab and Piston Lab. No number and no
+golden trace changes. Heat Grid's and Thermal Network's pages are otherwise unchanged, text for
+text. Their manifests now differ from the 0.1.1 on npm, so they need a patch release in step 8.
 
 ### Step 8: release
 
 - Changesets for kernel 0.3.0, verify 0.3.0, runtime 0.1.0 and the four engines at 0.1.0,
   added here rather than in earlier steps, so no release opens before the contract settles.
-  Kernel 0.3.0's entry covers step 1 (the `se` meaning and the five additions), and verify's
-  covers steps 1 and 2. A simulation of `changeset version` in step 1 bumped only the kernel
+  Kernel 0.3.0's entry covers step 1 (the `se` meaning and the five additions) and the later
+  additions (`nanWhen`, a ledger's `note`, a measure's `unit`); verify's covers steps 1 and 2. A simulation of `changeset version` in step 1 bumped only the kernel
   and verify, to 0.3.0. A dry run of the thermo-explore switch against packed tarballs first,
   as in phase 2.
 - `@simengr/runtime` and the four engines need trusted publishing set up on npm before their
   first release, or a one-time token, since npm configures it per package. Heat Grid and
-  Thermal Network need no release: their kernel range already admits 0.3.0.
+  Thermal Network need a patch release (0.1.2) for their manifests' units (step 7); their kernel
+  range already admits 0.3.0, and a patch reproduces every golden trace of 0.1.1.
 
 ### Step 9: switch thermo-explore to the packages
 
