@@ -147,7 +147,12 @@ describe('gallery pages', () => {
       const page2 = buildEnginePage({ ...src, verification: v2 });
       expect(page2.verified.seedBase).toBe(42);
       expect(page2.verified.claims[0]!.failureRate).toBe('1 in 1,000');
-      expect(page2.verified.claims.slice(1).every((c) => c.failureRate === undefined)).toBe(true);
+      // The other claims keep the rates their own records give (none, for phase 2's engines).
+      expect(page2.verified.claims.slice(1).map((c) => c.failureRate)).toEqual(
+        buildEnginePage(src)
+          .verified.claims.slice(1)
+          .map((c) => c.failureRate),
+      );
       expect(problems({ ...src, verification: { ...v, schema: 3 } })).toEqual([
         'verification.json has schema 3, not 1 or 2',
       ]);
@@ -183,12 +188,21 @@ describe('formatting', () => {
     expect(unitOf({ quantity: 'T' })).toBe('K');
     expect(unitOf({ dimension: { kg: 1, m: 1, s: -3 } })).toBe('m·kg·s⁻³');
     expect(unitOf({ dimension: {} })).toBe('');
+    expect(unitOf({ quantity: 'N' })).toBe(''); // a count: siUnit '1'
+    // A dimension alone stays in base units: Heat Grid's J/m has the dimension of N.
+    expect(unitOf({ dimension: { kg: 1, m: 1, s: -2 } })).toBe('m·kg·s⁻²');
   });
 
   it('shows SI params in their display unit', () => {
     const size = { key: 'size', quantity: 'L', min: 0.01, max: 2, default: 0.2, unit: 'cm' };
     expect(paramValue(size, 0.2)).toBe('20 cm');
     expect(paramRange(size, size)).toBe('1 to 200 cm');
+  });
+
+  it('shows a pure-number param (unit "1") with no unit', () => {
+    const kT = { key: 'kT', dimension: {}, min: 0.1, max: 8, default: 2, unit: '1' };
+    expect(paramValue(kT, 2)).toBe('2');
+    expect(paramRange(kT, kT)).toBe('0.1 to 8');
   });
 
   it('reads a Changesets changelog', () => {
@@ -239,7 +253,9 @@ describe('formatting', () => {
   });
 
   it('shows each engine’s own changelog', () => {
-    for (const src of real) {
+    // An engine gets its CHANGELOG.md at its first release; until then it is private.
+    for (const src of real) expect(src.changelog !== undefined || src.pkg.private).toBe(true);
+    for (const src of real.filter((s) => s.changelog !== undefined)) {
       const entries = parseChangelog(src.changelog ?? '');
       // Newest first: the current version at the top, the hand-written first release last.
       expect(entries[0]?.version).toBe(src.pkg.version);

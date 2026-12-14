@@ -16,7 +16,10 @@ import {
 
 /** The SI unit of a declared measure: the quantity's unit, or the dimension in base units. */
 export function unitOf(m: Partial<Measures> | undefined): string {
-  if (m?.quantity !== undefined) return getQuantity(m.quantity)?.siUnit ?? '';
+  if (m?.quantity !== undefined) {
+    const u = getQuantity(m.quantity)?.siUnit ?? '';
+    return u === '1' ? '' : u; // a count or a ratio: no unit
+  }
   if (m?.dimension !== undefined) {
     const d = formatDimension(dim(m.dimension));
     return d === '1' ? '' : d;
@@ -89,7 +92,8 @@ export function rangeText(r: EnvelopeRange, unit = ''): string {
  */
 function paramUnit(spec: ParamSpec | undefined): [string, (si: number) => number] {
   const si = unitOf(spec);
-  if (!spec?.unit || spec.unit === si) return [si, (v) => v];
+  // A pure number's unit is '1' (as the kernel writes it), which reads as no unit at all.
+  if (!spec?.unit || spec.unit === si || (spec.unit === '1' && si === '')) return [si, (v) => v];
   const unit = spec.unit;
   return [unit, (v) => fromSI(v, unit)];
 }

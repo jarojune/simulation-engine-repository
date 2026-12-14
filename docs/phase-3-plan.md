@@ -3,7 +3,8 @@
 **Status: accepted (2026-12-12).** The owner answered yes to all six questions (section 7),
 so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13), and step 5
 (2026-12-14): Monte Carlo and Quanta Exchange, Particle Lab and Piston Lab, and a follow-up with
-the owner's decisions on two claims. Step 6, the nightly workflow, is ready for review.
+the owner's decisions on two claims. Step 6, the nightly workflow, is done (2026-12-14). Step 7
+is under way: the four engines' gallery pages are ready for review; the live demo comes next.
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -564,6 +565,40 @@ runs.
 - Pages for the four engines, built from their manifests with no page-specific code.
 - The live demo on every engine page, the generic picture for grid snapshots, and the browser
   Web Worker conformance test (P3-D11).
+
+**Part 1 (2026-12-14): the four pages.** Each is one line in `apps/gallery/src/engines.ts`; the
+pages build with no page-specific code. Reading them found four things the phase 2 engines never
+needed, fixed in the gallery rather than per engine:
+
+- A pure-number param declares `unit: '1'`, which showed as a unit ("64 1"). It now shows none,
+  and nor does a count quantity such as N, whose SI unit is also 1.
+- An input that sets a param, such as Piston Lab's H, showed in SI (m) next to the param in its
+  display unit (nm). It now uses the param's unit.
+- The "Use it" snippet called every timestep seconds; Monte Carlo's is a sweep and Quanta
+  Exchange's a hop attempt, as the manifests' `timeUnit` says.
+- Two gallery tests assumed phase 2's engines: no designed failure rates, and a changelog.
+  An engine has its changelog from its first release (step 8), so the test now asks for it
+  only then.
+
+Heat Grid's and Thermal Network's pages are unchanged, text for text. A value declared by its
+dimension alone stays in base units: the gallery cannot name the unit from the dimension, since
+Heat Grid's J/m has the dimension of N. So Piston Lab's `Ep`, `Qpart`, `dE` and `ledger` read
+m²·kg·s⁻² rather than J, and Particle Lab's `P2wall` and `P2vir` kg·s⁻² beside `P2` in N/m.
+
+**Open question for the owner:** how should a value declared by dimension show its unit? The
+engines declare a dimension where the value is not the registry's quantity: Thermal Network's
+`dU` (a residual, already shown as m²·kg·s⁻² on its live page), Piston Lab's ledger, and
+Particle Lab's two pressure routes. Two ways:
+
+1. Each engine declares the registry quantity instead (`E`, `S`, `P2`). It changes no number
+   and no golden trace, but blurs what the quantity id means: `dU` is not an energy of
+   anything.
+2. A measure may also name its display unit, as a param already does (`unit: 'J'`), and
+   `checkManifest` checks it against the dimension. A kernel addition, which fits kernel 0.3.0
+   before its release in step 8.
+
+Recommendation: 2, since it keeps the quantity ids honest and the gallery then shows J for
+every engine, Thermal Network's `dU` included.
 
 ### Step 8: release
 

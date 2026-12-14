@@ -436,6 +436,11 @@ export function buildEnginePage(src: EngineSources): EnginePage {
   const ref = /^[0-9a-f]{7,40}$/.test(verification.commit) ? verification.commit : 'main';
   const fileUrl = (file: string) => `${repo}/blob/${ref}/${dir}/${file}`;
   const unitOfKey = (key: string) => unitOf(manifest.observables.find((o) => o.key === key));
+  // The param an input sets, when it has the same measure: the input then shows in its unit.
+  const inputParam = (i: { param?: string; quantity?: string }): ParamSpec | undefined => {
+    const p = i.param === undefined ? undefined : params[i.param];
+    return p && p.quantity === i.quantity ? p : undefined;
+  };
 
   // Claims record errors in whatever form the test states its tolerance (often relative), so
   // they are shown without units.
@@ -490,9 +495,12 @@ export function buildEnginePage(src: EngineSources): EnginePage {
       key: i.key,
       label: i.label ?? i.key,
       measure: measureOf(i),
-      unit: unitOf(i),
-      range: rangeText(i, unitOf(i)),
-      default: withUnit(i.default, unitOf(i)),
+      // An input that sets a param reads in the param's display unit (nm, not m).
+      unit: inputParam(i) ? paramUnitText(inputParam(i)) : unitOf(i),
+      range: inputParam(i) ? paramRange(inputParam(i), i) : rangeText(i, unitOf(i)),
+      default: inputParam(i)
+        ? paramValue(inputParam(i), i.default)
+        : withUnit(i.default, unitOf(i)),
       ...(i.param !== undefined && { param: i.param }),
       ...(i.description !== undefined && { description: i.description }),
     })),
@@ -538,11 +546,15 @@ export function buildEnginePage(src: EngineSources): EnginePage {
           key,
           range: paramRange(params[key], r),
         })),
-        ...Object.entries(manifest.envelope.inputs ?? {}).map(([key, r]) => ({
-          what: 'input',
-          key,
-          range: rangeText(r, unitOf(manifest.inputs?.find((i) => i.key === key))),
-        })),
+        ...Object.entries(manifest.envelope.inputs ?? {}).map(([key, r]) => {
+          const input = manifest.inputs?.find((i) => i.key === key);
+          const param = input && inputParam(input);
+          return {
+            what: 'input',
+            key,
+            range: param ? paramRange(param, r) : rangeText(r, unitOf(input)),
+          };
+        }),
       ],
       notes: manifest.envelope.notes ?? [],
     },

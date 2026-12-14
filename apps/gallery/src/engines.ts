@@ -4,6 +4,10 @@
  */
 
 import * as heatGrid from '@simengr/heat-grid';
+import * as monteCarlo from '@simengr/monte-carlo';
+import * as particleLab from '@simengr/particle-lab';
+import * as pistonLab from '@simengr/piston-lab';
+import * as quantaExchange from '@simengr/quanta-exchange';
 import * as thermalNetwork from '@simengr/thermal-network';
 
 export const ENGINE_PACKAGES: readonly {
@@ -12,4 +16,8 @@ export const ENGINE_PACKAGES: readonly {
 }[] = [
   { packageName: '@simengr/heat-grid', module: heatGrid },
   { packageName: '@simengr/thermal-network', module: thermalNetwork },
+  { packageName: '@simengr/quanta-exchange', module: quantaExchange },
+  { packageName: '@simengr/monte-carlo', module: monteCarlo },
+  { packageName: '@simengr/particle-lab', module: particleLab },
+  { packageName: '@simengr/piston-lab', module: pistonLab },
 ];
