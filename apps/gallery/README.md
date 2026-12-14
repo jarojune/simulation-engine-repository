@@ -1,8 +1,13 @@
 # @simengr/gallery
 
 **Live at [simengr-gallery.pages.dev](https://simengr-gallery.pages.dev):**
-[Heat Grid](https://simengr-gallery.pages.dev/heat-grid/) and
-[Thermal Network](https://simengr-gallery.pages.dev/thermal-network/).
+[Heat Grid](https://simengr-gallery.pages.dev/heat-grid/),
+[Thermal Network](https://simengr-gallery.pages.dev/thermal-network/),
+[Quanta Exchange](https://simengr-gallery.pages.dev/quanta-exchange/),
+[Monte Carlo spins](https://simengr-gallery.pages.dev/monte-carlo/),
+[Particle Lab](https://simengr-gallery.pages.dev/particle-lab/) and
+[Piston Lab](https://simengr-gallery.pages.dev/piston-lab/). The last four are not yet on npm;
+their pages say so.
 
 The engine gallery: a static site with one page per engine, generated from its manifest,
 its `verification/verification.json`, `CHANGELOG.md`, golden traces and the shared

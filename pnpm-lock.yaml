@@ -44,6 +44,18 @@ importers:
       '@simengr/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
+      '@simengr/monte-carlo':
+        specifier: workspace:*
+        version: link:../../engines/monte-carlo
+      '@simengr/particle-lab':
+        specifier: workspace:*
+        version: link:../../engines/particle-lab
+      '@simengr/piston-lab':
+        specifier: workspace:*
+        version: link:../../engines/piston-lab
+      '@simengr/quanta-exchange':
+        specifier: workspace:*
+        version: link:../../engines/quanta-exchange
       '@simengr/thermal-network':
         specifier: workspace:*
         version: link:../../engines/thermal-network

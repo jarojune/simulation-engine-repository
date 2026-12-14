@@ -87,7 +87,7 @@ export function snippets(
     `const params = ${paramsExpr};`,
     `const rng = createRng(1);`,
     `const state = ${e}.init(params, rng);`,
-    `const dt = ${e}.timestep(params); // s`,
+    `const dt = ${e}.timestep(params); // ${m.timeUnit ? `1 ${m.timeUnit}` : 's'}`,
     ...loop,
     ``,
     `const obs = ${e}.observe(state, params);`,

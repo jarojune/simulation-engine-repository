@@ -14,6 +14,10 @@
   "dependencies": {
     "@simengr/heat-grid": "workspace:*",
     "@simengr/kernel": "workspace:*",
+    "@simengr/monte-carlo": "workspace:*",
+    "@simengr/particle-lab": "workspace:*",
+    "@simengr/piston-lab": "workspace:*",
+    "@simengr/quanta-exchange": "workspace:*",
     "@simengr/thermal-network": "workspace:*",
     "astro": "^7.4.14"
   },
