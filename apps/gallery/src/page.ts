@@ -117,6 +117,8 @@ export interface LedgerRow {
   readonly residual: string;
   readonly flows: readonly string[];
   readonly tolerance: string;
+  /** A qualification of the tolerance, shown with it. */
+  readonly note?: string;
 }
 
 export interface SnapshotView {
@@ -509,6 +511,7 @@ export function buildEnginePage(src: EngineSources): EnginePage {
       residual: l.residual,
       flows: l.flows,
       tolerance: toleranceText(l.tolerance, unitOfKey(l.residual)),
+      ...(l.note !== undefined && { note: l.note }),
     })),
     ...(manifest.snapshot && {
       snapshot: {

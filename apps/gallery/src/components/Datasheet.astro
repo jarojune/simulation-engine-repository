@@ -179,7 +179,10 @@ const { page } = Astro.props;
                     <span>none</span>
                   )}
                 </td>
-                <td>{l.tolerance}</td>
+                <td>
+                  {l.tolerance}
+                  {l.note && <span class="ledger-note">{l.note}</span>}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -191,7 +194,7 @@ const { page } = Astro.props;
     page.ledgers.length > 0 && page.envelope.notes.length > 0 && (
       <p>
         Each tolerance holds within the <a href="#envelope">verified envelope</a>, and its notes
-        qualify it, for instance where a ledger's order applies only in some modes.
+        may qualify it further.
       </p>
     )
   }

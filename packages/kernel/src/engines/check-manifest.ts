@@ -149,6 +149,7 @@ export function checkManifest(engine: EngineV2<any, any, any, any>): string[] {
       out.push(`${where}: order ${t.order} is not positive`);
     if (t.scale !== undefined && !obs.has(t.scale))
       out.push(`${where}: scale "${t.scale}" is not a declared observable`);
+    if (l.note !== undefined && !l.note.trim()) out.push(`${where}: note is empty`);
   }
 
   // Snapshot.

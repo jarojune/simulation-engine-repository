@@ -219,6 +219,12 @@ pre {
   padding-left: 1rem;
   color: var(--muted);
 }
+.ledger-note {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.9em;
+}
 ul.notes li {
   margin-bottom: 0.5rem;
 }
