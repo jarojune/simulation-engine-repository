@@ -10,5 +10,6 @@
     "inlineSources": true
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["src/**/*.test.ts", "src/**/fixtures/**"]
+  // The nightly job's logic is this repository's own (tools/nightly.ts), not shipped.
+  "exclude": ["src/**/*.test.ts", "src/**/fixtures/**", "src/conformance/nightly.ts"]
 }

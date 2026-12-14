@@ -9,3 +9,5 @@ coverage/
 # Vitest JSON reports, written by `pnpm test` and shipped in each package's tarball (P1-D5).
 packages/*/verification/
 engines/*/verification/
+# The nightly artifacts `pnpm nightly:report --fetch` downloads (P3-D8).
+.cache/
