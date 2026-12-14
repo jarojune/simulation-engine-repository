@@ -12,7 +12,7 @@ const p = clampParams(monteCarlo.params, { ...defaultParams(monteCarlo.params), 
 const rng = createRng(1);
 const s = monteCarlo.init(p, rng);
 for (let sweep = 0; sweep < 2000; sweep++) {
-  monteCarlo.applyInputs!(s, { kT: 2.0, h: 0 }, p); // k_BT and the field, in units of J
+  monteCarlo.applyInputs!(s, { kT: 2.0, h: 0 }, p); // k_BT and the field, in units of ε (= J here)
   monteCarlo.step(s, p, 1, rng); // one step is one sweep
 }
 monteCarlo.observe(s, p).absM; // |magnetisation| per spin
