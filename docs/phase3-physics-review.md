@@ -576,7 +576,8 @@ claims' tests changed at the owner's request, with new evidence below; the rest 
    at 60 000, spreading by 0.034 and 0.031 $L^2$; init's lattice start predicts 0.331 $L^2$.
    A four-run average spreads by 0.019 $L^2$, so 0.08 is more than 4 sd (normal tail: below
    1 in 10,000). At its seeds the claim measures 0.012.
-3. **The ledger's order 2 is restricted to WCA disks** in a manifest note and the card. With
+3. **The ledger's order 2 is restricted to WCA disks** in a manifest note (since the second
+   comments, the ledger's own `note`) and the card. With
    attraction the force jumps at the cutoff and only the bound of 5e-3 of K applies. The
    contract has no per-mode order, so the declared tolerance itself is unchanged.
 4. **`periodic-conservation` records both quantities:** the larger of the momentum error over
@@ -629,9 +630,10 @@ JRJune reviewed the changes above on 2026-12-14 (comment on PR #39):
 2. **The ledger's order 2 stays unconditional** in the manifest, as a recorded limitation,
    provided the qualifying note is shown with the ledger. The gallery's datasheet now says,
    under the ledgers table, that the tolerances hold within the verified envelope and that its
-   notes qualify them, with a link. Hosts read the manifest itself, where the note is in
-   `envelope.notes`; a per-ledger note field would need a contract change (an open question in
-   the pull request).
+   notes qualify them, with a link. Hosts read the manifest itself, so JRJune also accepted
+   (2026-12-14) an optional `note` on a ledger, added to contract v2 in a follow-up (ADR 0011,
+   amendment after the physics review). Particle Lab's qualification is now its energy
+   ledger's note, and the gallery shows it in the ledger's row.
 
 ## Recording the outcome
 

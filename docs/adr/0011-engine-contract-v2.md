@@ -3,7 +3,8 @@
 - **Status:** accepted by the owner on 2026-12-11 (P2-D2 and P2-D4). Amended in phase 3, step 1
   (2026-12-13): the owner accepted the change to standard errors with the phase 3 plan, and
   the five additions on 2026-12-13 (see the phase 3, step 1 amendment). The owner accepted
-  the amendment for step 5's second part (`nanWhen`) on 2026-12-14.
+  the amendment for step 5's second part (`nanWhen`) on 2026-12-14, and the ledger `note`
+  on 2026-12-14 (see the amendment after the physics review).
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 1
 
@@ -152,3 +153,17 @@ checked against the envelope too. One addition to the manifest, in kernel 0.3.0:
   NaN only for an observable that declares `nanWhen` (never Infinity), and `checkManifest`
   rejects an empty one. `relevantWhen` does not fit: these depend on the state, not on a
   param.
+
+## Amendment: a note on a ledger, after the physics review (2026-12-14)
+
+**Accepted by the owner on 2026-12-14** (comment on PR #39). One addition to the manifest, in
+kernel 0.3.0:
+
+- **`note` on a ledger:** a sentence qualifying the ledger's tolerance, which a host should
+  show with it. The physics review of Particle Lab found that its energy ledger is second
+  order only with the purely repulsive WCA disks: with Lennard-Jones attraction the force jumps
+  at the cutoff, and only the bound holds. The tolerance has no per-mode order, and the
+  qualification sat in `envelope.notes`, where nothing tied it to the ledger. The note keeps
+  it with the ledger in the manifest itself, and the gallery shows it in the ledger's row.
+  `checkManifest` rejects an empty one. The tolerance keeps one class and order, the strictest
+  claim that holds somewhere in the envelope; the note says where it does not.

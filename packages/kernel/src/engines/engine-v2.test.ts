@@ -516,6 +516,11 @@ describe('checkManifest', () => {
       }),
       'observable "Tw": nanWhen is empty',
     ],
+    [
+      'empty ledger note',
+      variant({ manifest: { ledgers: [{ ...manifest.ledgers![0]!, note: ' ' }] } }),
+      `ledger "${manifest.ledgers![0]!.id}": note is empty`,
+    ],
   ];
 
   it.each(cases)('finds exactly the problem: %s', (_name, engine, problem) => {
@@ -533,6 +538,7 @@ describe('checkManifest', () => {
           { key: 'Tw', quantity: 'T', kind: 'instant', relevantWhen: { key: 'hA', values: [1] } },
           { key: 'Tp', quantity: 'T', kind: 'instant', nanWhen: 'there is no partition' },
         ],
+        ledgers: [{ ...manifest.ledgers![0]!, note: 'Order 2 in one mode only.' }],
       },
     });
     expect(checkManifest(engine)).toEqual([]);

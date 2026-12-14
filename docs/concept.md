@@ -129,7 +129,7 @@ export interface EngineV2<P, I, S, O> extends Engine<P, S, O> {
 
 **Inputs, separate from params.** Params configure a run and may require a fresh `init`. Inputs are numbers a host sets between steps: heater power, ambient temperature, piston force, external field. This is what lets a game or a control loop drive an engine continuously.
 
-**Ledgers.** A `LedgerSpec` names a conserved total and the tallied flows that change it, for example `U_free = U0 + Q_hot + Q_cold + Q_bnd`, with a tolerance class (rounding, or integrator order). The conformance suite checks every declared ledger over random runs inside the envelope.
+**Ledgers.** A `LedgerSpec` names a conserved total and the tallied flows that change it, for example `U_free = U0 + Q_hot + Q_cold + Q_bnd`, with a tolerance class (rounding, or integrator order) and, optionally, a note that qualifies it. The conformance suite checks every declared ledger over random runs inside the envelope.
 
 **Snapshot layout.** Header fields, record types and strides, declared as data. A generic decoder in the kernel replaces hand-written `decodeParticleSnapshot`-style helpers, and a host in another language can read the buffer from the manifest alone.
 

@@ -129,7 +129,8 @@ helium to xenon and diameters from 0.5 to 2 σ.
 **Energy:** $E - E_0 = Q$, with $Q$ the heat from thermal walls. The residual `ledger` is zero
 but for the integrator's error. With the purely repulsive WCA disks that error is second order
 in the timestep, as the manifest declares. With attraction it is not, since the Lennard-Jones
-force jumps at the 2.5 d cutoff (Known limitations); there the bound alone applies. The
+force jumps at the 2.5 d cutoff (Known limitations); there the bound alone applies, as the
+ledger's `note` says. The
 manifest bounds it by $5 \times 10^{-3}$ of the kinetic energy `K`: over 40 random runs of 5000
 steps, its median was $9 \times 10^{-5}$ of `K` and its largest $2.2 \times 10^{-3}$. Halving
 the step shrank it 3 to 7 times, as the conformance suite checks.

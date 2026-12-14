@@ -108,6 +108,12 @@ export interface LedgerSpec {
   /** Cumulative observables tallying the flows that change the total. */
   readonly flows: readonly string[];
   readonly tolerance: LedgerTolerance;
+  /**
+   * A qualification of the tolerance that a host should show with the ledger, e.g. that its
+   * order holds in one mode only: 'Order 2 with attraction off; with attraction on, the bound
+   * alone applies.' Plain text, not empty.
+   */
+  readonly note?: string;
 }
 
 /** A range a claim was verified over, or the discrete values it was verified at. */

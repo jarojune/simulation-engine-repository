@@ -187,6 +187,7 @@ export const PARTICLE_LAB_MANIFEST: EngineManifest = {
       residual: 'ledger',
       flows: ['Q'],
       tolerance: { class: 'order', order: 2, bound: 5e-3, scale: 'K' },
+      note: 'Order 2 holds for the purely repulsive WCA disks (attraction off). With Lennard-Jones attraction the force jumps by about 0.04 ε/d at the 2.5 d cutoff, so the error is not second order in the timestep; there the bound of 5 × 10⁻³ of the kinetic energy applies alone.',
     },
   ],
   snapshot: {
@@ -228,7 +229,6 @@ export const PARTICLE_LAB_MANIFEST: EngineManifest = {
       'Particles start on a jittered square lattice, which needs room: a box side of at least 1.05 d ⌈√N⌉. With up to 300 disks of up to 1.5 σ, every box size in range has room. Outside, the disks can start overlapping and the run blows up; diagnostics reports `crowded` when they would.',
       'The claims ran with 20 to 400 particles in boxes of 15 to 80 σ, at 30 to 1200 K, with masses from helium to xenon and diameters from 0.5 to 2 σ.',
       'Energy is conserved to the integrator’s error, measured from the start to the end of each claim’s run: within 5 × 10⁻³ of the energy, the bound the energy and timestep claims hold. Over 1000 seeds most runs stay within 2 × 10⁻³, but an unusually hard collision can jump the error, up to 4.5 × 10⁻³ in those seeds. The step is scaled with d√m and with the hottest temperature in play, the fall through the box under gravity included.',
-      'The energy ledger’s order 2 holds for the purely repulsive WCA disks (attraction off). With Lennard-Jones attraction the force jumps by about 0.04 ε/d at the 2.5 d cutoff, so the error is not second order in the timestep; there the ledger is held to its bound of 5 × 10⁻³ of the kinetic energy alone.',
       'The second-virial pressure theory the claims compare with holds in a dilute gas; at the densest setups (300 disks in 45 σ) the measured pressure is a few per cent above it. That is the theory’s limit, not the engine’s.',
     ],
   },
