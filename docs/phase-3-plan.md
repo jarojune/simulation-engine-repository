@@ -506,6 +506,17 @@ and say so. The physics review guide lists every change.
 engine keeps its initial net momentum: no change to remove it, so `msd` stays in the
 laboratory frame and the golden traces stand.
 
+**Follow-up (2026-12-14): Piston Lab's review comments.** JRJune's comment on PR #33 asked for
+six changes; the physics review guide lists them with their evidence. One changed the engine:
+`removePartition` now waits until no pair across the partition is within the force cutoff, as
+the demon's door already did, because switching such a pair's repulsion on could jump the
+energy by hundreds of times the gas's (12 of 200 seeds in the mixing preset). The golden traces
+are unchanged. The tests changed are `mixing` (both species), `zeroth-law` (the partition's
+temperature) and a new test of removal with an overlapping pair; `piston-work` is reclassified
+as analytic. New sweeps (generators `0x9f4…` to `0x9f8…`) back each. JRJune accepted the P3-D10
+changes listed in the guide, with `energy-order`'s 1.04× headroom to be watched in the nightly
+runs.
+
 ### Step 6: the nightly workflow
 
 - `nightly.yml`, `nightly.json`, `pnpm nightly:report` and the issue on failure (P3-D8). The

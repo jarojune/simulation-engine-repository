@@ -109,7 +109,8 @@ export const PISTON_LAB_MANIFEST: EngineManifest = {
       dimension: energy,
       kind: 'cumulative',
       label: 'Heat through the partition',
-      description: 'Heat the conducting partition has passed from the left gas to the right.',
+      description:
+        'Energy the conducting partition has taken from the left gas. Once the partition’s own energy settles it is the heat passed to the right gas; during a transient it includes energy stored in the partition (Ep).',
     },
     {
       key: 'dE',
@@ -124,7 +125,7 @@ export const PISTON_LAB_MANIFEST: EngineManifest = {
       kind: 'instant',
       label: 'First-law residual',
       description:
-        'ΔE − Q − W: zero but for the integrator’s error. Removing the partition adds the potential energy of the pairs it separated, which the ledger does not count (see the model card).',
+        'ΔE − Q − W: zero but for the integrator’s error, through every action: the partition goes only once no pair across it interacts.',
     },
     {
       key: 'pistonImpulse',
@@ -181,8 +182,9 @@ export const PISTON_LAB_MANIFEST: EngineManifest = {
       key: 'Sdemon',
       dimension: entropy,
       kind: 'instant',
-      label: 'Cost of erasing the records',
-      description: 'bits × k_B ln 2: the least entropy erasing the demon’s records must produce.',
+      label: 'Full-bit erasure cost of the records',
+      description:
+        'bits × k_B ln 2: the entropy erasing the demon’s records produces if each is erased as an independent, maximally uncertain bit. The least cost is the records’ Shannon entropy, lower if they are biased or correlated; for the demon preset it is about 0.98 bits per record (see the model card).',
     },
     {
       key: 'P2',
@@ -231,6 +233,7 @@ export const PISTON_LAB_MANIFEST: EngineManifest = {
       residual: 'ledger',
       flows: ['Q', 'W'],
       tolerance: { class: 'order', order: 2, bound: 2e-3, scale: 'E' },
+      note: 'The bound holds for runs of thousands of steps, as the conformance suite runs them. With thermal walls or a conducting partition the residual wanders like a random walk over longer runs: after 500 000 steps with a conducting partition its median is 4.4 × 10⁻⁴ of E and its largest 4.5 × 10⁻³ (200 seeds), so the claims over long runs allow 10⁻² of E (zeroth-law), 5 × 10⁻³ of the work (insulated compression) or 10⁻² of |Q| + |W| (thermal walls). An insulated compression lasting 1.4 million steps reached 5.7 × 10⁻³ of the work. Removing the partition keeps it closed.',
     },
   ],
   snapshot: {
@@ -279,9 +282,9 @@ export const PISTON_LAB_MANIFEST: EngineManifest = {
     },
     notes: [
       'The claims ran with 60 to 200 particles at 150 to 600 K, the piston between 30 and 100 σ moving at 10 to 300 m/s, and a small gas of 4 for reproducibility. The envelope widens that a little; the cylinder’s width is fixed at 60 σ.',
-      'Energy is conserved to the integrator’s error (the first-law ledger): within 2 × 10⁻³ of the gas’s energy, 5 × 10⁻³ of the work done in an insulated compression, or 10⁻² of the heat and work that flowed with thermal walls, with rare jumps in unusually hard collisions. The step is scaled for the lightest species and the hottest temperature in play, with room for the heating a compression brings.',
+      'Energy is conserved to the integrator’s error (the first-law ledger), with rare jumps in unusually hard collisions: the ledger’s note gives the scale for each kind of run. The step is scaled for the lightest species and the hottest temperature at the start, with a factor of two to spare. Compressions that heat the gas more were measured (30 seeds, 200 disks from 100 σ): to 30 σ at 300 m/s from 100 K, 8 times hotter, and to 20 σ, 13 times, the energy error stayed within 2.1 × 10⁻³ of the work, as in the claims’ own compressions. It grows with the run’s length instead: 5.7 × 10⁻³ of the work for a compression at 10 m/s lasting 1.4 million steps.',
       'A piston much faster than the particles (u above about 300 m/s for argon at 300 K) leaves a gap the gas cannot follow: the work then depends on u, as the irreversibility claim shows, rather than on the pressure alone.',
-      'Removing the partition lets pairs that it separated interact at once: their potential energy, a few k_BT at most, enters the gas without passing through Q or W, so the first-law ledger steps by that much (see the model card).',
+      'The partition is removed only once no pair across it is within the force cutoff, usually at once; otherwise it stays for up to about 1500 steps (200 seeds, dense cylinders). Removing it with a pair overlapping across it would switch on a repulsion of up to hundreds of times the gas’s energy.',
     ],
   },
   cost: {

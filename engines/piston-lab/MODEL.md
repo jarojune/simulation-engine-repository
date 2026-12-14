@@ -47,7 +47,14 @@ walls hand over is tallied as the heat $Q$.
   no work.
 
 The action `removePartition` takes the partition away, for free expansion and mixing. Pairs
-on opposite sides of a standing partition do not interact.
+on opposite sides of a standing partition do not interact, and since the partition reflects
+particle centres, two disks can sit almost on top of each other across it. Switching their
+repulsion on at once would add an energy that is neither heat nor work, and can be huge: in
+the mixing preset after 4000 steps, 12 of 200 seeds would have jumped by up to 690 times the
+gas's energy. So the partition goes only once no pair across it is within the force cutoff:
+at once in most runs, otherwise at the end of the first step at which none is. Over 200 seeds
+of dense cylinders (200 disks under a piston at 30 σ), 27 to 35 % of removals waited, for at
+most 1441 steps (about 2 τ). While it waits the partition still stands and acts.
 
 **The first law** is the ledger: $\Delta(E + E_p) = Q + W$, exactly but for the integrator's
 error.
@@ -55,28 +62,49 @@ error.
 **Theory the claims compare with:**
 
 - **Adiabatic compression of a 2D ideal gas:** with two degrees of freedom per particle,
-  $\gamma = 2$, so $TA$ stays constant, and halving the area doubles the temperature.
-- **Isothermal compression:** $W = Nk_BT \ln(A_1/A_2)$ in the quasistatic limit, with the heat
-  $-W$ leaving through the walls.
-- **The work integral:** the work equals $-\int P\,dA$, with $P$ from the same hits.
+  $\gamma = 2$, so $T \times A$ stays constant, and halving the area doubles the temperature.
+  The disks' own area and the piston's finite speed raise the measured ratio a little, so the
+  claim is a finite-speed, finite-area comparison, not a precision ideal-gas result.
+- **Isothermal compression:** $W = Nk_BT \ln(A_1/A_2)$ for a quasistatic ideal gas, with the
+  heat $-W$ leaving through the walls. At finite density the quasistatic work of WCA disks
+  stays a few per cent above it, and the claim's band allows for that.
+- **The work integral:** the work equals $-\int P\,dA$, with $P$ from the same hits. The two
+  sums use the same impulses and step velocities, so this is an identity that checks the
+  bookkeeping, not an independent route.
 - **Free expansion and mixing:** no work and no heat; the gas, or each gas, ends evenly
   spread over the cylinder.
 - **The demon and Landauer's principle:** the gas's entropy falls, but erasing the demon's
-  $N_{\text{bits}}$ records produces at least $N_{\text{bits}}k_B \ln 2$, more than the gas
-  lost (Szilard 1929; Landauer 1961; Bennett 1982). The gas's entropy change is the
-  ideal-gas one, $\Delta S = \Delta \sum_s N_s k_B [\ln T_s + \ln(A_s/N_s)]$ over the two
-  chambers.
+  records produces entropy (Szilard 1929; Landauer 1961; Bennett 1982). `Sdemon`,
+  $N_{\text{bits}}k_B \ln 2$, is the cost of erasing them as independent, maximally uncertain
+  full bits. The least cost is their Shannon entropy, lower if they are biased or correlated.
+  In the demon preset a record is fast 57 % of the time (48 to 66 % over 100 seeds), so it
+  carries 0.985 bits on average (smallest 0.928), and estimates from blocks of up to four
+  records agree to within 1 %: the gas loses 3.6 to 7.3 times less entropy than the records'
+  Shannon entropy over those seeds, so the claim holds at the least cost too. The gas's
+  entropy change is the ideal-gas one, $\Delta S = \Delta \sum_s N_s k_B [\ln T_s +
+  \ln(A_s/N_s)]$ over the two chambers: an educational estimate that ignores the disks'
+  excluded area and their interactions.
 
 ## Discretisation
 
 - **Velocity Verlet** (Verlet 1967), with cell lists, as in Particle Lab. The energy error is
   second order in the step (the `energy-order` claim).
-- **The timestep** is $0.003\,\tau\sqrt{m^_/2T^_}$ for the lightest species ($m^_$ in units of
-  $m\_{\mathrm{Ar}}$) and the hottest temperature in play ($T^_$, at least 1): the gas's, either
-  chamber's, and the walls'. That is Particle Lab's step with room for the heating a
-  compression brings.
-- **The piston** moves by $\min(u\,\Delta t, |H - Y|)$ in each step, so it stops exactly at its
-  target, partway through the last step.
+- **The timestep** is $0.003\,\tau\sqrt{m^\star/2T^\star}$ for the lightest species ($m^\star$
+  in units of $m_{\mathrm{Ar}}$) and the hottest temperature at the start ($T^\star$, at least
+  1): the gas's, either chamber's, and the walls'. That is Particle Lab's step with a factor
+  of two in temperature to spare. A compression can heat the gas more than that, and a fast
+  piston can meet a cold gas harder than its temperature suggests. Measured over 30 seeds
+  with 200 disks compressed from 100 σ: to 30 σ at 300 m/s from 100 K (heating the gas 8
+  times, by a piston whose $mu^2/k_B$ is 430 K) and to 20 σ (13 times), the energy error
+  stayed within $2.1 \times 10^{-3}$ of $W$, against $2.5 \times 10^{-3}$ in the claims' own
+  compression (60 to 30 σ at 40 m/s). The error grows with the run's length, not with the
+  heating: a compression at 10 m/s, 1.4 million steps long, reached $5.7 \times 10^{-3}$ of
+  $W$.
+- **The piston** moves at $u$ until it is within $u\,\Delta t$ of its target. In the last step
+  it moves the rest of the way, $H - Y$, at the average velocity $(H - Y)/\Delta t$ that lands
+  it exactly on the target, slower than $u$. That approximates moving at $u$ and stopping
+  partway through the step; the work tallied uses that average velocity, so the ledger is
+  unaffected.
 - **Wall crossings** within a step are mirrored, with the overshoot travelled at the new
   speed, as in Particle Lab.
 - **Random numbers:** xoshiro128\*\* from `@simengr/kernel`, seeded through `init`, which
@@ -98,8 +126,9 @@ a count of bits. The snapshot is in reduced units, as its layout says.
   pushes; the walls are perfect mirrors or perfect thermalisers.
 - **The conducting partition** is a single heat capacity at one temperature, with no
   structure.
-- **The demon's memory is counted, not simulated:** `Sdemon` is the least entropy that erasing
-  its records must produce, $N_{\text{bits}} k_B \ln 2$.
+- **The demon's memory is counted, not simulated:** `Sdemon`, $N_{\text{bits}} k_B \ln 2$, is
+  the cost of erasing its records as full bits, an upper bound on the least cost (see
+  Equations).
 - **Up to two species,** one per chamber, of the same diameter; the masses may differ.
 
 ## Inputs and envelope
@@ -138,11 +167,17 @@ conducting partition) re-emits the particle partway through a step, and leaves a
 second order in the step that does not cancel. These add up like a random walk, with no drift:
 with a conducting partition, the residual's median grows from $4 \times 10^{-5}$ of `E` after
 50 000 steps to $4.4 \times 10^{-4}$ after 500 000, and its largest in 200 seeds was
-$4.5 \times 10^{-3}$. The bound above holds for runs of thousands of steps, not millions.
+$4.5 \times 10^{-3}$. The bound above holds for runs of thousands of steps, not millions. The
+ledger's `note` in the manifest says so, with the scales the long claims use: $10^{-2}$ of `E`
+for the zeroth law's 500 000 steps, $5 \times 10^{-3}$ of the work in an insulated compression,
+and $10^{-2}$ of $|Q| + |W|$ with thermal walls.
 
-**Removing the partition steps the ledger.** Pairs it separated then interact at once: their
-potential energy, a few $k_BT$ at most, enters the gas without passing through $Q$ or $W$. The
-ledger steps by that much, once.
+**Removing the partition keeps the ledger closed.** The partition goes only once no pair
+across it is within the force cutoff (see Equations), so no interaction switches on. Until the
+physics review this was not so: the ledger stepped by the potential of the pairs that the
+partition had separated, which this card called "a few $k_BT$ at most" but could be hundreds
+of times the gas's energy. The golden traces are unchanged, since none of their removals met
+such a pair.
 
 Two observables can be undefined, and the manifest says when (`nanWhen`, ADR 0011, phase 3
 amendment): `TL` and `TR` when their chamber holds no particle, as while a gas that started in
@@ -168,20 +203,20 @@ Each claim is a test tagged `@claim:piston-lab/<id>`. Its measured error and tol
 to fail by chance in at most 1 run in 1,000 (P3-D9); the rates are estimated from seed sweeps
 in the [plan, step 5](../../docs/phase-3-plan.md#step-5-the-four-engines-on-contract-v2).
 
-| Class        | Claim                 | Statement                                                                                                | Tolerance             | Fails by chance |
-| ------------ | --------------------- | -------------------------------------------------------------------------------------------------------- | --------------------- | --------------- |
-| Conservation | `insulated-first-law` | In an insulated cylinder, the gas's energy changes by the piston's work, $\Delta E = W$, $Q = 0$         | 5e-3 of W             | 1 in 1,000      |
-| Conservation | `first-law`           | With thermal walls, through a compression and an expansion, $\Delta E = Q + W$                           | 1e-2 of \|Q\| + \|W\| | 1 in 1,000      |
-| Convergence  | `energy-order`        | The energy error falls as $\Delta t^2$ (16 replicas pooled)                                              | order 2 ± 0.3         | 1 in 1,000      |
-| Routes       | `piston-work`         | The work tallied hit by hit equals $-\int P\,dA$, with P from the hits' momentum                         | 1e-9 relative         | never           |
-| Exact limit  | `adiabatic`           | Halving the area of the insulated gas doubles T ($\gamma = 2$), mean of six compressions                 | 1.9 to 2.2            | 1 in 1,000      |
-| Exact limit  | `isothermal`          | With thermal walls, slow compression does $W \to Nk_BT\ln 2$ and the heat leaves (6 slow, 8 fast runs)   | 0.97 to 1.15          | 1 in 1,000      |
-| Exact limit  | `zeroth-law`          | An insulating partition keeps a hot and a cold gas apart; a conducting one brings them together (8 runs) | 10 %                  | 1 in 1,000      |
-| Exact limit  | `free-expansion`      | Without the partition the gas fills the cylinder, with no work, no heat and T nearly unchanged           | ½ ± 0.08 on the left  | 1 in 1,000      |
-| Exact limit  | `mixing`              | Two gases, once the partition goes, spread evenly (averaged over 150 000 steps)                          | ½ ± 0.12 on the left  | 1 in 1,000      |
-| Qualitative  | `irreversibility`     | A fast cycle leaves net work in the gas; a slow one (nearly) none                                        | 0.15 Nk_BT            | 1 in 1,000      |
-| Qualitative  | `demon-sorts`         | The demon's door warms the right and cools the left by over 150 K, with no work or heat                  | 150 K                 | 1 in 1,000      |
-| Exact limit  | `demon-second-law`    | The gas loses entropy, but less than $N_{\text{bits}}k_B\ln 2$, the cost of erasing the records          | the bound itself      | never           |
+| Class        | Claim                 | Statement                                                                                                                                                               | Tolerance             | Fails by chance |
+| ------------ | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | --------------- |
+| Conservation | `insulated-first-law` | In an insulated cylinder, the gas's energy changes by the piston's work, $\Delta E = W$, $Q = 0$                                                                        | 5e-3 of W             | 1 in 1,000      |
+| Conservation | `first-law`           | With thermal walls, through a compression and an expansion, $\Delta E = Q + W$                                                                                          | 1e-2 of \|Q\| + \|W\| | 1 in 1,000      |
+| Convergence  | `energy-order`        | The energy error falls as $\Delta t^2$ (16 replicas pooled)                                                                                                             | order 2 ± 0.3         | 1 in 1,000      |
+| Analytic     | `piston-work`         | The work tallied hit by hit equals $-\int P\,dA$, with P from the hits' momentum: an identity checking the bookkeeping                                                  | 1e-9 relative         | never           |
+| Exact limit  | `adiabatic`           | Halving the area of the insulated gas doubles T ($T \times A$ constant, $\gamma = 2$) within a finite-speed, finite-area band, mean of six compressions                 | 1.9 to 2.2            | 1 in 1,000      |
+| Exact limit  | `isothermal`          | With thermal walls, slow compression does $W$ a few per cent above $Nk_BT\ln 2$, as WCA disks should, and the heat leaves (6 slow, 8 fast runs)                         | 0.97 to 1.15          | 1 in 1,000      |
+| Exact limit  | `zeroth-law`          | An insulating partition keeps a hot and a cold gas apart; a conducting one brings them, and the partition, to one temperature (8 runs)                                  | 10 %                  | 1 in 1,000      |
+| Exact limit  | `free-expansion`      | Without the partition the gas fills the cylinder, with no work, no heat and T nearly unchanged                                                                          | ½ ± 0.08 on the left  | 1 in 1,000      |
+| Exact limit  | `mixing`              | Two gases of equal mass, told apart by colour, both spread evenly once the partition goes (averaged over 150 000 steps; the preset makes B helium)                      | ½ ± 0.12 on the left  | 1 in 1,000      |
+| Qualitative  | `irreversibility`     | A fast cycle leaves net work in the gas; a slow one (nearly) none                                                                                                       | 0.15 Nk_BT            | 1 in 1,000      |
+| Qualitative  | `demon-sorts`         | The demon's door warms the right and cools the left by over 150 K, with no work or heat                                                                                 | 150 K                 | 1 in 1,000      |
+| Exact limit  | `demon-second-law`    | The gas loses entropy, but less than $N_{\text{bits}}k_B\ln 2$, the cost of erasing the records as full bits (and less than their Shannon entropy, measured separately) | the bound itself      | never           |
 
 **How often they fail.** Six of these tests failed at some of the 200 random seeds of the
 step 0 sweep. Step 5 changed them under P3-D10, and the plan lists each change with its
@@ -192,8 +227,16 @@ spread by 0.040 between seeds and passed 0.12 in 7 of 2100, about 3 runs in 1,00
 averages over 150 000 steps, where the spread is 0.026 and 0.12 is 4.7 standard deviations
 (P3-D10, accepted by the owner on 2026-12-14).
 
-**Independent routes:** `piston-work` compares the work from the energy each hit transfers
-with the work from the pressure each hit's momentum gives. **Statistical claims about
+**What the rates mean.** "Fails by chance" is a design target checked by seed sweeps (P3-D9):
+an engineering estimate and a gate, extrapolated from a few hundred to a few thousand seeds by
+a normal or exponential tail, not a demonstrated upper bound.
+
+**Independent routes do not apply here.** `piston-work` was listed as one until the physics
+review: it compares the work from the energy each hit transfers with the work from the
+pressure each hit's momentum gives, but both use the same impulses and step velocities, so at
+one-step sampling they agree identically. It is now an analytic check of the bookkeeping.
+The gas's own pressure routes (wall impulse against the virial theorem) are Particle Lab's
+`pressure-routes`: the gas and the force loop are the same. **Statistical claims about
 distributions** (speeds against Maxwell–Boltzmann) are Particle Lab's: the gas is the same,
 and this engine's claims are about processes. **Reference-data claims do not apply:** the gas
 is two-dimensional, and argon sets only the units.
@@ -216,15 +259,16 @@ the same numbers, and a step allocates nothing.
 
 ## Known limitations
 
-- **Removing the partition steps the ledger** by the potential energy of the pairs it
-  separated, a few $k_BT$ at most (see Ledgers).
+- **Removing the partition can wait,** for up to about 1500 steps in a dense cylinder, until
+  no pair across it interacts (see Equations).
 - **The first-law residual wanders over long runs** with thermal walls or a conducting
   partition, by up to a few $10^{-3}$ of the energy over 500 000 steps (see Ledgers).
 - **A fast piston leaves a gap** the gas cannot follow, so the work depends on its speed.
 - **Adiabatic compression at a finite speed varies between runs:** at 40 m/s, $T_2/T_1$
   spreads by 0.058 between seeds, against 0.003 within one run. The claim averages six.
 - **The entropy is the ideal gas's.** `dSgas` ignores the disks' own area and their
-  interactions; the demon's claim holds by a wide margin, so this does not decide it.
+  interactions: a clearly qualified educational estimate. The demon's claim holds by a wide
+  margin, even against the records' Shannon entropy, so this does not decide it.
 - **The conducting partition is a toy:** a heat capacity of $40\,k_B$, with no thickness or
   conduction time.
 - **TL, TR and Tp can be NaN** (see Ledgers).
