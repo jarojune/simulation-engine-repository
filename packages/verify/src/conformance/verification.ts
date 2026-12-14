@@ -8,7 +8,7 @@
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { relative } from 'node:path';
+import { posix, relative, sep } from 'node:path';
 import type { SeedMode } from '../seeds/seeds.js';
 import { CLAIM_TAG, type ClaimRecord } from './claim.js';
 import { suiteName } from './names.js';
@@ -105,7 +105,7 @@ export function buildVerification(report: VitestJsonReport, meta: VerificationMe
         claims.push({
           id: id!,
           test: t.fullName,
-          file: relative(root, file.name),
+          file: relative(root, file.name).split(sep).join(posix.sep),
           status: t.status,
           ...(worst && {
             measured: worst.measured,
