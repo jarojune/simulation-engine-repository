@@ -187,6 +187,14 @@ const { page } = Astro.props;
       </div>
     )
   }
+  {
+    page.ledgers.length > 0 && page.envelope.notes.length > 0 && (
+      <p>
+        Each tolerance holds within the <a href="#envelope">verified envelope</a>, and its notes
+        qualify it, for instance where a ledger's order applies only in some modes.
+      </p>
+    )
+  }
 
   <h3 id="envelope">Verified envelope</h3>
   <p>

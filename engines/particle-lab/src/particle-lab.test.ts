@@ -233,10 +233,11 @@ describe('Particle Lab: mechanics', () => {
   });
 
   it('the energy error falls as dt², as velocity Verlet’s should @claim:particle-lab/energy-order', (ctx) => {
-    // The dense preset, run for 0.4 τ at dt, dt/2 and dt/4 from the same start. The energy's
-    // r.m.s. fluctuation about its mean is the integrator's error, so each halving of the step
-    // gives an estimate of its order, log₂ of the ratio. A rare hard collision can throw one
-    // replica's estimate off, so the claim takes the median of five replicas' ten estimates.
+    // The dense preset at 300 K, run for 100 steps at dt (0.0025 τ each, so 0.25 τ), 200 at
+    // dt/2 and 400 at dt/4, from the same start. The energy's r.m.s. fluctuation about its mean
+    // is the integrator's error, so each halving of the step gives an estimate of its order,
+    // log₂ of the ratio. A rare hard collision can throw one replica's estimate off, so the
+    // claim takes the median of five replicas' ten estimates.
     const p = { ...base, N: 300, L: 1.53e-8 };
     const dt = particleLab.timestep(p);
     const fluctuation = (n: number, f: number) => {
@@ -301,11 +302,13 @@ describe('Particle Lab: boundaries', () => {
       expect(s.x[i]).toBeLessThanOrEqual(s.L);
     }
     expect(s.impulse).toBe(0);
+    // Both conservation laws are the claim: record the larger of the two errors as a fraction
+    // of its own tolerance.
     claim(ctx, {
-      measured: dp,
-      tolerance: 1e-9,
+      measured: Math.max(dp / 1e-9, dE / 1e-3),
+      tolerance: 1,
       seeds: [seed],
-      note: 'momentum, in units of one particle’s typical momentum',
+      note: 'the larger of the momentum error over 1e-9 (in one particle’s typical momentum) and the relative energy error over 1e-3',
     });
   });
 
@@ -456,16 +459,38 @@ describe('Particle Lab: kinetic theory', () => {
       run(s, p, 2_000, rng);
       particleLab.actions![action]!(s, p, rng);
       const cdf = (v: number) => speedCdf(v, particleLab.observe(s, p).T, ARGON.mass, 2);
+      // The start must be far from equilibrium, or relaxing to it would prove nothing.
       if (action === 'equalSpeeds') {
         expect(ksTest(Array.from(particleSpeeds(s)), cdf).pValue).toBeLessThan(1e-6);
+      } else {
+        // A mixture of halves at 1.5 T and 0.5 T is too close in shape to one Maxwellian for
+        // KS to reject from 300 speeds (median p 0.04 over 400 seeds), so check the halves
+        // instead: the left is three times as hot as the right, give or take the halves' own
+        // scatter: 2.98 ± 0.32 over 400 seeds, smallest 2.15, so 1.5 is 4.6 sd away.
+        let left = 0;
+        let right = 0;
+        let nLeft = 0;
+        for (let i = 0; i < s.n; i++) {
+          const v2 = s.vx[i]! ** 2 + s.vy[i]! ** 2;
+          if (s.x[i]! < s.L / 2) {
+            left += v2;
+            nLeft++;
+          } else right += v2;
+        }
+        expect(left / nLeft / (right / (s.n - nLeft))).toBeGreaterThan(1.5);
       }
       run(s, p, 15_000, rng); // several collisions per particle
+      // Compare with the distribution at the snapshots' mean temperature. The six snapshots
+      // are correlated, and T comes from the same speeds, so p is a conservative check of
+      // shape rather than a calibrated probability (median 0.70 over 400 seeds).
       const speeds: number[] = [];
+      let T = 0;
       for (let k = 0; k < 6; k++) {
         run(s, p, 4_000, rng);
         speeds.push(...particleSpeeds(s));
+        T += particleLab.observe(s, p).T / 6;
       }
-      const pValue = ksTest(speeds, cdf).pValue;
+      const pValue = ksTest(speeds, (v) => speedCdf(v, T, ARGON.mass, 2)).pValue;
       expect(pValue).toBeGreaterThan(1e-3);
       claim(ctx, {
         measured: -Math.log10(pValue),
@@ -482,12 +507,14 @@ describe('Particle Lab: kinetic theory', () => {
     const p = { ...base, m, N: 300, L: U.toSI(45, DIM.length) };
     const { seed, rng, s } = start(p, 62);
     run(s, p, 15_000, rng);
+    // At the snapshots' mean temperature, as in the claim above.
     const speeds: number[] = [];
+    let T = 0;
     for (let k = 0; k < 6; k++) {
       run(s, p, 4_000, rng);
       speeds.push(...particleSpeeds(s));
+      T += particleLab.observe(s, p).T / 6;
     }
-    const T = particleLab.observe(s, p).T;
     const pValue = ksTest(speeds, (v) => speedCdf(v, T, m, 2)).pValue;
     expect(pValue).toBeGreaterThan(1e-3);
     // and clearly not the argon distribution
@@ -799,7 +826,7 @@ describe('Lennard-Jones attraction @concept:real-gases', () => {
     });
   });
 
-  it('cold walls condense the gas into clusters; without attraction it stays a gas @claim:particle-lab/condensation @concept:phase-transitions', (ctx) => {
+  it('cold walls gather attracting disks into clusters, condensation-like clustering; without attraction it stays a gas @claim:particle-lab/condensation @concept:phase-transitions', (ctx) => {
     const cold = {
       ...base,
       walls: WALLS.thermal,
@@ -840,10 +867,32 @@ describe('Lennard-Jones attraction @concept:real-gases', () => {
 });
 
 describe('Particle Lab: tracer displacement (curriculum 5.4)', () => {
+  /**
+   * Mean squared displacement about the centre of mass, SI. The random start leaves the gas
+   * a small net momentum, which periodic boundaries conserve, so the whole gas drifts: in the
+   * laboratory frame (the `msd` observable) that adds |V_cm|² t², a ballistic term. With equal
+   * masses the centre of mass moves by the mean displacement, so subtract its square.
+   */
+  function msdAboutCentre(s: ParticleLabState): number {
+    let mx = 0;
+    let my = 0;
+    let m2 = 0;
+    for (let i = 0; i < s.n; i++) {
+      mx += s.dx[i]!;
+      my += s.dy[i]!;
+      m2 += s.dx[i]! ** 2 + s.dy[i]! ** 2;
+    }
+    mx /= s.n;
+    my /= s.n;
+    return U.toSI(m2 / s.n - mx * mx - my * my, DIM.area);
+  }
+
   it('mean squared displacement is ballistic at first and grows linearly later @claim:particle-lab/diffusion @concept:diffusion-and-brownian-motion', (ctx) => {
     const p = { ...base, walls: WALLS.periodic, N: 150, L: U.toSI(40, DIM.length) };
-    // One run's slope ratio scatters by 0.20 (350 seeds), with a tail towards large values:
-    // average the displacement over 12 independent runs, which brings it to 0.056.
+    // The slopes come from the displacement about the centre of mass (above). In the
+    // laboratory frame the drift raised the late slope over the early one by 7 % on average
+    // (600 seeds), which earlier versions of this test put down to the 2D long-time tail.
+    // One run's slope ratio scatters by 0.21, so average over 12 independent runs: 0.058.
     const runs = 12;
     const seeds: number[] = [];
     const samples = Array.from({ length: 6 }, () => ({ t: 0, msd: 0 }));
@@ -855,20 +904,23 @@ describe('Particle Lab: tracer displacement (curriculum 5.4)', () => {
       particleLab.actions!.markOrigin!(s, p, rng);
       const o0 = particleLab.observe(s, p);
       expect(o0.msd).toBe(0);
-      // Ballistic: ⟨r²⟩ = ⟨v²⟩ t² long before the first collision.
+      // Ballistic: ⟨r²⟩ = ⟨v²⟩ t² long before the first collision (laboratory frame).
       run(s, p, 3, rng);
       const o1 = particleLab.observe(s, p);
       ballistic = Math.max(ballistic, Math.abs(o1.msd / (o0.v2 * o1.tMsd ** 2) - 1));
       for (let k = 0; k < 6; k++) {
         run(s, p, 4000, rng);
-        const o = particleLab.observe(s, p);
-        samples[k]!.t += o.tMsd / runs;
-        samples[k]!.msd += o.msd / runs;
+        samples[k]!.t += particleLab.observe(s, p).tMsd / runs;
+        samples[k]!.msd += msdAboutCentre(s) / runs;
       }
     }
     expect(ballistic).toBeLessThan(0.02);
-    // Diffusive: after many collisions the slope settles, ⟨r²⟩(2t) ≈ 2⟨r²⟩(t) − const. (In 2D
-    // it keeps creeping up, as the velocity correlations decay only as 1/t: about 8 % here.)
+    // Diffusive: after many collisions the slope settles, ⟨r²⟩(2t) ≈ 2⟨r²⟩(t) − const. The
+    // claim holds over this window, 20 to 61 τ after the origin (44 to 131 ps). It is not strict
+    // asymptotic linearity: in an infinite 2D fluid the velocity correlations decay only as
+    // 1/t (Alder and Wainwright 1970), so no constant asymptotic D exists; this finite periodic
+    // box cuts the tail off, with finite-size effects. Over this window the late slope is
+    // 1.4 ± 0.9 % above the early one (600 seeds), well inside the scatter.
     const slope = (a: number, b: number) =>
       (samples[b]!.msd - samples[a]!.msd) / (samples[b]!.t - samples[a]!.t);
     const error = Math.abs(slope(3, 5) / slope(1, 3) - 1);
@@ -880,24 +932,39 @@ describe('Particle Lab: tracer displacement (curriculum 5.4)', () => {
       tolerance: 0.3,
       seeds,
       statistical: true,
-      note: 'late slope over early slope, minus 1',
+      note: 'late slope over early slope, minus 1, about the centre of mass, over 20 to 61 τ',
     });
   });
 
   it('inside walls the displacement saturates at the size of the box @claim:particle-lab/msd-walls @concept:diffusion-and-brownian-motion', (ctx) => {
     const p = { ...base, walls: WALLS.reflecting, N: 60, L: U.toSI(15, DIM.length) };
-    const { seed, rng, s } = start(p, 5);
-    run(s, p, 30_000, rng);
     const L = U.toSI(15, DIM.length);
-    // Uniform start and end positions in a square of side L: ⟨r²⟩ = 2 × L²/6 = L²/3.
-    const ratio = particleLab.observe(s, p).msd / (L * L);
-    expect(ratio).toBeLessThan(0.6);
+    // Start and end positions independent and uniform over a square of side L give
+    // ⟨r²⟩ = 2 × L²/6 = L²/3 (init's jittered lattice gives 0.331 L²). Four independent runs
+    // are measured at 30 000 and 60 000 steps (about 76 and 150 τ, after the mean has
+    // settled), and both averages must lie within 0.08 L² of L²/3: a frozen gas gives 0, and
+    // a growing displacement fails one of the two. Over 400 seeds one run's value at 30 000
+    // steps averaged 0.331 L² and spread by 0.034 L², a four-run average by 0.019 L², so
+    // 0.08 L² is more than 4 of those: a normal tail puts the failure rate below 1 in 10,000.
+    const ns = [5, 6, 7, 8];
+    const seeds: number[] = [];
+    const averages = [0, 0];
+    for (const n of ns) {
+      const { seed, rng, s } = start(p, n);
+      seeds.push(seed);
+      for (const k of [0, 1]) {
+        run(s, p, 30_000, rng);
+        averages[k]! += particleLab.observe(s, p).msd / (L * L) / ns.length;
+      }
+    }
+    const error = Math.max(...averages.map((a) => Math.abs(a - 1 / 3)));
+    expect(error).toBeLessThan(0.08);
     claim(ctx, {
-      measured: ratio,
-      tolerance: 0.6,
-      seeds: [seed],
+      measured: error,
+      tolerance: 0.08,
+      seeds,
       statistical: true,
-      note: 'msd over L², against L²/3 for uniform positions',
+      note: 'msd over L² minus 1/3, the larger of the two late-time averages',
     });
   });
 });

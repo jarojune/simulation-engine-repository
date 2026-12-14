@@ -364,7 +364,7 @@ Lab's first law, $\Delta(E + E_p) = Q + W$. Both engines stay private until step
   | PL     | `kinetic-pressure`      |            50 | $Nm\langle v_x^2\rangle/A$ over $Nk_BT/A$ scatters by 0.85 % at 40 000 steps, and only 0.45 % at 160 000 (slow exchange between x and y)                                                                                                                                                           | **Tolerance 1 % → 3 %** at 40 000 steps (3.5 sd)                                                                                                                                             | 4e-4   |
   | PL     | `barometric`            |            69 | The ideal formula is biased: the disks crowd the floor (B₂n ≈ 0.07), so the mean height is 0.352 L, not 0.343 L; 0.0053 L spread at 3200 frames                                                                                                                                                    | Compare with the profile that includes B₂ (ln n + 2B₂n = C − y/H); 6400 frames (spread about 0.004 L); **bottom/top ratio limit 4.5 → 4** (it is 5.33 ± 0.43 at 3200 frames, as B₂ predicts) | 2e-4   |
   | PL     | `thermal-walls`         |            16 | One run's mean T over 200 000 steps spreads by 1.6 % (200 seeds), falling slower than one over the square root of the length                                                                                                                                                                       | Four runs of 200 000 steps (0.8 %, so 4 % is about 5 sd); the block error bar over all four                                                                                                  | 1.5e-4 |
-  | PL     | `diffusion`             |            29 | One run's late/early slope ratio is 1.086 ± 0.20 (350 seeds), with a long upper tail; the +8 % is the 2D long-time tail                                                                                                                                                                            | Average the displacement over 12 runs (sd 0.056)                                                                                                                                             | 6e-5   |
+  | PL     | `diffusion`             |            29 | One run's late/early slope ratio is 1.086 ± 0.20 (350 seeds), with a long upper tail; the +8 % is the 2D long-time tail (corrected after the physics review: mostly the centre of mass's drift, below)                                                                                             | Average the displacement over 12 runs (sd 0.056)                                                                                                                                             | 6e-5   |
   | PL     | `boyle-temperature`     |            11 | Near 90 K the pressure wanders slowly as loose clusters form and break: its error is 0.76 ± 0.51 % at 40 000 steps, with a fat tail                                                                                                                                                                | 160 000 steps: worst of the two temperatures 0.67 % median, 1.34 % at most in 200 seeds                                                                                                      | 4e-5   |
   | PL     | `condensation`          |             4 | One snapshot's neighbour ratio is 3.85 ± 0.52; 11 of 400 seeds at or below 3                                                                                                                                                                                                                       | Average ten snapshots 1000 steps apart: 3.94, none of 400 below 3.39 (4.9 sd in log)                                                                                                         | <1e-5  |
   | PL     | `timestep-scaling`      |             3 | Rare hard collisions jump the energy: 31 of 1000 seeds pass 2e-3 (largest 4.5e-3), mostly large 2 σ disks                                                                                                                                                                                          | **Tolerance 2e-3 → 5e-3**                                                                                                                                                                    | 5e-5   |
@@ -388,7 +388,9 @@ Lab's first law, $\Delta(E + E_p) = Q + W$. Both engines stay private until step
 
 - **Two new convergence claims.** Neither engine had one, though velocity Verlet's energy error
   should fall as $\Delta t^2$. `energy-order` runs the same start at $\Delta t$, $\Delta t/2$
-  and $\Delta t/4$ for a fixed short time (0.4 τ) and takes the order from the energy's r.m.s.
+  and $\Delta t/4$ for a fixed short time (100 steps at $\Delta t$: 0.25 τ in Particle Lab's
+  run at 300 K, 0.13 τ in Piston Lab's; earlier versions of this plan said 0.4 τ, which is
+  Particle Lab's at 120 K and below) and takes the order from the energy's r.m.s.
   fluctuation. In Particle Lab a rare hard collision throws one run's estimate off, so the
   claim takes the median of five replicas' ten estimates: within 0.05 of 2 in all of 320
   groups (1600 seeds; tolerance 0.1, rate about 3e-5). In Piston Lab many short runs see no
@@ -459,6 +461,50 @@ averages over 150 000 steps, both under P3-D10 and both flagged for the physics 
 still passes at its original seed (`first-law` 1.6e-3 of Q, `mixing` 0.022). A sweep of the two
 changed tests at base seeds 1–200 passed every run: `first-law`'s worst was 4.9e-3 of Q, half
 its tolerance, and `mixing`'s 0.076, against 0.115 before the change.
+
+**Follow-up (2026-12-14): Particle Lab's first review comments.** JRJune's comment on PR #33
+accepted these P3-D10 changes:
+
+- the 5e-3 energy and timestep bounds;
+- `first-law`'s 1e-2 of Q;
+- the smoothed wall impulse;
+- the 3 % kinetic pressure;
+- four standard errors + 0.005 for equipartition;
+- the second-virial barometric profile;
+- four thermal-wall replicas;
+- the longer Boyle run;
+- ten-snapshot condensation averaging;
+- the median-of-five `energy-order` estimator.
+
+The 12-run diffusion average was judged insufficient alone. At the owner's request, two tests
+changed, with evidence from new seed sweeps (generators `0x9f…`, apart from the tests' seeds):
+
+- **`diffusion`** measures about the centre of mass. Over 600 seeds one run's slope ratio was
+  1.075 ± 0.20 in the laboratory frame and 1.014 ± 0.21 about the centre of mass; the
+  drift's share of `msd` after 61 τ averaged 10 % (largest 39 %). A 12-run average spreads
+  by 0.058, so the tolerance of 0.3 is 5 sd (normal tail: about 1e-7). At its seeds it measures
+  0.091 (0.17 before).
+- **`msd-walls`** requires two four-run averages, at 76 τ and 152 τ, within 0.08 $L^2$ of
+  $L^2/3$, in place of one run below 0.6 $L^2$. Over 400 seeds one run measured
+  0.331 ± 0.034 $L^2$ and 0.334 ± 0.031 $L^2$ at the two times; four-run averages spread by
+  0.019 $L^2$, so 0.08 is more than 4 sd (normal tail: below 1e-4). At its seeds it measures
+  0.012. Its seeds are now `testSeed(5)` to `testSeed(8)`; `testSeed(5)` was its only one.
+- **The Maxwell–Boltzmann claims** compare with the snapshots' mean temperature instead of the
+  last one's, and the hot-left start is checked before relaxing.
+  Over 400 seeds the KS p-values' median was 0.70 and the smallest 0.013 (0.0075 with the
+  last temperature); the hot-left halves' temperature ratio was 2.98 ± 0.32, against the
+  check's 1.5.
+
+The rest is text: the ledger's order 2 restricted to WCA disks; `periodic-conservation`
+recording both quantities; the manifest's energy note; `energy-order`'s duration (0.25 τ, not
+0.4 τ). A sweep of 600 seeds also recorded the energy's largest excursion during the run, as
+well as its start-to-end change. `energy-conservation`'s largest start-to-end error was 4.9e-3,
+against 5e-3; its largest excursion, in the same run, was 5.1e-3. The claims stay start to end
+and say so. The physics review guide lists every change.
+
+**Decided (2026-12-14):** JRJune concurred that the energy claims stay start to end, and the
+engine keeps its initial net momentum: no change to remove it, so `msd` stays in the
+laboratory frame and the golden traces stand.
 
 ### Step 6: the nightly workflow
 
