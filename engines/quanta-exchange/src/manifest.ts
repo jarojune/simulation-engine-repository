@@ -106,17 +106,17 @@ export const QUANTA_EXCHANGE_MANIFEST: EngineManifest = {
       quantity: 'T',
       kind: 'instant',
       se: true,
-      label: 'Temperature of A',
+      label: 'Temperature of A (Stirling estimate)',
       description:
-        'From A’s quanta per oscillator: k_BT/ε = 1/ln(1 + N_A/q_A), the large-solid result. 0 with no quanta, and in urn mode.',
+        'A large-solid estimate from A’s quanta per oscillator: k_BT/ε = 1/ln(1 + N_A/q_A), Stirling’s approximation. Not the exact temperature of a finite solid: for tens of oscillators, or few quanta, it is a rough guide. 0 when q_A = 0, the limit of the formula as q_A → 0, by convention; 0 in urn mode.',
     },
     {
       key: 'TB',
       quantity: 'T',
       kind: 'instant',
       se: true,
-      label: 'Temperature of B',
-      description: 'As for A.',
+      label: 'Temperature of B (Stirling estimate)',
+      description: 'As for A: a large-solid estimate, 0 by convention when q_B = 0.',
     },
     {
       key: 'pNow',
@@ -194,8 +194,8 @@ export const QUANTA_EXCHANGE_MANIFEST: EngineManifest = {
   },
   envelope: {
     notes: [
-      'The model is exact combinatorics: every count and ln Ω holds for any number of oscillators, quanta or balls in range. The claims were run with solids of 1 to 2000 oscillators and up to 6000 quanta, and urns of 10 and 50 balls.',
-      'The temperatures use k_BT/ε = 1/ln(1 + N/q), Stirling’s large-solid limit. For a solid of tens of oscillators it is a rough guide: the most probable split has equal temperatures to a few per cent at hundreds of oscillators, a few tenths of a per cent at thousands.',
+      'The model is exact combinatorics: every count and ln Ω holds for any number of oscillators, quanta or balls in range. The claims ran the engine with solids of 1 to 1000 oscillators (N_A up to 200) and up to 1000 quanta, and urns of 4, 10 and 50 balls, within the params’ limits (N_A ≤ 400, N_B ≤ 1000, q ≤ 2000, up to 1000 balls). The analytic claims equal-temperatures and fluctuation-scaling evaluate the exact counts of @simengr/equations, not the engine, at inputs up to N_A = 2000, N_B = 3000 and q = 6000, beyond those limits.',
+      'TA and TB are Stirling estimates, k_BT/ε = 1/ln(1 + N/q), not the exact temperatures of finite solids. For a solid of tens of oscillators, or with few quanta, they are a rough guide: the most probable split has equal Stirling temperatures to a few per cent at hundreds of oscillators, a few tenths of a per cent at thousands. At zero quanta they are 0 by convention.',
       'The equilibrium averages are over time. How long equilibrium takes grows with the system: about N_A + N_B hop attempts for each quantum to move once, more to spread over thousands of oscillators.',
     ],
   },
@@ -222,7 +222,7 @@ export const QUANTA_EXCHANGE_MANIFEST: EngineManifest = {
     { key: 'boltzmann-1877', supports: 'S = k ln Ω, and the equal likelihood of microstates' },
     {
       key: 'kac-1947',
-      supports: 'the Ehrenfest urn: its binomial equilibrium and the decay of the mean',
+      supports: 'the Ehrenfest urn: its binomial stationary distribution and the decay of the mean',
     },
   ],
   presets: [
