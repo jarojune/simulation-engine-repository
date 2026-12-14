@@ -585,7 +585,7 @@ dimension alone stays in base units: the gallery cannot name the unit from the d
 Heat Grid's J/m has the dimension of N. So Piston Lab's `Ep`, `Qpart`, `dE` and `ledger` read
 m²·kg·s⁻² rather than J, and Particle Lab's `P2wall` and `P2vir` kg·s⁻² beside `P2` in N/m.
 
-**Open question for the owner:** how should a value declared by dimension show its unit? The
+**Answered (2026-12-14): option 2.** How should a value declared by dimension show its unit? The
 engines declare a dimension where the value is not the registry's quantity: Thermal Network's
 `dU` (a residual, already shown as m²·kg·s⁻² on its live page), Piston Lab's ledger, and
 Particle Lab's two pressure routes. Two ways:
@@ -598,7 +598,9 @@ Particle Lab's two pressure routes. Two ways:
    before its release in step 8.
 
 Recommendation: 2, since it keeps the quantity ids honest and the gallery then shows J for
-every engine, Thermal Network's `dU` included.
+every engine, Thermal Network's `dU` included. JRJune chose 2. It lands as its own pull
+request before step 8: the kernel addition with its check, the gallery reading it, and the
+engines naming their units.
 
 ### Step 8: release
 
