@@ -1,9 +1,9 @@
 # Phase 3 plan: stochastic engines and the runtime
 
 **Status: accepted (2026-12-12).** The owner answered yes to all six questions (section 7),
-so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13). Step 5's two
-pull requests are done: Monte Carlo and Quanta Exchange (2026-12-13), and Particle Lab and Piston
-Lab (2026-12-14). A follow-up with the owner's decisions on two claims is ready for review.
+so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13), and step 5
+(2026-12-14): Monte Carlo and Quanta Exchange, Particle Lab and Piston Lab, and a follow-up with
+the owner's decisions on two claims. Step 6, the nightly workflow, is ready for review.
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -464,6 +464,43 @@ its tolerance, and `mixing`'s 0.076, against 0.115 before the change.
 
 - `nightly.yml`, `nightly.json`, `pnpm nightly:report` and the issue on failure (P3-D8). The
   14 nights the gate needs start counting once step 5 has merged.
+
+**Done (2026-12-14), ready for review.** As P3-D8 describes, with these details:
+
+- **The workflow,** `.github/workflows/nightly.yml`, runs daily at 03:17 UTC and by hand, with
+  base seeds given or drawn. One job draws ten base seeds; ten jobs each run all six engines'
+  tests at one base (`pnpm nightly run`), Vitest's JSON report per engine; a report job puts
+  the night together (`pnpm nightly collect`), keeps it as the `nightly` artifact for 90 days,
+  and writes the tally over the nights kept to the run's summary; an issues job opens or
+  comments on issues; and a last job turns the run red if any test failed or any engine left
+  no report. Only the issues job has `issues: write`, and the report job `actions: read`, to
+  download the nights kept. Issues are opened only for runs on `main`.
+- **`nightly.json`** lists every test of the night: its engine, file, claim, designed rate,
+  runs, failures, and each failing base with the first line of its error. An engine that left
+  no report at a base is listed as a problem, and the night counts as incomplete.
+- **`pnpm nightly:report`** adds up every `nightly.json` it finds, after downloading the
+  artifacts GitHub keeps with `--fetch`. For each test that has failed it gives runs, failures,
+  the designed rate, the failures expected and P(this many or more by chance), and a verdict:
+  within its rate, more often than designed (p < 0.01, as P3-D9 sets for the sweep), or should
+  never fail (a test with no designed rate). It also counts complete nights in a row, which the
+  gate needs 14 of.
+- **Issues.** One per claim, or per test that is not a claim, labelled `nightly`, found again by
+  a key in its body; later failures go in as comments. Each gives the failing bases, the first
+  line of each error, the command that reproduces it, and the tally so far.
+- **The logic** is in `packages/verify/src/conformance/nightly.ts`, with 11 tests, and left out
+  of the package's build; `tools/nightly.ts` runs the tests, reads and writes the files and
+  calls GitHub through its CLI.
+- **Tried here** at bases 84 and 1: the six engines took 3.2 minutes a base (Piston Lab 80 s,
+  Particle Lab 54 s), so a night of ten parallel jobs should take about 6 minutes with the
+  install. Base 84 reproduced the failure the second sweep found in `demon-sorts`'s ledger
+  bound, at the same values, and the issue it would open was checked with `--dry-run`. A
+  missing base showed as incomplete. The workflow itself first runs once it is on `main`, so
+  the first real night is the one after this merges; the 14 nights count from then.
+- **One failure on the first night reads as more often than designed.** At 1 in 1,000, one
+  failure in 10 runs has p = 0.00996, just under 0.01; after two nights (20 runs) it is 0.02,
+  within its rate. The verdict is right as arithmetic, but says little until runs add up.
+- **GitHub turns off a scheduled workflow** after 60 days without activity in the repository.
+  The gate's 14 nights fall well inside that.
 
 ### Step 7: gallery
 

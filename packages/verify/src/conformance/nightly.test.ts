@@ -101,7 +101,7 @@ describe('nightly: one night', () => {
     expect(md).toContain('## Nightly random-seed run, 2026-12-15');
     expect(md).toContain('bases 7, 8: 1 engines, 2 tests, 4 test runs, 1 failed.');
     expect(md).toContain(
-      '| `particle-lab/energy` | 8 | 1 in 1000 | AssertionError: expected 3 < 2 |',
+      '| `particle-lab/energy` | 8 | 1 in 1,000 | AssertionError: expected 3 < 2 |',
     );
     const broken = night({ problems: [{ engine: 'particle-lab', base: 7, message: 'no report' }] });
     expect(nightMarkdown(broken)).toContain('- `particle-lab` at base 7: no report');
@@ -218,7 +218,7 @@ describe('nightly: the tally', () => {
     const md = tallyMarkdown(tally([night()]));
     expect(md).toContain('1 nights from 2026-12-15 to 2026-12-15');
     expect(md).toContain('**1**');
-    expect(md).toContain('| `particle-lab/energy` | 2 | 1 | 1 in 1000 |');
+    expect(md).toContain('| `particle-lab/energy` | 2 | 1 | 1 in 1,000 | 0.0020 |');
     expect(tallyMarkdown(tally([night({}, 'passed')]))).toContain('No test has failed.');
   });
 });
@@ -241,7 +241,7 @@ describe('nightly: issues', () => {
     expect(a!.body).toContain(
       "SIMENGR_SEEDS=random SIMENGR_SEED_BASE=8 pnpm --filter @simengr/particle-lab exec vitest run src/particle-lab.test.ts -t '@claim:particle-lab/energy'",
     );
-    expect(a!.body).toContain('1 in 1000 runs');
+    expect(a!.body).toContain('Its designed failure rate is 1 in 1,000 runs');
     expect(NIGHTLY_LABEL).toBe('nightly');
   });
 
@@ -254,7 +254,9 @@ describe('nightly: issues', () => {
     ];
     const [a] = planIssues(n, open, tally([n]).rows);
     expect(a).toMatchObject({ kind: 'comment', issue: 5, key: 'particle-lab/energy' });
-    expect(a!.body).toContain('Over all nights kept: 1 failures in 2 runs');
+    expect(a!.body).toContain(
+      'Over all nights kept: 1 of 2 runs failed, 0.0020 expected by chance',
+    );
     expect(a!.body).toContain('more often than designed');
     expect(planIssues(night({}, 'passed'), [])).toEqual([]);
   });

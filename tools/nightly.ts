@@ -289,12 +289,21 @@ function cmdIssues(args: string[]): void {
 function fetchNights(dir: string): void {
   let fetched = 0;
   for (let page = 1; ; page++) {
-    const { workflow_runs: runs } = JSON.parse(
-      gh([
+    let listing: string;
+    try {
+      listing = gh([
         'api',
         `repos/{owner}/{repo}/actions/workflows/nightly.yml/runs?status=completed&per_page=100&page=${page}`,
-      ]),
-    ) as { workflow_runs: { id: number }[] };
+      ]);
+    } catch (e) {
+      // Until nightly.yml is on the default branch, GitHub does not know the workflow.
+      if (String((e as { stderr?: string }).stderr).includes('HTTP 404')) {
+        console.error('GitHub has no nightly workflow yet: nothing to download.');
+        return;
+      }
+      throw e;
+    }
+    const { workflow_runs: runs } = JSON.parse(listing) as { workflow_runs: { id: number }[] };
     for (const run of runs) {
       const target = join(dir, String(run.id));
       if (existsSync(join(target, 'nightly.json'))) continue;

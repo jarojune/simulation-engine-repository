@@ -347,7 +347,9 @@ export function tally(nights: readonly Nightly[]): Tally {
 }
 
 function percent(rate: number): string {
-  return rate >= 1e-2 ? `${+(rate * 100).toPrecision(2)} %` : `1 in ${Math.round(1 / rate)}`;
+  return rate >= 1e-2
+    ? `${+(rate * 100).toPrecision(2)} %`
+    : `1 in ${Math.round(1 / rate).toLocaleString('en-GB')}`;
 }
 
 const VERDICT_TEXT: Record<Verdict, string> = {
@@ -382,7 +384,7 @@ export function tallyMarkdown(t: Tally): string {
   for (const r of failed) {
     const name = r.claim ? `\`${r.claim}\`` : `${r.engine}: ${r.test}`;
     lines.push(
-      `| ${escapeCell(name)} | ${r.runs} | ${r.failures} | ${r.failureRate === undefined ? 'none' : percent(r.failureRate)} | ${r.expected === undefined ? '' : r.expected.toFixed(2)} | ${r.p === undefined ? '' : r.p.toPrecision(2)} | ${VERDICT_TEXT[r.verdict]} |`,
+      `| ${escapeCell(name)} | ${r.runs} | ${r.failures} | ${r.failureRate === undefined ? 'none' : percent(r.failureRate)} | ${r.expected === undefined ? '' : r.expected.toPrecision(2)} | ${r.p === undefined ? '' : r.p.toPrecision(2)} | ${VERDICT_TEXT[r.verdict]} |`,
     );
   }
   return lines.join('\n') + '\n';
@@ -477,11 +479,11 @@ function failureSection(night: Nightly, tests: readonly NightlyTest[], row?: Tal
   lines.push(
     rate === undefined
       ? 'This test declares no failure rate, so it should never fail: the failure needs explaining.'
-      : `Designed to fail by chance in ${percent(rate)} runs (P3-D9).`,
+      : `Its designed failure rate is ${percent(rate)} runs (P3-D9).`,
   );
   if (row && row.failureRate !== undefined && row.p !== undefined)
     lines.push(
-      `Over all nights kept: ${row.failures} failures in ${row.runs} runs, ${row.expected!.toFixed(2)} expected; ` +
+      `Over all nights kept: ${row.failures} of ${row.runs} runs failed, ${row.expected!.toPrecision(2)} expected by chance; ` +
         `P(this many or more by chance) = ${row.p.toPrecision(2)}` +
         (row.verdict === 'too-often' ? ', **more often than designed**.' : ', within its rate.'),
     );
