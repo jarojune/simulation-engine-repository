@@ -286,7 +286,7 @@ standard errors plus an allowance), its values are given as fractions of that to
 | `periodic-conservation`  | Conservation | 4.8e-14 (momentum) | 1.5e-13 (momentum) | 1e-9          |    6800× |
 | `gravity-energy`         | Conservation | 3.5e-4 relative    | 8.8e-4 relative    | 2e-3 relative |     2.3× |
 | `lj-energy`              | Conservation | 7.1e-5 of K        | 1.5e-4 of K        | 2e-3 of K     |      13× |
-| `first-law`              | Conservation | 1.6e-3 of Q        | 4.9e-3 of Q        | 5e-3 of Q     |    1.02× |
+| `first-law`              | Conservation | 1.6e-3 of Q        | 4.9e-3 of Q        | 1e-2 of Q     |     2.0× |
 | `energy-order`           | Convergence  | 0.021 in the order | 0.072 in the order | 0.1           |     1.4× |
 | `smoothed-impulse`       | Analytic     | pass/fail          | pass               | the bound     |        — |
 | `thermal-walls`          | Exact limit  | 0.0092             | 0.021              | 0.04          |     1.9× |
@@ -325,7 +325,7 @@ one other check failed once, below):
 | `isothermal`          | Exact limit  | 0.032 of the ideal W  | 0.057 of the ideal W  | 0.09 (0.97 to 1.15) |     1.6× |
 | `zeroth-law`          | Exact limit  | 0.031                 | 0.090                 | 0.1                 |     1.1× |
 | `free-expansion`      | Exact limit  | 0.036 of the gas      | 0.073 of the gas      | 0.08                |    1.09× |
-| `mixing`              | Exact limit  | 0.046 of the gas      | 0.115 of the gas      | 0.12                |    1.04× |
+| `mixing`              | Exact limit  | 0.022 of the gas      | 0.076 of the gas      | 0.12                |     1.6× |
 | `demon-second-law`    | Exact limit  | pass/fail             | pass                  | the bound           |        — |
 | `irreversibility`     | Qualitative  | 0.022 Nk_BT           | 0.095 Nk_BT           | 0.15 Nk_BT          |     1.6× |
 | `demon-sorts`         | Qualitative  | 0.43 (ΔT 352 K)       | 0.57 (ΔT 265 K)       | 1 (ΔT 150 K)        |     1.8× |
@@ -341,17 +341,20 @@ Four claims came within 10 % of their tolerance, and probes over thousands of se
 (the plan, step 5, has the numbers). Two fail by chance about 3 times in 1,000, more than
 P3-D9's 1 in 1,000: Particle Lab's `first-law` (rare hard collisions, as in
 `energy-conservation`) and Piston Lab's `mixing` (one run's share spreads by 0.040, so 0.12 is
-3.0 sd). Both are thermo-explore's tests, unchanged. The plan asks the owner whether to change
-them; it recommends 1e-2 of Q for `first-law`, as Piston Lab's `first-law` has, and a three
-times longer average for `mixing`. `free-expansion` (about 5e-4) and Piston Lab's
-`energy-order` (about 2e-4) are within their rates.
+3.0 sd). Both were thermo-explore's tests, unchanged. The owner agreed on 2026-12-14 to change
+both under P3-D10: `first-law`'s tolerance is now 1e-2 of Q, as Piston Lab's `first-law` has,
+and `mixing` averages over 150 000 steps instead of 50 000. The tables above show both as
+changed: `first-law`'s worst case is the same run's, against the new tolerance, and `mixing`'s
+values come from a sweep of the changed test at the same 200 bases. `free-expansion` (about
+5e-4) and Piston Lab's `energy-order` (about 2e-4) are within their rates.
 
 ### Changed under P3-D10
 
 The plan lists all 20 changed tests with what the sweep found and the estimated failure rate.
 Most run longer, average independent runs or measure better, and keep their limits. Look hardest
-at the nine changed limits, in bold in the plan's table, since each loosens or tightens a claim.
-Seven are below; the other two are `equipartition` (3 → 4 standard errors + 0.005, since a
+at the nine changed limits, in bold in the plan's table, since each loosens or tightens a claim,
+and at a tenth, Particle Lab's `first-law`, changed after the second sweep. Eight are below; the
+other two are `equipartition` (3 → 4 standard errors + 0.005, since a
 ten-block error bar is itself noisy) and the zeroth-law ledger check (0.5 % of the heat passed →
 1 % of the gas's energy, since the residual wanders over a long run):
 
@@ -373,6 +376,10 @@ ten-block error bar is itself noisy) and the zeroth-law ledger check (0.5 % of t
 - **`insulated-first-law`: 2e-3 → 5e-3**, and **`first-law` (thermal walls): 5e-3 → 1e-2,**
   for the same reason as energy conservation. The absolute check `toBeCloseTo(W, 21)` is gone:
   it demanded 5e-22 J, about 1e-3 of the work, which the relative check already covers.
+- **Particle Lab's `first-law` (thermal walls): 5e-3 → 1e-2 of Q,** after the second sweep:
+  over 4000 seeds 12 runs passed 5e-3, about 3 in 1,000, and none passed 8.6e-3, from the
+  same hard collisions as `energy-conservation`. Piston Lab's `mixing` changed too, but keeps
+  its limit: it averages three times longer, so 0.12 is 4.7 standard deviations, not 3.0.
 - **`piston-work`: 1 % → 1e-9.** Sampling the pressure every step instead of every 20 makes
   the work integral exact up to rounding, so the claim is now an identity: it checks that the
   work tallied from energy equals the work from momentum. Is that still worth stating as an

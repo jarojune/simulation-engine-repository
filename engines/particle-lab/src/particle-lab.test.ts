@@ -347,9 +347,11 @@ describe('Particle Lab: boundaries', () => {
     run(s, p, 15_000, rng);
     const b = particleLab.observe(s, p);
     expect(b.Q).toBeGreaterThan(0);
-    // ΔE = Q, up to the integrator's small energy error
+    // ΔE = Q, up to the integrator's small energy error. A rare hard collision jumps that error,
+    // as in the energy claims: over 4000 seeds 12 runs passed 5e-3 of Q and the largest was
+    // 8.6e-3, so the tolerance is 1e-2 (P3-D10, accepted by the owner on 2026-12-14).
     const error = Math.abs(b.E - a.E - b.Q) / b.Q;
-    expect(error).toBeLessThan(5e-3);
+    expect(error).toBeLessThan(1e-2);
     // cooling walls take heat out
     const cold = { ...p, T: 600, Tw: 200 };
     const c = start(cold, 85);
@@ -357,7 +359,7 @@ describe('Particle Lab: boundaries', () => {
     expect(particleLab.observe(c.s, cold).Q).toBeLessThan(0);
     claim(ctx, {
       measured: error,
-      tolerance: 5e-3,
+      tolerance: 1e-2,
       seeds: [seed],
       statistical: true,
       note: 'relative to Q',

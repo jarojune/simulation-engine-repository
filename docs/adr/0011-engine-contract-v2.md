@@ -2,8 +2,8 @@
 
 - **Status:** accepted by the owner on 2026-12-11 (P2-D2 and P2-D4). Amended in phase 3, step 1
   (2026-12-13): the owner accepted the change to standard errors with the phase 3 plan, and
-  the five additions on 2026-12-13 (see the phase 3, step 1 amendment). The amendment for
-  step 5's second part (`nanWhen`) is proposed and awaits the owner.
+  the five additions on 2026-12-13 (see the phase 3, step 1 amendment). The owner accepted
+  the amendment for step 5's second part (`nanWhen`) on 2026-12-14.
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 1
 
@@ -136,9 +136,9 @@ Two things differ from the review:
 - **Quanta Exchange has no `diagnostics`:** it has no envelope ranges, no ledger and no
   substeps, so it has nothing to report. The member is optional.
 
-## Amendment: phase 3, step 5, second part (2026-12-13, proposed)
+## Amendment: phase 3, step 5, second part (2026-12-13)
 
-**Proposed; not yet accepted by the owner.** Particle Lab and Piston Lab are on contract v2.
+**Accepted by the owner on 2026-12-14.** Particle Lab and Piston Lab are on contract v2.
 Particle Lab has no inputs, as the step 1 review found: its timestep depends on every param it
 applies in place. Piston Lab has the inputs `H`, `u` and `Td`, and its `diagnostics` reads
 the inputs in effect back from the state, so a target height set through `applyInputs` is
