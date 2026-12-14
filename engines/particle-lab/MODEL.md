@@ -6,8 +6,8 @@ Particle Lab is a two-dimensional gas of soft disks in a square box, followed pa
 particle by molecular dynamics. The disks repel, and can also attract (Lennard-Jones). The box
 has reflecting, thermal or periodic walls, and gravity can pull the gas towards the floor. The
 gas shows the ideal gas law and its second-virial correction, equipartition, the
-Maxwell–Boltzmann distribution, the barometric formula, condensation below the Boyle
-temperature and diffusion, each measured from the particles' motion.
+Maxwell–Boltzmann distribution, the barometric formula, condensation-like clustering below
+the Boyle temperature and diffusion, each measured from the particles' motion.
 
 The manifest ([`src/manifest.ts`](src/manifest.ts)) declares every observable, the snapshot
 layout, the ledger, the verified envelope, the measured cost and the references. This card
@@ -61,7 +61,12 @@ side enters on the other, and gravity is off.
   balance $dP/dy = -nmg$ with $P = nk_BT(1 + B_2 n)$, which gives
   $\ln n + 2B_2 n = C - y/H$ with $H = k_BT/mg$.
 - **Diffusion:** the mean squared displacement grows as $\langle v^2\rangle t^2$ before the
-  first collision and linearly, $4Dt$ in 2D, long after (Einstein 1905).
+  first collision and linearly, $4Dt$ in 2D, long after (Einstein 1905). Two qualifications.
+  The `msd` observable is in the laboratory frame, and the random start leaves the gas a small
+  net momentum that a periodic box conserves, so it includes the centre of mass's ballistic
+  drift $|V_\mathrm{cm}|^2 t^2$; the `diffusion` claim subtracts it. And in 2D the velocity
+  correlations decay only as $1/t$, so $D$ creeps up as $\ln t$ without limit: the claim is
+  linearity over a finite window, not strict asymptotic linearity.
 
 ## Discretisation
 
@@ -120,10 +125,12 @@ helium to xenon and diameters from 0.5 to 2 σ.
 ## Ledgers
 
 **Energy:** $E - E_0 = Q$, with $Q$ the heat from thermal walls. The residual `ledger` is zero
-but for the integrator's error, which is second order in the timestep. The manifest bounds it
-by $5 \times 10^{-3}$ of the kinetic energy `K`: over 40 random runs of 5000 steps, its median
-was $9 \times 10^{-5}$ of `K` and its largest $2.2 \times 10^{-3}$. Halving the step shrank it
-3 to 7 times, as the conformance suite checks.
+but for the integrator's error. With the purely repulsive WCA disks that error is second order
+in the timestep, as the manifest declares. With attraction it is not, since the Lennard-Jones
+force jumps at the 2.5 d cutoff (Known limitations); there the bound alone applies. The
+manifest bounds it by $5 \times 10^{-3}$ of the kinetic energy `K`: over 40 random runs of 5000
+steps, its median was $9 \times 10^{-5}$ of `K` and its largest $2.2 \times 10^{-3}$. Halving
+the step shrank it 3 to 7 times, as the conformance suite checks.
 
 A param changed in place that moves the energy (T, L, m, g, walls, attraction) is work done
 from outside, not heat, so `reconfigure` moves $E_0$ with it.
@@ -155,33 +162,33 @@ Each claim is a test tagged `@claim:particle-lab/<id>`. Its measured error and t
 to fail by chance in at most 1 run in 1,000 (P3-D9); the rates are estimated from seed sweeps
 in the [plan, step 5](../../docs/phase-3-plan.md#step-5-the-four-engines-on-contract-v2).
 
-| Class        | Claim                    | Statement                                                                                      | Tolerance               | Fails by chance |
-| ------------ | ------------------------ | ---------------------------------------------------------------------------------------------- | ----------------------- | --------------- |
-| Conservation | `energy-conservation`    | With reflecting walls, the energy holds over 20 000 steps at 100, 300 and 1200 K               | 5e-3 relative           | 1 in 1,000      |
-| Conservation | `timestep-scaling`       | The timestep scales with $d\sqrt m$: hot helium, large disks and small xenon keep their energy | 5e-3 relative           | 1 in 1,000      |
-| Conservation | `periodic-conservation`  | A periodic box conserves momentum and energy over 10 000 steps                                 | 1e-9 (momentum)         | never           |
-| Conservation | `gravity-energy`         | In gravity with reflecting walls, the energy including $mgy$ holds                             | 2e-3 relative           | 1 in 1,000      |
-| Conservation | `lj-energy`              | With attraction, the energy holds against the kinetic energy                                   | 2e-3 of K               | 1 in 1,000      |
-| Conservation | `first-law`              | With thermal walls heating the gas, $\Delta E = Q$; cooling walls take heat out                | 1e-2 of Q               | 1 in 1,000      |
-| Convergence  | `energy-order`           | The energy error falls as $\Delta t^2$ (median of five replicas' estimates)                    | order 2 ± 0.1           | 1 in 1,000      |
-| Analytic     | `smoothed-impulse`       | The smoothed impulse stays within the momentum in flight of the raw impulse                    | the bound itself        | never           |
-| Exact limit  | `thermal-walls`          | Walls at 450 K bring a 150 K gas to their temperature (four runs of 200 000 steps)             | 4 %                     | 1 in 1,000      |
-| Exact limit  | `ideal-gas-pressure`     | The wall pressure matches $PA = Nk_BT(1 + B_2N/A)$                                             | 4 standard errors + ½ % | 1 in 1,000      |
-| Exact limit  | `pressure-temperature`   | P ∝ T at fixed N and A, as the B₂ theory predicts (150 K and 600 K)                            | 2 %                     | 1 in 1,000      |
-| Exact limit  | `pressure-area`          | P ∝ 1/A at fixed N and T (50 σ and 75 σ boxes)                                                 | 2 %                     | 1 in 1,000      |
-| Exact limit  | `pressure-mass`          | The pressure does not depend on the mass (helium against xenon)                                | 1 %                     | 1 in 1,000      |
-| Exact limit  | `second-virial`          | Disks of 2 σ raise the pressure as $B_2 \propto d^2$ predicts                                  | 1.5 %                   | 1 in 1,000      |
-| Exact limit  | `virial-periodic`        | Without walls, the virial pressure matches the B₂ theory                                       | 1.5 %                   | 1 in 1,000      |
-| Exact limit  | `kinetic-pressure`       | The kinetic part of the pressure is $Nm\langle v_x^2\rangle/A = Nk_BT/A$                       | 3 %                     | 1 in 1,000      |
-| Exact limit  | `barometric`             | With thermal walls in gravity, the density profile follows the barometric formula with B₂      | 0.015 L (mean height)   | 1 in 1,000      |
-| Exact limit  | `boyle-temperature`      | With attraction, $Z = PA/Nk_BT$ is below 1 at 90 K and above it at 400 K, as B₂ predicts       | 2 %                     | 1 in 1,000      |
-| Statistical  | `equipartition`          | $v_x$ and $v_y$ carry equal shares of the kinetic energy                                       | 4 standard errors + ½ % | 1 in 1,000      |
-| Statistical  | `maxwell-boltzmann`      | From equal speeds, or a hot left half, collisions relax the speeds to 2D Maxwell–Boltzmann     | KS p > 0.001            | 1 in 1,000 each |
-| Statistical  | `maxwell-boltzmann-mass` | Helium's speeds follow its own Maxwell–Boltzmann distribution, not argon's                     | KS p > 0.001            | 1 in 1,000      |
-| Routes       | `pressure-routes`        | The wall pressure, raw and smoothed, equals the virial pressure                                | 1 %                     | 1 in 1,000      |
-| Qualitative  | `condensation`           | Cold walls gather attracting disks into clusters, three times as many neighbours as without    | ratio > 3               | 1 in 1,000      |
-| Exact limit  | `diffusion`              | The mean squared displacement is ballistic at first and linear later (12 runs)                 | slope ratio ± 0.3       | 1 in 1,000      |
-| Exact limit  | `msd-walls`              | Inside walls the displacement saturates near $L^2/3$                                           | ratio < 0.6             | 1 in 1,000      |
+| Class        | Claim                    | Statement                                                                                                                              | Tolerance                               | Fails by chance |
+| ------------ | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | --------------- |
+| Conservation | `energy-conservation`    | With reflecting walls, the energy at the end of 20 000 steps is within the bound of its start, at 100, 300 and 1200 K                  | 5e-3 relative                           | 1 in 1,000      |
+| Conservation | `timestep-scaling`       | The timestep scales with $d\sqrt m$: hot helium, large disks and small xenon keep their energy, start to end of 10 000 steps           | 5e-3 relative                           | 1 in 1,000      |
+| Conservation | `periodic-conservation`  | A periodic box conserves momentum and energy over 10 000 steps                                                                         | 1e-9 (momentum), 1e-3 relative (energy) | never           |
+| Conservation | `gravity-energy`         | In gravity with reflecting walls, the energy including $mgy$ holds, start to end of 20 000 steps                                       | 2e-3 relative                           | 1 in 1,000      |
+| Conservation | `lj-energy`              | With attraction, the energy holds against the kinetic energy, start to end of 20 000 steps                                             | 2e-3 of K                               | 1 in 1,000      |
+| Conservation | `first-law`              | With thermal walls heating the gas, $\Delta E = Q$; cooling walls take heat out                                                        | 1e-2 of Q                               | 1 in 1,000      |
+| Convergence  | `energy-order`           | The energy error falls as $\Delta t^2$ with WCA disks (median of five replicas' estimates over 0.25 τ)                                 | order 2 ± 0.1                           | 1 in 1,000      |
+| Analytic     | `smoothed-impulse`       | The smoothed impulse stays within the momentum in flight of the raw impulse                                                            | the bound itself                        | never           |
+| Exact limit  | `thermal-walls`          | Walls at 450 K bring a 150 K gas to their temperature (four runs of 200 000 steps)                                                     | 4 %                                     | 1 in 1,000      |
+| Exact limit  | `ideal-gas-pressure`     | The wall pressure matches $PA = Nk_BT(1 + B_2N/A)$                                                                                     | 4 standard errors + ½ %                 | 1 in 1,000      |
+| Exact limit  | `pressure-temperature`   | P ∝ T at fixed N and A, as the B₂ theory predicts (150 K and 600 K)                                                                    | 2 %                                     | 1 in 1,000      |
+| Exact limit  | `pressure-area`          | P ∝ 1/A at fixed N and T (50 σ and 75 σ boxes)                                                                                         | 2 %                                     | 1 in 1,000      |
+| Exact limit  | `pressure-mass`          | The pressure does not depend on the mass (helium against xenon)                                                                        | 1 %                                     | 1 in 1,000      |
+| Exact limit  | `second-virial`          | Disks of 2 σ raise the pressure as $B_2 \propto d^2$ predicts                                                                          | 1.5 %                                   | 1 in 1,000      |
+| Exact limit  | `virial-periodic`        | Without walls, the virial pressure matches the B₂ theory                                                                               | 1.5 %                                   | 1 in 1,000      |
+| Exact limit  | `kinetic-pressure`       | The kinetic part of the pressure is $Nm\langle v_x^2\rangle/A = Nk_BT/A$                                                               | 3 %                                     | 1 in 1,000      |
+| Exact limit  | `barometric`             | With thermal walls in gravity, the density profile follows the barometric formula with B₂                                              | 0.015 L (mean height)                   | 1 in 1,000      |
+| Exact limit  | `boyle-temperature`      | With attraction, $Z = PA/Nk_BT$ is below 1 at 90 K and above it at 400 K, as B₂ predicts                                               | 2 %                                     | 1 in 1,000      |
+| Statistical  | `equipartition`          | $v_x$ and $v_y$ carry equal shares of the kinetic energy                                                                               | 4 standard errors + ½ %                 | 1 in 1,000      |
+| Statistical  | `maxwell-boltzmann`      | From equal speeds, or a hot left half, collisions relax the speeds to 2D Maxwell–Boltzmann (a shape check; see below)                  | KS p > 0.001                            | 1 in 1,000 each |
+| Statistical  | `maxwell-boltzmann-mass` | Helium's speeds follow its own Maxwell–Boltzmann distribution, not argon's                                                             | KS p > 0.001                            | 1 in 1,000      |
+| Routes       | `pressure-routes`        | The wall pressure, raw and smoothed, equals the virial pressure                                                                        | 1 %                                     | 1 in 1,000      |
+| Qualitative  | `condensation`           | Cold walls gather attracting disks into clusters, three times as many neighbours as without: condensation-like clustering of 150 disks | ratio > 3                               | 1 in 1,000      |
+| Exact limit  | `diffusion`              | The mean squared displacement is ballistic at first and, about the centre of mass, linear from 20 to 61 τ (12 runs)                    | slope ratio ± 0.3                       | 1 in 1,000      |
+| Exact limit  | `msd-walls`              | Inside walls the displacement saturates at $L^2/3$: four-run averages at 76 τ and 152 τ                                                | ± 0.08 $L^2$                            | 1 in 1,000      |
 
 **How often they fail.** Fourteen of these tests failed at some of the 200 random seeds of
 the step 0 sweep. Step 5 changed them under P3-D10: longer runs, independent replicas,
@@ -193,6 +200,25 @@ The second sweep's probes found one more: over 4000 seeds `first-law` passed the
 5e-3 of Q in 12, about 3 runs in 1,000, from the same rare hard collisions as
 `energy-conservation`, and none passed 8.6e-3. Its tolerance is now 1e-2 of Q, as Piston Lab's
 `first-law` has (P3-D10, accepted by the owner on 2026-12-14).
+
+**What the rates mean.** "Fails by chance" is a design target checked by seed sweeps (P3-D9):
+an engineering estimate, extrapolated from a few hundred to a few thousand seeds by a normal or
+exponential tail, not a demonstrated statistical upper bound.
+
+**Start to end.** The energy claims (`energy-conservation`, `timestep-scaling`,
+`gravity-energy`, `lj-energy`, `periodic-conservation`) compare the energy at the end of the
+run with its start; they do not bound it throughout. A sweep of 600 seeds recorded the largest
+excursion every 10 steps as well. With WCA disks it was about twice the start-to-end error at
+the median and much the same in the tail, since a hard collision's jump persists: for
+`energy-conservation` the largest of the 1800 runs was 4.9e-3 start to end and 5.1e-3 at its
+worst moment. Under gravity the largest excursion was 1.9e-3, and with attraction 5.1e-4 of K,
+both within their tolerance of 2e-3.
+
+**Maxwell–Boltzmann p-values are shape diagnostics.** The two claims pool six snapshots of 300
+speeds, which are correlated within and between snapshots, and compare them with the
+distribution at the snapshots' mean temperature, measured from the same speeds. Their KS
+p-values are therefore conservative checks of shape, not exactly calibrated probabilities: over
+400 seeds their median was 0.70, not the 0.5 a calibrated test gives.
 
 **Independent routes:** `pressure-routes` compares the wall pressure with the virial
 pressure, which share no code beyond the particles' motion. **Reference-data claims do not
@@ -230,6 +256,13 @@ same numbers, and a step allocates nothing.
 - **Rare hard collisions.** At the highest temperatures and densities an unusually hard
   collision can jump the energy by about $10^{-3}$, which is why the energy tolerances are
   $5 \times 10^{-3}$ rather than thermo-explore's $2 \times 10^{-3}$.
+- **`msd` includes the centre of mass's drift.** The random start leaves a small net momentum,
+  conserved in a periodic box, so the laboratory-frame displacement grows by
+  $|V_\mathrm{cm}|^2 t^2$ on top of diffusion: about 10 % of `msd` after 60 τ in the
+  `diffusion` setup, and up to 39 % (600 seeds). The claim subtracts it; a host measuring
+  diffusion from `msd` should too.
+- **Clustering, not a phase transition.** `condensation` shows condensation-like clustering of
+  150 disks in a small box, a qualitative finite-size result, not a measured coexistence.
 - **The lattice start.** The disks start on a lattice with random velocities, not in
   equilibrium; the claims let them settle for thousands of steps first.
 - **Changing d** starts a new run.

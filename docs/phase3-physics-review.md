@@ -345,7 +345,8 @@ To find a claim's test, search the test files for `@claim:particle-lab/<id>` or
    coefficient of the cut potential; the piston's reflection in its own frame, which makes the
    work exact hit by hit; the conducting partition; the demon's door.
 2. **Discretisation.** The timestep and how it scales with $d\sqrt m$ and the hottest
-   temperature in play. Is 0.004 τ (0.003 τ in the cylinder) small enough for the claims'
+   temperature in play: for argon in the box, 0.004 τ at 120 K and below and 0.0025 τ at
+   300 K; in the cylinder, 0.0021 τ and 0.0013 τ. Is it small enough for the claims'
    tolerances? `energy-order` is the new check that the error behaves as velocity Verlet's
    should.
 3. **Ledgers.** Particle Lab's $E - E_0 = Q$ and Piston Lab's $\Delta(E + E_p) = Q + W$, with
@@ -361,33 +362,39 @@ standard errors plus an allowance), its values are given as fractions of that to
 
 **Particle Lab** (25 claims, all passed at every seed):
 
-| Claim                    | Class        | Fixed seed         | Worst of 200       | Tolerance     | Headroom |
-| ------------------------ | ------------ | ------------------ | ------------------ | ------------- | -------: |
-| `energy-conservation`    | Conservation | 1.3e-3 relative    | 3.5e-3 relative    | 5e-3 relative |     1.4× |
-| `timestep-scaling`       | Conservation | 3.4e-4 relative    | 3.7e-3 relative    | 5e-3 relative |     1.4× |
-| `periodic-conservation`  | Conservation | 4.8e-14 (momentum) | 1.5e-13 (momentum) | 1e-9          |    6800× |
-| `gravity-energy`         | Conservation | 3.5e-4 relative    | 8.8e-4 relative    | 2e-3 relative |     2.3× |
-| `lj-energy`              | Conservation | 7.1e-5 of K        | 1.5e-4 of K        | 2e-3 of K     |      13× |
-| `first-law`              | Conservation | 1.6e-3 of Q        | 4.9e-3 of Q        | 1e-2 of Q     |     2.0× |
-| `energy-order`           | Convergence  | 0.021 in the order | 0.072 in the order | 0.1           |     1.4× |
-| `smoothed-impulse`       | Analytic     | pass/fail          | pass               | the bound     |        — |
-| `thermal-walls`          | Exact limit  | 0.0092             | 0.021              | 0.04          |     1.9× |
-| `ideal-gas-pressure`     | Exact limit  | 0.16 of tolerance  | 0.60 of tolerance  | 1             |     1.7× |
-| `pressure-temperature`   | Exact limit  | 0.0005             | 0.0095             | 0.02          |     2.1× |
-| `pressure-area`          | Exact limit  | 0.0033             | 0.0133             | 0.02          |     1.5× |
-| `pressure-mass`          | Exact limit  | 0.0001             | 0.0056             | 0.01          |     1.8× |
-| `second-virial`          | Exact limit  | 0.0055             | 0.0103             | 0.015         |     1.5× |
-| `virial-periodic`        | Exact limit  | 0.0027             | 0.0071             | 0.015         |     2.1× |
-| `kinetic-pressure`       | Exact limit  | 0.0046             | 0.0218             | 0.03          |     1.4× |
-| `barometric`             | Exact limit  | 0.0043 L           | 0.0117 L           | 0.015 L       |     1.3× |
-| `boyle-temperature`      | Exact limit  | 0.0098             | 0.0154             | 0.02          |     1.3× |
-| `diffusion`              | Exact limit  | 0.17 in the ratio  | 0.21 in the ratio  | 0.3           |     1.4× |
-| `msd-walls`              | Exact limit  | 0.37 of L²         | 0.43 of L²         | 0.6 of L²     |     1.4× |
-| `equipartition`          | Statistical  | 0.09 of tolerance  | 0.66 of tolerance  | 1             |     1.5× |
-| `maxwell-boltzmann`      | Statistical  | smallest p 0.12    | smallest p 0.032   | p > 0.001     |        — |
-| `maxwell-boltzmann-mass` | Statistical  | p 0.31             | p 0.0023           | p > 0.001     |        — |
-| `pressure-routes`        | Routes       | 0.0004             | 0.0062             | 0.01          |     1.6× |
-| `condensation`           | Qualitative  | 0.70 (ratio 4.3)   | 0.89 (ratio 3.4)   | 1 (ratio 3)   |     1.1× |
+| Claim                    | Class        | Fixed seed         | Worst of 200       | Tolerance                      | Headroom |
+| ------------------------ | ------------ | ------------------ | ------------------ | ------------------------------ | -------: |
+| `energy-conservation`    | Conservation | 1.3e-3 relative    | 3.5e-3 relative    | 5e-3 relative                  |     1.4× |
+| `timestep-scaling`       | Conservation | 3.4e-4 relative    | 3.7e-3 relative    | 5e-3 relative                  |     1.4× |
+| `periodic-conservation`  | Conservation | 0.029 of tolerance | —                  | 1 (1e-9 momentum, 1e-3 energy) |        — |
+| `gravity-energy`         | Conservation | 3.5e-4 relative    | 8.8e-4 relative    | 2e-3 relative                  |     2.3× |
+| `lj-energy`              | Conservation | 7.1e-5 of K        | 1.5e-4 of K        | 2e-3 of K                      |      13× |
+| `first-law`              | Conservation | 1.6e-3 of Q        | 4.9e-3 of Q        | 1e-2 of Q                      |     2.0× |
+| `energy-order`           | Convergence  | 0.021 in the order | 0.072 in the order | 0.1                            |     1.4× |
+| `smoothed-impulse`       | Analytic     | pass/fail          | pass               | the bound                      |        — |
+| `thermal-walls`          | Exact limit  | 0.0092             | 0.021              | 0.04                           |     1.9× |
+| `ideal-gas-pressure`     | Exact limit  | 0.16 of tolerance  | 0.60 of tolerance  | 1                              |     1.7× |
+| `pressure-temperature`   | Exact limit  | 0.0005             | 0.0095             | 0.02                           |     2.1× |
+| `pressure-area`          | Exact limit  | 0.0033             | 0.0133             | 0.02                           |     1.5× |
+| `pressure-mass`          | Exact limit  | 0.0001             | 0.0056             | 0.01                           |     1.8× |
+| `second-virial`          | Exact limit  | 0.0055             | 0.0103             | 0.015                          |     1.5× |
+| `virial-periodic`        | Exact limit  | 0.0027             | 0.0071             | 0.015                          |     2.1× |
+| `kinetic-pressure`       | Exact limit  | 0.0046             | 0.0218             | 0.03                           |     1.4× |
+| `barometric`             | Exact limit  | 0.0043 L           | 0.0117 L           | 0.015 L                        |     1.3× |
+| `boyle-temperature`      | Exact limit  | 0.0098             | 0.0154             | 0.02                           |     1.3× |
+| `diffusion`              | Exact limit  | 0.091 in the ratio | 0.13 in the ratio† | 0.3                            |     2.3× |
+| `msd-walls`              | Exact limit  | 0.012 L²           | 0.057 L²†          | 0.08 L²                        |     1.4× |
+| `equipartition`          | Statistical  | 0.09 of tolerance  | 0.66 of tolerance  | 1                              |     1.5× |
+| `maxwell-boltzmann`      | Statistical  | smallest p 0.11    | smallest p 0.013†  | p > 0.001                      |        — |
+| `maxwell-boltzmann-mass` | Statistical  | p 0.48             | p 0.066†           | p > 0.001                      |        — |
+| `pressure-routes`        | Routes       | 0.0004             | 0.0062             | 0.01                           |     1.6× |
+| `condensation`           | Qualitative  | 0.70 (ratio 4.3)   | 0.89 (ratio 3.4)   | 1 (ratio 3)                    |     1.1× |
+
+† Changed after the first review comments (below): the fixed-seed value is the changed test's,
+and the worst is from the new sweeps (diffusion: 50 groups of 12 runs; `msd-walls`: 100 groups
+of four; Maxwell–Boltzmann: 400 seeds), not the base seeds 1–200. `periodic-conservation` now
+records the larger of its two errors as a fraction of its tolerance; the sweep recorded only
+momentum (1.5e-13 at worst).
 
 For `condensation` the claim records 3 over the neighbour ratio, so that larger is worse. The
 two Maxwell–Boltzmann claims record $-\log_{10}$ of the Kolmogorov–Smirnov p-value, as part 1's
@@ -478,26 +485,33 @@ ten-block error bar is itself noisy) and the zeroth-law ledger check (0.5 % of t
   measurement over 200–1000 seeds, extrapolated to 1 in 1,000 by a normal or exponential tail.
   Some tests average 4–16 independent runs to reach it, which makes them slower (Piston Lab's
   suite takes about a minute). Is the trade right?
-- **`energy-order`** (new, both engines): the r.m.s. energy fluctuation over 0.4 τ at
-  $\Delta t$, $\Delta t/2$ and $\Delta t/4$. Particle Lab takes the median of five replicas'
-  estimates, because a rare hard collision throws one replica off; Piston Lab pools 16
-  replicas' variances, because many short runs see no hard collision at all. Are these fair
-  estimators of the order?
+- **`energy-order`** (new, both engines): the r.m.s. energy fluctuation over 100 steps at
+  $\Delta t$, 200 at $\Delta t/2$ and 400 at $\Delta t/4$: 0.25 τ in Particle Lab's run at
+  300 K, 0.13 τ in Piston Lab's (this guide said 0.4 τ until the first review comments).
+  Particle Lab takes the median of five replicas' estimates, because a rare hard collision
+  throws one replica off; Piston Lab pools 16 replicas' variances, because many short runs see
+  no hard collision at all. Are these fair estimators of the order? **Answered for Particle
+  Lab:** JRJune accepted the median of five on 2026-12-14, with the duration corrected.
 
 **Particle Lab**
 
 - **The Lennard-Jones cutoff.** The potential is shifted but the force is not, so the force
   jumps by about $0.04\,\varepsilon/d$ at 2.5 d and the energy error is not second order with
   attraction. The card names it as a limitation. Should the engine use a force-shifted
-  potential instead? That would change the golden traces.
+  potential instead? That would change the golden traces. **Answered:** not required before
+  release (JRJune, 2026-12-14): the cut defines a documented model, and the B₂ theory uses the
+  same potential.
 - **The second-virial theory** is the reference for six pressure claims. At the densest setup
   (300 disks in 45 σ) the measured pressure is 2.9 % above it, which the card attributes to
   the third virial term. Is that the right reading?
 - **`diffusion`'s +8 %.** The late slope runs about 8 % above the early one, which the test
   attributes to the 2D long-time tail. Is the claim's tolerance (0.3) too loose to say anything
-  beyond "linear, not ballistic"?
+  beyond "linear, not ballistic"? **Answered:** the +8 % was mostly the centre of mass's
+  drift; see
+  [the changes after the first review comments](#particle-lab-changes-after-the-first-review-comments).
 - **`condensation`** is qualitative: three times as many neighbours with attraction as without.
-  Is there a quantitative claim worth making instead?
+  Is there a quantitative claim worth making instead? **Answered:** it stays qualitative, called
+  condensation-like clustering of 150 disks (JRJune, 2026-12-14).
 
 **Piston Lab**
 
@@ -537,6 +551,61 @@ ten-block error bar is itself noisy) and the zeroth-law ledger check (0.5 % of t
 | `landauer-1961`         | R. Landauer, "Irreversibility and heat generation in the computing process", _IBM J. Res. Dev._ 5, 183–191 (1961)      | Piston Lab: the cost of erasure                   | [doi:10.1147/rd.53.0183](https://doi.org/10.1147/rd.53.0183)               |
 | `bennett-1982`          | C. H. Bennett, "The thermodynamics of computation — a review", _Int. J. Theor. Phys._ 21, 905–940 (1982)               | Piston Lab: why erasure saves the second law      | [doi:10.1007/BF02084158](https://doi.org/10.1007/BF02084158)               |
 | `leff-rex`              | H. S. Leff, A. F. Rex, _Maxwell's Demon 2_, Institute of Physics Publishing, 2003                                      | Piston Lab: the demon's history and exorcism      | book                                                                       |
+
+### Particle Lab: changes after the first review comments
+
+JRJune reviewed Particle Lab on 2026-12-14 (comment on PR #33): six findings, judgments on the
+P3-D10 changes, and notes. None changes the engine's code or numbers, or a golden trace. Two
+claims' tests changed at the owner's request, with new evidence below; the rest is text.
+
+1. **`diffusion` now measures about the centre of mass.** The random start leaves the gas a
+   small net momentum, which a periodic box conserves, so the laboratory-frame `msd` carries a
+   ballistic term $|V_\mathrm{cm}|^2 t^2$. The test now subtracts the mean displacement's
+   square. Over 600 seeds this moved one run's late/early slope ratio from +7.5 % to
+   +1.4 ± 0.9 %: the "+8 % long-time tail" was mostly the drift. A 12-run average spreads by
+   0.058, so the unchanged tolerance of 0.3 is 5 sd. The claim is stated for its window, 20 to
+   61 τ, and the card and the test say that in 2D $D$ grows as $\ln t$, so it is not strict
+   asymptotic linearity. The `msd` observable is unchanged (changing it would change the golden
+   traces); its description now says it includes the drift.
+2. **`msd-walls` checks a band at two times.** Four runs are measured at 30 000 and 60 000
+   steps (76 and 152 τ), and both averages must lie within 0.08 $L^2$ of $L^2/3$; a frozen gas
+   gives 0. Over 400 seeds one run's value averaged 0.331 $L^2$ at 30 000 steps and 0.334 $L^2$
+   at 60 000, spreading by 0.034 and 0.031 $L^2$; init's lattice start predicts 0.331 $L^2$.
+   A four-run average spreads by 0.019 $L^2$, so 0.08 is more than 4 sd (normal tail: below
+   1 in 10,000). At its seeds the claim measures 0.012.
+3. **The ledger's order 2 is restricted to WCA disks** in a manifest note and the card. With
+   attraction the force jumps at the cutoff and only the bound of 5e-3 of K applies. The
+   contract has no per-mode order, so the declared tolerance itself is unchanged.
+4. **`periodic-conservation` records both quantities:** the larger of the momentum error over
+   1e-9 and the energy error over 1e-3, against 1. The card's table gives both tolerances.
+5. **The stale energy note** in the manifest now gives 5e-3, with the seed evidence.
+6. **`energy-order`'s duration is corrected:** 100 steps at 0.0025 τ, so 0.25 τ at 300 K, in
+   the test, the plan and this guide (Piston Lab's is 0.13 τ). The steps are unchanged.
+
+From the notes:
+
+- **Maxwell–Boltzmann:** the card calls the KS p-values conservative shape diagnostics.
+  They now use the snapshots' mean temperature, not the last snapshot's: over 400 seeds
+  the smallest p rose from 0.0075 to 0.013, and none fell below 0.01 (one did before).
+- **Hot-left start:** the test now checks before relaxation that the left half is at least
+  1.5 times as hot as the right (three times by construction). A KS test cannot reject that
+  start: a mixture of 1.5 T and 0.5 T halves is too close to one Maxwellian for 300 speeds
+  (median p 0.04 over 400 seeds). The ratio was 2.98 ± 0.32, smallest 2.15.
+- **Start-to-end energy claims:** their statements now say start to end. A sweep of 600 seeds
+  also recorded the largest excursion. Recording it instead would have failed
+  `energy-conservation` once (5.1e-3 at its worst moment, 4.9e-3 at its end); gravity's and
+  attraction's excursions stayed within 2e-3 (1.9e-3 and 5.1e-4 of K).
+- **`condensation`** is called condensation-like clustering of 150 disks.
+- **Rates** are called engineering estimates and P3-D9 gates in the card, not demonstrated
+  bounds.
+
+**Accepted under P3-D10 (2026-12-14):** the 5e-3 energy and timestep bounds; `first-law`'s
+1e-2 of Q; the smoothed wall impulse as the principal pressure estimator; the 3 % kinetic
+pressure; four standard errors + 0.005 for equipartition; the second-virial barometric profile;
+four thermal-wall replicas; the longer Boyle run; ten-snapshot condensation averaging; and the
+median-of-five `energy-order` estimator, with its duration corrected. The 12-run diffusion
+average was judged insufficient alone, hence point 1. A force-shifted attractive potential is
+not required before release.
 
 ## Recording the outcome
 
