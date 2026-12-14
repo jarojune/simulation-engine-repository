@@ -178,7 +178,7 @@ in the [plan, step 5](../../docs/phase-3-plan.md#step-5-the-four-engines-on-cont
 | Exact limit  | `isothermal`          | With thermal walls, slow compression does $W \to Nk_BT\ln 2$ and the heat leaves (6 slow, 8 fast runs)   | 0.97 to 1.15          | 1 in 1,000      |
 | Exact limit  | `zeroth-law`          | An insulating partition keeps a hot and a cold gas apart; a conducting one brings them together (8 runs) | 10 %                  | 1 in 1,000      |
 | Exact limit  | `free-expansion`      | Without the partition the gas fills the cylinder, with no work, no heat and T nearly unchanged           | ½ ± 0.08 on the left  | 1 in 1,000      |
-| Exact limit  | `mixing`              | Two gases, once the partition goes, spread evenly                                                        | ½ ± 0.12 on the left  | 1 in 1,000      |
+| Exact limit  | `mixing`              | Two gases, once the partition goes, spread evenly (averaged over 150 000 steps)                          | ½ ± 0.12 on the left  | 1 in 1,000      |
 | Qualitative  | `irreversibility`     | A fast cycle leaves net work in the gas; a slow one (nearly) none                                        | 0.15 Nk_BT            | 1 in 1,000      |
 | Qualitative  | `demon-sorts`         | The demon's door warms the right and cools the left by over 150 K, with no work or heat                  | 150 K                 | 1 in 1,000      |
 | Exact limit  | `demon-second-law`    | The gas loses entropy, but less than $N_{\text{bits}}k_B\ln 2$, the cost of erasing the records          | the bound itself      | never           |
@@ -187,9 +187,10 @@ in the [plan, step 5](../../docs/phase-3-plan.md#step-5-the-four-engines-on-cont
 step 0 sweep. Step 5 changed them under P3-D10, and the plan lists each change with its
 evidence; the claims still pass at their original seeds.
 
-One claim fails more often than its design: probed over 2100 seeds, `mixing` passed its 0.12
-in 7, about 3 runs in 1,000, since one run's share spreads by 0.040. Whether to average it
-longer is an open question in the plan.
+The second sweep's probes found one more: averaged over 50 000 steps, `mixing`'s share
+spread by 0.040 between seeds and passed 0.12 in 7 of 2100, about 3 runs in 1,000. It now
+averages over 150 000 steps, where the spread is 0.026 and 0.12 is 4.7 standard deviations
+(P3-D10, accepted by the owner on 2026-12-14).
 
 **Independent routes:** `piston-work` compares the work from the energy each hit transfers
 with the work from the pressure each hit's momentum gives. **Statistical claims about

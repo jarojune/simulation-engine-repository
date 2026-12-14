@@ -162,7 +162,7 @@ in the [plan, step 5](../../docs/phase-3-plan.md#step-5-the-four-engines-on-cont
 | Conservation | `periodic-conservation`  | A periodic box conserves momentum and energy over 10 000 steps                                 | 1e-9 (momentum)         | never           |
 | Conservation | `gravity-energy`         | In gravity with reflecting walls, the energy including $mgy$ holds                             | 2e-3 relative           | 1 in 1,000      |
 | Conservation | `lj-energy`              | With attraction, the energy holds against the kinetic energy                                   | 2e-3 of K               | 1 in 1,000      |
-| Conservation | `first-law`              | With thermal walls heating the gas, $\Delta E = Q$; cooling walls take heat out                | 5e-3 of Q               | 1 in 1,000      |
+| Conservation | `first-law`              | With thermal walls heating the gas, $\Delta E = Q$; cooling walls take heat out                | 1e-2 of Q               | 1 in 1,000      |
 | Convergence  | `energy-order`           | The energy error falls as $\Delta t^2$ (median of five replicas' estimates)                    | order 2 ± 0.1           | 1 in 1,000      |
 | Analytic     | `smoothed-impulse`       | The smoothed impulse stays within the momentum in flight of the raw impulse                    | the bound itself        | never           |
 | Exact limit  | `thermal-walls`          | Walls at 450 K bring a 150 K gas to their temperature (four runs of 200 000 steps)             | 4 %                     | 1 in 1,000      |
@@ -189,9 +189,10 @@ smoothed rather than raw wall impulse, a profile with the second virial term ins
 ideal one, and tolerances from the measured spread. The plan lists each change with its
 evidence, and the claims still pass at their original seeds.
 
-One claim fails more often than its design: probed over 4000 seeds, `first-law` passed its
+The second sweep's probes found one more: over 4000 seeds `first-law` passed thermo-explore's
 5e-3 of Q in 12, about 3 runs in 1,000, from the same rare hard collisions as
-`energy-conservation`. Whether to widen it is an open question in the plan.
+`energy-conservation`, and none passed 8.6e-3. Its tolerance is now 1e-2 of Q, as Piston Lab's
+`first-law` has (P3-D10, accepted by the owner on 2026-12-14).
 
 **Independent routes:** `pressure-routes` compares the wall pressure with the virial
 pressure, which share no code beyond the particles' motion. **Reference-data claims do not

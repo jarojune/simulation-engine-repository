@@ -1,9 +1,9 @@
 # Phase 3 plan: stochastic engines and the runtime
 
 **Status: accepted (2026-12-12).** The owner answered yes to all six questions (section 7),
-so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13). Step 5 is under way: its first pull request, Monte
-Carlo and Quanta Exchange, is done (2026-12-13), and its second, Particle Lab and Piston Lab, is
-ready for review.
+so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13). Step 5's two
+pull requests are done: Monte Carlo and Quanta Exchange (2026-12-13), and Particle Lab and Piston
+Lab (2026-12-14). A follow-up with the owner's decisions on two claims is ready for review.
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -405,11 +405,11 @@ Lab's first law, $\Delta(E + E_p) = Q + W$. Both engines stay private until step
   bit, and the golden traces record both behaviours: changing `T` rescales the velocities, so
   changing it back restores the temperature but not their last bits; and every change in place
   restarts `msd` and `tMsd`, as `markOrigin` does. The conformance options `sets` and `resets`
-  declare these, each with a reason (ADR 0013, amendment proposed).
+  declare these, each with a reason (ADR 0013, amendment accepted on 2026-12-14).
 - **`@simengr/kernel`: `nanWhen`.** Piston Lab's `TL` and `TR` are NaN while their chamber is
   empty, and `Tp` while no conducting partition stands, as thermo-explore returns and the
   golden traces record. An observable may now say when it is NaN; the suite allows NaN only
-  there (ADR 0011, amendment proposed).
+  there (ADR 0011, amendment accepted on 2026-12-14).
 - **Allocation.** The conformance suite found both engines allocating 16 bytes or more per
   particle per step: V8 did not always inline the wall function into `step`, so the coordinate
   it returned was boxed. Both now write the coordinate into the state's array, with the same
@@ -434,20 +434,20 @@ Lab's first law, $\Delta(E + E_p) = Q + W$. Both engines stay private until step
 
   Two of them, both thermo-explore's tests unchanged, fail by chance about 3 times in 1,000,
   above P3-D9's 1 in 1,000, though neither failed in the two sweeps' 400 runs. P3-D10
-  covers tests the sweeps found failing, so neither is changed here; the question is the
-  owner's, below. `energy-order`'s design estimate, 3e-5, was optimistic; a tail fit to the
+  covers tests the sweeps found failing, so neither changed in that pull request; the owner
+  decided to change both, below. `energy-order`'s design estimate, 3e-5, was optimistic; a tail fit to the
   sweep gives 2e-4, still within its rate.
 
 - **Bibliography:** fourteen entries from thermo-explore, copied verbatim: `frenkel-smit`,
   `allen-tildesley`, `leff-rex`, `maxwell-1871`, `alder-wainwright-1959`, `verlet-1967`,
   `wca-1971`, `lennard-jones-1924`, `maxwell-1860`, `einstein-1905`, `joule-1850`,
   `szilard-1929`, `landauer-1961` and `bennett-1982`.
-- **For the owner:** the two proposed amendments (ADR 0011, `nanWhen`; ADR 0013, `sets` and
-  `resets`), and the nine changed limits above, which the physics review covers. And one open
-  question:
-  - **Open: the two claims that fail about 3 times in 1,000.** Should they change under
-    P3-D10 although no sweep saw them fail? **Recommendation: yes, in a follow-up pull
-    request, flagged for the physics review.** For `mixing`, average the share over 150 000
+- **For the owner:** the two amendments (ADR 0011, `nanWhen`; ADR 0013, `sets` and `resets`),
+  **accepted on 2026-12-14**, and the nine changed limits above, which the physics review
+  covers. And one question:
+  - **Decided (2026-12-14): the two claims that fail about 3 times in 1,000.** Should they
+    change under P3-D10 although no sweep saw them fail? The recommendation was yes, in a
+    follow-up pull request, flagged for the physics review, and **the owner agreed.** For `mixing`, average the share over 150 000
     steps instead of 50 000: over 800 seeds its spread falls to 0.026, so the unchanged 0.12
     is 4.7 sd (about 3e-6). For Particle Lab's `first-law`, widen 5e-3 → 1e-2 of Q, as Piston
     Lab's `first-law` was: none of the 4000 seeds passed 8.6e-3 (tail fit 2e-6). The

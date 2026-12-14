@@ -1,7 +1,7 @@
 # ADR 0013: The conformance suite is a Node-only entry point of @simengr/verify
 
-- **Status:** accepted by the owner on 2026-12-11. The amendment for phase 3, step 5's second
-  part (`sets` and `resets`) is proposed and awaits the owner.
+- **Status:** accepted by the owner on 2026-12-11. The owner accepted the amendment for
+  phase 3, step 5's second part (`sets` and `resets`) on 2026-12-14.
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 2
 
@@ -99,9 +99,9 @@ Where the plan's wording is replaced:
   variables with the same arithmetic. It returns the same numbers, which a new kernel test
   pins, so no golden trace moves, and a sweep allocates nothing and runs about a fifth faster.
 
-## Amendment: phase 3, step 5, second part (2026-12-13, proposed)
+## Amendment: phase 3, step 5, second part (2026-12-13)
 
-**Proposed; not yet accepted by the owner.** The params check could not hold Particle Lab to
+**Accepted by the owner on 2026-12-14.** The params check could not hold Particle Lab to
 "changed in place and back, bit for bit" for two behaviours that its golden traces record.
 Changing them would move every trace, so the suite lets an engine declare them, each with its
 reason, as it does `recounts`:

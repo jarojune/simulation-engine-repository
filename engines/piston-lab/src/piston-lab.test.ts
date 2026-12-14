@@ -362,9 +362,12 @@ describe('Piston Lab: free expansion and mixing @concept:entropy-as-counting', (
     expect(lab1.obs().fAL).toBe(1);
     lab1.act('removePartition');
     lab1.run(200_000);
+    // Averaged over 50 000 steps, the share spread by 0.040 between seeds (2100 seeds), so 7
+    // passed 0.12; over 150 000 steps it spreads by 0.026 (800 seeds), and 0.12 is 4.7 standard
+    // deviations (P3-D10, accepted by the owner on 2026-12-14).
     let f = 0;
     let k = 0;
-    lab1.run(50_000, (o) => {
+    lab1.run(150_000, (o) => {
       f += o.fAL;
       k++;
     });
