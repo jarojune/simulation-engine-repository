@@ -125,7 +125,7 @@ export interface EngineV2<P, I, S, O> extends Engine<P, S, O> {
 }
 ```
 
-**Observables, declared.** Each `ObservableSpec` gives the key, a quantity id (or a dimension when the quantity is engine-specific), its kind (`instant`, `interval` from `measure`, or `cumulative`), and whether an error estimate is available. Interval measurements can return a value with its standard error, so `P2` comes with `P2.se` and the host never computes error bars on its own.
+**Observables, declared.** Each `ObservableSpec` gives the key, a quantity id (or a dimension when the quantity is engine-specific, which may name its SI unit, such as J/m), its kind (`instant`, `interval` from `measure`, or `cumulative`), and whether an error estimate is available. Interval measurements can return a value with its standard error, so `P2` comes with `P2.se` and the host never computes error bars on its own.
 
 **Inputs, separate from params.** Params configure a run and may require a fresh `init`. Inputs are numbers a host sets between steps: heater power, ambient temperature, piston force, external field. This is what lets a game or a control loop drive an engine continuously.
 

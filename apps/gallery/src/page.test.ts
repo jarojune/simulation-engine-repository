@@ -191,6 +191,7 @@ describe('formatting', () => {
     expect(unitOf({ quantity: 'N' })).toBe(''); // a count: siUnit '1'
     // A dimension alone stays in base units: Heat Grid's J/m has the dimension of N.
     expect(unitOf({ dimension: { kg: 1, m: 1, s: -2 } })).toBe('m·kg·s⁻²');
+    expect(unitOf({ dimension: { kg: 1, m: 1, s: -2 }, unit: 'J/m' })).toBe('J/m');
   });
 
   it('shows SI params in their display unit', () => {

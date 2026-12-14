@@ -6,6 +6,7 @@
 
 import { getQuantity } from '../quantities/quantities.js';
 import { BASE_UNITS, type Dimension, dim, dimEquals, formatDimension } from '../units/dimension.js';
+import { parseUnit, type Unit } from '../units/units.js';
 import { clampParams, defaultParams } from './engine.js';
 import type { ParamSpec } from './engine.js';
 import type { EngineV2, EnvelopeRange } from './engine-v2.js';
@@ -40,6 +41,30 @@ export function checkManifest(engine: EngineV2<any, any, any, any>): string[] {
         if (!(BASE_UNITS as readonly string[]).includes(b) || !Number.isFinite(e))
           out.push(`${where}: dimension has "${b}: ${e}"`);
     } else out.push(`${where}: declares neither a quantity nor a dimension`);
+    if (x.unit !== undefined) unitNames(where, x);
+  };
+
+  /** A unit names the SI unit of the declared dimension: the right dimension, no scale. */
+  const unitNames = (where: string, x: Measures) => {
+    const name = x.unit!;
+    if (x.quantity !== undefined) {
+      out.push(`${where}: unit "${name}" given with quantity "${x.quantity}", which names its own`);
+      return;
+    }
+    let u: Unit;
+    try {
+      u = parseUnit(name);
+    } catch {
+      out.push(`${where}: unit "${name}" is not a unit the kernel knows`);
+      return;
+    }
+    const want = dimOf(x);
+    if (want && !dimEquals(u.dimension, want))
+      out.push(
+        `${where}: unit "${name}" is ${formatDimension(u.dimension)}, but it declares ${formatDimension(want)}`,
+      );
+    else if (u.factor !== 1 || u.offset !== 0)
+      out.push(`${where}: unit "${name}" is not SI: the value is SI, so name its SI unit`);
   };
 
   /** The dimension a declaration implies, when it names a known quantity or a valid dimension. */

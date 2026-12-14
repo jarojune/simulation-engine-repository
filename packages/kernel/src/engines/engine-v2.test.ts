@@ -521,6 +521,40 @@ describe('checkManifest', () => {
       variant({ manifest: { ledgers: [{ ...manifest.ledgers![0]!, note: ' ' }] } }),
       `ledger "${manifest.ledgers![0]!.id}": note is empty`,
     ],
+    ...(
+      [
+        ['an unknown unit', 'J/furlong', 'unit "J/furlong" is not a unit the kernel knows'],
+        ['a unit of another dimension', 'N', 'unit "N" is m·kg·s⁻², but it declares m²·kg·s⁻²'],
+        ['a scaled unit', 'kJ', 'unit "kJ" is not SI: the value is SI, so name its SI unit'],
+      ] as const
+    ).map(
+      ([what, unit, why]) =>
+        [
+          `display unit: ${what}`,
+          variant({
+            manifest: {
+              observables: [
+                ...manifest.observables,
+                { key: 'dU', dimension: { kg: 1, m: 2, s: -2 }, unit, kind: 'instant' },
+              ],
+            },
+          }),
+          `observable "dU": ${why}`,
+        ] as [string, ReturnType<typeof variant>, string],
+    ),
+    [
+      'display unit with a quantity',
+      variant({
+        manifest: {
+          observables: [
+            ...manifest.observables,
+            // The type forbids it; a manifest read from JSON can still have it.
+            { key: 'E', quantity: 'E', unit: 'J', kind: 'instant' } as never,
+          ],
+        },
+      }),
+      'observable "E": unit "J" given with quantity "E", which names its own',
+    ],
   ];
 
   it.each(cases)('finds exactly the problem: %s', (_name, engine, problem) => {
@@ -539,9 +573,44 @@ describe('checkManifest', () => {
           { key: 'Tp', quantity: 'T', kind: 'instant', nanWhen: 'there is no partition' },
         ],
         ledgers: [{ ...manifest.ledgers![0]!, note: 'Order 2 in one mode only.' }],
+        // Units that name a dimension's SI unit, per metre of depth as Heat Grid's are.
+        inputs: [
+          ...(manifest.inputs ?? []),
+          {
+            key: 'flow',
+            dimension: { kg: 1, m: 1, s: -3 },
+            unit: 'W/m',
+            min: 0,
+            max: 1,
+            default: 0,
+          },
+        ],
       },
     });
+    const withUnits = {
+      ...engine,
+      manifest: {
+        ...engine.manifest,
+        observables: [
+          ...engine.manifest.observables,
+          { key: 'dU', dimension: { kg: 1, m: 2, s: -2 }, unit: 'J', kind: 'instant' as const },
+          {
+            key: 'Sgen',
+            dimension: { kg: 1, m: 1, s: -3, K: -1 },
+            unit: 'W/(m·K)',
+            kind: 'instant' as const,
+          },
+          {
+            key: 'impulse',
+            dimension: { kg: 1, m: 1, s: -1 },
+            unit: 'N·s',
+            kind: 'instant' as const,
+          },
+        ],
+      },
+    };
     expect(checkManifest(engine)).toEqual([]);
+    expect(checkManifest(withUnits)).toEqual([]);
   });
 
   it('without keyIsQuantity: false, a key that names a quantity must measure it', () => {

@@ -116,7 +116,7 @@ error.
 Inside, everything is in **reduced argon units** ($\sigma = 3.405 \times 10^{-10}$ m,
 $\varepsilon/k_B = 119.8$ K, $m_{\mathrm{Ar}}$, $k_B = 1$). Every param, input, observable and
 measurement at the boundary is SI, tied to a quantity of the kernel's registry or declared by
-its dimension: the pressure is two-dimensional (N/m), the entropies are in J/K, and `bits` is
+its dimension with its SI unit named (`unit: 'J'`): the pressure is two-dimensional (N/m), the entropies are in J/K, and `bits` is
 a count of bits. The snapshot is in reduced units, as its layout says.
 
 ## Assumptions

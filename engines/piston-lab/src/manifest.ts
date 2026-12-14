@@ -88,6 +88,7 @@ export const PISTON_LAB_MANIFEST: EngineManifest = {
     {
       key: 'Ep',
       dimension: energy,
+      unit: 'J',
       kind: 'instant',
       label: 'Partition energy',
       description: 'Energy of the conducting partition relative to its start; 0 for the others.',
@@ -107,6 +108,7 @@ export const PISTON_LAB_MANIFEST: EngineManifest = {
     {
       key: 'Qpart',
       dimension: energy,
+      unit: 'J',
       kind: 'cumulative',
       label: 'Heat through the partition',
       description:
@@ -115,6 +117,7 @@ export const PISTON_LAB_MANIFEST: EngineManifest = {
     {
       key: 'dE',
       dimension: energy,
+      unit: 'J',
       kind: 'instant',
       label: 'Energy change',
       description: 'Change in the energy of gas and partition since the start.',
@@ -122,6 +125,7 @@ export const PISTON_LAB_MANIFEST: EngineManifest = {
     {
       key: 'ledger',
       dimension: energy,
+      unit: 'J',
       kind: 'instant',
       label: 'First-law residual',
       description:
@@ -130,6 +134,7 @@ export const PISTON_LAB_MANIFEST: EngineManifest = {
     {
       key: 'pistonImpulse',
       dimension: momentum,
+      unit: 'N·s',
       kind: 'cumulative',
       label: 'Piston impulse',
       description: 'Momentum the gas has delivered to the piston since the start.',
@@ -173,6 +178,7 @@ export const PISTON_LAB_MANIFEST: EngineManifest = {
     {
       key: 'dSgas',
       dimension: entropy,
+      unit: 'J/K',
       kind: 'instant',
       label: 'Gas entropy change',
       description:
@@ -181,6 +187,7 @@ export const PISTON_LAB_MANIFEST: EngineManifest = {
     {
       key: 'Sdemon',
       dimension: entropy,
+      unit: 'J/K',
       kind: 'instant',
       label: 'Full-bit erasure cost of the records',
       description:

@@ -91,7 +91,7 @@ side enters on the other, and gravity is off.
 Inside, everything is in **reduced argon units**: $\sigma = 3.405 \times 10^{-10}$ m,
 $\varepsilon/k_B = 119.8$ K, $m_{\mathrm{Ar}}$, and $k_B = 1$. Every param, observable and
 measurement at the boundary is SI, tied to a quantity of the kernel's registry or declared by
-its dimension. Pressure is two-dimensional, in N/m. The snapshot is in reduced units, as its
+its dimension with its SI unit named (`unit: 'J'`). Pressure is two-dimensional, in N/m. The snapshot is in reduced units, as its
 layout says.
 
 Gravity has to be about $10^{12}$ m/s² to fit an atmosphere into a box tens of nanometres

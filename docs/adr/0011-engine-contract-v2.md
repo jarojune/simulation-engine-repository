@@ -3,8 +3,9 @@
 - **Status:** accepted by the owner on 2026-12-11 (P2-D2 and P2-D4). Amended in phase 3, step 1
   (2026-12-13): the owner accepted the change to standard errors with the phase 3 plan, and
   the five additions on 2026-12-13 (see the phase 3, step 1 amendment). The owner accepted
-  the amendment for step 5's second part (`nanWhen`) on 2026-12-14, and the ledger `note`
-  on 2026-12-14 (see the amendment after the physics review).
+  the amendment for step 5's second part (`nanWhen`) on 2026-12-14, the ledger `note`
+  on 2026-12-14 (see the amendment after the physics review), and a measure's `unit` on
+  2026-12-14 (see the amendment for the gallery).
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 1
 
@@ -167,3 +168,17 @@ kernel 0.3.0:
   it with the ledger in the manifest itself, and the gallery shows it in the ledger's row.
   `checkManifest` rejects an empty one. The tolerance keeps one class and order, the strictest
   claim that holds somewhere in the envelope; the note says where it does not.
+
+## Amendment: a unit for a number declared by dimension, for the gallery (2026-12-14)
+
+**Accepted by the owner on 2026-12-14** (in chat, choosing option 2 of the open question in
+the phase 3 plan, step 7). One addition to the manifest, in kernel 0.3.0:
+
+- **`unit` on a measure declared by dimension:** the name of its SI unit, such as `'J'`,
+  `'W/m'` or `'N·s'`. A dimension alone cannot name its unit: Heat Grid's heat per metre of
+  depth, J/m, has the dimension of a force, N. So the gallery showed such numbers in base
+  units (m²·kg·s⁻² for Thermal Network's `dU`). The value stays SI; the unit only names it.
+  `checkManifest` requires a unit the kernel can parse, of the declared dimension, with no
+  scale or offset (J, not kJ). A measure tied to a registry quantity takes the quantity's unit
+  and may not declare one. The alternative, declaring a registry quantity such as `E` instead,
+  would have blurred what a quantity id means: an energy residual is not an energy of anything.
