@@ -616,7 +616,10 @@ not required before release.
 
 ### Particle Lab: second review comments
 
-JRJune reviewed the changes above on 2026-12-14 (comment on PR #39):
+JRJune reviewed the changes above on 2026-12-14 (comment on PR #39). That review re-checked
+the claims whose tests changed after the first comments (`diffusion`, `msd-walls`,
+`maxwell-boltzmann` and `maxwell-boltzmann-mass`), so they need no further review before the
+sign-off. It asked for two things:
 
 1. **The diffusion text** no longer presents the infinite-system $\ln t$ growth as the finite
    simulation's behaviour. The card uses the recommended wording: the
