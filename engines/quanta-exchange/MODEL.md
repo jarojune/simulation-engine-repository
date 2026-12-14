@@ -137,9 +137,12 @@ still passes at its original seed, 11. The evidence is in the
 [plan, step 5](../../docs/phase-3-plan.md#step-5-the-four-engines-on-contract-v2). Its failure
 rate is two tests at α = 0.001 that nearly always agree, so at most 1 in 500.
 
-**How often the others fail.** In the step 0 sweep none of the other 11 tests failed at any of
-200 random base seeds, and the step 5 sweep found the same. That bounds each rate well below
-what P3-D9 tolerates, though no sweep of this size can show 1 in 1,000.
+**How often the others fail.** Each is designed to fail by chance in at most 1 run in 1,000
+(P3-D9). In the step 0 sweep none of the other 11 tests failed at any of 200 random base seeds,
+and the step 5 sweep found the same. That passes P3-D9's gate, but it does not show the
+designed rate: no failure in 400 runs bounds a rate only below 0.75 % (95 % confidence), and a
+bound of 1 in 1,000 would take about 3,000 clean runs. The calibration basis of each tolerance
+is not yet written down here; Monte Carlo's card shows what that looks like.
 
 **Independent routes:** `boltzmann-entropy` computes ln Ω two ways, from log-factorials and from
 exact big-integer counts, and `equal-likelihood` compares the dynamics with exact counting.
