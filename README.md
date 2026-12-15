@@ -51,6 +51,8 @@ Every package is published on npm with provenance, from CI.
 - [Decision records](docs/adr/README.md): the ADRs behind the packages, contract, versioning,
   verification and releases.
 - [Instructions for agents](AGENTS.md): the house rules for changing code and documents here.
+- [Writing an engine](docs/engine-authoring.md): how to build a new engine for the repository,
+  from the first check against the contract to the first release (draft).
 
 ## Development
 

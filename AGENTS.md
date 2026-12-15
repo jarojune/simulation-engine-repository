@@ -105,7 +105,8 @@ possible here.
 
 ## Anatomy of an engine package
 
-Follow an existing engine (`engines/heat-grid` is the simplest):
+Follow an existing engine (`engines/heat-grid` is the simplest). To build a new engine, follow
+[`docs/engine-authoring.md`](docs/engine-authoring.md), which goes through every step:
 
 - `src/<id>.ts`: the engine, a plain object implementing contract v2.
 - `src/manifest.ts`: params, inputs, observables (each with a quantity id or a dimension),
@@ -128,7 +129,8 @@ Follow an existing engine (`engines/heat-grid` is the simplest):
   so that no release opens before the contract settles.
 - A new engine package stays `"private": true` until its phase's release step. The version
   sync, the bibliography check and the gallery skip private engines until then.
-- Releases publish from CI through npm trusted publishing. Never publish from a session.
+- Releases publish from CI: through npm trusted publishing, or, for a package's first version,
+  with a short-lived token the owner provides (ADR 0001). Never publish from a session.
 
 ## Decisions and documents
 
