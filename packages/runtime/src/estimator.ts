@@ -119,16 +119,6 @@ export interface Average {
   weight: number;
 }
 
-export interface Average {
-  mean: number;
-  /** Standard error of the mean (NaN until there are enough samples). */
-  stderr: number;
-  samples: number;
-  blocks: number;
-  /** Total weight (simulated seconds) behind the average. */
-  weight: number;
-}
-
 /**
  * Running averages of a run's observables and interval measurements, from its frames, as
  * thermo-explore's Recorder keeps them: a param, input or action change restarts them, a
