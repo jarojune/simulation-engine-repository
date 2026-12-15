@@ -17,11 +17,21 @@ published.
 - `src/engines.ts`: the engine packages, one line each. Nothing else is per engine.
 - `src/page.ts`: turns an engine package into a page, or fails with every problem it found.
 - `src/pages/[engine].astro`: the one page template.
+- `src/demo/`: the live demo on every page (P3-D11). `spec.ts` derives the controls, readouts,
+  strip charts and grid pictures from the manifest; `demo.ts` draws them and drives the engine
+  through `@simengr/runtime`'s `SimHost`; `worker.ts` is the one Web Worker, serving all six
+  engines.
+- `e2e/`: browser tests (Playwright, Chromium) against the built site: each engine's presets
+  give the same frames in a Web Worker as on the main thread, and each page's demo runs.
 
 ```bash
 pnpm test                               # the engines' tests write verification.json
 pnpm --filter @simengr/gallery dev      # or build, then preview
+pnpm build && pnpm test:browser         # the browser tests need the built site
 ```
+
+The browser tests need Chromium for the pinned Playwright:
+`pnpm --filter @simengr/gallery exec playwright install chromium`.
 
 Deployment: CI deploys `main` to the site above, and every other branch to a preview of its
 own ([`docs/deploy.md`](../../docs/deploy.md)).

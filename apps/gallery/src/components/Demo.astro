@@ -1,0 +1,27 @@
+---
+import type { EnginePage } from '../page.ts';
+
+interface Props {
+  page: EnginePage;
+}
+const { page } = Astro.props;
+---
+
+<section aria-labelledby="demo">
+  <h2 id="demo">Live demo</h2>
+  <p>
+    The engine itself, running in your browser in a Web Worker through{' '}
+    <code>@simengr/runtime</code>’s <code>SimHost</code>. The controls, readouts and charts come
+    from its manifest; error bars are block-averaged standard errors from the runtime’s{' '}
+    <code>Averages</code>, which restart when anything changes.
+  </p>
+  <div class="demo" data-demo data-engine={page.id}>
+    <noscript>The live demo needs JavaScript.</noscript>
+    <p class="demo-loading">Loading the engine…</p>
+  </div>
+</section>
+
+<script>
+  import { mountDemos } from '../demo/demo.ts';
+  mountDemos();
+</script>

@@ -11,3 +11,6 @@ packages/*/verification/
 engines/*/verification/
 # The nightly artifacts `pnpm nightly:report --fetch` downloads (P3-D8).
 .cache/
+# Playwright output from the gallery's browser tests (P3-D11).
+test-results/
+playwright-report/

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Changelog from '../components/Changelog.astro';
 import Datasheet from '../components/Datasheet.astro';
+import Demo from '../components/Demo.astro';
 import UseIt from '../components/UseIt.astro';
 import Verified from '../components/Verified.astro';
 import type { EnginePage } from '../page.ts';
@@ -39,12 +40,14 @@ const { page } = Astro.props;
   </ul>
 
   <nav class="sections" aria-label="Sections">
+    <a href="#demo">Live demo</a>
     <a href="#datasheet">Datasheet</a>
     <a href="#verified">Verified</a>
     <a href="#use-it">Use it</a>
     <a href="#changelog">Changelog</a>
   </nav>
 
+  <Demo page={page} />
   <Datasheet page={page} />
   <Verified page={page} />
   <UseIt page={page} />

@@ -10,4 +10,6 @@ export default defineConfig({
   site,
   // Static pages, built in CI and deployed to Cloudflare Pages (P2-D8, ADR 0014).
   output: 'static',
+  // The live demos' engine worker is a module worker (src/demo/worker.ts).
+  vite: { worker: { format: 'es' } },
 });

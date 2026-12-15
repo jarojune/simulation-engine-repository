@@ -4,7 +4,9 @@
 so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13), and step 5
 (2026-12-14): Monte Carlo and Quanta Exchange, Particle Lab and Piston Lab, and a follow-up with
 the owner's decisions on two claims. Step 6, the nightly workflow, is done (2026-12-14). Step 7
-is under way: the four engines' gallery pages are ready for review; the live demo comes next.
+is under way: the four engines' gallery pages are done (2026-12-14), and its second and last
+part, the live demos and the browser Web Worker test, is ready for review. It raises one open
+question, on determinism across JavaScript engines (step 7, part 2).
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -604,6 +606,60 @@ every engine, Thermal Network's `dU` included. JRJune chose 2, and it is done (2
 W/(m·K), J/(m·K)), Thermal Network (`dU` in J), Particle Lab and Piston Lab. No number and no
 golden trace changes. Heat Grid's and Thermal Network's pages are otherwise unchanged, text for
 text. Their manifests now differ from the 0.1.1 on npm, so they need a patch release in step 8.
+
+**Part 2 (2026-12-15): the live demo and the browser test.** Every engine page has a "Live demo"
+section, built from the manifest alone (`apps/gallery/src/demo/spec.ts`, pure and tested):
+
+- Controls for the params and live inputs, with the param's display unit. A param that an input
+  mirrors appears once, as the input. The presets, and a button for each action that takes no
+  arguments (Heat Grid's `paint` takes five, so it has none).
+- Readouts of every observable, with mean ± standard error from the runtime's `Averages` for
+  those declared `se: true`; a deterministic engine's table has no such column.
+- A strip chart for each of the first four `se: true` observables, or, for a deterministic
+  engine, its first four readouts that are not running totals.
+- A picture of each snapshot array counted by two params: Heat Grid's `T` and `codes`, Monte
+  Carlo's `spins`. One blue ramp from light to dark, with its range beside it.
+
+One Web Worker serves the site, all six engines: 100.7 KB, 33.6 KB gzipped. A page also loads
+the demo script (18.1 KB gzipped) and its own engine for the main thread (3.6 to 8.2 KB
+gzipped), so about 60 KB gzipped of JavaScript in all, measured from `dist/_astro` after
+`pnpm build`. The runtime's `WorkerLike` now accepts a DOM `Worker` as it is: its README's own
+example did not type-check with the DOM's types. No behaviour changes.
+
+The browser test (`apps/gallery/e2e/worker.spec.ts`) runs each engine's presets through the
+built worker module in Chromium 158, in a Web Worker and on the page's main thread: 40 frames of
+20 steps each, with the first button action at frame 20. Every observable's IEEE 754 bits and
+every snapshot's bytes must match. With a check that each page's demo starts in a Web Worker,
+that is 12 tests in 6 s. `pnpm verify` and CI run them after the build.
+
+The same runs in Node 22 are compared too, and reported without failing. Heat Grid and Monte
+Carlo match Node bit for bit. The other four first differ in the last bit at frame 0 (Quanta
+Exchange), frames 0 to 4 (Particle Lab), frame 6 (Thermal Network) or frames 13 to 35 (Piston
+Lab), depending on the preset.
+The cause is V8's `Math` functions, which differ between Chromium 158 and Node 22 (V8 12.4):
+over the same 20,000 inputs, `Math.exp` gave a different last bit for 2,007, `Math.log` for
+1,135, `Math.cos` for 662 and `Math.pow` for 1,884. `Math.sqrt` and `Math.hypot` never
+differed. ECMAScript allows this: those functions are "implementation-approximated". Threads of
+one runtime still agree, which is what P2-D11's `worker_threads` check and this test check.
+
+**Open question: determinism across JavaScript engines.** The concept promises that "the same run
+record gives bit-identical observables in Node, in a worker and on the main thread", and phase
+4's gate has an outside program replay a gallery run bit for bit. A gallery run happens in a
+browser, and an outside program is likely to be Node. Two ways:
+
+1. Narrow the promise to one JavaScript engine and version. Across engines, a run agrees to the
+   last bit at first and may then drift apart: in a chaotic engine such as Particle Lab, two
+   runs soon differ in every digit, though every claim holds for both. This changes the concept
+   and the phase 4 gate, and no code.
+2. Deterministic maths in the kernel: `exp`, `log`, `sin`, `cos` and `pow` built from `+`, `−`,
+   `×`, `÷` and `sqrt`, which IEEE 754 rounds exactly, used by every engine. This changes the
+   numbers of every engine that calls them, so new golden traces in a minor release, a physics
+   re-check, and an unmeasured cost in speed. The phase 3 gate requires step 0's traces bit for
+   bit, so it could not come before phase 4.
+
+Recommendation: 1 for phase 3, with the concept's sentence qualified now. Decide 2 at the start
+of phase 4, after measuring its cost, since that phase's gate is the first to need a run to
+cross JavaScript engines.
 
 ### Step 8: release
 

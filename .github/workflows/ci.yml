@@ -42,6 +42,10 @@ jobs:
         run: pnpm test
       - name: Build (packages, and the gallery from the engines' manifests and test reports)
         run: pnpm build
+      - name: Install Chromium for the browser tests
+        run: pnpm --filter @simengr/gallery exec playwright install --with-deps chromium
+      - name: Browser tests (the engines in a Web Worker, against the built gallery)
+        run: pnpm test:browser
       - name: Pack check (install the tarballs and import them from plain Node)
         run: pnpm check:pack
 

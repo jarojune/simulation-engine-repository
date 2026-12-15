@@ -15,6 +15,8 @@ export interface Snippets {
   readonly install: string;
   /** Run a preset directly, on the calling thread. */
   readonly direct: string;
+  /** Run it in a Web Worker with @simengr/runtime: the worker module, and the page. */
+  readonly worker: { readonly module: string; readonly page: string };
 }
 
 /** The observable a snippet prints: the first instant one with a unit, other than time. */
@@ -28,9 +30,12 @@ export function headlineObservable(engine: AnyEngineV2): ObservableSpec {
 }
 
 const ident = /^[A-Za-z_$][\w$]*$/;
-const prop = (key: string) => (ident.test(key) ? key : JSON.stringify(key));
+/** A string literal in the snippets' style: single quotes. */
+const quote = (text: string) => `'${text.replace(/[\\']/g, (c) => `\\${c}`)}'`;
+/** A property name: bare when it can be, else quoted. */
+const prop = (key: string) => (ident.test(key) ? key : quote(key));
 const access = (obj: string, key: string) =>
-  ident.test(key) ? `${obj}.${key}` : `${obj}[${JSON.stringify(key)}]`;
+  ident.test(key) ? `${obj}.${key}` : `${obj}[${quote(key)}]`;
 
 /** A number as TypeScript source, exactly. */
 const lit = (x: number) => (Object.is(x, -0) ? '-0' : String(x));
@@ -96,5 +101,34 @@ export function snippets(
     ``,
   ].join('\n');
 
-  return { install: `npm install ${packageName} @simengr/kernel`, direct };
+  const worker = {
+    module: [
+      `// engine.worker.ts`,
+      `import { serveEngines } from '@simengr/runtime';`,
+      `import { ${e} } from '${packageName}';`,
+      ``,
+      `serveEngines({ ${prop(engine.id)}: ${e} });`,
+      ``,
+    ].join('\n'),
+    page: [
+      `// the page`,
+      `import { SimHost } from '@simengr/runtime';`,
+      `import { ${e} } from '${packageName}';`,
+      ``,
+      `const host = new SimHost({`,
+      `  engine: ${e},`,
+      `  createWorker: () =>`,
+      `    new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module' }),`,
+      `});`,
+      `host.subscribe((frame) => console.log(${access('frame.obs', head.key)})); // ${headComment}`,
+      `host.play(); // one tick per animation frame; host.pause(), host.setParams({ … })`,
+      ``,
+    ].join('\n'),
+  };
+
+  return {
+    install: `npm install ${packageName} @simengr/kernel @simengr/runtime`,
+    direct,
+    worker,
+  };
 }

@@ -9,7 +9,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "typecheck": "astro check"
+    "typecheck": "astro check",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@simengr/heat-grid": "workspace:*",
@@ -18,11 +19,13 @@
     "@simengr/particle-lab": "workspace:*",
     "@simengr/piston-lab": "workspace:*",
     "@simengr/quanta-exchange": "workspace:*",
+    "@simengr/runtime": "workspace:*",
     "@simengr/thermal-network": "workspace:*",
     "astro": "^7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@playwright/test": "1.63.0",
     "@simengr/verify": "workspace:*",
     "@types/node": "^22.20.7",
     "typescript": "~6.0.3",
