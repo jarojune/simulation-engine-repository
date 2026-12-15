@@ -105,7 +105,8 @@ possible here.
 
 ## Anatomy of an engine package
 
-Follow an existing engine (`engines/heat-grid` is the simplest):
+Follow an existing engine (`engines/heat-grid` is the simplest). To build a new engine, follow
+[`docs/engine-authoring.md`](docs/engine-authoring.md), which goes through every step:
 
 - `src/<id>.ts`: the engine, a plain object implementing contract v2.
 - `src/manifest.ts`: params, inputs, observables (each with a quantity id or a dimension),
