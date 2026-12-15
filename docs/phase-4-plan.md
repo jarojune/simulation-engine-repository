@@ -113,6 +113,16 @@ One step, or part of one, per pull request, as before.
   gallery's frame rate.
 - Write it up in `docs/spikes/phase4-baseline/`. The owner decides P4-D1 from it.
 
+**Measured (2026-12-15); the owner's choice of candidate is open.**
+[`docs/spikes/phase4-baseline/`](spikes/phase4-baseline/README.md) has the baseline and the
+spike. Two candidates, a port of fdlibm (A) and correctly rounded functions in CORE-MATH's style
+(B), each gave the same bits in Node, Chromium, Firefox and WebKit for every engine, with no
+measurable change in the cost of a step. A changes 3 of the 189 golden traces, all in Particle
+Lab; B changes 110, in five engines. Recommendation: A. `x ** 2` always equals `x * x`, but
+other whole powers do not match multiplying out, so step 1's lint rule should forbid `**` with
+any exponent but 2. Heat Grid, which phase 3 found matching Node at its presets, does not match
+at random params.
+
 ### Step 1: exact maths (kernel 0.4.0, every engine a minor) — if P4-D1 is yes
 
 - `@simengr/kernel/numerics/exact`, with its tests, and the RNG's `normal` and `exponential`

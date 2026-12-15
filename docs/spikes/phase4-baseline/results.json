@@ -1,0 +1,6813 @@
+{
+  "date": "2026-12-15",
+  "machine": "Intel(R) Core(TM) i9-14900HX × 32, Windows_NT 10.0.26300",
+  "functions": {
+    "exp": {
+      "n": 1000000,
+      "args": 1,
+      "ranges": [
+        {
+          "label": "Boltzmann factors, -40 to 0",
+          "from": 0,
+          "to": 400000
+        },
+        {
+          "label": "-1 to 1",
+          "from": 400000,
+          "to": 600000
+        },
+        {
+          "label": "every normal result, -708 to 709.7",
+          "from": 600000,
+          "to": 800000
+        },
+        {
+          "label": "2^-60 to 2^9, both signs",
+          "from": 800000,
+          "to": 1000000
+        }
+      ]
+    },
+    "expm1": {
+      "n": 1000000,
+      "args": 1,
+      "ranges": [
+        {
+          "label": "-40 to 40",
+          "from": 0,
+          "to": 400000
+        },
+        {
+          "label": "-1 to 1",
+          "from": 400000,
+          "to": 700000
+        },
+        {
+          "label": "2^-60 to 2^9, both signs",
+          "from": 700000,
+          "to": 1000000
+        }
+      ]
+    },
+    "log": {
+      "n": 1000000,
+      "args": 1,
+      "ranges": [
+        {
+          "label": "a random draw's 1 - u, 0 to 1",
+          "from": 0,
+          "to": 400000
+        },
+        {
+          "label": "temperatures and ratios, 0.5 to 2000",
+          "from": 400000,
+          "to": 600000
+        },
+        {
+          "label": "near 1, 0.99 to 1.01",
+          "from": 600000,
+          "to": 800000
+        },
+        {
+          "label": "every normal double",
+          "from": 800000,
+          "to": 1000000
+        }
+      ]
+    },
+    "log1p": {
+      "n": 1000000,
+      "args": 1,
+      "ranges": [
+        {
+          "label": "-1 to 1",
+          "from": 0,
+          "to": 400000
+        },
+        {
+          "label": "N/q, 0 to 2000",
+          "from": 400000,
+          "to": 700000
+        },
+        {
+          "label": "2^-60 to 2^60",
+          "from": 700000,
+          "to": 1000000
+        }
+      ]
+    },
+    "sin": {
+      "n": 1000000,
+      "args": 1,
+      "ranges": [
+        {
+          "label": "0 to 2 pi",
+          "from": 0,
+          "to": 500000
+        },
+        {
+          "label": "-100 to 100",
+          "from": 500000,
+          "to": 800000
+        },
+        {
+          "label": "2^-30 to 2^14, both signs",
+          "from": 800000,
+          "to": 1000000
+        }
+      ]
+    },
+    "cos": {
+      "n": 1000000,
+      "args": 1,
+      "ranges": [
+        {
+          "label": "0 to 2 pi",
+          "from": 0,
+          "to": 500000
+        },
+        {
+          "label": "-100 to 100",
+          "from": 500000,
+          "to": 800000
+        },
+        {
+          "label": "2^-30 to 2^14, both signs",
+          "from": 800000,
+          "to": 1000000
+        }
+      ]
+    },
+    "pow": {
+      "n": 1000000,
+      "args": 2,
+      "ranges": [
+        {
+          "label": "x 0 to 1000, y -3 to 3",
+          "from": 0,
+          "to": 400000
+        },
+        {
+          "label": "whole and simple powers",
+          "from": 400000,
+          "to": 700000
+        },
+        {
+          "label": "SI scale factors, x 2^-110 to 2^110, y -4 to 4",
+          "from": 700000,
+          "to": 800000
+        },
+        {
+          "label": "near 1 to large powers",
+          "from": 800000,
+          "to": 1000000
+        }
+      ]
+    },
+    "hypot": {
+      "n": 1000000,
+      "args": 2,
+      "ranges": [
+        {
+          "label": "velocities, -10 to 10",
+          "from": 0,
+          "to": 500000
+        },
+        {
+          "label": "2^-40 to 2^40, both signs",
+          "from": 500000,
+          "to": 1000000
+        }
+      ]
+    }
+  },
+  "runtimes": {
+    "node": {
+      "version": "Node 22.23.4 (V8 12.4.254.21-node.57)",
+      "accuracy": {
+        "exp": {
+          "Math": {
+            "wrong": [39300, 18943, 19451, 3808],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8556, 0.8191, 0.8399, 0.8227],
+            "hash": "c779fe7ad9e3cf7b",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [39300, 18943, 19451, 3808],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8556, 0.8191, 0.8399, 0.8227],
+            "hash": "c779fe7ad9e3cf7b",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "5345cd36d9e3cf7b",
+            "fromNode": -1,
+            "slow": 126
+          }
+        },
+        "expm1": {
+          "Math": {
+            "wrong": [21697, 27466, 3978],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.782, 0.8185, 0.7712],
+            "hash": "0c6404f26445353c",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [21697, 27466, 3978],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.782, 0.8185, 0.7712],
+            "hash": "0c6404f26445353c",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "a74677096445353c",
+            "fromNode": -1,
+            "slow": 0
+          }
+        },
+        "log": {
+          "Math": {
+            "wrong": [29425, 3814, 289, 197],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8219, 0.68, 0.5071, 0.7174],
+            "hash": "66335cad48dc5d06",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [29425, 3814, 289, 197],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8219, 0.68, 0.5071, 0.7174],
+            "hash": "66335cad48dc5d06",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "0d6032a648dc5d06",
+            "fromNode": -1,
+            "slow": 0
+          }
+        },
+        "log1p": {
+          "Math": {
+            "wrong": [30355, 5787, 2589],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.787, 0.7505, 0.7427],
+            "hash": "3c49f12efcadec18",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [30355, 5787, 2589],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.787, 0.7505, 0.7427],
+            "hash": "3c49f12efcadec18",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "e2d7425ffcadec18",
+            "fromNode": -1,
+            "slow": 0
+          }
+        },
+        "sin": {
+          "Math": {
+            "wrong": [16759, 10057, 2635],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.8395, 0.8246, 0.8088],
+            "hash": "85d7eba448293d0f",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [15613, 9423, 2459],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.761, 0.7564, 0.7313],
+            "hash": "5ff2ce1a48293d0f",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "1012a6b548293d0f",
+            "fromNode": -1,
+            "slow": 0
+          }
+        },
+        "cos": {
+          "Math": {
+            "wrong": [16825, 10255, 2567],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.8078, 0.8039, 0.7795],
+            "hash": "da237022a2d3f685",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [15713, 9570, 2304],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.7446, 0.7566, 0.7518],
+            "hash": "5b3c19bca2d3f685",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "070b9711a2d3f685",
+            "fromNode": -1,
+            "slow": 0
+          }
+        },
+        "pow": {
+          "Math": {
+            "wrong": [39175, 29751, 5314, 19670],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.9489, 0.9374, 0.945, 0.9459],
+            "hash": "fed7030c00c60168",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [38994, 29556, 5345, 19348],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8255, 0.8107, 0.7975, 0.8091],
+            "hash": "b9d314eb00c60168",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "2d1be59200c60168",
+            "fromNode": -1,
+            "slow": 0
+          }
+        },
+        "hypot": {
+          "Math": {
+            "wrong": [168128, 117574],
+            "maxSteps": [2, 2],
+            "maxUlp": [1.885, 1.958],
+            "hash": "4cac604ed989700b",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [67227, 36952],
+            "maxSteps": [1, 1],
+            "maxUlp": [0.9961, 0.9405],
+            "hash": "d4193b21d989700b",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0],
+            "maxSteps": [0, 0],
+            "maxUlp": [0.5, 0.5],
+            "hash": "ab277ad4d989700b",
+            "fromNode": -1,
+            "slow": 0
+          }
+        }
+      },
+      "exponent": {
+        "x ** 2 against x * x": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "Math.pow(x, 2) against x * x": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** y, y = 2 held in a variable": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** 3 against x * x * x": {
+          "inputs": 1000000,
+          "cold": 10848,
+          "hot": 274188
+        },
+        "x ** 4 against (x * x) * (x * x)": {
+          "inputs": 1000000,
+          "cold": 19712,
+          "hot": 496133
+        },
+        "x ** 0.5 against Math.sqrt(x), x > 0": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** -1 against 1 / x": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        }
+      },
+      "timings": {
+        "exp": {
+          "Math": 4.712,
+          "fdlibm": 19.85,
+          "correct": 114.5
+        },
+        "expm1": {
+          "Math": 14.11,
+          "fdlibm": 24.2,
+          "correct": 110.8
+        },
+        "log": {
+          "Math": 10.16,
+          "fdlibm": 22.74,
+          "correct": 170.2
+        },
+        "log1p": {
+          "Math": 11.78,
+          "fdlibm": 28.97,
+          "correct": 176.6
+        },
+        "sin": {
+          "Math": 14.56,
+          "fdlibm": 20.08,
+          "correct": 136.7
+        },
+        "cos": {
+          "Math": 15.61,
+          "fdlibm": 20.68,
+          "correct": 138
+        },
+        "pow": {
+          "Math": 36.14,
+          "fdlibm": 81.25,
+          "correct": 286.1
+        },
+        "hypot": {
+          "Math": 13.87,
+          "fdlibm": 9.299,
+          "correct": 20.95
+        }
+      },
+      "costs:Math": [
+        {
+          "engine": "heat-grid",
+          "preset": "defaults",
+          "init": 97.49,
+          "observe": 21.05,
+          "step": 26.3
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "slab",
+          "init": 99.01,
+          "observe": 22.16,
+          "step": 27.86
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "hot-spot",
+          "init": 96.81,
+          "observe": 21.79,
+          "step": 27.14
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "series",
+          "init": 100.5,
+          "observe": 21.19,
+          "step": 27.1
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "parallel",
+          "init": 97.72,
+          "observe": 22,
+          "step": 27.19
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "block-in-air",
+          "init": 99.37,
+          "observe": 22.33,
+          "step": 27.4
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "defaults",
+          "init": 0.9532,
+          "observe": 0.07027,
+          "step": 0.1591
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "pair",
+          "init": 0.933,
+          "observe": 0.07054,
+          "step": 0.1631
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "chain",
+          "init": 0.9242,
+          "observe": 0.07741,
+          "step": 0.1588
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "triangle",
+          "init": 0.9799,
+          "observe": 0.08441,
+          "step": 0.1673
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "thermometer",
+          "init": 0.9212,
+          "observe": 0.07213,
+          "step": 0.1637
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "defaults",
+          "init": 25.11,
+          "observe": 1.825,
+          "step": 6.58
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "argon",
+          "init": 24.9,
+          "observe": 1.803,
+          "step": 6.825
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "maxwell-boltzmann",
+          "init": 45.14,
+          "observe": 2.526,
+          "step": 14.27
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "hot-walls",
+          "init": 16.44,
+          "observe": 1.587,
+          "step": 4.477
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "atmosphere",
+          "init": 16.47,
+          "observe": 1.547,
+          "step": 4.459
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "lennard-jones",
+          "init": 24.11,
+          "observe": 1.543,
+          "step": 8.027
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "condensation",
+          "init": 25.46,
+          "observe": 1.781,
+          "step": 9.732
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "defaults",
+          "init": 21.91,
+          "observe": 1.869,
+          "step": 5.102
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "insulated",
+          "init": 20.8,
+          "observe": 2.019,
+          "step": 5.031
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "adiabatic-compression",
+          "init": 20.51,
+          "observe": 2.043,
+          "step": 4.986
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "thermal-walls",
+          "init": 23.32,
+          "observe": 1.989,
+          "step": 5.073
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "conducting-partition",
+          "init": 23.22,
+          "observe": 2.126,
+          "step": 5.218
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "free-expansion",
+          "init": 21.84,
+          "observe": 2.04,
+          "step": 5.255
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "mixing",
+          "init": 21.01,
+          "observe": 2.081,
+          "step": 5.061
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "demon",
+          "init": 30.89,
+          "observe": 2.713,
+          "step": 8.347
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "defaults",
+          "init": 14.85,
+          "observe": 0.1505,
+          "step": 0.03024
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "two-solids",
+          "init": 14.49,
+          "observe": 0.1522,
+          "step": 0.03042
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "few-quanta",
+          "init": 1.379,
+          "observe": 0.1189,
+          "step": 0.01622
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "unequal-solids",
+          "init": 374.7,
+          "observe": 0.1464,
+          "step": 0.02862
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "reservoir",
+          "init": 170.7,
+          "observe": 0.1026,
+          "step": 0.02558
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "ehrenfest-urn",
+          "init": 8.755,
+          "observe": 0.07351,
+          "step": 0.02463
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "defaults",
+          "init": 29.5,
+          "observe": 0.01724,
+          "step": 64.59
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "ising",
+          "init": 29.2,
+          "observe": 0.01587,
+          "step": 63.35
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "near-critical",
+          "init": 18.23,
+          "observe": 0.01662,
+          "step": 77.31
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "hot",
+          "init": 29.19,
+          "observe": 0.01531,
+          "step": 122.2
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "paramagnet",
+          "init": 28.61,
+          "observe": 0.01562,
+          "step": 90.38
+        }
+      ],
+      "costs:fdlibm": [
+        {
+          "engine": "heat-grid",
+          "preset": "defaults",
+          "init": 140.3,
+          "observe": 69.15,
+          "step": 26.55
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "slab",
+          "init": 120,
+          "observe": 71.03,
+          "step": 28.09
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "hot-spot",
+          "init": 140.5,
+          "observe": 70.82,
+          "step": 27.7
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "series",
+          "init": 136.9,
+          "observe": 69.49,
+          "step": 27.57
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "parallel",
+          "init": 121.2,
+          "observe": 68.99,
+          "step": 27.47
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "block-in-air",
+          "init": 126.6,
+          "observe": 71.77,
+          "step": 28.12
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "defaults",
+          "init": 0.9326,
+          "observe": 0.1229,
+          "step": 0.1611
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "pair",
+          "init": 0.8942,
+          "observe": 0.1259,
+          "step": 0.1585
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "chain",
+          "init": 0.8875,
+          "observe": 0.143,
+          "step": 0.167
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "triangle",
+          "init": 0.9185,
+          "observe": 0.1429,
+          "step": 0.1695
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "thermometer",
+          "init": 0.8997,
+          "observe": 0.1224,
+          "step": 0.159
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "defaults",
+          "init": 26.13,
+          "observe": 2.756,
+          "step": 6.731
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "argon",
+          "init": 25.85,
+          "observe": 2.705,
+          "step": 6.629
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "maxwell-boltzmann",
+          "init": 49.86,
+          "observe": 3.349,
+          "step": 13.9
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "hot-walls",
+          "init": 17.65,
+          "observe": 2.483,
+          "step": 4.614
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "atmosphere",
+          "init": 18.34,
+          "observe": 2.479,
+          "step": 4.384
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "lennard-jones",
+          "init": 25.71,
+          "observe": 2.472,
+          "step": 7.611
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "condensation",
+          "init": 27.56,
+          "observe": 2.751,
+          "step": 10.28
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "defaults",
+          "init": 24.54,
+          "observe": 2.704,
+          "step": 4.837
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "insulated",
+          "init": 22.8,
+          "observe": 2.814,
+          "step": 5.18
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "adiabatic-compression",
+          "init": 23.49,
+          "observe": 2.857,
+          "step": 5.069
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "thermal-walls",
+          "init": 24.61,
+          "observe": 2.695,
+          "step": 5.182
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "conducting-partition",
+          "init": 22.96,
+          "observe": 2.709,
+          "step": 5.248
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "free-expansion",
+          "init": 23.74,
+          "observe": 2.637,
+          "step": 5.266
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "mixing",
+          "init": 21.98,
+          "observe": 2.704,
+          "step": 5.347
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "demon",
+          "init": 35.28,
+          "observe": 3.387,
+          "step": 8.862
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "defaults",
+          "init": 46.97,
+          "observe": 0.5549,
+          "step": 0.03067
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "two-solids",
+          "init": 47.71,
+          "observe": 0.5564,
+          "step": 0.03087
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "few-quanta",
+          "init": 2.923,
+          "observe": 0.4344,
+          "step": 0.0169
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "unequal-solids",
+          "init": 1131,
+          "observe": 0.5528,
+          "step": 0.02842
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "reservoir",
+          "init": 492.2,
+          "observe": 0.3483,
+          "step": 0.02603
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "ehrenfest-urn",
+          "init": 31.45,
+          "observe": 0.2572,
+          "step": 0.02532
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "defaults",
+          "init": 28.93,
+          "observe": 0.01516,
+          "step": 65.26
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "ising",
+          "init": 29.26,
+          "observe": 0.0155,
+          "step": 64.01
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "near-critical",
+          "init": 17.75,
+          "observe": 0.01505,
+          "step": 79.23
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "hot",
+          "init": 28.73,
+          "observe": 0.01566,
+          "step": 121.8
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "paramagnet",
+          "init": 28.82,
+          "observe": 0.01613,
+          "step": 91.3
+        }
+      ],
+      "costs:correct": [
+        {
+          "engine": "heat-grid",
+          "preset": "defaults",
+          "init": 447.7,
+          "observe": 406.7,
+          "step": 27.1
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "slab",
+          "init": 462.4,
+          "observe": 404.5,
+          "step": 28.06
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "hot-spot",
+          "init": 494.4,
+          "observe": 401,
+          "step": 27.86
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "series",
+          "init": 447.3,
+          "observe": 388.6,
+          "step": 27.96
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "parallel",
+          "init": 439.6,
+          "observe": 390,
+          "step": 27.69
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "block-in-air",
+          "init": 453.5,
+          "observe": 409.7,
+          "step": 28.61
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "defaults",
+          "init": 0.8961,
+          "observe": 0.3996,
+          "step": 0.1603
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "pair",
+          "init": 0.8979,
+          "observe": 0.3883,
+          "step": 0.1589
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "chain",
+          "init": 0.8719,
+          "observe": 0.556,
+          "step": 0.1611
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "triangle",
+          "init": 0.884,
+          "observe": 0.5452,
+          "step": 0.1655
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "thermometer",
+          "init": 0.8549,
+          "observe": 0.3774,
+          "step": 0.1615
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "defaults",
+          "init": 51.05,
+          "observe": 4.593,
+          "step": 6.779
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "argon",
+          "init": 51.48,
+          "observe": 4.657,
+          "step": 6.801
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "maxwell-boltzmann",
+          "init": 97.37,
+          "observe": 5.169,
+          "step": 14.4
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "hot-walls",
+          "init": 35.06,
+          "observe": 4.42,
+          "step": 4.542
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "atmosphere",
+          "init": 36.91,
+          "observe": 4.441,
+          "step": 4.444
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "lennard-jones",
+          "init": 50.67,
+          "observe": 4.388,
+          "step": 8.082
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "condensation",
+          "init": 52.11,
+          "observe": 4.652,
+          "step": 9.992
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "defaults",
+          "init": 43.23,
+          "observe": 4.636,
+          "step": 5.043
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "insulated",
+          "init": 43.84,
+          "observe": 4.734,
+          "step": 5.053
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "adiabatic-compression",
+          "init": 43.57,
+          "observe": 4.802,
+          "step": 5.093
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "thermal-walls",
+          "init": 42.74,
+          "observe": 4.68,
+          "step": 5.093
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "conducting-partition",
+          "init": 43.06,
+          "observe": 4.806,
+          "step": 5.25
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "free-expansion",
+          "init": 41.93,
+          "observe": 4.304,
+          "step": 5.161
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "mixing",
+          "init": 42.06,
+          "observe": 4.602,
+          "step": 5.224
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "demon",
+          "init": 68.67,
+          "observe": 5.344,
+          "step": 9.062
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "defaults",
+          "init": 311.5,
+          "observe": 3.641,
+          "step": 0.03042
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "two-solids",
+          "init": 317.1,
+          "observe": 3.575,
+          "step": 0.02994
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "few-quanta",
+          "init": 14.45,
+          "observe": 2.878,
+          "step": 0.01638
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "unequal-solids",
+          "init": 6839,
+          "observe": 3.449,
+          "step": 0.02847
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "reservoir",
+          "init": 3093,
+          "observe": 2.422,
+          "step": 0.02518
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "ehrenfest-urn",
+          "init": 214.9,
+          "observe": 1.657,
+          "step": 0.02581
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "defaults",
+          "init": 29.63,
+          "observe": 0.01575,
+          "step": 64.12
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "ising",
+          "init": 30.76,
+          "observe": 0.01492,
+          "step": 68.8
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "near-critical",
+          "init": 18.54,
+          "observe": 0.01499,
+          "step": 77.86
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "hot",
+          "init": 29.68,
+          "observe": 0.01543,
+          "step": 126.3
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "paramagnet",
+          "init": 29.97,
+          "observe": 0.01571,
+          "step": 92.07
+        }
+      ]
+    },
+    "node-interpreted": {
+      "version": "the same Node with --jitless (no compiled code)",
+      "accuracy": {
+        "exp": {
+          "Math": {
+            "wrong": [39300, 18943, 19451, 3808],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8556, 0.8191, 0.8399, 0.8227],
+            "hash": "c779fe7ad9e3cf7b",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [39300, 18943, 19451, 3808],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8556, 0.8191, 0.8399, 0.8227],
+            "hash": "c779fe7ad9e3cf7b",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "5345cd36d9e3cf7b",
+            "fromNode": -1,
+            "slow": 126
+          }
+        },
+        "expm1": {
+          "Math": {
+            "wrong": [21697, 27466, 3978],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.782, 0.8185, 0.7712],
+            "hash": "0c6404f26445353c",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [21697, 27466, 3978],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.782, 0.8185, 0.7712],
+            "hash": "0c6404f26445353c",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "a74677096445353c",
+            "fromNode": -1,
+            "slow": 0
+          }
+        },
+        "log": {
+          "Math": {
+            "wrong": [29425, 3814, 289, 197],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8219, 0.68, 0.5071, 0.7174],
+            "hash": "66335cad48dc5d06",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [29425, 3814, 289, 197],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8219, 0.68, 0.5071, 0.7174],
+            "hash": "66335cad48dc5d06",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "0d6032a648dc5d06",
+            "fromNode": -1,
+            "slow": 0
+          }
+        },
+        "log1p": {
+          "Math": {
+            "wrong": [30355, 5787, 2589],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.787, 0.7505, 0.7427],
+            "hash": "3c49f12efcadec18",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [30355, 5787, 2589],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.787, 0.7505, 0.7427],
+            "hash": "3c49f12efcadec18",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "e2d7425ffcadec18",
+            "fromNode": -1,
+            "slow": 0
+          }
+        },
+        "sin": {
+          "Math": {
+            "wrong": [16759, 10057, 2635],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.8395, 0.8246, 0.8088],
+            "hash": "85d7eba448293d0f",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [15613, 9423, 2459],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.761, 0.7564, 0.7313],
+            "hash": "5ff2ce1a48293d0f",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "1012a6b548293d0f",
+            "fromNode": -1,
+            "slow": 0
+          }
+        },
+        "cos": {
+          "Math": {
+            "wrong": [16825, 10255, 2567],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.8078, 0.8039, 0.7795],
+            "hash": "da237022a2d3f685",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [15713, 9570, 2304],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.7446, 0.7566, 0.7518],
+            "hash": "5b3c19bca2d3f685",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "070b9711a2d3f685",
+            "fromNode": -1,
+            "slow": 0
+          }
+        },
+        "pow": {
+          "Math": {
+            "wrong": [39175, 29751, 5314, 19670],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.9489, 0.9374, 0.945, 0.9459],
+            "hash": "fed7030c00c60168",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [38994, 29556, 5345, 19348],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8255, 0.8107, 0.7975, 0.8091],
+            "hash": "b9d314eb00c60168",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "2d1be59200c60168",
+            "fromNode": -1,
+            "slow": 0
+          }
+        },
+        "hypot": {
+          "Math": {
+            "wrong": [168128, 117574],
+            "maxSteps": [2, 2],
+            "maxUlp": [1.885, 1.958],
+            "hash": "4cac604ed989700b",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [67227, 36952],
+            "maxSteps": [1, 1],
+            "maxUlp": [0.9961, 0.9405],
+            "hash": "d4193b21d989700b",
+            "fromNode": -1,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0],
+            "maxSteps": [0, 0],
+            "maxUlp": [0.5, 0.5],
+            "hash": "ab277ad4d989700b",
+            "fromNode": -1,
+            "slow": 0
+          }
+        }
+      },
+      "exponent": {
+        "x ** 2 against x * x": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "Math.pow(x, 2) against x * x": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** y, y = 2 held in a variable": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** 3 against x * x * x": {
+          "inputs": 1000000,
+          "cold": 10848,
+          "hot": 274188
+        },
+        "x ** 4 against (x * x) * (x * x)": {
+          "inputs": 1000000,
+          "cold": 19712,
+          "hot": 496133
+        },
+        "x ** 0.5 against Math.sqrt(x), x > 0": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** -1 against 1 / x": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        }
+      }
+    },
+    "chromium": {
+      "version": "chromium 158.0.8127.18",
+      "accuracy": {
+        "exp": {
+          "Math": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "5345cd36d9e3cf7b",
+            "fromNode": 81502,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [39300, 18943, 19451, 3808],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8556, 0.8191, 0.8399, 0.8227],
+            "hash": "c779fe7ad9e3cf7b",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "5345cd36d9e3cf7b",
+            "fromNode": 81502,
+            "slow": 126
+          }
+        },
+        "expm1": {
+          "Math": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "a74677096445353c",
+            "fromNode": 53141,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [21697, 27466, 3978],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.782, 0.8185, 0.7712],
+            "hash": "0c6404f26445353c",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "a74677096445353c",
+            "fromNode": 53141,
+            "slow": 0
+          }
+        },
+        "log": {
+          "Math": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "0d6032a648dc5d06",
+            "fromNode": 33725,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [29425, 3814, 289, 197],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8219, 0.68, 0.5071, 0.7174],
+            "hash": "66335cad48dc5d06",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "0d6032a648dc5d06",
+            "fromNode": 33725,
+            "slow": 0
+          }
+        },
+        "log1p": {
+          "Math": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "e2d7425ffcadec18",
+            "fromNode": 38731,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [30355, 5787, 2589],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.787, 0.7505, 0.7427],
+            "hash": "3c49f12efcadec18",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "e2d7425ffcadec18",
+            "fromNode": 38731,
+            "slow": 0
+          }
+        },
+        "sin": {
+          "Math": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "1012a6b548293d0f",
+            "fromNode": 29451,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [15613, 9423, 2459],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.761, 0.7564, 0.7313],
+            "hash": "5ff2ce1a48293d0f",
+            "fromNode": 8934,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "1012a6b548293d0f",
+            "fromNode": 29451,
+            "slow": 0
+          }
+        },
+        "cos": {
+          "Math": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "070b9711a2d3f685",
+            "fromNode": 29647,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [15713, 9570, 2304],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.7446, 0.7566, 0.7518],
+            "hash": "5b3c19bca2d3f685",
+            "fromNode": 8116,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "070b9711a2d3f685",
+            "fromNode": 29647,
+            "slow": 0
+          }
+        },
+        "pow": {
+          "Math": {
+            "wrong": [167, 131, 27, 89],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.5022, 0.5027, 0.5033, 0.5024],
+            "hash": "99e76d8400c60168",
+            "fromNode": 93930,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [38994, 29556, 5345, 19348],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8255, 0.8107, 0.7975, 0.8091],
+            "hash": "b9d314eb00c60168",
+            "fromNode": 42791,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "2d1be59200c60168",
+            "fromNode": 93910,
+            "slow": 0
+          }
+        },
+        "hypot": {
+          "Math": {
+            "wrong": [168128, 117574],
+            "maxSteps": [2, 2],
+            "maxUlp": [1.885, 1.958],
+            "hash": "4cac604ed989700b",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [67227, 36952],
+            "maxSteps": [1, 1],
+            "maxUlp": [0.9961, 0.9405],
+            "hash": "d4193b21d989700b",
+            "fromNode": 299464,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0],
+            "maxSteps": [0, 0],
+            "maxUlp": [0.5, 0.5],
+            "hash": "ab277ad4d989700b",
+            "fromNode": 285702,
+            "slow": 0
+          }
+        }
+      },
+      "exponent": {
+        "x ** 2 against x * x": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "Math.pow(x, 2) against x * x": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** y, y = 2 held in a variable": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** 3 against x * x * x": {
+          "inputs": 1000000,
+          "cold": 10056,
+          "hot": 254915
+        },
+        "x ** 4 against (x * x) * (x * x)": {
+          "inputs": 1000000,
+          "cold": 19401,
+          "hot": 489531
+        },
+        "x ** 0.5 against Math.sqrt(x), x > 0": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** -1 against 1 / x": {
+          "inputs": 1000000,
+          "cold": 18,
+          "hot": 447
+        }
+      },
+      "timings": {
+        "exp": {
+          "Math": 11.2,
+          "fdlibm": 17.7,
+          "correct": 72.41
+        },
+        "expm1": {
+          "Math": 12.78,
+          "fdlibm": 19.72,
+          "correct": 72.41
+        },
+        "log": {
+          "Math": 7.635,
+          "fdlibm": 20.94,
+          "correct": 116.8
+        },
+        "log1p": {
+          "Math": 9.915,
+          "fdlibm": 27.32,
+          "correct": 120.6
+        },
+        "sin": {
+          "Math": 15.56,
+          "fdlibm": 13.39,
+          "correct": 65.54
+        },
+        "cos": {
+          "Math": 14.92,
+          "fdlibm": 13.47,
+          "correct": 64.45
+        },
+        "pow": {
+          "Math": 11.2,
+          "fdlibm": 73.29,
+          "correct": 208.2
+        },
+        "hypot": {
+          "Math": 8.315,
+          "fdlibm": 8.208,
+          "correct": 15.54
+        }
+      },
+      "costs:Math": [
+        {
+          "engine": "heat-grid",
+          "preset": "defaults",
+          "init": 92.58,
+          "observe": 20.46,
+          "step": 22.36
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "slab",
+          "init": 98.63,
+          "observe": 20.9,
+          "step": 29.79
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "hot-spot",
+          "init": 99.8,
+          "observe": 20.46,
+          "step": 22.22
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "series",
+          "init": 100,
+          "observe": 20.8,
+          "step": 23.93
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "parallel",
+          "init": 100.2,
+          "observe": 20.51,
+          "step": 22.61
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "block-in-air",
+          "init": 105.7,
+          "observe": 21.24,
+          "step": 24.32
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "defaults",
+          "init": 1.067,
+          "observe": 0.05617,
+          "step": 0.1282
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "pair",
+          "init": 0.9979,
+          "observe": 0.0598,
+          "step": 0.1265
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "chain",
+          "init": 0.9872,
+          "observe": 0.06618,
+          "step": 0.128
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "triangle",
+          "init": 0.9995,
+          "observe": 0.07181,
+          "step": 0.1352
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "thermometer",
+          "init": 0.9766,
+          "observe": 0.05379,
+          "step": 0.1278
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "defaults",
+          "init": 26.17,
+          "observe": 1.328,
+          "step": 6.726
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "argon",
+          "init": 26.42,
+          "observe": 1.321,
+          "step": 6.836
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "maxwell-boltzmann",
+          "init": 42.87,
+          "observe": 1.917,
+          "step": 14.18
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "hot-walls",
+          "init": 16.65,
+          "observe": 1.147,
+          "step": 4.449
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "atmosphere",
+          "init": 21.44,
+          "observe": 1.146,
+          "step": 4.486
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "lennard-jones",
+          "init": 23.19,
+          "observe": 1.047,
+          "step": 8.069
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "condensation",
+          "init": 24.12,
+          "observe": 1.328,
+          "step": 9.827
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "defaults",
+          "init": 24.9,
+          "observe": 1.578,
+          "step": 5.103
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "insulated",
+          "init": 24.56,
+          "observe": 1.645,
+          "step": 5.029
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "adiabatic-compression",
+          "init": 24.61,
+          "observe": 1.614,
+          "step": 5.115
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "thermal-walls",
+          "init": 24.61,
+          "observe": 1.611,
+          "step": 5.066
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "conducting-partition",
+          "init": 25.29,
+          "observe": 1.77,
+          "step": 5.237
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "free-expansion",
+          "init": 24.85,
+          "observe": 1.62,
+          "step": 5.188
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "mixing",
+          "init": 24.66,
+          "observe": 1.721,
+          "step": 5.188
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "demon",
+          "init": 34.62,
+          "observe": 2.341,
+          "step": 8.472
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "defaults",
+          "init": 14.28,
+          "observe": 0.1495,
+          "step": 0.03123
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "two-solids",
+          "init": 14.06,
+          "observe": 0.1377,
+          "step": 0.03166
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "few-quanta",
+          "init": 1.321,
+          "observe": 0.1137,
+          "step": 0.01698
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "unequal-solids",
+          "init": 350,
+          "observe": 0.1385,
+          "step": 0.03004
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "reservoir",
+          "init": 146.3,
+          "observe": 0.09308,
+          "step": 0.02699
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "ehrenfest-urn",
+          "init": 7.91,
+          "observe": 0.06256,
+          "step": 0.02623
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "defaults",
+          "init": 30.32,
+          "observe": 0.01237,
+          "step": 64.75
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "ising",
+          "init": 31.05,
+          "observe": 0.01237,
+          "step": 64.55
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "near-critical",
+          "init": 18.24,
+          "observe": 0.01206,
+          "step": 78.61
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "hot",
+          "init": 30.62,
+          "observe": 0.01223,
+          "step": 124.4
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "paramagnet",
+          "init": 30.52,
+          "observe": 0.01211,
+          "step": 89.26
+        }
+      ],
+      "costs:fdlibm": [
+        {
+          "engine": "heat-grid",
+          "preset": "defaults",
+          "init": 136.9,
+          "observe": 63.77,
+          "step": 23.1
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "slab",
+          "init": 136.3,
+          "observe": 63.77,
+          "step": 22.56
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "hot-spot",
+          "init": 165.6,
+          "observe": 67.29,
+          "step": 22.71
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "series",
+          "init": 139.6,
+          "observe": 63.77,
+          "step": 22.71
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "parallel",
+          "init": 139.1,
+          "observe": 61.82,
+          "step": 22.61
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "block-in-air",
+          "init": 149.2,
+          "observe": 66.7,
+          "step": 23.44
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "defaults",
+          "init": 0.9827,
+          "observe": 0.09766,
+          "step": 0.1333
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "pair",
+          "init": 0.9949,
+          "observe": 0.09899,
+          "step": 0.1253
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "chain",
+          "init": 0.9644,
+          "observe": 0.1186,
+          "step": 0.1348
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "triangle",
+          "init": 0.9659,
+          "observe": 0.1221,
+          "step": 0.1362
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "thermometer",
+          "init": 0.9506,
+          "observe": 0.09747,
+          "step": 0.1284
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "defaults",
+          "init": 29.05,
+          "observe": 2.478,
+          "step": 6.555
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "argon",
+          "init": 28.37,
+          "observe": 2.49,
+          "step": 6.75
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "maxwell-boltzmann",
+          "init": 46.68,
+          "observe": 3.064,
+          "step": 14.53
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "hot-walls",
+          "init": 17.94,
+          "observe": 2.31,
+          "step": 4.572
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "atmosphere",
+          "init": 22.07,
+          "observe": 2.286,
+          "step": 4.547
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "lennard-jones",
+          "init": 24.41,
+          "observe": 2.161,
+          "step": 8.105
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "condensation",
+          "init": 26.07,
+          "observe": 2.509,
+          "step": 9.375
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "defaults",
+          "init": 25.78,
+          "observe": 2.423,
+          "step": 5.005
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "insulated",
+          "init": 25.59,
+          "observe": 2.521,
+          "step": 5.054
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "adiabatic-compression",
+          "init": 25.93,
+          "observe": 2.46,
+          "step": 5.029
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "thermal-walls",
+          "init": 26.03,
+          "observe": 2.509,
+          "step": 5.066
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "conducting-partition",
+          "init": 26.32,
+          "observe": 2.551,
+          "step": 5.127
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "free-expansion",
+          "init": 26.42,
+          "observe": 2.466,
+          "step": 5.151
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "mixing",
+          "init": 25.49,
+          "observe": 2.57,
+          "step": 5.188
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "demon",
+          "init": 38.57,
+          "observe": 3.198,
+          "step": 8.533
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "defaults",
+          "init": 43.26,
+          "observe": 0.4845,
+          "step": 0.03161
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "two-solids",
+          "init": 43.65,
+          "observe": 0.4944,
+          "step": 0.03204
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "few-quanta",
+          "init": 2.582,
+          "observe": 0.383,
+          "step": 0.01681
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "unequal-solids",
+          "init": 1006,
+          "observe": 0.5066,
+          "step": 0.02985
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "reservoir",
+          "init": 417.2,
+          "observe": 0.3052,
+          "step": 0.02666
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "ehrenfest-urn",
+          "init": 28.42,
+          "observe": 0.2251,
+          "step": 0.02713
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "defaults",
+          "init": 30.47,
+          "observe": 0.01204,
+          "step": 67.87
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "ising",
+          "init": 30.32,
+          "observe": 0.01187,
+          "step": 64.45
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "near-critical",
+          "init": 18.46,
+          "observe": 0.01228,
+          "step": 79.2
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "hot",
+          "init": 31.45,
+          "observe": 0.01204,
+          "step": 124.4
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "paramagnet",
+          "init": 31.59,
+          "observe": 0.01211,
+          "step": 89.65
+        }
+      ],
+      "costs:correct": [
+        {
+          "engine": "heat-grid",
+          "preset": "defaults",
+          "init": 365.6,
+          "observe": 295.3,
+          "step": 23.39
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "slab",
+          "init": 439.1,
+          "observe": 303.1,
+          "step": 22.95
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "hot-spot",
+          "init": 398.4,
+          "observe": 309,
+          "step": 23.34
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "series",
+          "init": 374.2,
+          "observe": 299.6,
+          "step": 23.1
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "parallel",
+          "init": 364.1,
+          "observe": 300.4,
+          "step": 22.66
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "block-in-air",
+          "init": 393,
+          "observe": 305.9,
+          "step": 23.73
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "defaults",
+          "init": 1.001,
+          "observe": 0.2758,
+          "step": 0.1307
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "pair",
+          "init": 1.006,
+          "observe": 0.2712,
+          "step": 0.1314
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "chain",
+          "init": 1.009,
+          "observe": 0.3906,
+          "step": 0.1274
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "triangle",
+          "init": 1.019,
+          "observe": 0.4028,
+          "step": 0.1354
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "thermometer",
+          "init": 1.009,
+          "observe": 0.2712,
+          "step": 0.1291
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "defaults",
+          "init": 42.68,
+          "observe": 3.333,
+          "step": 6.702
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "argon",
+          "init": 43.65,
+          "observe": 3.363,
+          "step": 6.787
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "maxwell-boltzmann",
+          "init": 74.61,
+          "observe": 3.937,
+          "step": 14.97
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "hot-walls",
+          "init": 27.44,
+          "observe": 3.156,
+          "step": 4.559
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "atmosphere",
+          "init": 31.49,
+          "observe": 3.137,
+          "step": 4.687
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "lennard-jones",
+          "init": 39.06,
+          "observe": 3.052,
+          "step": 8.093
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "condensation",
+          "init": 39.65,
+          "observe": 3.357,
+          "step": 9.802
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "defaults",
+          "init": 38.33,
+          "observe": 3.412,
+          "step": 4.944
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "insulated",
+          "init": 38.09,
+          "observe": 3.497,
+          "step": 5.103
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "adiabatic-compression",
+          "init": 38.96,
+          "observe": 3.65,
+          "step": 5.09
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "thermal-walls",
+          "init": 38.48,
+          "observe": 3.589,
+          "step": 5.164
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "conducting-partition",
+          "init": 38.57,
+          "observe": 3.613,
+          "step": 5.383
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "free-expansion",
+          "init": 38.67,
+          "observe": 3.241,
+          "step": 5.151
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "mixing",
+          "init": 38.09,
+          "observe": 3.479,
+          "step": 5.115
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "demon",
+          "init": 58.69,
+          "observe": 4.15,
+          "step": 8.521
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "defaults",
+          "init": 205.9,
+          "observe": 2.344,
+          "step": 0.03099
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "two-solids",
+          "init": 202.7,
+          "observe": 2.383,
+          "step": 0.03152
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "few-quanta",
+          "init": 9.802,
+          "observe": 1.877,
+          "step": 0.01676
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "unequal-solids",
+          "init": 4594,
+          "observe": 2.365,
+          "step": 0.02928
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "reservoir",
+          "init": 1922,
+          "observe": 1.523,
+          "step": 0.02666
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "ehrenfest-urn",
+          "init": 140.8,
+          "observe": 1.079,
+          "step": 0.02618
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "defaults",
+          "init": 31.88,
+          "observe": 0.01268,
+          "step": 63.67
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "ising",
+          "init": 31.64,
+          "observe": 0.0123,
+          "step": 63.28
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "near-critical",
+          "init": 18.68,
+          "observe": 0.01273,
+          "step": 77.93
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "hot",
+          "init": 30.81,
+          "observe": 0.01194,
+          "step": 124.4
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "paramagnet",
+          "init": 32.13,
+          "observe": 0.01221,
+          "step": 88.87
+        }
+      ]
+    },
+    "firefox": {
+      "version": "firefox 159.0",
+      "accuracy": {
+        "exp": {
+          "Math": {
+            "wrong": [39300, 18943, 19451, 3808],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8556, 0.8191, 0.8399, 0.8227],
+            "hash": "c779fe7ad9e3cf7b",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [39300, 18943, 19451, 3808],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8556, 0.8191, 0.8399, 0.8227],
+            "hash": "c779fe7ad9e3cf7b",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "5345cd36d9e3cf7b",
+            "fromNode": 81502,
+            "slow": 126
+          }
+        },
+        "expm1": {
+          "Math": {
+            "wrong": [21697, 27466, 3978],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.782, 0.8185, 0.7712],
+            "hash": "0c6404f26445353c",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [21697, 27466, 3978],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.782, 0.8185, 0.7712],
+            "hash": "0c6404f26445353c",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "a74677096445353c",
+            "fromNode": 53141,
+            "slow": 0
+          }
+        },
+        "log": {
+          "Math": {
+            "wrong": [29425, 3814, 289, 197],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8219, 0.68, 0.5071, 0.7174],
+            "hash": "66335cad48dc5d06",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [29425, 3814, 289, 197],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8219, 0.68, 0.5071, 0.7174],
+            "hash": "66335cad48dc5d06",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "0d6032a648dc5d06",
+            "fromNode": 33725,
+            "slow": 0
+          }
+        },
+        "log1p": {
+          "Math": {
+            "wrong": [30355, 5787, 2589],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.787, 0.7505, 0.7427],
+            "hash": "3c49f12efcadec18",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [30355, 5787, 2589],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.787, 0.7505, 0.7427],
+            "hash": "3c49f12efcadec18",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "e2d7425ffcadec18",
+            "fromNode": 38731,
+            "slow": 0
+          }
+        },
+        "sin": {
+          "Math": {
+            "wrong": [15554, 9493, 2326],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.7714, 0.7628, 0.7366],
+            "hash": "5ededea848293d0f",
+            "fromNode": 20822,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [15613, 9423, 2459],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.761, 0.7564, 0.7313],
+            "hash": "5ff2ce1a48293d0f",
+            "fromNode": 8934,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "1012a6b548293d0f",
+            "fromNode": 29451,
+            "slow": 0
+          }
+        },
+        "cos": {
+          "Math": {
+            "wrong": [16106, 9485, 2624],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.8284, 0.7631, 0.7939],
+            "hash": "291bc1dea2d3f685",
+            "fromNode": 21148,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [15713, 9570, 2304],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.7446, 0.7566, 0.7518],
+            "hash": "5b3c19bca2d3f685",
+            "fromNode": 8116,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "070b9711a2d3f685",
+            "fromNode": 29647,
+            "slow": 0
+          }
+        },
+        "pow": {
+          "Math": {
+            "wrong": [206, 21855, 8431, 112],
+            "maxSteps": [1, 2, 2, 1],
+            "maxUlp": [0.5026, 1.865, 1.794, 0.5033],
+            "hash": "0160131900c60168",
+            "fromNode": 116260,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [38994, 29556, 5345, 19348],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8255, 0.8107, 0.7975, 0.8091],
+            "hash": "b9d314eb00c60168",
+            "fromNode": 42791,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "2d1be59200c60168",
+            "fromNode": 93910,
+            "slow": 0
+          }
+        },
+        "hypot": {
+          "Math": {
+            "wrong": [62912, 36855],
+            "maxSteps": [1, 1],
+            "maxUlp": [0.8931, 0.8848],
+            "hash": "414f155dd989700b",
+            "fromNode": 297841,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [67227, 36952],
+            "maxSteps": [1, 1],
+            "maxUlp": [0.9961, 0.9405],
+            "hash": "d4193b21d989700b",
+            "fromNode": 299464,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0],
+            "maxSteps": [0, 0],
+            "maxUlp": [0.5, 0.5],
+            "hash": "ab277ad4d989700b",
+            "fromNode": 285702,
+            "slow": 0
+          }
+        }
+      },
+      "exponent": {
+        "x ** 2 against x * x": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "Math.pow(x, 2) against x * x": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** y, y = 2 held in a variable": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** 3 against x * x * x": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** 4 against (x * x) * (x * x)": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** 0.5 against Math.sqrt(x), x > 0": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** -1 against 1 / x": {
+          "inputs": 1000000,
+          "cold": 21,
+          "hot": 576
+        }
+      },
+      "timings": {
+        "exp": {
+          "Math": 4.575,
+          "fdlibm": 17.24,
+          "correct": 121.3
+        },
+        "expm1": {
+          "Math": 7.842,
+          "fdlibm": 29.12,
+          "correct": 140.5
+        },
+        "log": {
+          "Math": 5.748,
+          "fdlibm": 22.2,
+          "correct": 176.7
+        },
+        "log1p": {
+          "Math": 6.951,
+          "fdlibm": 29.84,
+          "correct": 183.4
+        },
+        "sin": {
+          "Math": 8.143,
+          "fdlibm": 23.16,
+          "correct": 166.2
+        },
+        "cos": {
+          "Math": 7.592,
+          "fdlibm": 23.86,
+          "correct": 166.2
+        },
+        "pow": {
+          "Math": 11.32,
+          "fdlibm": 97.51,
+          "correct": 333.1
+        },
+        "hypot": {
+          "Math": 4.988,
+          "fdlibm": 9.31,
+          "correct": 36.25
+        }
+      },
+      "costs:Math": [
+        {
+          "engine": "heat-grid",
+          "preset": "defaults",
+          "init": 101.6,
+          "observe": 21.97,
+          "step": 62.5
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "slab",
+          "init": 101.6,
+          "observe": 21.97,
+          "step": 63.48
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "hot-spot",
+          "init": 99.61,
+          "observe": 21.48,
+          "step": 60.55
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "series",
+          "init": 99.61,
+          "observe": 22.95,
+          "step": 63.48
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "parallel",
+          "init": 103.5,
+          "observe": 21.97,
+          "step": 63.48
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "block-in-air",
+          "init": 70.31,
+          "observe": 22.46,
+          "step": 63.48
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "defaults",
+          "init": 1.373,
+          "observe": 0.09346,
+          "step": 0.2403
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "pair",
+          "init": 1.373,
+          "observe": 0.09537,
+          "step": 0.2441
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "chain",
+          "init": 1.373,
+          "observe": 0.1087,
+          "step": 0.2556
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "triangle",
+          "init": 1.404,
+          "observe": 0.124,
+          "step": 0.2708
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "thermometer",
+          "init": 1.404,
+          "observe": 0.09537,
+          "step": 0.2403
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "defaults",
+          "init": 27.83,
+          "observe": 1.617,
+          "step": 16.11
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "argon",
+          "init": 26.86,
+          "observe": 1.617,
+          "step": 13.67
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "maxwell-boltzmann",
+          "init": 51.76,
+          "observe": 2.502,
+          "step": 26.86
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "hot-walls",
+          "init": 17.58,
+          "observe": 1.312,
+          "step": 9.033
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "atmosphere",
+          "init": 17.82,
+          "observe": 1.282,
+          "step": 9.033
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "lennard-jones",
+          "init": 28.32,
+          "observe": 1.221,
+          "step": 16.6
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "condensation",
+          "init": 27.83,
+          "observe": 1.587,
+          "step": 16.36
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "defaults",
+          "init": 22.46,
+          "observe": 1.923,
+          "step": 9.521
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "insulated",
+          "init": 22.46,
+          "observe": 2.014,
+          "step": 9.277
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "adiabatic-compression",
+          "init": 22.95,
+          "observe": 1.984,
+          "step": 9.033
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "thermal-walls",
+          "init": 22.95,
+          "observe": 1.984,
+          "step": 9.277
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "conducting-partition",
+          "init": 22.46,
+          "observe": 2.197,
+          "step": 9.277
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "free-expansion",
+          "init": 22.46,
+          "observe": 1.953,
+          "step": 9.155
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "mixing",
+          "init": 22.95,
+          "observe": 1.923,
+          "step": 9.155
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "demon",
+          "init": 38.09,
+          "observe": 2.808,
+          "step": 15.38
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "defaults",
+          "init": 22.95,
+          "observe": 0.2556,
+          "step": 0.04578
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "two-solids",
+          "init": 26.86,
+          "observe": 0.2518,
+          "step": 0.04578
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "few-quanta",
+          "init": 1.495,
+          "observe": 0.1984,
+          "step": 0.02575
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "unequal-solids",
+          "init": 570.3,
+          "observe": 0.2556,
+          "step": 0.04292
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "reservoir",
+          "init": 250,
+          "observe": 0.1411,
+          "step": 0.04005
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "ehrenfest-urn",
+          "init": 12.45,
+          "observe": 0.1297,
+          "step": 0.03338
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "defaults",
+          "init": 68.36,
+          "observe": 0.009775,
+          "step": 140.6
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "ising",
+          "init": 64.45,
+          "observe": 0.009775,
+          "step": 138.7
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "near-critical",
+          "init": 21,
+          "observe": 0.01001,
+          "step": 146.5
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "hot",
+          "init": 68.36,
+          "observe": 0.009775,
+          "step": 179.7
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "paramagnet",
+          "init": 72.27,
+          "observe": 0.009775,
+          "step": 160.2
+        }
+      ],
+      "costs:fdlibm": [
+        {
+          "engine": "heat-grid",
+          "preset": "defaults",
+          "init": 148.4,
+          "observe": 68.36,
+          "step": 63.48
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "slab",
+          "init": 148.4,
+          "observe": 71.29,
+          "step": 62.5
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "hot-spot",
+          "init": 164.1,
+          "observe": 71.29,
+          "step": 61.52
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "series",
+          "init": 146.5,
+          "observe": 69.34,
+          "step": 62.5
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "parallel",
+          "init": 148.4,
+          "observe": 69.34,
+          "step": 61.52
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "block-in-air",
+          "init": 119.1,
+          "observe": 70.31,
+          "step": 62.5
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "defaults",
+          "init": 1.404,
+          "observe": 0.1297,
+          "step": 0.2441
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "pair",
+          "init": 1.373,
+          "observe": 0.1335,
+          "step": 0.2441
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "chain",
+          "init": 1.343,
+          "observe": 0.1526,
+          "step": 0.2556
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "triangle",
+          "init": 1.404,
+          "observe": 0.164,
+          "step": 0.267
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "thermometer",
+          "init": 1.404,
+          "observe": 0.1297,
+          "step": 0.2365
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "defaults",
+          "init": 29.3,
+          "observe": 2.869,
+          "step": 14.16
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "argon",
+          "init": 29.3,
+          "observe": 2.747,
+          "step": 12.7
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "maxwell-boltzmann",
+          "init": 55.66,
+          "observe": 3.784,
+          "step": 25.88
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "hot-walls",
+          "init": 19.29,
+          "observe": 2.625,
+          "step": 8.667
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "atmosphere",
+          "init": 19.29,
+          "observe": 2.563,
+          "step": 9.155
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "lennard-jones",
+          "init": 29.3,
+          "observe": 2.441,
+          "step": 15.63
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "condensation",
+          "init": 29.79,
+          "observe": 2.869,
+          "step": 15.63
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "defaults",
+          "init": 24.9,
+          "observe": 2.869,
+          "step": 9.277
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "insulated",
+          "init": 24.9,
+          "observe": 2.869,
+          "step": 9.155
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "adiabatic-compression",
+          "init": 24.9,
+          "observe": 2.93,
+          "step": 9.399
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "thermal-walls",
+          "init": 24.9,
+          "observe": 2.869,
+          "step": 9.399
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "conducting-partition",
+          "init": 25.88,
+          "observe": 2.991,
+          "step": 9.521
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "free-expansion",
+          "init": 25.39,
+          "observe": 2.869,
+          "step": 9.277
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "mixing",
+          "init": 25.39,
+          "observe": 2.93,
+          "step": 9.521
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "demon",
+          "init": 41.99,
+          "observe": 3.845,
+          "step": 15.38
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "defaults",
+          "init": 50.78,
+          "observe": 0.5798,
+          "step": 0.04482
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "two-solids",
+          "init": 49.8,
+          "observe": 0.5875,
+          "step": 0.04578
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "few-quanta",
+          "init": 2.625,
+          "observe": 0.4501,
+          "step": 0.02575
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "unequal-solids",
+          "init": 1172,
+          "observe": 0.5875,
+          "step": 0.04482
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "reservoir",
+          "init": 492.2,
+          "observe": 0.3052,
+          "step": 0.04005
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "ehrenfest-urn",
+          "init": 31.74,
+          "observe": 0.2708,
+          "step": 0.03338
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "defaults",
+          "init": 80.08,
+          "observe": 0.009775,
+          "step": 138.7
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "ising",
+          "init": 80.08,
+          "observe": 0.009775,
+          "step": 140.6
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "near-critical",
+          "init": 20.51,
+          "observe": 0.009537,
+          "step": 146.5
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "hot",
+          "init": 80.08,
+          "observe": 0.009537,
+          "step": 179.7
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "paramagnet",
+          "init": 80.08,
+          "observe": 0.009775,
+          "step": 160.2
+        }
+      ],
+      "costs:correct": [
+        {
+          "engine": "heat-grid",
+          "preset": "defaults",
+          "init": 546.9,
+          "observe": 468.8,
+          "step": 63.48
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "slab",
+          "init": 546.9,
+          "observe": 468.8,
+          "step": 61.52
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "hot-spot",
+          "init": 585.9,
+          "observe": 484.4,
+          "step": 61.52
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "series",
+          "init": 546.9,
+          "observe": 468.8,
+          "step": 64.45
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "parallel",
+          "init": 554.7,
+          "observe": 468.8,
+          "step": 62.5
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "block-in-air",
+          "init": 539.1,
+          "observe": 492.2,
+          "step": 63.48
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "defaults",
+          "init": 1.404,
+          "observe": 0.4425,
+          "step": 0.2556
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "pair",
+          "init": 1.404,
+          "observe": 0.4349,
+          "step": 0.2441
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "chain",
+          "init": 1.373,
+          "observe": 0.618,
+          "step": 0.2556
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "triangle",
+          "init": 1.404,
+          "observe": 0.6714,
+          "step": 0.2708
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "thermometer",
+          "init": 1.404,
+          "observe": 0.4349,
+          "step": 0.248
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "defaults",
+          "init": 53.71,
+          "observe": 5.371,
+          "step": 14.65
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "argon",
+          "init": 54.69,
+          "observe": 5.249,
+          "step": 13.18
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "maxwell-boltzmann",
+          "init": 103.5,
+          "observe": 6.226,
+          "step": 26.37
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "hot-walls",
+          "init": 36.13,
+          "observe": 4.883,
+          "step": 8.667
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "atmosphere",
+          "init": 36.62,
+          "observe": 5.127,
+          "step": 8.667
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "lennard-jones",
+          "init": 56.64,
+          "observe": 4.883,
+          "step": 15.63
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "condensation",
+          "init": 56.64,
+          "observe": 5.371,
+          "step": 15.63
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "defaults",
+          "init": 45.9,
+          "observe": 5.371,
+          "step": 9.644
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "insulated",
+          "init": 45.9,
+          "observe": 5.371,
+          "step": 9.277
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "adiabatic-compression",
+          "init": 45.9,
+          "observe": 5.371,
+          "step": 9.399
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "thermal-walls",
+          "init": 46.88,
+          "observe": 5.371,
+          "step": 9.399
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "conducting-partition",
+          "init": 45.9,
+          "observe": 5.249,
+          "step": 9.033
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "free-expansion",
+          "init": 44.92,
+          "observe": 4.761,
+          "step": 9.399
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "mixing",
+          "init": 45.9,
+          "observe": 5.249,
+          "step": 9.277
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "demon",
+          "init": 74.22,
+          "observe": 6.226,
+          "step": 15.14
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "defaults",
+          "init": 335.9,
+          "observe": 4.028,
+          "step": 0.04482
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "two-solids",
+          "init": 343.8,
+          "observe": 3.906,
+          "step": 0.04578
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "few-quanta",
+          "init": 16.11,
+          "observe": 3.113,
+          "step": 0.02575
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "unequal-solids",
+          "init": 7625,
+          "observe": 3.845,
+          "step": 0.04196
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "reservoir",
+          "init": 3188,
+          "observe": 1.953,
+          "step": 0.04005
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "ehrenfest-urn",
+          "init": 250,
+          "observe": 1.77,
+          "step": 0.03338
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "defaults",
+          "init": 68.36,
+          "observe": 0.009537,
+          "step": 136.7
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "ising",
+          "init": 68.36,
+          "observe": 0.009775,
+          "step": 136.7
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "near-critical",
+          "init": 21.48,
+          "observe": 0.01001,
+          "step": 148.4
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "hot",
+          "init": 67.38,
+          "observe": 0.009775,
+          "step": 179.7
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "paramagnet",
+          "init": 69.34,
+          "observe": 0.009775,
+          "step": 156.3
+        }
+      ]
+    },
+    "webkit": {
+      "version": "webkit 26.6",
+      "accuracy": {
+        "exp": {
+          "Math": {
+            "wrong": [1984, 1000, 996, 2002],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.5497, 0.5431, 0.5456, 1.464],
+            "hash": "59e0041ad9e3cf7b",
+            "fromNode": 80762,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [39300, 18943, 19451, 3808],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8556, 0.8191, 0.8399, 0.8227],
+            "hash": "c779fe7ad9e3cf7b",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "5345cd36d9e3cf7b",
+            "fromNode": 81502,
+            "slow": 126
+          }
+        },
+        "expm1": {
+          "Math": {
+            "wrong": [11076, 124012, 88949],
+            "maxSteps": [2, 3, 3],
+            "maxUlp": [2.231, 2.584, 2.516],
+            "hash": "eb0014ac6445353c",
+            "fromNode": 226339,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [21697, 27466, 3978],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.782, 0.8185, 0.7712],
+            "hash": "0c6404f26445353c",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "a74677096445353c",
+            "fromNode": 53141,
+            "slow": 0
+          }
+        },
+        "log": {
+          "Math": {
+            "wrong": [573, 14, 301, 1],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.5368, 0.5028, 0.5075, 0.5],
+            "hash": "62570e6d48dc5d06",
+            "fromNode": 33306,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [29425, 3814, 289, 197],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8219, 0.68, 0.5071, 0.7174],
+            "hash": "66335cad48dc5d06",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "0d6032a648dc5d06",
+            "fromNode": 33725,
+            "slow": 0
+          }
+        },
+        "log1p": {
+          "Math": {
+            "wrong": [763, 78, 35087],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.5512, 0.7247, 1.043],
+            "hash": "f0a41d3dfcadec18",
+            "fromNode": 72931,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [30355, 5787, 2589],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.787, 0.7505, 0.7427],
+            "hash": "3c49f12efcadec18",
+            "fromNode": 0,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "e2d7425ffcadec18",
+            "fromNode": 38731,
+            "slow": 0
+          }
+        },
+        "sin": {
+          "Math": {
+            "wrong": [15554, 9493, 2326],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.7714, 0.7628, 0.7366],
+            "hash": "5ededea848293d0f",
+            "fromNode": 20822,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [15613, 9423, 2459],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.761, 0.7564, 0.7313],
+            "hash": "5ff2ce1a48293d0f",
+            "fromNode": 8934,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "1012a6b548293d0f",
+            "fromNode": 29451,
+            "slow": 0
+          }
+        },
+        "cos": {
+          "Math": {
+            "wrong": [16106, 9485, 2624],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.8284, 0.7631, 0.7939],
+            "hash": "291bc1dea2d3f685",
+            "fromNode": 21148,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [15713, 9570, 2304],
+            "maxSteps": [1, 1, 1],
+            "maxUlp": [0.7446, 0.7566, 0.7518],
+            "hash": "5b3c19bca2d3f685",
+            "fromNode": 8116,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0],
+            "maxSteps": [0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5],
+            "hash": "070b9711a2d3f685",
+            "fromNode": 29647,
+            "slow": 0
+          }
+        },
+        "pow": {
+          "Math": {
+            "wrong": [206, 64601, 8431, 112],
+            "maxSteps": [1, 7, 2, 1],
+            "maxUlp": [0.5026, 7.495, 1.794, 0.5033],
+            "hash": "ce7288b900c60168",
+            "fromNode": 152656,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [38994, 29556, 5345, 19348],
+            "maxSteps": [1, 1, 1, 1],
+            "maxUlp": [0.8255, 0.8107, 0.7975, 0.8091],
+            "hash": "b9d314eb00c60168",
+            "fromNode": 42791,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0, 0, 0],
+            "maxSteps": [0, 0, 0, 0],
+            "maxUlp": [0.5, 0.5, 0.5, 0.5],
+            "hash": "2d1be59200c60168",
+            "fromNode": 93910,
+            "slow": 0
+          }
+        },
+        "hypot": {
+          "Math": {
+            "wrong": [81576, 49368],
+            "maxSteps": [1, 1],
+            "maxUlp": [1.137, 1.168],
+            "hash": "a634351ad989700b",
+            "fromNode": 307998,
+            "slow": 0
+          },
+          "fdlibm": {
+            "wrong": [67227, 36952],
+            "maxSteps": [1, 1],
+            "maxUlp": [0.9961, 0.9405],
+            "hash": "d4193b21d989700b",
+            "fromNode": 299464,
+            "slow": 0
+          },
+          "correct": {
+            "wrong": [0, 0],
+            "maxSteps": [0, 0],
+            "maxUlp": [0.5, 0.5],
+            "hash": "ab277ad4d989700b",
+            "fromNode": 285702,
+            "slow": 0
+          }
+        }
+      },
+      "exponent": {
+        "x ** 2 against x * x": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "Math.pow(x, 2) against x * x": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** y, y = 2 held in a variable": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** 3 against x * x * x": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** 4 against (x * x) * (x * x)": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** 0.5 against Math.sqrt(x), x > 0": {
+          "inputs": 1000000,
+          "cold": 0,
+          "hot": 0
+        },
+        "x ** -1 against 1 / x": {
+          "inputs": 1000000,
+          "cold": 21,
+          "hot": 576
+        }
+      },
+      "timings": {
+        "exp": {
+          "Math": 3.219,
+          "fdlibm": 10.13,
+          "correct": 64.31
+        },
+        "expm1": {
+          "Math": 6.81,
+          "fdlibm": 12.95,
+          "correct": 71.48
+        },
+        "log": {
+          "Math": 7.458,
+          "fdlibm": 20.69,
+          "correct": 95.79
+        },
+        "log1p": {
+          "Math": 3.934,
+          "fdlibm": 20.5,
+          "correct": 92.74
+        },
+        "sin": {
+          "Math": 7.331,
+          "fdlibm": 14.66,
+          "correct": 60.8
+        },
+        "cos": {
+          "Math": 7.093,
+          "fdlibm": 8.404,
+          "correct": 60.74
+        },
+        "pow": {
+          "Math": 10.16,
+          "fdlibm": 72.15,
+          "correct": 172.8
+        },
+        "hypot": {
+          "Math": 6.467,
+          "fdlibm": 4.798,
+          "correct": 9.507
+        }
+      },
+      "costs:Math": [
+        {
+          "engine": "heat-grid",
+          "preset": "defaults",
+          "init": 55.66,
+          "observe": 14.89,
+          "step": 16.11
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "slab",
+          "init": 55.66,
+          "observe": 14.16,
+          "step": 15.87
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "hot-spot",
+          "init": 58.59,
+          "observe": 13.92,
+          "step": 15.63
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "series",
+          "init": 56.64,
+          "observe": 14.4,
+          "step": 15.38
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "parallel",
+          "init": 58.59,
+          "observe": 14.4,
+          "step": 15.63
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "block-in-air",
+          "init": 56.64,
+          "observe": 14.65,
+          "step": 16.11
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "defaults",
+          "init": 0.8087,
+          "observe": 0.06294,
+          "step": 0.1316
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "pair",
+          "init": 0.6714,
+          "observe": 0.06294,
+          "step": 0.1316
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "chain",
+          "init": 0.824,
+          "observe": 0.06962,
+          "step": 0.1335
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "triangle",
+          "init": 0.8392,
+          "observe": 0.07439,
+          "step": 0.1354
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "thermometer",
+          "init": 0.824,
+          "observe": 0.0639,
+          "step": 0.1316
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "defaults",
+          "init": 12.21,
+          "observe": 1.831,
+          "step": 5.005
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "argon",
+          "init": 12.21,
+          "observe": 1.831,
+          "step": 5.127
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "maxwell-boltzmann",
+          "init": 21.97,
+          "observe": 2.686,
+          "step": 10.5
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "hot-walls",
+          "init": 8.057,
+          "observe": 1.556,
+          "step": 3.54
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "atmosphere",
+          "init": 8.789,
+          "observe": 1.526,
+          "step": 3.296
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "lennard-jones",
+          "init": 11.23,
+          "observe": 1.526,
+          "step": 5.615
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "condensation",
+          "init": 12.45,
+          "observe": 1.862,
+          "step": 6.958
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "defaults",
+          "init": 12.45,
+          "observe": 2.747,
+          "step": 3.479
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "insulated",
+          "init": 11.96,
+          "observe": 2.686,
+          "step": 3.418
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "adiabatic-compression",
+          "init": 12.21,
+          "observe": 2.686,
+          "step": 3.418
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "thermal-walls",
+          "init": 12.21,
+          "observe": 2.808,
+          "step": 3.418
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "conducting-partition",
+          "init": 12.45,
+          "observe": 2.747,
+          "step": 3.479
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "free-expansion",
+          "init": 12.7,
+          "observe": 2.625,
+          "step": 3.479
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "mixing",
+          "init": 12.45,
+          "observe": 2.625,
+          "step": 3.479
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "demon",
+          "init": 19.53,
+          "observe": 3.967,
+          "step": 5.737
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "defaults",
+          "init": 12.7,
+          "observe": 0.1221,
+          "step": 0.02718
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "two-solids",
+          "init": 12.94,
+          "observe": 0.1125,
+          "step": 0.0267
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "few-quanta",
+          "init": 0.9308,
+          "observe": 0.09727,
+          "step": 0.01311
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "unequal-solids",
+          "init": 328.1,
+          "observe": 0.1183,
+          "step": 0.02575
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "reservoir",
+          "init": 127,
+          "observe": 0.08392,
+          "step": 0.02289
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "ehrenfest-urn",
+          "init": 5.615,
+          "observe": 0.05817,
+          "step": 0.02146
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "defaults",
+          "init": 32.23,
+          "observe": 0.01216,
+          "step": 146.5
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "ising",
+          "init": 32.23,
+          "observe": 0.0124,
+          "step": 152.3
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "near-critical",
+          "init": 24.9,
+          "observe": 0.0124,
+          "step": 156.3
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "hot",
+          "init": 32.71,
+          "observe": 0.01216,
+          "step": 187.5
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "paramagnet",
+          "init": 31.25,
+          "observe": 0.01216,
+          "step": 148.4
+        }
+      ],
+      "costs:fdlibm": [
+        {
+          "engine": "heat-grid",
+          "preset": "defaults",
+          "init": 109.4,
+          "observe": 59.57,
+          "step": 15.87
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "slab",
+          "init": 101.6,
+          "observe": 58.59,
+          "step": 15.38
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "hot-spot",
+          "init": 115.2,
+          "observe": 60.55,
+          "step": 15.38
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "series",
+          "init": 99.61,
+          "observe": 60.55,
+          "step": 15.63
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "parallel",
+          "init": 101.6,
+          "observe": 58.59,
+          "step": 15.63
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "block-in-air",
+          "init": 101.6,
+          "observe": 60.55,
+          "step": 16.11
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "defaults",
+          "init": 0.824,
+          "observe": 0.09346,
+          "step": 0.1335
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "pair",
+          "init": 0.824,
+          "observe": 0.09346,
+          "step": 0.1354
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "chain",
+          "init": 0.8545,
+          "observe": 0.1125,
+          "step": 0.1373
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "triangle",
+          "init": 0.8545,
+          "observe": 0.1202,
+          "step": 0.1354
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "thermometer",
+          "init": 0.8087,
+          "observe": 0.09155,
+          "step": 0.1354
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "defaults",
+          "init": 14.65,
+          "observe": 2.441,
+          "step": 5.005
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "argon",
+          "init": 14.4,
+          "observe": 2.38,
+          "step": 4.883
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "maxwell-boltzmann",
+          "init": 26.37,
+          "observe": 3.296,
+          "step": 10.25
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "hot-walls",
+          "init": 9.521,
+          "observe": 2.136,
+          "step": 3.174
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "atmosphere",
+          "init": 10.25,
+          "observe": 2.167,
+          "step": 3.357
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "lennard-jones",
+          "init": 13.43,
+          "observe": 2.075,
+          "step": 5.859
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "condensation",
+          "init": 14.4,
+          "observe": 2.38,
+          "step": 7.202
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "defaults",
+          "init": 18.55,
+          "observe": 3.113,
+          "step": 3.784
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "insulated",
+          "init": 15.14,
+          "observe": 3.052,
+          "step": 3.418
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "adiabatic-compression",
+          "init": 14.89,
+          "observe": 3.052,
+          "step": 3.479
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "thermal-walls",
+          "init": 14.89,
+          "observe": 3.113,
+          "step": 3.54
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "conducting-partition",
+          "init": 14.89,
+          "observe": 3.113,
+          "step": 3.479
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "free-expansion",
+          "init": 15.14,
+          "observe": 3.052,
+          "step": 3.845
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "mixing",
+          "init": 15.14,
+          "observe": 3.052,
+          "step": 3.601
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "demon",
+          "init": 23.93,
+          "observe": 4.333,
+          "step": 5.981
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "defaults",
+          "init": 42.97,
+          "observe": 0.473,
+          "step": 0.02861
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "two-solids",
+          "init": 41.99,
+          "observe": 0.4959,
+          "step": 0.02766
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "few-quanta",
+          "init": 2.075,
+          "observe": 0.351,
+          "step": 0.01287
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "unequal-solids",
+          "init": 984.4,
+          "observe": 0.473,
+          "step": 0.02575
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "reservoir",
+          "init": 398.4,
+          "observe": 0.2899,
+          "step": 0.02241
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "ehrenfest-urn",
+          "init": 26.37,
+          "observe": 0.2136,
+          "step": 0.02193
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "defaults",
+          "init": 31.25,
+          "observe": 0.01287,
+          "step": 144.5
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "ising",
+          "init": 32.23,
+          "observe": 0.01264,
+          "step": 144.5
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "near-critical",
+          "init": 23.93,
+          "observe": 0.01264,
+          "step": 154.3
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "hot",
+          "init": 34.18,
+          "observe": 0.01264,
+          "step": 187.5
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "paramagnet",
+          "init": 32.71,
+          "observe": 0.01287,
+          "step": 154.3
+        }
+      ],
+      "costs:correct": [
+        {
+          "engine": "heat-grid",
+          "preset": "defaults",
+          "init": 289.1,
+          "observe": 242.2,
+          "step": 16.11
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "slab",
+          "init": 293,
+          "observe": 238.3,
+          "step": 15.87
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "hot-spot",
+          "init": 308.6,
+          "observe": 250,
+          "step": 15.87
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "series",
+          "init": 289.1,
+          "observe": 246.1,
+          "step": 15.63
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "parallel",
+          "init": 289.1,
+          "observe": 238.3,
+          "step": 15.87
+        },
+        {
+          "engine": "heat-grid",
+          "preset": "block-in-air",
+          "init": 289.1,
+          "observe": 246.1,
+          "step": 16.11
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "defaults",
+          "init": 0.8087,
+          "observe": 0.2327,
+          "step": 0.1335
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "pair",
+          "init": 0.8087,
+          "observe": 0.2365,
+          "step": 0.1316
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "chain",
+          "init": 0.7019,
+          "observe": 0.3357,
+          "step": 0.1392
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "triangle",
+          "init": 0.824,
+          "observe": 0.3281,
+          "step": 0.1354
+        },
+        {
+          "engine": "thermal-network",
+          "preset": "thermometer",
+          "init": 0.8087,
+          "observe": 0.2251,
+          "step": 0.1354
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "defaults",
+          "init": 26.37,
+          "observe": 3.418,
+          "step": 4.761
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "argon",
+          "init": 25.88,
+          "observe": 3.418,
+          "step": 5.005
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "maxwell-boltzmann",
+          "init": 48.83,
+          "observe": 4.333,
+          "step": 10.5
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "hot-walls",
+          "init": 17.58,
+          "observe": 3.113,
+          "step": 3.296
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "atmosphere",
+          "init": 18.07,
+          "observe": 3.113,
+          "step": 3.418
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "lennard-jones",
+          "init": 24.41,
+          "observe": 3.113,
+          "step": 5.493
+        },
+        {
+          "engine": "particle-lab",
+          "preset": "condensation",
+          "init": 25.39,
+          "observe": 3.418,
+          "step": 7.08
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "defaults",
+          "init": 26.86,
+          "observe": 4.089,
+          "step": 3.418
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "insulated",
+          "init": 24.41,
+          "observe": 4.211,
+          "step": 3.479
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "adiabatic-compression",
+          "init": 23.44,
+          "observe": 4.272,
+          "step": 3.357
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "thermal-walls",
+          "init": 24.41,
+          "observe": 4.211,
+          "step": 3.418
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "conducting-partition",
+          "init": 23.93,
+          "observe": 4.272,
+          "step": 3.479
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "free-expansion",
+          "init": 23.93,
+          "observe": 3.845,
+          "step": 3.54
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "mixing",
+          "init": 24.41,
+          "observe": 4.089,
+          "step": 3.479
+        },
+        {
+          "engine": "piston-lab",
+          "preset": "demon",
+          "init": 39.06,
+          "observe": 5.493,
+          "step": 5.737
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "defaults",
+          "init": 171.9,
+          "observe": 1.923,
+          "step": 0.0267
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "two-solids",
+          "init": 168,
+          "observe": 1.923,
+          "step": 0.02575
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "few-quanta",
+          "init": 7.935,
+          "observe": 1.526,
+          "step": 0.01287
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "unequal-solids",
+          "init": 3813,
+          "observe": 1.892,
+          "step": 0.02527
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "reservoir",
+          "init": 1656,
+          "observe": 1.221,
+          "step": 0.02241
+        },
+        {
+          "engine": "quanta-exchange",
+          "preset": "ehrenfest-urn",
+          "init": 117.2,
+          "observe": 0.8698,
+          "step": 0.02193
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "defaults",
+          "init": 31.74,
+          "observe": 0.01287,
+          "step": 148.4
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "ising",
+          "init": 32.23,
+          "observe": 0.01287,
+          "step": 148.4
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "near-critical",
+          "init": 24.9,
+          "observe": 0.01264,
+          "step": 152.3
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "hot",
+          "init": 33.69,
+          "observe": 0.01264,
+          "step": 187.5
+        },
+        {
+          "engine": "monte-carlo",
+          "preset": "paramagnet",
+          "init": 32.71,
+          "observe": 0.01264,
+          "step": 146.5
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "runs, node: fdlibm against Math": {
+      "heat-grid": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 7,
+        "same": 7,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 8,
+        "same": 8,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      }
+    },
+    "runs, node: correct against Math": {
+      "heat-grid": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 5,
+        "same": 4,
+        "firstDiffers": ["thermometer: frame 6"]
+      },
+      "particle-lab": {
+        "runs": 7,
+        "same": 0,
+        "firstDiffers": [
+          "defaults: frame 0",
+          "argon: frame 0",
+          "maxwell-boltzmann: frame 1",
+          "hot-walls: frame 0",
+          "atmosphere: frame 0",
+          "lennard-jones: frame 2",
+          "condensation: frame 0"
+        ]
+      },
+      "piston-lab": {
+        "runs": 8,
+        "same": 4,
+        "firstDiffers": [
+          "adiabatic-compression: frame 5",
+          "thermal-walls: frame 6",
+          "free-expansion: frame 24",
+          "demon: frame 38"
+        ]
+      },
+      "quanta-exchange": {
+        "runs": 6,
+        "same": 1,
+        "firstDiffers": [
+          "defaults: frame 0",
+          "two-solids: frame 0",
+          "few-quanta: frame 0",
+          "unequal-solids: frame 0",
+          "ehrenfest-urn: frame 0"
+        ]
+      },
+      "monte-carlo": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      }
+    },
+    "runs, Math: node-interpreted against node": {
+      "heat-grid": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 7,
+        "same": 7,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 8,
+        "same": 8,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      }
+    },
+    "runs, fdlibm: node-interpreted against node": {
+      "heat-grid": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 7,
+        "same": 7,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 8,
+        "same": 8,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      }
+    },
+    "runs, correct: node-interpreted against node": {
+      "heat-grid": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 7,
+        "same": 7,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 8,
+        "same": 8,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      }
+    },
+    "runs, Math: chromium against node": {
+      "heat-grid": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 5,
+        "same": 4,
+        "firstDiffers": ["thermometer: frame 6"]
+      },
+      "particle-lab": {
+        "runs": 7,
+        "same": 0,
+        "firstDiffers": [
+          "defaults: frame 0",
+          "argon: frame 0",
+          "maxwell-boltzmann: frame 1",
+          "hot-walls: frame 0",
+          "atmosphere: frame 0",
+          "lennard-jones: frame 2",
+          "condensation: frame 0"
+        ]
+      },
+      "piston-lab": {
+        "runs": 8,
+        "same": 4,
+        "firstDiffers": [
+          "adiabatic-compression: frame 5",
+          "thermal-walls: frame 6",
+          "free-expansion: frame 24",
+          "demon: frame 38"
+        ]
+      },
+      "quanta-exchange": {
+        "runs": 6,
+        "same": 1,
+        "firstDiffers": [
+          "defaults: frame 0",
+          "two-solids: frame 0",
+          "few-quanta: frame 0",
+          "unequal-solids: frame 0",
+          "ehrenfest-urn: frame 0"
+        ]
+      },
+      "monte-carlo": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      }
+    },
+    "runs, fdlibm: chromium against node": {
+      "heat-grid": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 7,
+        "same": 7,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 8,
+        "same": 8,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      }
+    },
+    "runs, correct: chromium against node": {
+      "heat-grid": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 7,
+        "same": 7,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 8,
+        "same": 8,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      }
+    },
+    "runs, Math: firefox against node": {
+      "heat-grid": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 7,
+        "same": 7,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 8,
+        "same": 8,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      }
+    },
+    "runs, fdlibm: firefox against node": {
+      "heat-grid": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 7,
+        "same": 7,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 8,
+        "same": 8,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      }
+    },
+    "runs, correct: firefox against node": {
+      "heat-grid": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 7,
+        "same": 7,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 8,
+        "same": 8,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      }
+    },
+    "runs, Math: webkit against node": {
+      "heat-grid": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 5,
+        "same": 4,
+        "firstDiffers": ["thermometer: frame 6"]
+      },
+      "particle-lab": {
+        "runs": 7,
+        "same": 0,
+        "firstDiffers": [
+          "defaults: frame 0",
+          "argon: frame 0",
+          "maxwell-boltzmann: frame 1",
+          "hot-walls: frame 0",
+          "atmosphere: frame 0",
+          "lennard-jones: frame 2",
+          "condensation: frame 0"
+        ]
+      },
+      "piston-lab": {
+        "runs": 8,
+        "same": 4,
+        "firstDiffers": [
+          "adiabatic-compression: frame 5",
+          "thermal-walls: frame 6",
+          "free-expansion: frame 24",
+          "demon: frame 38"
+        ]
+      },
+      "quanta-exchange": {
+        "runs": 6,
+        "same": 1,
+        "firstDiffers": [
+          "defaults: frame 0",
+          "two-solids: frame 0",
+          "few-quanta: frame 0",
+          "unequal-solids: frame 0",
+          "ehrenfest-urn: frame 0"
+        ]
+      },
+      "monte-carlo": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      }
+    },
+    "runs, fdlibm: webkit against node": {
+      "heat-grid": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 7,
+        "same": 7,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 8,
+        "same": 8,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      }
+    },
+    "runs, correct: webkit against node": {
+      "heat-grid": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 7,
+        "same": 7,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 8,
+        "same": 8,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 6,
+        "same": 6,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 5,
+        "same": 5,
+        "firstDiffers": []
+      }
+    },
+    "random, node: fdlibm against Math": {
+      "heat-grid": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 100,
+        "same": 44,
+        "firstDiffers": [
+          "random 1: frame 14",
+          "random 3: frame 10",
+          "random 4: frame 11",
+          "random 5: frame 10",
+          "random 7: frame 11",
+          "random 8: frame 11",
+          "random 9: frame 10",
+          "random 10: frame 11",
+          "random 12: frame 10",
+          "random 13: frame 14",
+          "random 14: frame 17",
+          "random 16: frame 13",
+          "random 17: frame 13",
+          "random 19: frame 12",
+          "random 20: frame 11",
+          "random 21: frame 10",
+          "random 22: frame 10",
+          "random 23: frame 14",
+          "random 24: frame 10",
+          "random 26: frame 11",
+          "random 29: frame 11",
+          "random 31: frame 11",
+          "random 32: frame 10",
+          "random 33: frame 12",
+          "random 34: frame 10",
+          "random 35: frame 10",
+          "random 40: frame 16",
+          "random 42: frame 13",
+          "random 43: frame 11",
+          "random 44: frame 17",
+          "random 45: frame 10",
+          "random 48: frame 15",
+          "random 51: frame 10",
+          "random 57: frame 10",
+          "random 60: frame 17",
+          "random 61: frame 11",
+          "random 64: frame 10",
+          "random 69: frame 11",
+          "random 70: frame 11",
+          "random 73: frame 15",
+          "random 75: frame 12",
+          "random 77: frame 13",
+          "random 78: frame 19",
+          "random 79: frame 10",
+          "random 80: frame 11",
+          "random 82: frame 19",
+          "random 83: frame 15",
+          "random 84: frame 10",
+          "random 88: frame 12",
+          "random 90: frame 12",
+          "random 91: frame 12",
+          "random 92: frame 15",
+          "random 93: frame 11",
+          "random 96: frame 16",
+          "random 98: frame 10",
+          "random 99: frame 12"
+        ]
+      },
+      "piston-lab": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      }
+    },
+    "random, node: correct against Math": {
+      "heat-grid": {
+        "runs": 100,
+        "same": 71,
+        "firstDiffers": [
+          "random 1: frame 2",
+          "random 2: frame 13",
+          "random 7: frame 4",
+          "random 8: frame 9",
+          "random 9: frame 6",
+          "random 11: frame 5",
+          "random 14: frame 0",
+          "random 17: frame 6",
+          "random 26: frame 6",
+          "random 28: frame 4",
+          "random 30: frame 19",
+          "random 37: frame 0",
+          "random 38: frame 14",
+          "random 42: frame 19",
+          "random 43: frame 2",
+          "random 44: frame 14",
+          "random 46: frame 8",
+          "random 47: frame 7",
+          "random 52: frame 17",
+          "random 57: frame 19",
+          "random 63: frame 2",
+          "random 64: frame 3",
+          "random 67: frame 0",
+          "random 70: frame 7",
+          "random 80: frame 17",
+          "random 84: frame 6",
+          "random 86: frame 4",
+          "random 89: frame 0",
+          "random 91: frame 4"
+        ]
+      },
+      "thermal-network": {
+        "runs": 100,
+        "same": 71,
+        "firstDiffers": [
+          "random 1: frame 13",
+          "random 14: frame 5",
+          "random 16: frame 4",
+          "random 20: frame 13",
+          "random 24: frame 9",
+          "random 26: frame 5",
+          "random 27: frame 9",
+          "random 35: frame 12",
+          "random 39: frame 6",
+          "random 45: frame 1",
+          "random 47: frame 11",
+          "random 50: frame 1",
+          "random 52: frame 3",
+          "random 60: frame 5",
+          "random 62: frame 6",
+          "random 66: frame 18",
+          "random 70: frame 9",
+          "random 74: frame 14",
+          "random 78: frame 17",
+          "random 81: frame 5",
+          "random 83: frame 13",
+          "random 84: frame 11",
+          "random 86: frame 1",
+          "random 87: frame 6",
+          "random 88: frame 18",
+          "random 90: frame 12",
+          "random 93: frame 10",
+          "random 96: frame 5",
+          "random 99: frame 3"
+        ]
+      },
+      "particle-lab": {
+        "runs": 100,
+        "same": 6,
+        "firstDiffers": [
+          "random 0: frame 6",
+          "random 1: frame 10",
+          "random 2: frame 0",
+          "random 3: frame 10",
+          "random 4: frame 2",
+          "random 5: frame 6",
+          "random 7: frame 0",
+          "random 8: frame 0",
+          "random 9: frame 0",
+          "random 10: frame 0",
+          "random 11: frame 19",
+          "random 12: frame 1",
+          "random 13: frame 1",
+          "random 14: frame 0",
+          "random 15: frame 1",
+          "random 16: frame 0",
+          "random 17: frame 0",
+          "random 19: frame 0",
+          "random 20: frame 3",
+          "random 21: frame 10",
+          "random 22: frame 1",
+          "random 23: frame 0",
+          "random 24: frame 0",
+          "random 25: frame 0",
+          "random 26: frame 0",
+          "random 27: frame 0",
+          "random 28: frame 0",
+          "random 29: frame 0",
+          "random 31: frame 0",
+          "random 32: frame 0",
+          "random 33: frame 0",
+          "random 34: frame 2",
+          "random 35: frame 0",
+          "random 36: frame 1",
+          "random 37: frame 1",
+          "random 38: frame 0",
+          "random 39: frame 14",
+          "random 40: frame 1",
+          "random 41: frame 0",
+          "random 42: frame 0",
+          "random 43: frame 4",
+          "random 44: frame 3",
+          "random 45: frame 1",
+          "random 46: frame 1",
+          "random 47: frame 8",
+          "random 48: frame 0",
+          "random 50: frame 0",
+          "random 51: frame 10",
+          "random 52: frame 5",
+          "random 53: frame 0",
+          "random 54: frame 3",
+          "random 55: frame 0",
+          "random 56: frame 10",
+          "random 57: frame 0",
+          "random 58: frame 4",
+          "random 59: frame 0",
+          "random 60: frame 0",
+          "random 61: frame 0",
+          "random 62: frame 4",
+          "random 63: frame 9",
+          "random 64: frame 0",
+          "random 65: frame 5",
+          "random 66: frame 0",
+          "random 67: frame 0",
+          "random 68: frame 0",
+          "random 69: frame 0",
+          "random 70: frame 5",
+          "random 71: frame 0",
+          "random 73: frame 1",
+          "random 74: frame 0",
+          "random 75: frame 4",
+          "random 76: frame 0",
+          "random 77: frame 2",
+          "random 78: frame 10",
+          "random 79: frame 7",
+          "random 80: frame 1",
+          "random 81: frame 0",
+          "random 82: frame 3",
+          "random 83: frame 1",
+          "random 84: frame 2",
+          "random 85: frame 0",
+          "random 86: frame 1",
+          "random 87: frame 1",
+          "random 88: frame 0",
+          "random 89: frame 3",
+          "random 90: frame 0",
+          "random 91: frame 3",
+          "random 92: frame 15",
+          "random 93: frame 0",
+          "random 94: frame 2",
+          "random 95: frame 0",
+          "random 96: frame 10",
+          "random 97: frame 1",
+          "random 99: frame 0"
+        ]
+      },
+      "piston-lab": {
+        "runs": 100,
+        "same": 77,
+        "firstDiffers": [
+          "random 1: frame 0",
+          "random 15: frame 9",
+          "random 18: frame 0",
+          "random 19: frame 8",
+          "random 23: frame 0",
+          "random 26: frame 13",
+          "random 28: frame 16",
+          "random 29: frame 17",
+          "random 30: frame 0",
+          "random 33: frame 0",
+          "random 36: frame 0",
+          "random 44: frame 0",
+          "random 45: frame 13",
+          "random 46: frame 9",
+          "random 49: frame 0",
+          "random 52: frame 0",
+          "random 57: frame 16",
+          "random 59: frame 18",
+          "random 68: frame 0",
+          "random 76: frame 17",
+          "random 84: frame 0",
+          "random 96: frame 5",
+          "random 97: frame 0"
+        ]
+      },
+      "quanta-exchange": {
+        "runs": 100,
+        "same": 4,
+        "firstDiffers": [
+          "random 0: frame 0",
+          "random 1: frame 0",
+          "random 2: frame 0",
+          "random 3: frame 0",
+          "random 4: frame 3",
+          "random 5: frame 2",
+          "random 6: frame 0",
+          "random 7: frame 3",
+          "random 8: frame 0",
+          "random 9: frame 18",
+          "random 10: frame 0",
+          "random 11: frame 0",
+          "random 12: frame 0",
+          "random 13: frame 8",
+          "random 14: frame 1",
+          "random 15: frame 0",
+          "random 16: frame 1",
+          "random 17: frame 4",
+          "random 18: frame 0",
+          "random 19: frame 7",
+          "random 20: frame 0",
+          "random 21: frame 0",
+          "random 22: frame 0",
+          "random 23: frame 6",
+          "random 24: frame 0",
+          "random 25: frame 0",
+          "random 26: frame 0",
+          "random 27: frame 0",
+          "random 28: frame 0",
+          "random 29: frame 6",
+          "random 30: frame 5",
+          "random 31: frame 11",
+          "random 32: frame 0",
+          "random 33: frame 13",
+          "random 34: frame 2",
+          "random 35: frame 0",
+          "random 36: frame 0",
+          "random 37: frame 0",
+          "random 38: frame 12",
+          "random 39: frame 0",
+          "random 40: frame 2",
+          "random 41: frame 0",
+          "random 42: frame 0",
+          "random 43: frame 3",
+          "random 44: frame 0",
+          "random 45: frame 14",
+          "random 46: frame 8",
+          "random 47: frame 7",
+          "random 48: frame 0",
+          "random 49: frame 0",
+          "random 50: frame 17",
+          "random 51: frame 5",
+          "random 52: frame 8",
+          "random 53: frame 0",
+          "random 54: frame 0",
+          "random 55: frame 0",
+          "random 56: frame 0",
+          "random 57: frame 0",
+          "random 58: frame 0",
+          "random 60: frame 0",
+          "random 61: frame 2",
+          "random 62: frame 0",
+          "random 64: frame 0",
+          "random 65: frame 2",
+          "random 66: frame 0",
+          "random 67: frame 0",
+          "random 68: frame 5",
+          "random 69: frame 15",
+          "random 70: frame 0",
+          "random 71: frame 0",
+          "random 72: frame 1",
+          "random 73: frame 14",
+          "random 74: frame 0",
+          "random 75: frame 0",
+          "random 76: frame 0",
+          "random 78: frame 0",
+          "random 79: frame 1",
+          "random 80: frame 18",
+          "random 81: frame 0",
+          "random 82: frame 10",
+          "random 84: frame 16",
+          "random 85: frame 7",
+          "random 86: frame 0",
+          "random 87: frame 3",
+          "random 88: frame 10",
+          "random 89: frame 0",
+          "random 90: frame 6",
+          "random 91: frame 0",
+          "random 92: frame 0",
+          "random 93: frame 0",
+          "random 94: frame 0",
+          "random 95: frame 0",
+          "random 96: frame 0",
+          "random 97: frame 6",
+          "random 98: frame 0",
+          "random 99: frame 0"
+        ]
+      },
+      "monte-carlo": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      }
+    },
+    "random, Math: chromium against node": {
+      "heat-grid": {
+        "runs": 100,
+        "same": 71,
+        "firstDiffers": [
+          "random 1: frame 2",
+          "random 2: frame 13",
+          "random 7: frame 4",
+          "random 8: frame 9",
+          "random 9: frame 6",
+          "random 11: frame 5",
+          "random 14: frame 0",
+          "random 17: frame 6",
+          "random 26: frame 6",
+          "random 28: frame 4",
+          "random 30: frame 19",
+          "random 37: frame 0",
+          "random 38: frame 14",
+          "random 42: frame 19",
+          "random 43: frame 2",
+          "random 44: frame 14",
+          "random 46: frame 8",
+          "random 47: frame 7",
+          "random 52: frame 17",
+          "random 57: frame 19",
+          "random 63: frame 2",
+          "random 64: frame 3",
+          "random 67: frame 0",
+          "random 70: frame 7",
+          "random 80: frame 17",
+          "random 84: frame 6",
+          "random 86: frame 4",
+          "random 89: frame 0",
+          "random 91: frame 4"
+        ]
+      },
+      "thermal-network": {
+        "runs": 100,
+        "same": 71,
+        "firstDiffers": [
+          "random 1: frame 13",
+          "random 14: frame 5",
+          "random 16: frame 4",
+          "random 20: frame 13",
+          "random 24: frame 9",
+          "random 26: frame 5",
+          "random 27: frame 9",
+          "random 35: frame 12",
+          "random 39: frame 6",
+          "random 45: frame 1",
+          "random 47: frame 11",
+          "random 50: frame 1",
+          "random 52: frame 3",
+          "random 60: frame 5",
+          "random 62: frame 6",
+          "random 66: frame 18",
+          "random 70: frame 9",
+          "random 74: frame 14",
+          "random 78: frame 17",
+          "random 81: frame 5",
+          "random 83: frame 13",
+          "random 84: frame 11",
+          "random 86: frame 1",
+          "random 87: frame 6",
+          "random 88: frame 18",
+          "random 90: frame 12",
+          "random 93: frame 10",
+          "random 96: frame 5",
+          "random 99: frame 3"
+        ]
+      },
+      "particle-lab": {
+        "runs": 100,
+        "same": 6,
+        "firstDiffers": [
+          "random 0: frame 6",
+          "random 1: frame 10",
+          "random 2: frame 0",
+          "random 3: frame 10",
+          "random 4: frame 2",
+          "random 5: frame 6",
+          "random 7: frame 0",
+          "random 8: frame 0",
+          "random 9: frame 0",
+          "random 10: frame 0",
+          "random 11: frame 19",
+          "random 12: frame 1",
+          "random 13: frame 1",
+          "random 14: frame 0",
+          "random 15: frame 1",
+          "random 16: frame 0",
+          "random 17: frame 0",
+          "random 19: frame 0",
+          "random 20: frame 3",
+          "random 21: frame 10",
+          "random 22: frame 1",
+          "random 23: frame 0",
+          "random 24: frame 0",
+          "random 25: frame 0",
+          "random 26: frame 0",
+          "random 27: frame 0",
+          "random 28: frame 0",
+          "random 29: frame 0",
+          "random 31: frame 0",
+          "random 32: frame 0",
+          "random 33: frame 0",
+          "random 34: frame 2",
+          "random 35: frame 0",
+          "random 36: frame 1",
+          "random 37: frame 1",
+          "random 38: frame 0",
+          "random 39: frame 14",
+          "random 40: frame 1",
+          "random 41: frame 0",
+          "random 42: frame 0",
+          "random 43: frame 4",
+          "random 44: frame 3",
+          "random 45: frame 1",
+          "random 46: frame 1",
+          "random 47: frame 8",
+          "random 48: frame 0",
+          "random 50: frame 0",
+          "random 51: frame 10",
+          "random 52: frame 5",
+          "random 53: frame 0",
+          "random 54: frame 3",
+          "random 55: frame 0",
+          "random 56: frame 10",
+          "random 57: frame 0",
+          "random 58: frame 4",
+          "random 59: frame 0",
+          "random 60: frame 0",
+          "random 61: frame 0",
+          "random 62: frame 4",
+          "random 63: frame 9",
+          "random 64: frame 0",
+          "random 65: frame 5",
+          "random 66: frame 0",
+          "random 67: frame 0",
+          "random 68: frame 0",
+          "random 69: frame 0",
+          "random 70: frame 5",
+          "random 71: frame 0",
+          "random 73: frame 1",
+          "random 74: frame 0",
+          "random 75: frame 4",
+          "random 76: frame 0",
+          "random 77: frame 2",
+          "random 78: frame 10",
+          "random 79: frame 7",
+          "random 80: frame 1",
+          "random 81: frame 0",
+          "random 82: frame 3",
+          "random 83: frame 1",
+          "random 84: frame 2",
+          "random 85: frame 0",
+          "random 86: frame 1",
+          "random 87: frame 1",
+          "random 88: frame 0",
+          "random 89: frame 3",
+          "random 90: frame 0",
+          "random 91: frame 3",
+          "random 92: frame 15",
+          "random 93: frame 0",
+          "random 94: frame 2",
+          "random 95: frame 0",
+          "random 96: frame 10",
+          "random 97: frame 1",
+          "random 99: frame 0"
+        ]
+      },
+      "piston-lab": {
+        "runs": 100,
+        "same": 77,
+        "firstDiffers": [
+          "random 1: frame 0",
+          "random 15: frame 9",
+          "random 18: frame 0",
+          "random 19: frame 8",
+          "random 23: frame 0",
+          "random 26: frame 13",
+          "random 28: frame 16",
+          "random 29: frame 17",
+          "random 30: frame 0",
+          "random 33: frame 0",
+          "random 36: frame 0",
+          "random 44: frame 0",
+          "random 45: frame 13",
+          "random 46: frame 9",
+          "random 49: frame 0",
+          "random 52: frame 0",
+          "random 57: frame 16",
+          "random 59: frame 18",
+          "random 68: frame 0",
+          "random 76: frame 17",
+          "random 84: frame 0",
+          "random 96: frame 5",
+          "random 97: frame 0"
+        ]
+      },
+      "quanta-exchange": {
+        "runs": 100,
+        "same": 4,
+        "firstDiffers": [
+          "random 0: frame 0",
+          "random 1: frame 0",
+          "random 2: frame 0",
+          "random 3: frame 0",
+          "random 4: frame 3",
+          "random 5: frame 2",
+          "random 6: frame 0",
+          "random 7: frame 3",
+          "random 8: frame 0",
+          "random 9: frame 18",
+          "random 10: frame 0",
+          "random 11: frame 0",
+          "random 12: frame 0",
+          "random 13: frame 8",
+          "random 14: frame 1",
+          "random 15: frame 0",
+          "random 16: frame 1",
+          "random 17: frame 4",
+          "random 18: frame 0",
+          "random 19: frame 7",
+          "random 20: frame 0",
+          "random 21: frame 0",
+          "random 22: frame 0",
+          "random 23: frame 6",
+          "random 24: frame 0",
+          "random 25: frame 0",
+          "random 26: frame 0",
+          "random 27: frame 0",
+          "random 28: frame 0",
+          "random 29: frame 6",
+          "random 30: frame 5",
+          "random 31: frame 11",
+          "random 32: frame 0",
+          "random 33: frame 13",
+          "random 34: frame 2",
+          "random 35: frame 0",
+          "random 36: frame 0",
+          "random 37: frame 0",
+          "random 38: frame 12",
+          "random 39: frame 0",
+          "random 40: frame 2",
+          "random 41: frame 0",
+          "random 42: frame 0",
+          "random 43: frame 3",
+          "random 44: frame 0",
+          "random 45: frame 14",
+          "random 46: frame 8",
+          "random 47: frame 7",
+          "random 48: frame 0",
+          "random 49: frame 0",
+          "random 50: frame 17",
+          "random 51: frame 5",
+          "random 52: frame 8",
+          "random 53: frame 0",
+          "random 54: frame 0",
+          "random 55: frame 0",
+          "random 56: frame 0",
+          "random 57: frame 0",
+          "random 58: frame 0",
+          "random 60: frame 0",
+          "random 61: frame 2",
+          "random 62: frame 0",
+          "random 64: frame 0",
+          "random 65: frame 2",
+          "random 66: frame 0",
+          "random 67: frame 0",
+          "random 68: frame 5",
+          "random 69: frame 15",
+          "random 70: frame 0",
+          "random 71: frame 0",
+          "random 72: frame 1",
+          "random 73: frame 14",
+          "random 74: frame 0",
+          "random 75: frame 0",
+          "random 76: frame 0",
+          "random 78: frame 0",
+          "random 79: frame 1",
+          "random 80: frame 18",
+          "random 81: frame 0",
+          "random 82: frame 10",
+          "random 84: frame 16",
+          "random 85: frame 7",
+          "random 86: frame 0",
+          "random 87: frame 3",
+          "random 88: frame 10",
+          "random 89: frame 0",
+          "random 90: frame 6",
+          "random 91: frame 0",
+          "random 92: frame 0",
+          "random 93: frame 0",
+          "random 94: frame 0",
+          "random 95: frame 0",
+          "random 96: frame 0",
+          "random 97: frame 6",
+          "random 98: frame 0",
+          "random 99: frame 0"
+        ]
+      },
+      "monte-carlo": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      }
+    },
+    "random, fdlibm: chromium against node": {
+      "heat-grid": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      }
+    },
+    "random, correct: chromium against node": {
+      "heat-grid": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      }
+    },
+    "random, Math: firefox against node": {
+      "heat-grid": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 100,
+        "same": 21,
+        "firstDiffers": [
+          "random 0: frame 14",
+          "random 1: frame 14",
+          "random 2: frame 10",
+          "random 3: frame 10",
+          "random 4: frame 11",
+          "random 5: frame 10",
+          "random 7: frame 10",
+          "random 8: frame 10",
+          "random 9: frame 10",
+          "random 10: frame 11",
+          "random 12: frame 10",
+          "random 13: frame 14",
+          "random 14: frame 10",
+          "random 16: frame 15",
+          "random 17: frame 10",
+          "random 19: frame 11",
+          "random 20: frame 11",
+          "random 21: frame 10",
+          "random 22: frame 10",
+          "random 23: frame 14",
+          "random 24: frame 10",
+          "random 26: frame 11",
+          "random 27: frame 10",
+          "random 28: frame 10",
+          "random 29: frame 11",
+          "random 30: frame 13",
+          "random 31: frame 10",
+          "random 32: frame 10",
+          "random 33: frame 12",
+          "random 34: frame 10",
+          "random 39: frame 10",
+          "random 40: frame 16",
+          "random 41: frame 12",
+          "random 42: frame 11",
+          "random 43: frame 11",
+          "random 44: frame 17",
+          "random 45: frame 10",
+          "random 46: frame 10",
+          "random 47: frame 14",
+          "random 48: frame 10",
+          "random 50: frame 12",
+          "random 51: frame 10",
+          "random 52: frame 18",
+          "random 53: frame 10",
+          "random 57: frame 10",
+          "random 59: frame 12",
+          "random 60: frame 14",
+          "random 61: frame 11",
+          "random 63: frame 12",
+          "random 64: frame 10",
+          "random 65: frame 10",
+          "random 68: frame 13",
+          "random 69: frame 12",
+          "random 70: frame 10",
+          "random 71: frame 10",
+          "random 73: frame 11",
+          "random 75: frame 12",
+          "random 76: frame 10",
+          "random 77: frame 11",
+          "random 78: frame 10",
+          "random 79: frame 10",
+          "random 80: frame 11",
+          "random 82: frame 13",
+          "random 83: frame 12",
+          "random 84: frame 10",
+          "random 85: frame 13",
+          "random 86: frame 10",
+          "random 88: frame 12",
+          "random 89: frame 16",
+          "random 90: frame 12",
+          "random 91: frame 14",
+          "random 92: frame 15",
+          "random 93: frame 11",
+          "random 94: frame 13",
+          "random 95: frame 10",
+          "random 96: frame 11",
+          "random 97: frame 16",
+          "random 98: frame 10",
+          "random 99: frame 12"
+        ]
+      },
+      "piston-lab": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      }
+    },
+    "random, fdlibm: firefox against node": {
+      "heat-grid": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      }
+    },
+    "random, correct: firefox against node": {
+      "heat-grid": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      }
+    },
+    "random, Math: webkit against node": {
+      "heat-grid": {
+        "runs": 100,
+        "same": 71,
+        "firstDiffers": [
+          "random 1: frame 2",
+          "random 2: frame 13",
+          "random 7: frame 4",
+          "random 8: frame 9",
+          "random 9: frame 6",
+          "random 11: frame 5",
+          "random 14: frame 0",
+          "random 17: frame 6",
+          "random 26: frame 6",
+          "random 28: frame 4",
+          "random 30: frame 19",
+          "random 37: frame 0",
+          "random 38: frame 14",
+          "random 42: frame 19",
+          "random 43: frame 2",
+          "random 44: frame 14",
+          "random 46: frame 8",
+          "random 47: frame 7",
+          "random 52: frame 17",
+          "random 57: frame 19",
+          "random 63: frame 2",
+          "random 64: frame 3",
+          "random 67: frame 0",
+          "random 70: frame 7",
+          "random 80: frame 17",
+          "random 84: frame 6",
+          "random 86: frame 4",
+          "random 89: frame 0",
+          "random 91: frame 4"
+        ]
+      },
+      "thermal-network": {
+        "runs": 100,
+        "same": 71,
+        "firstDiffers": [
+          "random 1: frame 13",
+          "random 4: frame 10",
+          "random 6: frame 15",
+          "random 14: frame 5",
+          "random 16: frame 4",
+          "random 20: frame 13",
+          "random 26: frame 5",
+          "random 34: frame 16",
+          "random 35: frame 12",
+          "random 39: frame 6",
+          "random 45: frame 1",
+          "random 47: frame 0",
+          "random 50: frame 1",
+          "random 52: frame 3",
+          "random 53: frame 3",
+          "random 60: frame 5",
+          "random 70: frame 9",
+          "random 74: frame 14",
+          "random 78: frame 17",
+          "random 81: frame 5",
+          "random 83: frame 13",
+          "random 84: frame 11",
+          "random 86: frame 1",
+          "random 87: frame 6",
+          "random 88: frame 18",
+          "random 90: frame 12",
+          "random 93: frame 10",
+          "random 96: frame 5",
+          "random 99: frame 3"
+        ]
+      },
+      "particle-lab": {
+        "runs": 100,
+        "same": 6,
+        "firstDiffers": [
+          "random 0: frame 6",
+          "random 1: frame 14",
+          "random 2: frame 0",
+          "random 3: frame 10",
+          "random 4: frame 2",
+          "random 5: frame 6",
+          "random 7: frame 0",
+          "random 8: frame 0",
+          "random 9: frame 0",
+          "random 10: frame 0",
+          "random 12: frame 1",
+          "random 13: frame 1",
+          "random 14: frame 0",
+          "random 15: frame 1",
+          "random 16: frame 0",
+          "random 17: frame 0",
+          "random 19: frame 0",
+          "random 20: frame 3",
+          "random 21: frame 10",
+          "random 22: frame 1",
+          "random 23: frame 0",
+          "random 24: frame 0",
+          "random 25: frame 0",
+          "random 26: frame 0",
+          "random 27: frame 0",
+          "random 28: frame 0",
+          "random 29: frame 0",
+          "random 30: frame 13",
+          "random 31: frame 0",
+          "random 32: frame 0",
+          "random 33: frame 0",
+          "random 34: frame 2",
+          "random 35: frame 0",
+          "random 36: frame 1",
+          "random 37: frame 1",
+          "random 38: frame 0",
+          "random 39: frame 10",
+          "random 40: frame 1",
+          "random 41: frame 0",
+          "random 42: frame 0",
+          "random 43: frame 4",
+          "random 44: frame 3",
+          "random 45: frame 1",
+          "random 46: frame 1",
+          "random 47: frame 8",
+          "random 48: frame 0",
+          "random 50: frame 0",
+          "random 51: frame 10",
+          "random 52: frame 5",
+          "random 53: frame 0",
+          "random 54: frame 3",
+          "random 55: frame 0",
+          "random 57: frame 0",
+          "random 58: frame 4",
+          "random 59: frame 0",
+          "random 60: frame 0",
+          "random 61: frame 0",
+          "random 62: frame 4",
+          "random 63: frame 9",
+          "random 64: frame 0",
+          "random 65: frame 5",
+          "random 66: frame 0",
+          "random 67: frame 0",
+          "random 68: frame 0",
+          "random 69: frame 0",
+          "random 70: frame 5",
+          "random 71: frame 0",
+          "random 73: frame 1",
+          "random 74: frame 0",
+          "random 75: frame 4",
+          "random 76: frame 0",
+          "random 77: frame 2",
+          "random 78: frame 10",
+          "random 79: frame 7",
+          "random 80: frame 1",
+          "random 81: frame 0",
+          "random 82: frame 3",
+          "random 83: frame 1",
+          "random 84: frame 2",
+          "random 85: frame 0",
+          "random 86: frame 1",
+          "random 87: frame 1",
+          "random 88: frame 0",
+          "random 89: frame 3",
+          "random 90: frame 0",
+          "random 91: frame 3",
+          "random 92: frame 15",
+          "random 93: frame 0",
+          "random 94: frame 2",
+          "random 95: frame 0",
+          "random 96: frame 11",
+          "random 97: frame 1",
+          "random 98: frame 10",
+          "random 99: frame 0"
+        ]
+      },
+      "piston-lab": {
+        "runs": 100,
+        "same": 77,
+        "firstDiffers": [
+          "random 1: frame 0",
+          "random 15: frame 9",
+          "random 18: frame 0",
+          "random 19: frame 8",
+          "random 23: frame 0",
+          "random 26: frame 13",
+          "random 28: frame 16",
+          "random 29: frame 17",
+          "random 30: frame 0",
+          "random 33: frame 0",
+          "random 36: frame 0",
+          "random 44: frame 0",
+          "random 45: frame 13",
+          "random 46: frame 9",
+          "random 49: frame 0",
+          "random 52: frame 0",
+          "random 57: frame 16",
+          "random 59: frame 18",
+          "random 68: frame 0",
+          "random 76: frame 17",
+          "random 84: frame 0",
+          "random 96: frame 5",
+          "random 97: frame 0"
+        ]
+      },
+      "quanta-exchange": {
+        "runs": 100,
+        "same": 5,
+        "firstDiffers": [
+          "random 0: frame 0",
+          "random 1: frame 0",
+          "random 2: frame 0",
+          "random 3: frame 0",
+          "random 4: frame 3",
+          "random 5: frame 2",
+          "random 6: frame 0",
+          "random 7: frame 3",
+          "random 8: frame 0",
+          "random 9: frame 18",
+          "random 10: frame 0",
+          "random 11: frame 0",
+          "random 12: frame 0",
+          "random 13: frame 8",
+          "random 14: frame 1",
+          "random 15: frame 0",
+          "random 16: frame 1",
+          "random 17: frame 4",
+          "random 18: frame 0",
+          "random 19: frame 7",
+          "random 20: frame 0",
+          "random 21: frame 0",
+          "random 22: frame 0",
+          "random 23: frame 6",
+          "random 24: frame 0",
+          "random 25: frame 0",
+          "random 26: frame 0",
+          "random 27: frame 0",
+          "random 28: frame 0",
+          "random 29: frame 6",
+          "random 30: frame 5",
+          "random 31: frame 11",
+          "random 32: frame 0",
+          "random 33: frame 5",
+          "random 34: frame 2",
+          "random 35: frame 0",
+          "random 36: frame 0",
+          "random 37: frame 0",
+          "random 38: frame 12",
+          "random 39: frame 0",
+          "random 40: frame 2",
+          "random 41: frame 0",
+          "random 42: frame 0",
+          "random 43: frame 3",
+          "random 44: frame 0",
+          "random 45: frame 14",
+          "random 46: frame 8",
+          "random 47: frame 7",
+          "random 48: frame 0",
+          "random 49: frame 0",
+          "random 50: frame 17",
+          "random 51: frame 5",
+          "random 52: frame 6",
+          "random 53: frame 0",
+          "random 54: frame 0",
+          "random 55: frame 0",
+          "random 56: frame 0",
+          "random 57: frame 0",
+          "random 58: frame 0",
+          "random 60: frame 0",
+          "random 61: frame 2",
+          "random 62: frame 0",
+          "random 64: frame 0",
+          "random 65: frame 2",
+          "random 66: frame 0",
+          "random 67: frame 0",
+          "random 68: frame 5",
+          "random 69: frame 15",
+          "random 70: frame 0",
+          "random 71: frame 0",
+          "random 73: frame 14",
+          "random 74: frame 0",
+          "random 75: frame 0",
+          "random 76: frame 0",
+          "random 78: frame 0",
+          "random 79: frame 1",
+          "random 80: frame 18",
+          "random 81: frame 0",
+          "random 82: frame 10",
+          "random 84: frame 16",
+          "random 85: frame 7",
+          "random 86: frame 0",
+          "random 87: frame 3",
+          "random 88: frame 10",
+          "random 89: frame 0",
+          "random 90: frame 6",
+          "random 91: frame 0",
+          "random 92: frame 0",
+          "random 93: frame 0",
+          "random 94: frame 0",
+          "random 95: frame 0",
+          "random 96: frame 0",
+          "random 97: frame 6",
+          "random 98: frame 0",
+          "random 99: frame 0"
+        ]
+      },
+      "monte-carlo": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      }
+    },
+    "random, fdlibm: webkit against node": {
+      "heat-grid": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      }
+    },
+    "random, correct: webkit against node": {
+      "heat-grid": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "thermal-network": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "particle-lab": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "piston-lab": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "quanta-exchange": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      },
+      "monte-carlo": {
+        "runs": 100,
+        "same": 100,
+        "firstDiffers": []
+      }
+    }
+  },
+  "gallery": [
+    {
+      "engine": "heat-grid",
+      "speed": "default",
+      "steps": "20 steps/frame",
+      "variant": "Math",
+      "fps": 60
+    },
+    {
+      "engine": "heat-grid",
+      "speed": "default",
+      "steps": "20 steps/frame",
+      "variant": "fdlibm",
+      "fps": 60
+    },
+    {
+      "engine": "heat-grid",
+      "speed": "default",
+      "steps": "20 steps/frame",
+      "variant": "correct",
+      "fps": 60
+    },
+    {
+      "engine": "heat-grid",
+      "speed": "fastest",
+      "steps": "372 steps/frame",
+      "variant": "Math",
+      "fps": 60
+    },
+    {
+      "engine": "heat-grid",
+      "speed": "fastest",
+      "steps": "388 steps/frame",
+      "variant": "fdlibm",
+      "fps": 60
+    },
+    {
+      "engine": "heat-grid",
+      "speed": "fastest",
+      "steps": "368 steps/frame",
+      "variant": "correct",
+      "fps": 60
+    },
+    {
+      "engine": "thermal-network",
+      "speed": "default",
+      "steps": "20 steps/frame",
+      "variant": "Math",
+      "fps": 60
+    },
+    {
+      "engine": "thermal-network",
+      "speed": "default",
+      "steps": "20 steps/frame",
+      "variant": "fdlibm",
+      "fps": 60
+    },
+    {
+      "engine": "thermal-network",
+      "speed": "default",
+      "steps": "20 steps/frame",
+      "variant": "correct",
+      "fps": 60
+    },
+    {
+      "engine": "thermal-network",
+      "speed": "fastest",
+      "steps": "500 steps/frame",
+      "variant": "Math",
+      "fps": 60
+    },
+    {
+      "engine": "thermal-network",
+      "speed": "fastest",
+      "steps": "500 steps/frame",
+      "variant": "fdlibm",
+      "fps": 60
+    },
+    {
+      "engine": "thermal-network",
+      "speed": "fastest",
+      "steps": "500 steps/frame",
+      "variant": "correct",
+      "fps": 60
+    },
+    {
+      "engine": "particle-lab",
+      "speed": "default",
+      "steps": "20 steps/frame",
+      "variant": "Math",
+      "fps": 60
+    },
+    {
+      "engine": "particle-lab",
+      "speed": "default",
+      "steps": "20 steps/frame",
+      "variant": "fdlibm",
+      "fps": 60
+    },
+    {
+      "engine": "particle-lab",
+      "speed": "default",
+      "steps": "20 steps/frame",
+      "variant": "correct",
+      "fps": 60
+    },
+    {
+      "engine": "particle-lab",
+      "speed": "fastest",
+      "steps": "500 steps/frame",
+      "variant": "Math",
+      "fps": 60
+    },
+    {
+      "engine": "particle-lab",
+      "speed": "fastest",
+      "steps": "500 steps/frame",
+      "variant": "fdlibm",
+      "fps": 60
+    },
+    {
+      "engine": "particle-lab",
+      "speed": "fastest",
+      "steps": "500 steps/frame",
+      "variant": "correct",
+      "fps": 60
+    },
+    {
+      "engine": "piston-lab",
+      "speed": "default",
+      "steps": "20 steps/frame",
+      "variant": "Math",
+      "fps": 60
+    },
+    {
+      "engine": "piston-lab",
+      "speed": "default",
+      "steps": "20 steps/frame",
+      "variant": "fdlibm",
+      "fps": 60
+    },
+    {
+      "engine": "piston-lab",
+      "speed": "default",
+      "steps": "20 steps/frame",
+      "variant": "correct",
+      "fps": 60
+    },
+    {
+      "engine": "piston-lab",
+      "speed": "fastest",
+      "steps": "500 steps/frame",
+      "variant": "Math",
+      "fps": 60
+    },
+    {
+      "engine": "piston-lab",
+      "speed": "fastest",
+      "steps": "500 steps/frame",
+      "variant": "fdlibm",
+      "fps": 60
+    },
+    {
+      "engine": "piston-lab",
+      "speed": "fastest",
+      "steps": "500 steps/frame",
+      "variant": "correct",
+      "fps": 60
+    },
+    {
+      "engine": "quanta-exchange",
+      "speed": "default",
+      "steps": "20 hop attempts/frame",
+      "variant": "Math",
+      "fps": 60
+    },
+    {
+      "engine": "quanta-exchange",
+      "speed": "default",
+      "steps": "20 hop attempts/frame",
+      "variant": "fdlibm",
+      "fps": 60
+    },
+    {
+      "engine": "quanta-exchange",
+      "speed": "default",
+      "steps": "20 hop attempts/frame",
+      "variant": "correct",
+      "fps": 60
+    },
+    {
+      "engine": "quanta-exchange",
+      "speed": "fastest",
+      "steps": "500 hop attempts/frame",
+      "variant": "Math",
+      "fps": 60
+    },
+    {
+      "engine": "quanta-exchange",
+      "speed": "fastest",
+      "steps": "500 hop attempts/frame",
+      "variant": "fdlibm",
+      "fps": 60
+    },
+    {
+      "engine": "quanta-exchange",
+      "speed": "fastest",
+      "steps": "500 hop attempts/frame",
+      "variant": "correct",
+      "fps": 60
+    },
+    {
+      "engine": "monte-carlo",
+      "speed": "default",
+      "steps": "20 sweeps/frame",
+      "variant": "Math",
+      "fps": 60
+    },
+    {
+      "engine": "monte-carlo",
+      "speed": "default",
+      "steps": "20 sweeps/frame",
+      "variant": "fdlibm",
+      "fps": 60
+    },
+    {
+      "engine": "monte-carlo",
+      "speed": "default",
+      "steps": "20 sweeps/frame",
+      "variant": "correct",
+      "fps": 60
+    },
+    {
+      "engine": "monte-carlo",
+      "speed": "fastest",
+      "steps": "136 sweeps/frame",
+      "variant": "Math",
+      "fps": 60
+    },
+    {
+      "engine": "monte-carlo",
+      "speed": "fastest",
+      "steps": "132 sweeps/frame",
+      "variant": "fdlibm",
+      "fps": 60
+    },
+    {
+      "engine": "monte-carlo",
+      "speed": "fastest",
+      "steps": "132 sweeps/frame",
+      "variant": "correct",
+      "fps": 60
+    }
+  ]
+}

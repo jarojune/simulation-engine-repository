@@ -46,6 +46,9 @@ equations. V8 compiles `x ** 2` through its `pow`, so it is in scope for P4-D1; 
 phase 4 plan checks it, and an exact replacement (`x * x`) changes no number where `pow` is
 already exact for squares.
 
+**Answered (2026-12-15):** `x ** 2` equalled `x * x` on every one of 1,000,000 inputs in Node,
+Chromium, Firefox and WebKit ([step 0](phase4-baseline/README.md#the-exponent-operator)).
+
 ## Calls
 
 | Engine          | Preset                | `init`              | one `observe`   | per `step` (2000 steps) | µs per step, uncounted |
