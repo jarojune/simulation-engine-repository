@@ -1,6 +1,6 @@
 {
   "name": "@simengr/particle-lab",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Particle Lab: a 2D gas of soft disks in a box (WCA or Lennard-Jones, velocity Verlet, cell lists), with reflecting, thermal or periodic walls, gravity and a tracer.",
   "license": "MIT",
   "repository": {

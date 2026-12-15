@@ -22,7 +22,7 @@ const pressure2d = { kg: 1, s: -2 };
 
 export const PARTICLE_LAB_MANIFEST: EngineManifest = {
   id: 'particle-lab',
-  version: '0.1.0',
+  version: '0.1.1',
   contract: '2',
   model:
     'A 2D gas of soft disks (the repulsive WCA core of Lennard-Jones, or the full Lennard-Jones potential cut at 2.5 d) in a square box with reflecting, thermal or periodic walls and optional gravity, by velocity-Verlet molecular dynamics with cell lists',

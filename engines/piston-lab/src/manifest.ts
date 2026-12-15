@@ -21,7 +21,7 @@ const length = { m: 1 };
 
 export const PISTON_LAB_MANIFEST: EngineManifest = {
   id: 'piston-lab',
-  version: '0.1.0',
+  version: '0.1.1',
   contract: '2',
   model:
     'A 2D gas of WCA disks in a cylinder 60 σ wide, closed by a piston that moves at a set speed, with insulating or thermal walls, and an optional partition: insulating, conducting, removable, or a door kept by Maxwell’s demon. Velocity-Verlet molecular dynamics with cell lists',

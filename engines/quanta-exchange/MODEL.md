@@ -1,6 +1,6 @@
 # Quanta Exchange: model card
 
-`@simengr/quanta-exchange` 0.1.0 · engine contract 2 · physics review: **pending** (JRJune,
+`@simengr/quanta-exchange` 0.1.1 · engine contract 2 · physics review: **pending** (JRJune,
 P3-D12)
 
 Quanta Exchange is entropy as counting. Two Einstein solids share a fixed number of energy

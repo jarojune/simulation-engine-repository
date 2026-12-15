@@ -1,5 +1,12 @@
 # @simengr/monte-carlo
 
+## 0.1.1
+
+### Patch Changes
+
+- 08d10b3: The model card records the physics review of 0.1.0: approved with notes by JRJune on
+  2026-12-14. No number changed.
+
 ## 0.1.0
 
 First release. The engine moved here from

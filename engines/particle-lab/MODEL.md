@@ -1,6 +1,6 @@
 # Particle Lab: model card
 
-`@simengr/particle-lab` 0.1.0 · engine contract 2 · physics review: **pending** (JRJune, P3-D12)
+`@simengr/particle-lab` 0.1.1 · engine contract 2 · physics review: **pending** (JRJune, P3-D12)
 
 Particle Lab is a two-dimensional gas of soft disks in a square box, followed particle by
 particle by molecular dynamics. The disks repel, and can also attract (Lennard-Jones). The box
