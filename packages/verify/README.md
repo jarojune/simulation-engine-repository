@@ -51,9 +51,9 @@ records it with the run's seed mode.
 keeps an engine's `MODEL.md` in step with its manifest and claims (`claimIdsIn` collects the
 claim ids from test sources).
 
-Takes `@simengr/kernel` 0.2.0 or any later 0.x release as a peer dependency (the conformance
-entry point needs contract v2), and `vitest` for the conformance and seeds entry points.
-Loading TypeScript engines in the worker check needs `tsx`.
+Takes `@simengr/kernel` 0.3.0 or any later 0.x release as a peer dependency (the
+conformance entry point checks contract v2 as kernel 0.3.0 defines it), and `vitest` for the
+conformance and seeds entry points. Loading TypeScript engines in the worker check needs `tsx`.
 
 Part of the [Simulation Engine Repository](https://github.com/jarojune/simulation-engine-repository).
 The code comes from [thermo-explore](https://github.com/jarojune/thermo-explore); its

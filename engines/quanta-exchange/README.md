@@ -25,9 +25,14 @@ quantaExchange.observe(s, p).lnOmegaDeficit; // how far from the most probable s
   each statistical claim's designed failure rate.
 
 It takes `@simengr/kernel` and `@simengr/equations` as peer dependencies: it counts microstates
-with the equations package's Einstein-solid model (P3-D2). Not yet published: it is released
-in phase 3 step 8, needing kernel 0.3.0 or a later 0.x release, whose contract its manifest
-uses ([phase 3 plan](../../docs/phase-3-plan.md)).
+with the equations package's Einstein-solid model (P3-D2). It needs kernel 0.3.0 or any later
+0.x release, whose contract additions its manifest uses. Its page in the
+[engine gallery](https://simengr-gallery.pages.dev/quanta-exchange/) shows the same
+datasheet, the verification record and a live demo.
+
+```bash
+npm install @simengr/quanta-exchange @simengr/kernel @simengr/equations
+```
 
 Part of the [Simulation Engine Repository](https://github.com/jarojune/simulation-engine-repository).
 The code comes from [thermo-explore](https://github.com/jarojune/thermo-explore) at `4dedd6c`;

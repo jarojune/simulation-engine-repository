@@ -1,5 +1,12 @@
 # @simengr/thermal-network
 
+## 0.1.2
+
+### Patch Changes
+
+- The manifest names the SI unit of `dU`, the energy residual: J, not m²·kg·s⁻². No number and no
+  golden trace changes, and the manifest still passes `checkManifest` from kernel 0.2.0.
+
 ## 0.1.1
 
 ### Patch Changes

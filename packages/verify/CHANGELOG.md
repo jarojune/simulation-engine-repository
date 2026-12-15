@@ -1,5 +1,29 @@
 # @simengr/verify
 
+## 0.3.0
+
+### Minor Changes
+
+- Seeds, statistical claims and more conformance checks (phase 3).
+
+  - A new Node-only entry point, `@simengr/verify/seeds`: `testSeed(n)` returns `n`, or with
+    `SIMENGR_SEEDS=random` a seed derived from a base, so the same tests can run with random
+    seeds; `SIMENGR_SEED_BASE` repeats a run. The global setup `@simengr/verify/seed-setup`
+    draws and prints the base once per run.
+  - `claim()` takes `statistical: true` (designed to fail by chance in at most 1 in 1,000 runs)
+    or `statistical: { failureRate }`. `verification.json` is schema 2: it records each
+    statistical claim's rate, the seed mode and the base.
+  - The conformance suite checks that observables declared `se: true` come with no `.se` values
+    from the engine, that `relevantWhen` observables are present exactly when relevant, that
+    re-applying the inputs in effect changes nothing, and that taking a snapshot changes no
+    observable. Golden traces compare the observables recorded at the baseline, so an engine may
+    add one. Three new options, each entry with its reason: `recounts`, params whose change
+    recounts a running total (compared to 1e-12 relative, not bit for bit); `sets`, params whose
+    change sets part of the state on purpose (their round trip is not compared); and `resets`,
+    observables that every in-place change restarts.
+
+  Needs kernel 0.3.0.
+
 ## 0.2.0
 
 ### Minor Changes
