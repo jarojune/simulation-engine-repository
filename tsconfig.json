@@ -3,5 +3,8 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["tools/**/*.ts", "bibliography/**/*.ts", "*.config.js", "*.config.ts"]
+  "include": ["tools/**/*.ts", "bibliography/**/*.ts", "*.config.js", "*.config.ts"],
+  // The template engine is type-checked as a package once `pnpm new-engine` has written it
+  // into engines/; CI does that (P4-D12). Here its placeholders would not resolve.
+  "exclude": ["tools/templates/**"]
 }

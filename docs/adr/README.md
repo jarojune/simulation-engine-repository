@@ -21,9 +21,9 @@ never edited to change a decision: a later record supersedes them.
 | [0014](0014-gallery.md)                        | The gallery is a static site built from manifests, on Cloudflare Pages                      | accepted; amended 2026-12-15 |
 | [0015](0015-kernel-1-0-criteria.md)            | The kernel reaches 1.0 when the contract has carried every kind of engine it must support   | accepted                     |
 | [0016](0016-one-package-per-engine.md)         | One npm package per engine, versioned on its own                                            | accepted                     |
-| [0017](0017-claims-and-golden-traces.md)       | Claims are tagged tests with a shipped record; golden traces change only in a minor release | accepted                     |
+| [0017](0017-claims-and-golden-traces.md)       | Claims are tagged tests with a shipped record; golden traces change only in a minor release | accepted; amended 2026-12-15 |
 | [0018](0018-shared-bibliography.md)            | One shared bibliography, in thermo-explore's format                                         | accepted                     |
-| [0019](0019-physics-review.md)                 | A physics reviewer signs off each engine version in its model card                          | accepted                     |
+| [0019](0019-physics-review.md)                 | A physics reviewer signs off each engine version in its model card                          | accepted; amended 2026-12-15 |
 | [0020](0020-engines-may-use-equations.md)      | Engines may use `@simengr/equations` as a peer dependency                                   | accepted                     |
 | [0021](0021-runtime-package.md)                | `@simengr/runtime` runs engines by object, with the Estimator for error bars                | accepted                     |
 | [0022](0022-random-seeds-and-failure-rates.md) | Tests can run at random seeds, and each statistical claim states its failure rate           | accepted                     |

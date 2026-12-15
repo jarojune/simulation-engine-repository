@@ -32,7 +32,11 @@ export default tseslint.config(
   },
   {
     // Every package and engine must stay pure: no DOM, no timers, no randomness that is not seeded.
-    files: ['packages/*/src/**/*.ts', 'engines/*/src/**/*.ts'],
+    files: [
+      'packages/*/src/**/*.ts',
+      'engines/*/src/**/*.ts',
+      'tools/templates/engine/src/**/*.ts',
+    ],
     rules: {
       'no-restricted-globals': [
         'error',

@@ -7,8 +7,9 @@ are decided. The other decisions are the plan's proposal, accepted or changed wi
 and exact maths waits for it (P4-D10). Step 7b, tools for new engines, was added at the owner's
 request (2026-12-15), to close the gaps the [engine authoring guide](engine-authoring.md) found
 before phase 5. JRJune chose who reviews physics outside the owner's field, so P4-D11 is
-decided; P4-D12 is the plan's proposal. Step 0 is done, and JRJune chose the fdlibm port for P4-D1
-(2026-12-15).
+decided; P4-D12 is the plan's proposal, built in step 7b, which JRJune asked to start
+(2026-12-15): merging it accepts P4-D12. Step 0 is done, and JRJune chose the fdlibm port for
+P4-D1 (2026-12-15). Step 7b is done (2026-12-15).
 
 **Goal.** Let programs other than a web page run the engines, and prove that they get the same
 numbers. A run becomes a **run record**: engine and version, seed, params, and a log of every
@@ -57,7 +58,7 @@ the four phase 3 engines 0.1.1; thermo-explore at `a75a559`.
 | The first outside program           | `clients/python/` (P4-D7)                 | A small Python client for the protocol, and a script that replays a run record and compares every checkpoint.                                                                               |
 | Cross-engine determinism in CI      | `apps/gallery/e2e`                        | The browser test compares Chromium with Node bit for bit and fails on any difference (it only reports them now) (P4-D8).                                                                    |
 | Tools for new engines (step 7b)     | `tools/`, `tools/templates/engine/`       | `pnpm golden:record`, `pnpm cost:engine`, `pnpm seed-sweep:engine` and `pnpm new-engine` for an engine with no thermo-explore baseline (P4-D12).                                            |
-| Reviewers outside the owner's field | ADR 0019, amended                         | An outside specialist where one is available, and agreement with a reference implementation always (P4-D11).                                                                                |
+| Reviewers outside the owner's field | ADR 0019, amended                         | A named outside specialist where one is available, and always an independent-routes claim against an established reference implementation over named cases, in CI (P4-D11).                 |
 
 ### Package dependencies after phase 4
 
@@ -210,6 +211,37 @@ tools only read engines, and the six engines' golden traces are untouched. May s
 - **The guide.** Sections 8, 12 and 14 of `docs/engine-authoring.md` updated to the tools and
   the reviewer rule, and the guide's status moved from draft once a generated engine has gone
   through every step but the release.
+
+**Done (2026-12-15).** What was built, and where it departs from the list above:
+
+- **The template engine** is a damped harmonic oscillator integrated with the implicit midpoint
+  rule. Over one step the rule changes the energy by exactly the energy the drag dissipates,
+  so its ledger closes to rounding at any timestep. It has three claims (exact solution,
+  second order, energy ledger), one input that mirrors a param, a snapshot, and three presets
+  rather than two. Its ledger's residual grows with the number of steps, by up to 4 × 2⁻⁵³ of
+  the starting energy a step (2.4 × 2⁻⁵³ measured over 2,400 random runs), because the update's
+  coefficients are rounded the same way every step. Its ledger bound, 10⁻⁹ of the starting
+  energy, therefore holds for runs of up to 10⁶ steps, and the ledger's `note` says so.
+- **`pnpm cost:engine`** restarts each preset's run every 10,000 steps, untimed. Without that,
+  a damped run decays into subnormal numbers inside a timing batch, and a step of the template
+  took 350 ns rather than 10 ns. Without a `src/cost.ts`, the unit of work is a step, so the
+  tool also runs the six engines: Heat Grid took 31–41 µs a step at its presets on a 2.30 GHz
+  Xeon cloud VM.
+- **`pnpm golden:record`** refuses to record while the engine's folder has uncommitted changes
+  outside `golden/`, so `source` names a commit that holds the code. The CI job commits its
+  throwaway engine locally for that reason. It refuses an engine with no `src/cases.ts`, which
+  is how the six engines keep their thermo-explore baselines.
+- **`pnpm seed-sweep:engine`** runs each base exactly as a nightly run does (`engineTestRun`,
+  now exported by `tools/nightly.ts`), two bases at a time by default (`--jobs`), and judges
+  the runs with verify's `summariseNight` and `tally`. It exits 1 if a claim fails more often
+  than designed, a test that declares no rate fails, or a base leaves no report. A sweep of the
+  template engine takes about 1 s a base.
+- **The CI job `new-engine`** generates `throwaway-oscillator`, then runs lint, formatting,
+  types, layering, the bibliography check, its tests and build (checking that `cases.ts` and
+  `cost.ts` stay out of `dist/`), records and checks its golden traces, reruns its tests
+  against them, times it and sweeps it over 200 random bases.
+- **The guide's status stays draft**: no generated engine has yet gone through the physics
+  review and the gallery.
 
 ### Step 8: release
 

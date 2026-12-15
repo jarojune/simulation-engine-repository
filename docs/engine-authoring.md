@@ -61,11 +61,13 @@ Each step is usually one pull request.
 1. **Spike.** Prototype the numerical core outside the package. Measure the cost of a step
    and record it, with the choices it drove, in `docs/spikes/<engine>-spike.md`. Numbers come
    before decisions.
-2. **Scaffold the package** (section 3). It stays `"private": true` until its release step.
+2. **Scaffold the package** (section 3): `pnpm new-engine <id> --title "…"`. It stays
+   `"private": true` until its release step.
 3. **Write the engine** (section 4) and its **manifest** (section 5).
 4. **Conformance** (section 6): `contract.test.ts` passes.
 5. **Claims** (section 7), with seeds from `testSeed`.
-6. **Golden traces** (section 8), recorded at the version that goes to review.
+6. **Golden traces** (section 8), recorded with `pnpm golden:record` at the version that goes
+   to review.
 7. **Model card** (section 9) and **bibliography** entries (section 10).
 8. **Gallery** (section 11): the engine is listed and its page builds.
 9. **Physics review** (section 12): a reviewer's guide, then the owner's sign-off.
@@ -75,29 +77,42 @@ Each step is usually one pull request.
 
 ## 3. Scaffold the package
 
-Copy the shape of `engines/quanta-exchange`:
+```bash
+pnpm new-engine <id> --title "<Title>"
+pnpm install   # links the new package into the workspace
+pnpm --filter @simengr/<id> test
+```
+
+`pnpm new-engine` writes `engines/<id>/` from the template engine in
+[`tools/templates/engine/`](../tools/templates/engine): a damped harmonic oscillator under the
+new id, which passes its tests as generated. Every later section replaces a part of it with the
+new physics. A CI job generates a throwaway engine from the same template and puts it through
+every tool, so the template keeps up with the contract.
 
 | File                                                       | What goes in it                                                                             |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `package.json`                                             | Name `@simengr/<id>`, `"private": true`, `"sideEffects": false`, the fields below           |
 | `src/<id>.ts`                                              | The engine object and its exports (types, mode numbers, any decoder)                        |
 | `src/manifest.ts`                                          | The manifest, as plain data                                                                 |
+| `src/cases.ts`                                             | The golden cases (section 8); dev-only, left out of the build                               |
+| `src/cost.ts`                                              | The unit of work a step does, for `pnpm cost:engine` (section 5); dev-only                  |
 | `src/contract.test.ts`                                     | The conformance suite and the checks that tie the manifest, model card and package together |
-| `src/<id>.test.ts`                                         | The claims and any other physics tests                                                      |
-| `golden/<id>.json`                                         | Golden traces, written only by a recording tool                                             |
-| `MODEL.md`                                                 | The model card                                                                              |
+| `src/claims.test.ts`                                       | The claims and any other physics tests                                                      |
+| `golden/<id>.json`                                         | Golden traces, written only by `pnpm golden:record`                                         |
+| `MODEL.md`                                                 | The model card, every section present and the review pending                                |
 | `README.md`, `LICENSE`                                     | A short package README; the MIT licence                                                     |
-| `tsconfig.json`, `tsconfig.build.json`, `vitest.config.ts` | Copied from another engine                                                                  |
+| `tsconfig.json`, `tsconfig.build.json`, `vitest.config.ts` | As generated; the build config leaves out the tests, `cases.ts` and `cost.ts`               |
 
-In `package.json`:
+In `package.json`, as generated:
 
 - `exports` points at `./src/<id>.ts` for the workspace, and `publishConfig.exports` at
   `./dist/<id>.js` and `./dist/<id>.d.ts` for npm, with `"access": "public"` and
   `"provenance": true`.
 - `files` lists `dist`, `verification`, `MODEL.md` and `CHANGELOG.md`.
-- `@simengr/kernel` (and `@simengr/equations`, if used) are **peer dependencies**, with a range
-  such as `workspace:>=0.3.0 <1.0.0`, and dev dependencies as `workspace:*`, beside
-  `@simengr/verify` and `vitest`. Nothing else.
+- `@simengr/kernel` (and `@simengr/equations`, if the engine uses it) are **peer
+  dependencies**, with a range such as `workspace:>=0.3.0 <1.0.0`, and dev dependencies as
+  `workspace:*`, beside `@simengr/verify` and `vitest`. Nothing else. Add equations by hand if
+  the engine needs it.
 - The `test` script is `vitest run && tsx ../../tools/verification.ts`, which writes the
   verification record into `verification/` (git-ignored).
 - There is no `CHANGELOG.md` yet: Changesets writes it at the first release.
@@ -160,10 +175,24 @@ languages can read it.
 | `ledgers`     | Each conserved total: a residual observable, the cumulative observables for its flows, and a tolerance of class `rounding` or `order`, with a bound in SI or relative to a `scale` observable.              |
 | `snapshot`    | The layout of the `float32` buffer: header fields, then arrays. The gallery draws an array as a grid when its `count` is two header fields and each record is one number.                                   |
 | `envelope`    | Where the claims were verified. Often narrower than the param ranges. `diagnostics` flags runs outside it.                                                                                                  |
-| `cost`        | Measured nanoseconds per unit of work, the machine and the date. From the spike, then re-measured.                                                                                                          |
+| `cost`        | Measured nanoseconds per unit of work, the machine and the date. From the spike, then from `pnpm cost:engine <id>`, which prints the block (section 5, below).                                              |
 | `references`  | At least two keys from `bibliography/references.ts`, each with a `locator` and what it `supports`.                                                                                                          |
 | `presets`     | At least two, with ids in lower case joined by hyphens. Each value must be one the param accepts as it is. The gallery shows them and the conformance suite runs each.                                      |
 | `timeUnit`    | What a step counts, when it is not seconds: `'sweep'`, `'hop attempt'`.                                                                                                                                     |
+
+### Measuring the cost
+
+`src/cost.ts` names the unit of work and counts how many units a step does at given params:
+
+```ts
+export const cost = { per: 'cell', count: (p: Readonly<Record<string, number>>) => p.nx! * p.ny! };
+```
+
+`pnpm cost:engine <id>` times `step`, `observe` and `snapshot` at every preset, with the timing
+loop of phase 3 (warm up, batches of at least 200 ms, the median of 7), and prints a `cost`
+block with the machine and the date. Each run restarts from its preset every 10,000 steps, so a
+run that decays into subnormal numbers, which are slow, does not distort the figure. Edit the
+block's `notes` to say what else costs time.
 
 ---
 
@@ -174,8 +203,8 @@ languages can read it.
 ```ts
 conformance(engine, {
   module: { url: new URL('./<id>.ts', import.meta.url).href, export: '<exportName>' },
-  cases, // runs covering every preset, every action, inputs and param changes
-  golden, // the recorded traces (section 8)
+  cases: [...cases], // from src/cases.ts: every preset, action, input and param change
+  ...(golden && { golden }), // the recorded traces (section 8), once there are some
 });
 ```
 
@@ -184,8 +213,9 @@ a worker), the observables, snapshots and their layout, that snapshots leave the
 params and their round trips, inputs and their idempotence, every ledger over random runs,
 allocation, and the golden traces.
 
-Write `cases` so that every preset, every action, every input and a param change that forces a
-fresh `init` appear at least once. Where a param change legitimately does not round-trip, name
+Write `cases` in `src/cases.ts` so that every preset, every action, every input and a param
+change that forces a fresh `init` appear at least once. The same list is what
+`pnpm golden:record` records. Where a param change legitimately does not round-trip, name
 it in `recounts`, `sets` or `resets`, **each with the reason**. A reason is a sentence the
 physics reviewer can judge.
 
@@ -229,16 +259,19 @@ Before review, run every claim over many seeds. A claim that fails more often th
 rate is wrong as stated: fix the test or the statement, then follow
 [ADR 0024](adr/0024-tolerances-tuned-to-a-seed.md) if a tolerance has to change.
 
-Until step 7b's sweep tool lands (section 14), sweep with the nightly tooling, which runs one
-engine's tests in this repository at a given base seed and adds up the runs:
+Sweep with `pnpm seed-sweep:engine`:
 
 ```bash
-pnpm nightly run --base <b> --out <dir>/nightly-base-<b> --engines <id>   # once per base
-pnpm nightly collect --in <dir> --bases <list> --out nightly.json
+pnpm seed-sweep:engine <id> --runs 200          # bases drawn at random
+pnpm seed-sweep:engine <id> --bases 17,4242     # repeat bases, such as a failing one
 ```
 
-Draw the bases at random, as phase 3's 200-seed sweep did, and not from the bases a test was
-tuned against: sweeping those proves little.
+It runs the engine's tests once per base exactly as a nightly run does, and checks each
+statistical claim's failures against its designed rate, and every other test for no failures
+at all. It prints the command that reproduces each failure, keeps every report in its output
+folder (default `.cache/seed-sweep/`), and exits 1 if anything fails more often than allowed.
+Draw new bases for the check before review, not the bases a test was tuned against: sweeping
+those proves little.
 
 ---
 
@@ -250,8 +283,20 @@ to them needs a minor release whose changelog names the claims re-verified (ADR 
 
 The six engines were recorded from thermo-explore before they moved, so their traces prove the
 move changed nothing. A new engine has no earlier implementation. Its traces are recorded from
-the engine itself, with `recordGolden` from `@simengr/verify/conformance`, **once the claims
-pass and before the physics review**, so the reviewed numbers are the ones pinned.
+the engine itself, **once the claims pass and before the physics review**, so the reviewed
+numbers are the ones pinned (P4-D12, an amendment to ADR 0017):
+
+```bash
+git commit …                          # the engine as it goes to review
+pnpm golden:record <id>               # writes golden/<id>.json from src/cases.ts
+pnpm golden:record <id> --check       # rerun and compare, as CI's conformance suite does
+```
+
+The file's `source` is `jarojune/simulation-engine-repository@<commit>`. The recorder refuses
+while the engine's folder has uncommitted changes outside `golden/`, so the commit it names
+holds the code that produced the traces. `contract.test.ts` checks that the recording covers
+every case in `src/cases.ts` at seeds 1 to 3, and the conformance suite reproduces it bit for
+bit. Change the cases only together with the traces.
 
 ---
 
@@ -305,9 +350,13 @@ run its browser tests (`pnpm test:browser`) before asking for review.
 ## 12. Physics review
 
 The owner reviews each engine before its first release
-([ADR 0019](adr/0019-physics-review.md)). For physics outside the owner's field, see gap 5 in
-section 14: an outside specialist where one is available, and always an independent-routes
-claim against an established reference implementation. Write the reviewer a guide, as
+([ADR 0019](adr/0019-physics-review.md)). For physics outside the owner's field (P4-D11, an
+amendment to ADR 0019), a named outside specialist with the right expertise, chosen by the
+owner, reviews it where one is available, and the owner still accepts the outcome. Whether or
+not a specialist reviews it, the engine carries an **independent-routes claim** that compares
+it with an established reference implementation over named cases, at a tolerance the claim
+states, in CI. The model card then records the reviewer's name, expertise and date. Write the
+reviewer a guide, as
 [`docs/phase3-physics-review.md`](phase3-physics-review.md) does:
 
 - what to read, in a suggested order;
@@ -340,25 +389,14 @@ record a review yourself**: the owner records the outcome in the model card.
 
 ## 14. Gaps this guide found
 
-Writing the guide down showed what a new engine has no tool or rule for yet. Step 7b of the
-[phase 4 plan](phase-4-plan.md) closes all five before phase 5, so EPANET tests the guide rather
+Writing the guide down showed five things a new engine had no tool or rule for. Step 7b of the
+[phase 4 plan](phase-4-plan.md) closed all five before phase 5, so EPANET tests the guide rather
 than the missing tools:
 
-1. **Recording golden traces.** `pnpm golden` and `pnpm golden:phase3` read engines from a
-   thermo-explore checkout. A new engine needs a tool that records from this repository, for
-   seeds 1 to 3, from its `contract.test.ts` cases.
-2. **Measuring cost.** `pnpm cost` and `pnpm cost:phase3` are written for the six engines. A
-   generic tool would time any engine's step and fill the manifest's `cost`.
-3. **Seed sweeps.** `pnpm seed-sweep` runs a thermo-explore checkout's tests. Partly closed
-   already: `pnpm nightly run` and `pnpm nightly collect` sweep one engine in this repository
-   (section 7). What is missing is one command that draws the bases, runs them and checks each
-   statistical claim against its designed rate.
-4. **A scaffold.** Copying an engine by hand works, but a template or a `pnpm new-engine <id>`
-   would make step 2 one command and keep new packages consistent.
-5. **Reviewers outside the owner's field.** ADR 0019 makes the owner the reviewer because the
-   physics so far is the owner's field. **Decided (P4-D11, option C):** a named outside
-   specialist, chosen by the owner, reviews such an engine where one is available, and the
-   owner still accepts the outcome. Whether or not a specialist reviews it, the engine carries
-   an independent-routes claim that compares it with an established reference implementation
-   over named cases, at a tolerance the claim states, in CI. The model card records the
-   reviewer's name, expertise and date. ADR 0019 is amended in step 7b.
+1. **Recording golden traces:** `pnpm golden:record` (section 8).
+2. **Measuring cost:** `pnpm cost:engine` (section 5).
+3. **Seed sweeps:** `pnpm seed-sweep:engine` (section 7).
+4. **A scaffold:** `pnpm new-engine` and the template engine (section 3).
+5. **Reviewers outside the owner's field:** P4-D11, in section 12 and ADR 0019.
+
+The guide stays a draft until a generated engine has gone through every step but the release.

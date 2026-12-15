@@ -1,6 +1,8 @@
 # ADR 0017: Claims are tagged tests with a shipped record; golden traces change only in a minor release
 
-- **Status:** accepted by the owner on 2026-12-12 (P2-D5 and P2-D6)
+- **Status:** accepted by the owner on 2026-12-12 (P2-D5 and P2-D6). Amended on 2026-12-15
+  for engines with no thermo-explore baseline (P4-D12, proposed: the owner accepts it by
+  merging phase 4, step 7b)
 - **Date:** 2026-12-12
 - **Implements:** [phase 2 plan](../phase-2-plan.md), steps 0, 2 and 4
 
@@ -44,3 +46,27 @@ them.
 - The 0.1.1 releases change only text, so their traces are those of 0.1.0.
 - Removing the `@concept:` and `@eq:` tags from engine tests waits for thermo-explore to stop
   counting them (plan, out of scope).
+
+## Amendment: golden traces of a new engine (2026-12-15)
+
+Phase 4, step 7b; P4-D12 in the [phase 4 plan](../phase-4-plan.md). Proposed with the plan; the
+owner accepts it by merging the step's pull request.
+
+The six engines were recorded from thermo-explore before they moved, so their traces prove the
+move changed nothing. An engine built here has no earlier implementation to record from.
+
+- **A new engine records its traces from itself,** with `pnpm golden:record <engine>`, at seeds
+  1, 2 and 3. The file's `source` names this repository's commit,
+  `jarojune/simulation-engine-repository@<commit>`, and the tool refuses to record while the
+  engine's folder has changes that are not committed, so that commit holds the code that
+  produced the traces.
+- **When:** once its claims pass and before the physics review, so the reviewed numbers are the
+  ones pinned. From then on the rules above apply unchanged: a change to a trace needs a minor
+  release whose changelog names the claims re-verified.
+- **Its golden cases live in `src/cases.ts`,** which `contract.test.ts` and the recorder both
+  read and the build leaves out. The contract test checks that the recording holds every case
+  at seeds 1, 2 and 3, and the conformance suite reproduces it bit for bit.
+- **The six engines keep their thermo-explore baselines,** checked by `pnpm golden` and
+  `pnpm golden:phase3` as before.
+- A CI job generates a throwaway engine from the template (`pnpm new-engine`), records its
+  traces and checks them, so the tool and the template stay working.
