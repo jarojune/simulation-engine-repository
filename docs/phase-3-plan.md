@@ -6,8 +6,9 @@ so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13), a
 the owner's decisions on two claims. Step 6, the nightly workflow, is done (2026-12-14). Step 7,
 the gallery, is done (2026-12-15): pages, live demos and the browser Web Worker test, with
 determinism across JavaScript engines answered (one engine for phase 3; exact maths is decided
-in phase 4). Step 8 is ready for review: its dry run passed, and the owner chose a short-lived token for
-the new packages' first publication.
+in phase 4). Step 8, the release, is done (2026-12-15): kernel and verify 0.3.0, Heat Grid and Thermal
+Network 0.1.2, and the runtime and four engines at 0.1.0, all with provenance. Step 9 is done
+(2026-12-15): thermo-explore uses the published packages (thermo-explore pull request 3).
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -679,8 +680,9 @@ at the start of phase 4 after measuring its cost. The concept's determinism chec
   Thermal Network need a patch release (0.1.2) for their manifests' units (step 7); their kernel
   range already admits 0.3.0, and a patch reproduces every golden trace of 0.1.1.
 
-**Prepared (2026-12-15).** The owner chose a short-lived token for the five new packages'
-first publication (below).
+**Done (2026-12-15).** Released by pull request 47 (merge `ba98a48`): all nine versions
+are on npm with provenance. The owner chose a short-lived token for the five new packages'
+first publication (below); removing it is a follow-up.
 
 - **Versions.** Changesets for kernel and verify (minor) and for Heat Grid and Thermal Network
   (patch), run through `pnpm version-packages` in this step's pull request, as in phase 2. That
@@ -741,6 +743,16 @@ token, and a follow-up pull request stops passing it.
   re-exports them. Its worker entry serves the six engines. `Recorder` keeps its API on top of
   `Estimator`. Stores, `connect`, params and URL state stay.
 - `pnpm verify`, end-to-end tests, Verified panels and page sizes against step 0.
+
+**Done (2026-12-15)** in thermo-explore pull request 3 (merge `a75a559`), as in the
+[dry run](spikes/phase3-dry-run.md), with the packages installed from npm:
+
+- thermo-explore's `pnpm verify` passes, and so do its 94 end-to-end and axe tests.
+- All 189 golden traces reproduce bit for bit with the installed engines.
+- The Verified panels keep the same 124 tags (36 concepts, 88 equations), every tagged test
+  passing; the report counts 1,616 tests, 1,610 passed and 6 not applicable.
+- The site's JS is 1,173,580 bytes raw and 382,787 gzipped over 41 pages, up 77,892 and
+  23,599 bytes from step 0, the same as the dry run.
 
 ### Step 10: gate check and write-up
 
