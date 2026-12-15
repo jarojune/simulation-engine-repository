@@ -1,6 +1,6 @@
 # Monte Carlo: model card
 
-`@simengr/monte-carlo` 0.1.0 · engine contract 2 · physics review: **pending** (JRJune, P3-D12)
+`@simengr/monte-carlo` 0.1.1 · engine contract 2 · physics review: **pending** (JRJune, P3-D12)
 
 Monte Carlo samples spins on a square lattice at a fixed temperature, by the Metropolis
 algorithm. Coupled to their neighbours, the spins are the two-dimensional Ising model, which
