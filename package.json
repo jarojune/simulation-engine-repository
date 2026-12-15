@@ -29,6 +29,7 @@
     "nightly:report": "tsx tools/nightly.ts report",
     "cost:phase3": "tsx tools/phase3-cost.ts",
     "cost": "tsx tools/phase2-cost.ts",
+    "maths-calls": "tsx tools/phase4-maths-calls.ts",
     "release": "tsx tools/retry-publish.ts pnpm changeset publish"
   },
   "devDependencies": {

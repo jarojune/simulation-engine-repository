@@ -1,0 +1,247 @@
+# Phase 4 plan: hosts beyond the browser
+
+**Status: proposed; the owner's four questions answered (2026-12-15).** JRJune concurred with
+all four recommendations in section 7 on pull request 50, so P4-D1, P4-D7, P4-D9 and P4-D10
+are decided. The other decisions are the plan's proposal, accepted or changed with it. Phase
+3's gate is still open: it waits for 14 nightly runs, the 14th on 2026-12-28 at the earliest,
+and exact maths waits for it (P4-D10).
+
+**Goal.** Let programs other than a web page run the engines, and prove that they get the same
+numbers. A run becomes a **run record**: engine and version, seed, params, and a log of every
+change, in steps. A host can save an engine's full state and restore it later. Batch sweeps run
+an engine over a grid of params and seeds and return a table with standard errors. A command
+line tool speaks a JSON protocol over stdio, so a program in any language can drive an engine.
+The gallery's live demo writes run records, and a first program outside TypeScript replays one.
+
+**Gate** (from the [roadmap](concept.md#migration-plan-from-thermo-explore) and
+[ADR 0015](adr/0015-kernel-1-0-criteria.md), criterion 2). An outside program replays a gallery
+run bit for bit. In practice:
+
+- A run recorded in the gallery's live demo, in Chromium, is replayed by a program written in
+  Python (P4-D7), through the protocol, with Node behind it. Every observable at every
+  checkpoint in the record matches to the last bit, for every engine, at every preset.
+- Run records with restorable state exist, and the conformance suite checks that saving and
+  restoring a run, at any step, changes nothing.
+- As in phases 1 to 3, thermo-explore must keep working: it moves to the new versions, and its
+  `pnpm verify` and end-to-end tests pass. If P4-D1 changes the engines' numbers, its golden
+  comparisons are re-recorded in a minor release, with the claims re-verified (P4-D9).
+
+**Why now.** Every engine is on contract v2 and published, and `@simengr/runtime` already holds
+the driver, `runUntil`, the Web Worker host and the `Estimator`. What is missing is what a
+program outside the browser needs: a record of a run that it can replay, a way to save and
+restore state, batch runs, and a way in that does not require TypeScript. This is also the
+first phase whose gate needs a run to cross JavaScript engines, so it is where the owner
+decides whether the kernel makes `exp`, `log` and their kin exact (phase 3 plan, step 7).
+
+Baseline: this repository at `9d6c54d`, with `@simengr/kernel` 0.3.0, `@simengr/verify` 0.3.0,
+`@simengr/equations` 0.1.1, `@simengr/runtime` 0.1.0, Heat Grid and Thermal Network 0.1.2, and
+the four phase 3 engines 0.1.1; thermo-explore at `a75a559`.
+
+---
+
+## 1. What gets built
+
+| Piece                              | Where                                     | What it does                                                                                                                                                                                |
+| ---------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Exact maths (if P4-D1 is yes)      | `@simengr/kernel` 0.4.0, `numerics/exact` | `exp`, `expm1`, `log`, `log1p`, `pow`, `sin`, `cos` and `hypot` from `+`, `−`, `×`, `÷` and `sqrt` only, so every JavaScript engine gives the same bits. Every engine and the RNG use them. |
+| Restorable state                   | `@simengr/kernel` 0.4.0, contract v2      | Two optional engine members, `save` and `restore` (P4-D3). The driver saves the RNG with it.                                                                                                |
+| Save/restore conformance check     | `@simengr/verify` 0.4.0                   | Run, save, restore into a fresh state, run on: the same bits as running straight through.                                                                                                   |
+| Run records                        | `@simengr/runtime` 0.2.0                  | The `RunRecord` format (P4-D2), `record()` on a driver and `replay()`, with checkpoints holding observables.                                                                                |
+| Batch sweeps                       | `@simengr/runtime` 0.2.0                  | `sweep(engine, { grid, seeds, until })`: a table of averages with standard errors, from the `Estimator`, as JSON or CSV (P4-D6).                                                            |
+| The protocol and the `simengr` CLI | `@simengr/protocol` 0.1.0, new, Node only | `simengr serve` (newline-delimited JSON over stdio), `simengr replay <record>`, `simengr sweep <spec>`, `simengr list` (P4-D4, P4-D5).                                                      |
+| Gallery run records                | `apps/gallery`                            | The demo's URL holds its run record; "Download run record"; "Replay"; "Use it" snippets for batch and protocol use.                                                                         |
+| The first outside program          | `clients/python/` (P4-D7)                 | A small Python client for the protocol, and a script that replays a run record and compares every checkpoint.                                                                               |
+| Cross-engine determinism in CI     | `apps/gallery/e2e`                        | The browser test compares Chromium with Node bit for bit and fails on any difference (it only reports them now) (P4-D8).                                                                    |
+
+### Package dependencies after phase 4
+
+```text
+@simengr/kernel  ←  @simengr/equations
+       ↑         ←  @simengr/verify   (dev dependency of engines and runtime)
+       ↑         ←  @simengr/runtime  ←  @simengr/protocol (Node only, bin: simengr)
+       ↑                                        ↑
+   engines (kernel, equations)  ←───────────────┘ (loaded by id, P4-D5)
+```
+
+`@simengr/protocol` is the first package that uses Node built-ins (stdio, `worker_threads` for
+parallel sweeps) outside a test entry point, so AGENTS.md's "no runtime dependencies" rule
+gets an exception for it, recorded in an ADR, as verify's Node-only entry points were in
+ADR 0013.
+
+---
+
+## 2. Decisions to record as ADRs
+
+| #      | Decision                              | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Input       |
+| ------ | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| P4-D1  | Exact maths in the kernel             | **Yes, if step 0 confirms the cost.** The engines barely call these functions while stepping: at most one `Math.pow` per step, and a `Math.log` about once in 100 steps, against 0.07 to 274 µs per step ([measured](spikes/phase4-maths-calls.md)). The calls are in `init` (starting speeds, ln Ω tables) and `observe` (entropies, unit conversions). So exact versions should cost little, and without them the gate cannot pass for Particle Lab, Piston Lab, Quanta Exchange or Thermal Network, which phase 3 found differing between Chromium and Node. Step 0 measures each function's cost and checks its accuracy (at most 1 ulp from the correctly rounded result). The engines' numbers change in the last bits, so P4-D9 applies. | **decided** |
+| P4-D2  | The run record                        | JSON, `"format": "simengr-run/1"`: engine id and version, contract, seed, starting params, and a list of events, each at a step count: `params`, `inputs`, `action` (with args), `reset` (with seed). Time is counted in steps, not seconds, so a replay never depends on how a host split `advance(seconds)`. Checkpoints store the observables themselves, not hashes: JSON prints a double so that it reads back exactly in JavaScript and Python, and a reader can see what differs. A record may carry a saved state to start from (P4-D3). A JSON Schema file ships with the runtime.                                                                                                                                                     |             |
+| P4-D3  | Restorable state                      | Two optional members on contract v2: `save(state, params): Float64Array` and `restore(data, params): S`, written by each engine for its own state, with the RNG's state saved by the driver beside it. A generic copy of the state object was considered: it cannot tell a cache from state, and the layout would then be every engine's private business. The conformance suite checks the round trip at random steps inside the envelope. Optional members, so a kernel minor (0.4.0) and no engine breaks.                                                                                                                                                                                                                                   |             |
+| P4-D4  | The protocol                          | Newline-delimited JSON over stdio, one request and one reply per line, with an `id` to match them: `hello` (versions), `list` (manifests), `open` (engine, params, seed), `setParams`, `setInputs`, `action`, `step` (n steps), `advance` (seconds), `observe`, `snapshot` (base64 in phase 4), `save`, `restore`, `record`, `replay`, `close`. `"protocol": 1` in `hello`. WebSocket and binary frames wait: Node has no WebSocket server without a dependency, and base64 snapshots are enough to prove the route. A written specification, `docs/protocol.md`, is the contract for other languages.                                                                                                                                          |             |
+| P4-D5  | Where the CLI finds engines           | `@simengr/protocol` depends on the six published engines and loads them by id. A host that needs an engine not in that list installs it and passes `--engine <package>`. The engines themselves stay unaware of the protocol.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |             |
+| P4-D6  | Batch sweeps                          | `sweep` in `@simengr/runtime`, synchronous and pure: a grid of params, a list of seeds, a stopping rule (`steps`, a time, or `runUntil`), a warm-up to discard, and the observables to average. Each row holds the params, the seed, each average and its `.se`. JSON and CSV export; Parquet waits (it needs a dependency). `simengr sweep` runs rows in parallel with `worker_threads`; the rows do not depend on how many workers ran them.                                                                                                                                                                                                                                                                                                  |             |
+| P4-D7  | The first outside program             | A Python client in this repository, `clients/python/`, using only the standard library, and a script that replays a run record through `simengr serve` and compares every checkpoint. CI runs it. Not published to PyPI in phase 4: the gate needs a program, not a package. If the owner has a real outside program in mind (a notebook, a game), it can be the gate's program instead, or as well.                                                                                                                                                                                                                                                                                                                                            | **decided** |
+| P4-D8  | Determinism across JavaScript engines | With P4-D1, the browser test fails on any difference between Chromium and Node, and the concept's determinism check drops "within one JavaScript engine and version". Firefox and WebKit are reported but not required, since CI installs only Chromium. Without P4-D1, the gate is narrowed to the engines that match.                                                                                                                                                                                                                                                                                                                                                                                                                         |             |
+| P4-D9  | Releasing changed numbers             | If P4-D1 changes numbers, every engine gets a minor release (0.2.0 for the four phase 3 engines, 0.2.0 for Heat Grid and Thermal Network) with new golden traces, its changelog naming the claims re-verified. Every claim re-runs at its fixed seed and in a 200-seed sweep. A change in the last bits is not a change in physics, so the recommendation is a light physics review: JRJune confirms the sweep and the claims' measured values, rather than a full review per engine (ADR 0019 asks for a review of the affected claims).                                                                                                                                                                                                       | **decided** |
+| P4-D10 | Starting before phase 3's gate closes | Steps that change no engine number may start now: the run record, the protocol, sweeps, the Python client and the gallery work. Restorable state adds members to the engines without changing a number (golden traces prove it), so it may start too. Exact maths (step 1) changes numbers, so it waits until the 14 nights have passed, so that the nights test the code the gate is about.                                                                                                                                                                                                                                                                                                                                                    | **decided** |
+
+---
+
+## 3. Work breakdown
+
+One step, or part of one, per pull request, as before.
+
+### Step 0: baseline and the exact-maths spike
+
+- Record the baseline: the golden traces of all six engines at their current versions (already
+  in each package's `golden/`), thermo-explore's test count and page sizes at `a75a559`, and
+  the phase 3 browser test's list of first differing frames per engine and preset.
+- Count the calls ([done](spikes/phase4-maths-calls.md)), and find what the exponent operator
+  does: whether `x ** 2` ever differs from `x * x` in Node or Chromium.
+- Write candidate exact functions (ports of fdlibm, which uses only IEEE operations, or of
+  CORE-MATH, which is correctly rounded) in a spike branch. For each: accuracy against a
+  high-precision reference over at least 10⁶ inputs per function, the same bits in Node and
+  Chromium, and the time per call against `Math`.
+- Measure each engine's `init`, `observe` and `step` with them, at every preset, and the
+  gallery's frame rate.
+- Write it up in `docs/spikes/phase4-baseline/`. The owner decides P4-D1 from it.
+
+### Step 1: exact maths (kernel 0.4.0, every engine a minor) — if P4-D1 is yes
+
+- `@simengr/kernel/numerics/exact`, with its tests, and the RNG's `normal` and `exponential`
+  on it. A lint rule forbids the approximated `Math` functions and `**` with a non-constant
+  exponent in `packages/*/src` and `engines/*/src`.
+- Every engine and `@simengr/equations` switches. New golden traces, every claim re-run at its
+  fixed seed and in a 200-seed sweep, measured values compared with the old ones and recorded
+  in the plan.
+- The physics re-check of P4-D9. Waits for phase 3's gate (P4-D10).
+
+### Step 2: restorable state (kernel 0.4.0, verify 0.4.0, every engine a patch)
+
+- `save` and `restore` in contract v2 and `checkManifest`; the driver's `save()` and
+  `restore()`, which add the RNG's state; the conformance check of P4-D3.
+- Each engine implements them, with no change to its numbers (golden traces unchanged).
+
+### Step 3: run records (runtime 0.2.0)
+
+- The `RunRecord` type and JSON Schema, `driver.record()`, `replay(engine, record)`, and
+  checkpoints every _n_ steps. `SimHost` records the steps at which each change arrived, so a
+  run in the worker records the same as one on the main thread.
+- Tests: record and replay every preset of every engine, with changes and actions mid-run, in
+  Node and `worker_threads`.
+
+### Step 4: batch sweeps (runtime 0.2.0)
+
+- `sweep` and its JSON and CSV export (P4-D6), with tests that rebuild a few claims' numbers
+  from a sweep, such as Monte Carlo's magnetisation curve against Onsager.
+
+### Step 5: `@simengr/protocol` and the `simengr` CLI
+
+- `docs/protocol.md`, the specification; `serve`, `replay`, `sweep` and `list`; tests that
+  drive `simengr serve` as a child process. The ADR for its use of Node built-ins.
+- Published with provenance like the other packages, starting `"private": true` until step 8.
+
+### Step 6: gallery
+
+- The demo writes its run record into the URL (compressed, in the fragment), downloads it,
+  and replays a pasted or linked one. "Use it" gains batch and protocol snippets, generated
+  from the manifest like the others.
+- The browser test compares Chromium and Node strictly (P4-D8).
+
+### Step 7: the outside program
+
+- `clients/python/`: the protocol client and `replay.py`. A CI job records a run of every
+  preset in Chromium through the built gallery, then replays each in Python through
+  `simengr serve`, and fails on any difference.
+
+### Step 8: release
+
+- Changesets for every package that changed, the protocol made public, the release PR merged
+  by the owner, and the packages checked from npm as in phase 3.
+
+### Step 9: thermo-explore
+
+- Move to the new versions. Its `pnpm verify` and end-to-end tests pass. If numbers changed
+  (step 1), say which of its tests or golden checks moved with them, and why.
+
+### Step 10: gate check and write-up
+
+- The gate checklist below, written up in `docs/spikes/phase4.md`, and ADRs for P4-D1 to
+  P4-D10.
+
+---
+
+## 4. Gate checklist
+
+- [ ] A Python program replays a gallery run of every preset of every engine through
+      `simengr serve`, bit for bit at every checkpoint, in CI.
+- [ ] Every engine implements `save` and `restore`, and the conformance check passes for all
+      six.
+- [ ] Run records replay bit for bit in Node, `worker_threads`, a browser Web Worker and the
+      browser main thread.
+- [ ] Without P4-D1: the gate's engines are named, and the others' first differing frame is
+      recorded. With P4-D1: the browser test passes strictly, and every engine's claims pass at
+      their fixed seeds and in a 200-seed sweep at the new numbers.
+- [ ] `sweep` reproduces a published claim's numbers from a table.
+- [ ] thermo-explore's `pnpm verify` and end-to-end tests pass on the new versions.
+- [ ] Every package is published with provenance, and the gallery's "Use it" shows working
+      batch and protocol snippets.
+- [ ] ADRs for P4-D1 to P4-D10 are written.
+
+---
+
+## 5. Risks
+
+| Risk                                                                                      | Mitigation                                                                                                                                                                                                 |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Exact functions are slower than expected, or not exact in some engine                     | Step 0 measures both before anything changes, and the call counts bound the effect on stepping. Exact means made only of IEEE operations, which every engine must round the same way.                      |
+| A last-bit change moves a statistical claim past its tolerance at its fixed seed          | The claims are designed to fail 1 run in 1,000 or less, so most should pass; any that does not is a P3-D10 case, with the evidence in the plan and the owner's review. A seed change alone is not allowed. |
+| The record format is fixed too early                                                      | `simengr-run/1` is versioned. Additions are allowed; a change in meaning is `simengr-run/2`, and readers keep reading 1.                                                                                   |
+| A run in the browser and its replay disagree for a reason other than maths (event timing) | Events are recorded at step counts, not times, and the record is what replays, not the clock. Step 3's tests cover changes arriving between frames in the worker.                                          |
+| Saving state misses a field, so a restored run drifts                                     | The conformance check runs on to a later step after the restore and compares every observable and the snapshot, at random steps and presets.                                                               |
+| Node-only code in `@simengr/protocol` leaks into packages meant for the browser           | dependency-cruiser forbids any package from importing `@simengr/protocol`, and the protocol from being imported by `runtime`, `kernel` or an engine.                                                       |
+| The work overlaps phase 3's nightly runs                                                  | Only exact maths changes numbers, and it waits for the 14th night (P4-D10).                                                                                                                                |
+
+---
+
+## 6. Out of scope
+
+- WebSocket transport, binary snapshot frames and Parquet export (dependencies, later).
+- Clients in other languages than Python, and publishing the Python client to PyPI.
+- Steps of varying length (ADR 0015, criterion 4), coupling engines (concept E9) and new
+  engines such as EPANET (phase 5).
+- Kernel 1.0 (ADR 0015 expects it in phase 5).
+- Replacing thermo-explore's URL state with run records. thermo-explore may adopt them later.
+
+---
+
+## 7. Questions for the owner
+
+1. **P4-D1, exact maths.** Should the kernel supply exact `exp`, `log`, `pow`, `sin`, `cos`
+   and their kin, used by every engine, if step 0 confirms the cost? Recommendation: yes. The
+   engines barely call them while stepping, and without them the gate holds for only two of
+   the six engines.
+2. **P4-D7, the outside program.** Is a small Python replay script in this repository enough
+   for the gate, or is there a real outside program to use? Recommendation: the Python
+   script, run in CI, with a real program welcome as well.
+3. **P4-D9, the review of changed numbers.** If exact maths changes the engines' numbers in the
+   last bits, is a light re-check enough (the claims re-run at their fixed seeds and in a
+   200-seed sweep, measured values compared, JRJune confirming), or a full physics review per
+   engine? Recommendation: the light re-check.
+4. **P4-D10, overlap with phase 3.** May the steps that change no engine number start before
+   phase 3's gate closes, with exact maths waiting for the 14th night? Recommendation: yes.
+
+The other decisions (P4-D2 to P4-D6, P4-D8) follow from these and are the plan's proposal; the
+owner accepts or changes them with the plan.
+
+**Answered (2026-12-15).** JRJune concurred with all four recommendations, on pull request 50:
+
+1. **P4-D1.** The kernel supplies exact `exp`, `log`, `pow`, `sin`, `cos` and their kin, used
+   by every engine, if step 0 confirms the cost.
+2. **P4-D7.** The gate's outside program is a Python replay script in this repository, run in
+   CI; a real outside program is welcome as well.
+3. **P4-D9.** If exact maths changes the engines' numbers in the last bits, a light re-check
+   suffices: every claim re-run at its fixed seed and in a 200-seed sweep, the measured values
+   compared, and JRJune confirming.
+4. **P4-D10.** Steps that change no engine number may start before phase 3's gate closes;
+   exact maths waits for the 14th night.
