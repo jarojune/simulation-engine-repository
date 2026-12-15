@@ -292,7 +292,17 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 
 ## Physics review
 
-Not yet reviewed. JRJune reviews Particle Lab with the
-[review guide](../../docs/phase3-physics-review.md) (P3-D12), including each tolerance changed
-under P3-D10, and step 10 records the sign-off here: the date, the version reviewed and any
-notes.
+**Reviewed:** 2026-12-14 · `@simengr/particle-lab` 0.1.0 (contract 2) · JRJune
+
+**Status: Approved with notes.** The WCA and shifted-cut Lennard-Jones models, velocity-Verlet
+dynamics, thermal walls, the virial and wall-pressure routes, the energy accounting and the
+tolerances changed under P3-D10 are accepted. Notes:
+
+- The energy-conservation claims compare the end of each stated run with its start.
+- Second-order ledger behaviour applies to WCA mode. Attractive mode carries the documented
+  energy bound, because its force is discontinuous at the cutoff.
+- The `diffusion` claim uses the centre-of-mass-corrected displacement over the stated finite
+  window, while the public `msd` observable stays in the laboratory frame and includes the
+  centre of mass's drift.
+- The Maxwell–Boltzmann p-values are conservative shape diagnostics, and condensation is a
+  qualitative finite-size clustering result.

@@ -16,8 +16,9 @@ set a gate. This page records the gate check, begun on 2026-12-15.
   - `@simengr/heat-grid` 0.1.2 and `@simengr/thermal-network` 0.1.2;
   - `@simengr/runtime` 0.1.0 and the four engines at 0.1.0.
 - **Physics review:** JRJune reviewed all four engines during step 5, and every point raised
-  was answered (see the [review guide](../phase3-physics-review.md)). The sign-offs are not yet
-  recorded in the model cards.
+  was answered (see the [review guide](../phase3-physics-review.md)). JRJune approved all four
+  with notes, reviewed on 2026-12-14 and given on pull request [48][pr48]. Each model card
+  records its sign-off and notes, released in a patch that changes no number (ADR 0019).
 - **Decisions:** ADRs [0020–0024](../adr/), with amendments to
   [0011](../adr/0011-engine-contract-v2.md), [0013](../adr/0013-conformance-suite.md) and
   [0014](../adr/0014-gallery.md).
@@ -28,32 +29,29 @@ set a gate. This page records the gate check, begun on 2026-12-15.
 - all four engines pass conformance in Node, `worker_threads` and a browser Web Worker;
 - all six gallery pages build with live demos;
 - thermo-explore's checks pass;
-- the 200-seed sweep passes: one failure in 44,200 test runs, within its claim's designed rate.
+- the 200-seed sweep passes: one failure in 44,200 test runs, within its claim's designed rate;
+- the owner has signed off all four engines.
 
-Two items remain:
-
-1. **The nightly workflow has not yet run a night**, so its 14 nights in a row are still to
-   come.
-2. **The physics review sign-offs** are the owner's to give, and step 10 then records them in
-   the four model cards.
+One item remains: **14 nightly runs in a row.** The first, started by hand on 2026-12-15,
+passed; the owner counts runs started by hand.
 
 ---
 
 ## Gate checklist
 
-| Gate item                                                                                         | Result                                                                                                                                                                                                                                                                                                                                                                  |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Every golden trace from step 0 is reproduced bit for bit by the published packages.               | **Pass.** All 129 traces (Particle Lab 42, Piston Lab 36, Quanta Exchange 27, Monte Carlo 24) match with the engines thermo-explore installed from npm, on the observables step 0 recorded. Phase 2's 60 traces of the other two engines match too. Each engine's tests also replay its own traces in every CI run.                                                     |
-| The test inventory matches step 0: all 71 engine tests exist and pass at their fixed seeds.       | **Pass, with differences the owner asked for.** All 71 tests exist and pass at their fixed seeds. 62 keep their names, apart from `@claim:` tags. Nine were reworded: eight answering the physics review and one with its step 5 change. Tests changed beyond `testSeed()` and claim recording in two ways, both reviewed. [Details](#what-changed-in-the-moved-tests). |
-| The runtime tests that moved pass in `@simengr/runtime`, and the rest pass in thermo-explore: 41. | **Pass.** 23 moved and pass in `@simengr/runtime`: the driver's 8 and `SimHost`'s 11 under the same names, and `WeightedSamples`' 4 under the name `Estimator`. The other 18 (`connect` 5, params 2, URL state 4, `Recorder` and `RingBuffer` 7) pass in thermo-explore. The runtime adds 25 tests of its own.                                                          |
-| The conformance suite passes for the four engines in Node, in `worker_threads` and in a browser.  | **Pass.** Each engine passes every check that applies: Piston Lab 12 of 12, Monte Carlo and Quanta Exchange 11 (they have no ledgers), Particle Lab 10 (it has no inputs). The browser test runs every engine's presets in a Chromium Web Worker and on the main thread, bit for bit.                                                                                   |
-| Every statistical claim declares its designed failure rate, and none fails the 200-seed sweep.    | **Pass.** All 46 statistical claims declare a rate: 1 in 1,000, except Quanta Exchange's `reservoir-boltzmann` at 1 in 500, which the owner accepted on 2026-12-14. The sweep: 1 failure in 44,200 test runs, within its rate ([below](#the-200-seed-sweep)).                                                                                                           |
-| The nightly job has run 14 nights in a row, and every failure is explained.                       | **Not yet.** The workflow reached `main` on 2026-12-14. Its first scheduled run, due at 03:17 UTC on 2026-12-15, had not started by 06:09 UTC. [Nightly runs](#nightly-runs).                                                                                                                                                                                           |
-| The admission checklist is ticked for the four engines, physics review included.                  | **All but the review sign-offs.** [Below](#admission-checklist).                                                                                                                                                                                                                                                                                                        |
-| Gallery pages for all six engines build from their manifests, each with a live demo in a worker.  | **Pass.** One line per engine in `apps/gallery/src/engines.ts`, no page-specific code. Each page's demo runs in a Web Worker, which the browser test checks. Live at [simengr-gallery.pages.dev](https://simengr-gallery.pages.dev).                                                                                                                                    |
-| thermo-explore `pnpm verify` and end-to-end tests pass on the published packages.                 | **Pass.** `pnpm verify` passes, with core 478, runtime 18 and ui 96 tests, and so do the 94 Playwright tests, axe included. CI passed on the pull request.                                                                                                                                                                                                              |
-| Verified panel counts and page sizes match step 0, or the differences are explained.              | **Pass, with differences explained.** The same 124 tags (36 concepts, 88 equations), every tagged test passing; 7 tagged tests renamed and 4 added. Two JS chunks grow by about 12 KB gzipped each, mostly the manifests. [Details](#thermo-explore-before-and-after).                                                                                                  |
-| ADRs for P3-D2 to P3-D11 are written.                                                             | **Pass.** [Below](#decisions).                                                                                                                                                                                                                                                                                                                                          |
+| Gate item                                                                                         | Result                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every golden trace from step 0 is reproduced bit for bit by the published packages.               | **Pass.** All 129 traces (Particle Lab 42, Piston Lab 36, Quanta Exchange 27, Monte Carlo 24) match with the engines thermo-explore installed from npm, on the observables step 0 recorded. Phase 2's 60 traces of the other two engines match too. Each engine's tests also replay its own traces in every CI run.                                                                         |
+| The test inventory matches step 0: all 71 engine tests exist and pass at their fixed seeds.       | **Pass.** All 71 tests exist and pass at their fixed seeds. 62 keep their names, apart from `@claim:` tags. Nine were reworded: eight answering the physics review and one with its step 5 change. Tests changed beyond `testSeed()` and claim recording in two ways, both reviewed; the owner accepted on 2026-12-15 that they meet the gate. [Details](#what-changed-in-the-moved-tests). |
+| The runtime tests that moved pass in `@simengr/runtime`, and the rest pass in thermo-explore: 41. | **Pass.** 23 moved and pass in `@simengr/runtime`: the driver's 8 and `SimHost`'s 11 under the same names, and `WeightedSamples`' 4 under the name `Estimator`. The other 18 (`connect` 5, params 2, URL state 4, `Recorder` and `RingBuffer` 7) pass in thermo-explore. The runtime adds 25 tests of its own.                                                                              |
+| The conformance suite passes for the four engines in Node, in `worker_threads` and in a browser.  | **Pass.** Each engine passes every check that applies: Piston Lab 12 of 12, Monte Carlo and Quanta Exchange 11 (they have no ledgers), Particle Lab 10 (it has no inputs). The browser test runs every engine's presets in a Chromium Web Worker and on the main thread, bit for bit.                                                                                                       |
+| Every statistical claim declares its designed failure rate, and none fails the 200-seed sweep.    | **Pass.** All 46 statistical claims declare a rate: 1 in 1,000, except Quanta Exchange's `reservoir-boltzmann` at 1 in 500, which the owner accepted on 2026-12-14. The sweep: 1 failure in 44,200 test runs, within its rate ([below](#the-200-seed-sweep)).                                                                                                                               |
+| The nightly job has run 14 nights in a row, and every failure is explained.                       | **Under way: 1 of 14.** The first scheduled run, due at 03:17 UTC on 2026-12-15, never started; a run started by hand that day passed, and the owner counts such runs. [Nightly runs](#nightly-runs).                                                                                                                                                                                       |
+| The admission checklist is ticked for the four engines, physics review included.                  | **Pass.** [Below](#admission-checklist).                                                                                                                                                                                                                                                                                                                                                    |
+| Gallery pages for all six engines build from their manifests, each with a live demo in a worker.  | **Pass.** One line per engine in `apps/gallery/src/engines.ts`, no page-specific code. Each page's demo runs in a Web Worker, which the browser test checks. Live at [simengr-gallery.pages.dev](https://simengr-gallery.pages.dev).                                                                                                                                                        |
+| thermo-explore `pnpm verify` and end-to-end tests pass on the published packages.                 | **Pass.** `pnpm verify` passes, with core 478, runtime 18 and ui 96 tests, and so do the 94 Playwright tests, axe included. CI passed on the pull request.                                                                                                                                                                                                                                  |
+| Verified panel counts and page sizes match step 0, or the differences are explained.              | **Pass, with differences explained.** The same 124 tags (36 concepts, 88 equations), every tagged test passing; 7 tagged tests renamed and 4 added. Two JS chunks grow by about 12 KB gzipped each, mostly the manifests. [Details](#thermo-explore-before-and-after).                                                                                                                      |
+| ADRs for P3-D2 to P3-D11 are written.                                                             | **Pass.** [Below](#decisions).                                                                                                                                                                                                                                                                                                                                                              |
 
 ## What changed in the moved tests
 
@@ -122,22 +120,27 @@ far more often than designed; the nightly runs add to the count.
 
 ## Nightly runs
 
-To be completed after 14 nights.
+Each night runs every engine's tests at ten base seeds drawn at random. The owner counts runs
+started by hand (2026-12-15). This section is completed after 14 nights.
+
+| Night | Date       | Run                   | Started | Test runs failed |
+| ----: | ---------- | --------------------- | ------- | ---------------: |
+|     1 | 2026-12-15 | [49529618570][night1] | by hand |                0 |
 
 ## Admission checklist
 
-| Item                             | Particle Lab                                                   | Piston Lab                   | Quanta Exchange                                        | Monte Carlo                                        |
-| -------------------------------- | -------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------ | -------------------------------------------------- |
-| Pure and self-contained          | ✓ (layering and lint rules)                                    | ✓                            | ✓                                                      | ✓                                                  |
-| Manifest complete                | ✓                                                              | ✓                            | ✓                                                      | ✓                                                  |
-| Conformance in Node and a worker | ✓ 10/10 (no inputs)                                            | ✓ 12/12                      | ✓ 11/11 (no ledgers)                                   | ✓ 11/11 (no ledgers)                               |
-| Claims dossier                   | ✓ 26 claims, 24 statistical                                    | ✓ 12 claims, 10 stat.        | ✓ 14 claims, 6 statistical                             | ✓ 8 claims, 6 statistical                          |
-| Claim classes                    | 7                                                              | 5                            | 4                                                      | 4                                                  |
-| Spike recorded                   | ✓ [baseline](phase3-baseline/README.md) and step 5 in the plan | ✓                            | ✓ [calibration](phase3-quanta-exchange-calibration.md) | ✓ [calibration](phase3-monte-carlo-calibration.md) |
-| Model card                       | ✓ 10 references                                                | ✓ 9 references               | ✓ 5 references                                         | ✓ 6 references                                     |
-| Golden traces, 3 seeds           | ✓ 42 traces                                                    | ✓ 36 traces                  | ✓ 27 traces                                            | ✓ 24 traces                                        |
-| Gallery page builds              | ✓ 6 presets                                                    | ✓ 7 presets                  | ✓ 5 presets                                            | ✓ 4 presets                                        |
-| Physics review                   | reviewed; sign-off to record                                   | reviewed; sign-off to record | reviewed; sign-off to record                           | reviewed; sign-off to record                       |
+| Item                             | Particle Lab                                                   | Piston Lab                        | Quanta Exchange                                        | Monte Carlo                                        |
+| -------------------------------- | -------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------ | -------------------------------------------------- |
+| Pure and self-contained          | ✓ (layering and lint rules)                                    | ✓                                 | ✓                                                      | ✓                                                  |
+| Manifest complete                | ✓                                                              | ✓                                 | ✓                                                      | ✓                                                  |
+| Conformance in Node and a worker | ✓ 10/10 (no inputs)                                            | ✓ 12/12                           | ✓ 11/11 (no ledgers)                                   | ✓ 11/11 (no ledgers)                               |
+| Claims dossier                   | ✓ 26 claims, 24 statistical                                    | ✓ 12 claims, 10 stat.             | ✓ 14 claims, 6 statistical                             | ✓ 8 claims, 6 statistical                          |
+| Claim classes                    | 7                                                              | 5                                 | 4                                                      | 4                                                  |
+| Spike recorded                   | ✓ [baseline](phase3-baseline/README.md) and step 5 in the plan | ✓                                 | ✓ [calibration](phase3-quanta-exchange-calibration.md) | ✓ [calibration](phase3-monte-carlo-calibration.md) |
+| Model card                       | ✓ 10 references                                                | ✓ 9 references                    | ✓ 5 references                                         | ✓ 6 references                                     |
+| Golden traces, 3 seeds           | ✓ 42 traces                                                    | ✓ 36 traces                       | ✓ 27 traces                                            | ✓ 24 traces                                        |
+| Gallery page builds              | ✓ 6 presets                                                    | ✓ 7 presets                       | ✓ 5 presets                                            | ✓ 4 presets                                        |
+| Physics review                   | ✓ approved with notes, 2026-12-14                              | ✓ approved with notes, 2026-12-14 | ✓ approved with notes, 2026-12-14                      | ✓ approved with notes, 2026-12-14                  |
 
 The claim counts are from each package's `verification.json` at 0.1.0. A claim that spans
 several tests counts once per test there: Quanta Exchange's `reservoir-boltzmann` runs for
@@ -207,3 +210,5 @@ release.
 [pr38]: https://github.com/jarojune/simulation-engine-repository/pull/38
 [pr39]: https://github.com/jarojune/simulation-engine-repository/pull/39
 [pr43]: https://github.com/jarojune/simulation-engine-repository/pull/43
+[pr48]: https://github.com/jarojune/simulation-engine-repository/pull/48
+[night1]: https://github.com/jarojune/simulation-engine-repository/actions/runs/49529618570

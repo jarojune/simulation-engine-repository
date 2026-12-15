@@ -252,6 +252,17 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 
 ## Physics review
 
-Not yet reviewed. JRJune reviews Monte Carlo and Quanta Exchange as they land (P3-D12), with
-the [review guide](../../docs/phase3-physics-review.md), and step 10 records the sign-off here:
-the date, the version reviewed and any notes.
+**Reviewed:** 2026-12-14 · `@simengr/quanta-exchange` 0.1.0 (contract 2) · JRJune
+
+**Status: Approved with notes.** The exact Einstein-solid combinatorics, the symmetric-hop
+sampler, the conservation behaviour, the reservoir-limit revision and the Ehrenfest results are
+accepted. Notes:
+
+- `TA` and `TB` are Stirling (large-solid) temperature estimates, not exact finite-system
+  temperatures.
+- The equal-likelihood claim concerns the macrostate distribution; hop symmetry supports it at
+  the microstate level.
+- The Ehrenfest binomial result is stationary and time-averaged, because the urn alternates
+  parity.
+- The reservoir sensitivity check and its declared failure rate (1 in 500) are accepted as
+  documented. Seed sweeps are acceptance gates, not demonstrated statistical bounds.

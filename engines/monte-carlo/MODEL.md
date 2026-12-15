@@ -262,6 +262,15 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 
 ## Physics review
 
-Not yet reviewed. JRJune reviews Monte Carlo and Quanta Exchange as they land (P3-D12), with
-the [review guide](../../docs/phase3-physics-review.md), and step 10 records the sign-off here:
-the date, the version reviewed and any notes.
+**Reviewed:** 2026-12-14 · `@simengr/monte-carlo` 0.1.0 (contract 2) · JRJune
+
+**Status: Approved with notes.** The Ising and paramagnet equations, the random-sequential
+Metropolis sampler, the exact-result comparisons, the claim tolerances and the references are
+accepted. Notes:
+
+- Energies use a generic reduced energy scale, with $J$ equal to that scale only for the Ising
+  model.
+- The low-temperature envelope is an equilibration warning, not a failure of detailed balance.
+- The finite-lattice susceptibility reported is the absolute-magnetisation estimator.
+- The designed failure rates are acceptance design targets and gates, not empirical upper
+  confidence bounds.

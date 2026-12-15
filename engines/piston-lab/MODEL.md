@@ -292,7 +292,18 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 
 ## Physics review
 
-Not yet reviewed. JRJune reviews Piston Lab with the
-[review guide](../../docs/phase3-physics-review.md) (P3-D12), including each tolerance changed
-under P3-D10, and step 10 records the sign-off here: the date, the version reviewed and any
-notes.
+**Reviewed:** 2026-12-14 · `@simengr/piston-lab` 0.1.0 (contract 2) · JRJune
+
+**Status: Approved with notes.** The WCA gas dynamics, the moving-piston collision rule, the
+signs of heat and work, the conducting-partition exchange, the finite-rate process claims and
+the tolerances changed under P3-D10 are accepted. Notes:
+
+- The energy of removing the partition is accounted for explicitly in the final model and its
+  ledger.
+- The piston-work check is an analytic bookkeeping identity, built on the same collision
+  impulses, not an independent pressure route.
+- Mixing verifies both species.
+- `Sdemon` is the conditional cost of erasing uncompressed full-bit records independently, not
+  the least cost of a biased or correlated record sequence.
+- The verified timestep envelope is limited to the compression and piston-speed paths that the
+  final tests support.
