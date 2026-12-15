@@ -1,6 +1,6 @@
 {
   "name": "@simengr/piston-lab",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Piston Lab: a 2D gas of soft disks in a cylinder under a moving piston, with an optional partition, thermal walls and an energy ledger (ΔE = Q + W).",
   "license": "MIT",
   "repository": {
