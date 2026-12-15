@@ -55,7 +55,7 @@ the four phase 3 engines 0.1.1; thermo-explore at `a75a559`.
 | Gallery run records                 | `apps/gallery`                            | The demo's URL holds its run record; "Download run record"; "Replay"; "Use it" snippets for batch and protocol use.                                                                         |
 | The first outside program           | `clients/python/` (P4-D7)                 | A small Python client for the protocol, and a script that replays a run record and compares every checkpoint.                                                                               |
 | Cross-engine determinism in CI      | `apps/gallery/e2e`                        | The browser test compares Chromium with Node bit for bit and fails on any difference (it only reports them now) (P4-D8).                                                                    |
-| Tools for new engines (step 7b)     | `tools/`, `tools/templates/engine/`       | `pnpm golden:record`, `pnpm cost`, `pnpm seed-sweep` and `pnpm new-engine` for an engine with no thermo-explore baseline (P4-D12).                                                          |
+| Tools for new engines (step 7b)     | `tools/`, `tools/templates/engine/`       | `pnpm golden:record`, `pnpm cost:engine`, `pnpm seed-sweep:engine` and `pnpm new-engine` for an engine with no thermo-explore baseline (P4-D12).                                            |
 | Reviewers outside the owner's field | ADR 0019, amended                         | An outside specialist where one is available, and agreement with a reference implementation always (P4-D11).                                                                                |
 
 ### Package dependencies after phase 4
@@ -89,8 +89,8 @@ ADR 0013.
 | P4-D8  | Determinism across JavaScript engines    | With P4-D1, the browser test fails on any difference between Chromium and Node, and the concept's determinism check drops "within one JavaScript engine and version". Firefox and WebKit are reported but not required, since CI installs only Chromium. Without P4-D1, the gate is narrowed to the engines that match.                                                                                                                                                                                                                                                                                                                                                                                                                         |             |
 | P4-D9  | Releasing changed numbers                | If P4-D1 changes numbers, every engine gets a minor release (0.2.0 for the four phase 3 engines, 0.2.0 for Heat Grid and Thermal Network) with new golden traces, its changelog naming the claims re-verified. Every claim re-runs at its fixed seed and in a 200-seed sweep. A change in the last bits is not a change in physics, so the recommendation is a light physics review: JRJune confirms the sweep and the claims' measured values, rather than a full review per engine (ADR 0019 asks for a review of the affected claims).                                                                                                                                                                                                       | **decided** |
 | P4-D10 | Starting before phase 3's gate closes    | Steps that change no engine number may start now: the run record, the protocol, sweeps, the Python client and the gallery work. Restorable state adds members to the engines without changing a number (golden traces prove it), so it may start too. Exact maths (step 1) changes numbers, so it waits until the 14 nights have passed, so that the nights test the code the gate is about.                                                                                                                                                                                                                                                                                                                                                    | **decided** |
-| P4-D11 | Physics review outside the owner's field | **Decided by the owner (option C, 2026-12-15).** An engine whose physics is outside the owner's field is reviewed by a named outside specialist with the right expertise where one is available, chosen by the owner, who still accepts the outcome. Whether or not a specialist reviews it, such an engine must claim agreement with an established reference implementation (for EPANET, OWA-EPANET through its WebAssembly build), so a comparison does part of a specialist's checking. The model card records the reviewer's name, expertise and date. Amends ADR 0019.                                                                                                                                                                    |
-| P4-D12 | Tools and golden traces for new engines  | A new engine keeps its golden cases in `src/cases.ts`, which its `contract.test.ts` and the recorder both read and the build leaves out, and records its traces from itself, with `source` naming this repository's commit, once its claims pass and before the physics review. Tools for golden traces, cost and seed sweeps run any engine in this repository, and `pnpm new-engine` scaffolds a package from a template that CI keeps working. The six engines keep their thermo-explore baselines. Amends ADR 0017.                                                                                                                                                                                                                         |
+| P4-D11 | Physics review outside the owner's field | An engine whose physics is outside the owner's field is reviewed by a named outside specialist with the right expertise where one is available, chosen by the owner, who still accepts the outcome. Whether or not a specialist reviews it, the engine carries an independent-routes claim that compares it with an established reference implementation over named cases, at a tolerance the claim states, in CI (for EPANET: OWA-EPANET through its WebAssembly build, over named networks). The model card records the reviewer's name, expertise and date. Option C of three (section 7). Amends ADR 0019.                                                                                                                                  | **decided** |
+| P4-D12 | Tools and golden traces for new engines  | A new engine keeps its golden cases in `src/cases.ts`, which its `contract.test.ts` and the recorder both read and the build leaves out, and records its traces from itself, with `source` naming this repository's commit, once its claims pass and before the physics review. Tools for golden traces, cost and seed sweeps run any engine in this repository, under new names so the commands phases 2 and 3 recorded keep working, and `pnpm new-engine` scaffolds a package from a template that CI keeps working. The six engines keep their thermo-explore baselines. Amends ADR 0017.                                                                                                                                                   |             |
 
 ---
 
@@ -172,17 +172,21 @@ tools only read engines, and the six engines' golden traces are untouched. May s
   verify's `recordGolden`, over the cases in its `src/cases.ts`, at seeds 1, 2 and 3, and
   writes `golden/<id>.json` with `source` set to `jarojune/simulation-engine-repository@<commit>`.
   `--check` compares, as `pnpm golden` does. A test runs it over the template engine.
-- **`pnpm cost <engine>`.** The timing loop of `tools/phase3-cost.ts` (warm up, batches of at
-  least 200 ms, the median of 7), for any engine: `step`, `observe` and `snapshot` at every
-  preset. The unit of work comes from a dev-only `src/cost.ts` in the engine (for example,
-  cells × substeps), so the contract does not change. Prints a `cost` block for the manifest,
-  with the machine and date. The present `pnpm cost`, written for phase 2's engines, is renamed
-  `cost:phase2`, and `cost:phase3` stays; both are kept, since phases 2 and 3 cite them.
-- **`pnpm seed-sweep <engine> --runs 200`.** Runs the engine's tests at random base seeds 1 to
-  N with `SIMENGR_SEEDS=random`, reusing the nightly run and collection, and checks each
-  statistical claim's failures against its designed rate. Built into `tools/nightly.ts` and the
-  tested logic in verify. The present `pnpm seed-sweep`, which reads a thermo-explore checkout,
-  is renamed `seed-sweep:phase3` and kept.
+- **`pnpm cost:engine <engine>`.** The timing loop of `tools/phase3-cost.ts` (warm up, batches
+  of at least 200 ms, the median of 7), for any engine: `step`, `observe` and `snapshot` at
+  every preset. The unit of work comes from a dev-only `src/cost.ts` in the engine (for
+  example, cells × substeps), so the contract does not change. Prints a `cost` block for the
+  manifest, with the machine and date.
+- **`pnpm seed-sweep:engine <engine> --runs 200`.** Runs the engine's tests at base seeds
+  **drawn at random** from the 32-bit range, as phase 3's gate sweep did, and records the bases
+  in its output; `--bases <list>` repeats a run. It reuses the nightly run and collection, in
+  `tools/nightly.ts` and the tested logic in verify, and checks each statistical claim's
+  failures against its designed rate. Bases used while tuning a test are not reused for the
+  check before review: sweeping the seeds a test was tuned against proves little
+  ([`docs/spikes/phase3.md`](spikes/phase3.md), the 200-seed sweep).
+- **The existing commands keep their names.** `pnpm cost`, `pnpm cost:phase3` and
+  `pnpm seed-sweep` stay as they are, since the phase 2 and 3 spike READMEs record them with a
+  thermo-explore checkout as the argument.
 - **`pnpm new-engine <id> --title "…"`.** Writes `engines/<id>/` from `tools/templates/engine/`:
   `package.json` (private), the tsconfigs, `vitest.config.ts`, `src/<id>.ts`, `src/manifest.ts`,
   `src/cases.ts`, `src/cost.ts`, `src/contract.test.ts`, a claims test, `MODEL.md` with every
@@ -292,6 +296,15 @@ owner accepts or changes them with the plan.
    exact maths waits for the 14th night.
 
 **Added (2026-12-15).** JRJune asked for step 7b, tools for new engines, and chose who reviews
-physics outside the owner's field (P4-D11): option C of the three offered. A named outside
-specialist reviews such an engine where one is available, and the engine must agree with an
-established reference implementation in every case.
+physics outside the owner's field (P4-D11). The three options offered were:
+
+- **A.** The owner reviews every engine, and one outside the owner's field must also agree with
+  an established reference implementation, so the comparison does part of a specialist's
+  checking.
+- **B.** A named outside specialist with the right expertise, chosen by the owner, reviews it;
+  the model card records the reviewer's name, expertise and date, and the owner still accepts
+  the outcome.
+- **C.** Both: an outside specialist where one is available, and agreement with a reference
+  implementation always.
+
+JRJune chose **C**. P4-D11 states the agreement as a checkable claim.
