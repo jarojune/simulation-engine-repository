@@ -10,8 +10,8 @@ in phase 4). Step 8, the release, is done (2026-12-15): kernel and verify 0.3.0,
 and Thermal Network 0.1.2, and the runtime and four engines at 0.1.0, all with provenance.
 Step 9 is done (2026-12-15): thermo-explore uses the published packages (thermo-explore pull
 request 3). Step 10, the gate check, is under way: the ADRs and the
-[write-up](spikes/phase3.md) are drafted, the 200-seed sweep is running, and the gate waits
-for 14 nightly runs and the owner's physics review sign-offs.
+[write-up](spikes/phase3.md) are drafted, the 200-seed sweep passes, and the gate waits for
+14 nightly runs and the owner's physics review sign-offs.
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -765,12 +765,15 @@ token, and a follow-up pull request stops passing it.
 
 **Under way (2026-12-15).** ADRs 0020–0024 record P3-D2 and P3-D4 to P3-D10, and an amendment to
 ADR 0014 records P3-D11; P3-D3, P3-D7 and P3-D9 already had amendments to ADRs 0011 and 0013.
-The [write-up](spikes/phase3.md) checks every gate item. All pass except three, which wait:
+The [write-up](spikes/phase3.md) checks every gate item. The 200-seed sweep of all six
+engines' tests on the released code, at 200 base seeds drawn at random (not the bases 1–200
+that step 5 tuned against), passes: one failure in 44,200 test runs, Particle Lab's
+`equipartition` once, within its designed rate of 1 in 1,000. All other items pass except two,
+which wait:
 
-- **The 200-seed sweep** of all six engines' tests on the released code, at 200 base seeds
-  drawn at random (not the bases 1–200 that step 5 tuned against).
 - **14 nights in a row.** The nightly workflow reached `main` on 2026-12-14 at 11:18 UTC; its
-  first scheduled night is 2026-12-15, so the 14th is 2026-12-28 at the earliest.
+  first scheduled night was due at 03:17 UTC on 2026-12-15 but had not started by 06:09 UTC,
+  so the 14th is 2026-12-28 at the earliest, later if GitHub skips nights.
 - **The physics review sign-offs.** JRJune reviewed the four engines during step 5, and every
   point was answered. Each model card still says "Not yet reviewed", and step 10 records each
   sign-off once JRJune gives it: status, date and the version reviewed (0.1.0). As in phase 2

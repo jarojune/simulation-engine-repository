@@ -27,14 +27,14 @@ set a gate. This page records the gate check, begun on 2026-12-15.
 - every golden trace, moved test and runtime test reproduces;
 - all four engines pass conformance in Node, `worker_threads` and a browser Web Worker;
 - all six gallery pages build with live demos;
-- thermo-explore's checks pass.
+- thermo-explore's checks pass;
+- the 200-seed sweep passes: one failure in 44,200 test runs, within its claim's designed rate.
 
-Three items remain:
+Two items remain:
 
-1. **The 200-seed sweep** on the released code is running (below).
-2. **The nightly workflow has not yet run a night**, so its 14 nights in a row are still to
+1. **The nightly workflow has not yet run a night**, so its 14 nights in a row are still to
    come.
-3. **The physics review sign-offs** are the owner's to give, and step 10 then records them in
+2. **The physics review sign-offs** are the owner's to give, and step 10 then records them in
    the four model cards.
 
 ---
@@ -47,8 +47,8 @@ Three items remain:
 | The test inventory matches step 0: all 71 engine tests exist and pass at their fixed seeds.       | **Pass, with differences the owner asked for.** All 71 tests exist and pass at their fixed seeds. 62 keep their names, apart from `@claim:` tags. Nine were reworded: eight answering the physics review and one with its step 5 change. Tests changed beyond `testSeed()` and claim recording in two ways, both reviewed. [Details](#what-changed-in-the-moved-tests). |
 | The runtime tests that moved pass in `@simengr/runtime`, and the rest pass in thermo-explore: 41. | **Pass.** 23 moved and pass in `@simengr/runtime`: the driver's 8 and `SimHost`'s 11 under the same names, and `WeightedSamples`' 4 under the name `Estimator`. The other 18 (`connect` 5, params 2, URL state 4, `Recorder` and `RingBuffer` 7) pass in thermo-explore. The runtime adds 25 tests of its own.                                                          |
 | The conformance suite passes for the four engines in Node, in `worker_threads` and in a browser.  | **Pass.** Each engine passes every check that applies: Piston Lab 12 of 12, Monte Carlo and Quanta Exchange 11 (they have no ledgers), Particle Lab 10 (it has no inputs). The browser test runs every engine's presets in a Chromium Web Worker and on the main thread, bit for bit.                                                                                   |
-| Every statistical claim declares its designed failure rate, and none fails the 200-seed sweep.    | **Rates: pass. Sweep: running.** All 46 statistical claims declare a rate: 1 in 1,000, except Quanta Exchange's `reservoir-boltzmann` at 1 in 500, which the owner accepted on 2026-12-14. [The sweep](#the-200-seed-sweep).                                                                                                                                            |
-| The nightly job has run 14 nights in a row, and every failure is explained.                       | **Not yet.** The workflow reached `main` on 2026-12-14 and has not run yet. [Nightly runs](#nightly-runs).                                                                                                                                                                                                                                                              |
+| Every statistical claim declares its designed failure rate, and none fails the 200-seed sweep.    | **Pass.** All 46 statistical claims declare a rate: 1 in 1,000, except Quanta Exchange's `reservoir-boltzmann` at 1 in 500, which the owner accepted on 2026-12-14. The sweep: 1 failure in 44,200 test runs, within its rate ([below](#the-200-seed-sweep)).                                                                                                           |
+| The nightly job has run 14 nights in a row, and every failure is explained.                       | **Not yet.** The workflow reached `main` on 2026-12-14. Its first scheduled run, due at 03:17 UTC on 2026-12-15, had not started by 06:09 UTC. [Nightly runs](#nightly-runs).                                                                                                                                                                                           |
 | The admission checklist is ticked for the four engines, physics review included.                  | **All but the review sign-offs.** [Below](#admission-checklist).                                                                                                                                                                                                                                                                                                        |
 | Gallery pages for all six engines build from their manifests, each with a live demo in a worker.  | **Pass.** One line per engine in `apps/gallery/src/engines.ts`, no page-specific code. Each page's demo runs in a Web Worker, which the browser test checks. Live at [simengr-gallery.pages.dev](https://simengr-gallery.pages.dev).                                                                                                                                    |
 | thermo-explore `pnpm verify` and end-to-end tests pass on the published packages.                 | **Pass.** `pnpm verify` passes, with core 478, runtime 18 and ui 96 tests, and so do the 94 Playwright tests, axe included. CI passed on the pull request.                                                                                                                                                                                                              |
@@ -91,7 +91,34 @@ panels show seven renamed tests.
 
 ## The 200-seed sweep
 
-To be completed when the sweep finishes.
+All six engines' tests ran at 200 base seeds drawn at random from the 32-bit range (not the
+bases 1–200 that step 5 tuned against), with `pnpm nightly run --base <b>` and
+`SIMENGR_SEEDS=random`, then `pnpm nightly collect`. It ran here on 2026-12-15, from 03:31 to
+06:09 UTC, at commit `2b041f2`, whose engine and package sources are those released in step 8
+(no file under `engines/` or `packages/` differs from `ba98a48`).
+
+| Engine          | Tests | Test runs | Failed |
+| --------------- | ----: | --------: | -----: |
+| Particle Lab    |    54 |    10,800 |      1 |
+| Heat Grid       |    39 |     7,800 |      0 |
+| Piston Lab      |    35 |     7,000 |      0 |
+| Quanta Exchange |    34 |     6,800 |      0 |
+| Monte Carlo     |    32 |     6,400 |      0 |
+| Thermal Network |    27 |     5,400 |      0 |
+| **All**         |   221 |    44,200 |      1 |
+
+The one failure is Particle Lab's `equipartition` claim at base 3305651672: the mean
+imbalance between x and y kinetic energy was 0.02299 against a tolerance of 0.02261 (four
+block standard errors plus 0.005), 1.7 % over. It reproduces at that base:
+
+```sh
+SIMENGR_SEEDS=random SIMENGR_SEED_BASE=3305651672 pnpm --filter @simengr/particle-lab test
+```
+
+Its designed rate is 1 in 1,000, so one or more failures in 200 runs has probability 0.18; the
+P3-D9 rule fails a claim at three or more (p = 0.0012), so it passes. Every other test,
+statistical or not, passed all 200 runs. As P3-D9 says, 200 runs catch only claims that fail
+far more often than designed; the nightly runs add to the count.
 
 ## Nightly runs
 
