@@ -18,7 +18,7 @@ const pure = {};
 
 export const MONTE_CARLO_MANIFEST: EngineManifest = {
   id: 'monte-carlo',
-  version: '0.1.1',
+  version: '0.1.2',
   contract: '2',
   model:
     'Spins ±1 on an L × L square lattice with periodic boundaries, coupled to their four neighbours (the 2D Ising model) or independent (a paramagnet), in a field, sampled by single-spin-flip Metropolis Monte Carlo',

@@ -1,6 +1,6 @@
 {
   "name": "@simengr/monte-carlo",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Monte Carlo spins: the two-state paramagnet and the 2D Ising model on an L × L lattice, sampled by the Metropolis algorithm.",
   "license": "MIT",
   "repository": {

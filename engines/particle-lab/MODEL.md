@@ -1,6 +1,6 @@
 # Particle Lab: model card
 
-`@simengr/particle-lab` 0.1.1 · engine contract 2 · physics review: **approved with notes**
+`@simengr/particle-lab` 0.1.2 · engine contract 2 · physics review: **approved with notes**
 (JRJune, 2026-12-14, version 0.1.0)
 
 Particle Lab is a two-dimensional gas of soft disks in a square box, followed particle by
