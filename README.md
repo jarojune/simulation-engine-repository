@@ -18,24 +18,39 @@ uses them.
 
 ## Status
 
-**Phase 1 done (2026-12-11); phase 2 has started.** The shared foundation moved out of
-thermo-explore with its git history and is published on npm, with provenance, as
-`@simengr/kernel`, `@simengr/equations` and `@simengr/verify`. thermo-explore now
-installs them from npm, and every one of its 1316 tests passes unchanged.
+**Phases 1 and 2 are done; phase 3 waits only for its nightly runs; phase 4 is being planned.**
+
+- **Phase 1, the foundation (done 2026-12-11).** `@simengr/kernel`, `@simengr/equations` and
+  `@simengr/verify` moved out of thermo-explore with their git history.
+- **Phase 2, deterministic engines (done 2026-12-12).** Heat Grid and Thermal Network are on
+  contract v2, with manifests, ledgers, claims, golden traces and gallery pages.
+- **Phase 3, stochastic engines (gate under way).** Particle Lab, Piston Lab, Quanta Exchange
+  and Monte Carlo are published on contract v2, each with a physics review signed off, and
+  `@simengr/runtime` holds the engine driver, the Web Worker host and block-averaged error
+  bars. thermo-explore installs all of them from npm. The 200-seed sweep passes; the gate waits
+  for 14 nightly random-seed runs, the 14th on 2026-12-28 at the earliest.
+- **Phase 4, hosts beyond the browser (planning).** Run records, batch sweeps, a CLI and JSON
+  protocol, and a first program outside thermo-explore.
+
+Every package is published on npm with provenance, from CI.
 
 - [Repository concept](docs/concept.md): goals, architecture, the engine contract,
   verification, and the five-phase migration.
-- [Phase 1 plan](docs/phase-1-plan.md) and [results](docs/spikes/phase1.md): what moved, and
-  the gate check against thermo-explore's [baseline](docs/spikes/phase1-extract-baseline/README.md).
-- [Phase 2 plan](docs/phase-2-plan.md) and its [baseline](docs/spikes/phase2-baseline/README.md):
-  contract v2, and moving Heat Grid and Thermal Network into packages of their own.
-- [Engine gallery](apps/gallery/README.md): a static site with one page per engine,
-  generated from its manifest and verification record. It is deployed to Cloudflare Pages
-  from CI ([deploy](docs/deploy.md)).
+- Phase plans and results:
+  - [phase 1 plan](docs/phase-1-plan.md) and [results](docs/spikes/phase1.md);
+  - [phase 2 plan](docs/phase-2-plan.md) and [results](docs/spikes/phase2.md);
+  - [phase 3 plan](docs/phase-3-plan.md) and [gate write-up](docs/spikes/phase3.md);
+  - [phase 4 plan](docs/phase-4-plan.md), proposed.
+- [Engine gallery](apps/gallery/README.md): a static site with one page per engine, generated
+  from its manifest and verification record, with a live demo of each engine in a Web Worker.
+  It is deployed to Cloudflare Pages from CI ([deploy](docs/deploy.md)).
+- Physics review guides for [phase 2](docs/phase2-physics-review.md) and
+  [phase 3](docs/phase3-physics-review.md); each engine's model card records its sign-off.
 - [EPANET exploration](docs/exploration-epanet.md): whether and how water distribution
   network engines could follow thermo-explore's, and what they would ask of the contract.
-- [Decision records](docs/adr/README.md): the ADRs behind the packages, versioning and
-  releases.
+- [Decision records](docs/adr/README.md): the ADRs behind the packages, contract, versioning,
+  verification and releases.
+- [Instructions for agents](AGENTS.md): the house rules for changing code and documents here.
 
 ## Development
 
@@ -53,23 +68,30 @@ are kept general enough to add other domains later.
 
 ## Packages
 
-Packages publish under the `@simengr` scope on npm. The foundation and the first two
-engines are published; the rest are planned.
+Packages publish under the `@simengr` scope on npm. The foundation, the runtime and six
+engines are published; the protocol is planned.
 
 ```bash
-npm install @simengr/kernel @simengr/equations
+npm install @simengr/kernel @simengr/equations @simengr/runtime
 npm install @simengr/heat-grid @simengr/thermal-network
+npm install @simengr/particle-lab @simengr/piston-lab @simengr/quanta-exchange @simengr/monte-carlo
 npm install --save-dev @simengr/verify
 ```
 
-| Package              | Contents                                                                                                   | Phase |
-| -------------------- | ---------------------------------------------------------------------------------------------------------- | ----- |
-| `@simengr/kernel`    | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG                  | 1     |
-| `@simengr/equations` | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid …)                 | 1     |
-| `@simengr/verify`    | Contract checks and test helpers every engine and equation must pass (dev dependency)                      | 1     |
-| One per engine       | `heat-grid`, `thermal-network` (published); `particle-lab`, `piston-lab`, `quanta-exchange`, `monte-carlo` | 2–3   |
-| `@simengr/runtime`   | Drivers: direct, Web Worker, batch sweeps; error-bar estimation; run records                               | 3–4   |
-| `@simengr/protocol`  | CLI and a JSON protocol, so other languages can drive an engine                                            | 4     |
+| Package                    | Contents                                                                                   | Version | Phase |
+| -------------------------- | ------------------------------------------------------------------------------------------ | ------- | ----- |
+| `@simengr/kernel`          | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG  | 0.3.0   | 1     |
+| `@simengr/equations`       | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid …) | 0.1.1   | 1     |
+| `@simengr/verify`          | Contract checks, the conformance suite, claim and seed helpers (dev dependency)            | 0.3.0   | 1     |
+| `@simengr/heat-grid`       | 2D finite-volume heat conduction with materials, boundaries and energy ledgers             | 0.1.2   | 2     |
+| `@simengr/thermal-network` | Lumped thermal bodies joined by conductances                                               | 0.1.2   | 2     |
+| `@simengr/particle-lab`    | Molecular dynamics of disks (WCA or Lennard-Jones), walls, gravity, two pressure routes    | 0.1.1   | 3     |
+| `@simengr/piston-lab`      | A gas under a moving piston: work and heat ledgers, a partition, Maxwell's demon           | 0.1.1   | 3     |
+| `@simengr/quanta-exchange` | Einstein solids exchanging quanta, the Ehrenfest urn, a solid against a reservoir          | 0.1.1   | 3     |
+| `@simengr/monte-carlo`     | Metropolis sampling of the 2D Ising model and a paramagnet                                 | 0.1.1   | 3     |
+| `@simengr/runtime`         | Engine driver, `runUntil`, the Web Worker host, the `Estimator` (error bars)               | 0.1.0   | 3     |
+| `@simengr/runtime` (adds)  | Batch sweeps, run records (`record()` / `replay()`)                                        | planned | 4     |
+| `@simengr/protocol`        | CLI and a JSON protocol, so other languages can drive an engine                            | planned | 4     |
 
 ## Principles
 

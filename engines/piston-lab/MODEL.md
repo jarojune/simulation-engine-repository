@@ -1,6 +1,7 @@
 # Piston Lab: model card
 
-`@simengr/piston-lab` 0.1.1 · engine contract 2 · physics review: **pending** (JRJune, P3-D12)
+`@simengr/piston-lab` 0.1.1 · engine contract 2 · physics review: **approved with notes**
+(JRJune, 2026-12-14, version 0.1.0)
 
 Piston Lab is Particle Lab's gas in a cylinder: soft disks under a piston, with walls that
 insulate or conduct heat, and a partition that can insulate, conduct, be removed, or hold a
