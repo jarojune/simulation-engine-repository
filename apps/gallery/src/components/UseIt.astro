@@ -26,9 +26,16 @@ const { page } = Astro.props;
   </p>
   <pre><code>{page.useIt.direct}</code></pre>
 
-  <h3 id="hosts">In a worker, in batches, over a protocol</h3>
+  <h3 id="hosts">In a Web Worker</h3>
   <p>
-    Not yet. A worker host that steps an engine off the main thread arrives in phase 3; batch
-    sweeps, run records and a JSON protocol for other languages in phase 4.
+    <code>@simengr/runtime</code> runs an engine off the main thread, as the live demo above
+    does: a small worker module serves the engine, and <code>SimHost</code> drives it from the
+    page, falling back to the main thread with the same frames if the worker cannot start.
+    {!page.published && <>The runtime is not on npm yet either.</>}
   </p>
+  <pre><code>{page.useIt.worker.module}</code></pre>
+  <pre><code>{page.useIt.worker.page}</code></pre>
+
+  <h3 id="batches">In batches, over a protocol</h3>
+  <p>Not yet: batch sweeps, run records and a JSON protocol for other languages come in phase 4.</p>
 </section>

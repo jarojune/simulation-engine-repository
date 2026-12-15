@@ -44,7 +44,11 @@ host.play(); // one tick per animation frame, one tick in flight at a time
 ```
 
 Without `createWorker`, or if the worker fails, SimHost runs the engine on the main thread with
-the same frames.
+the same frames. The gallery's live demos run this way, and its browser test checks that a Web
+Worker and the main thread give the same frames bit for bit. That holds within one JavaScript
+engine: Chromium's and Node's V8 can differ in the last bit of `Math.exp`, `Math.log` and the
+trigonometric functions, so an engine that uses them may not match across the two
+([phase 3 plan, step 7](../../docs/phase-3-plan.md#step-7-gallery)).
 
 **Averages with error bars**: `Estimator` keeps time-weighted samples in bounded memory and
 estimates the mean and its standard error from 10 blocks. `Averages` keeps one per observable

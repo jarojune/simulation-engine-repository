@@ -8,6 +8,7 @@ import {
   type EnvelopeRange,
   formatDimension,
   fromSI,
+  toSI,
   getQuantity,
   type LedgerTolerance,
   type DimensionSpec,
@@ -131,6 +132,17 @@ export function paramRange(spec: ParamSpec | undefined, r: EnvelopeRange): strin
 
 /** A param's display unit. */
 export const paramUnitText = (spec: ParamSpec | undefined) => paramUnit(spec)[0];
+
+/** A param's display unit, and conversions between SI and it, for controls. */
+export function paramDisplay(spec: ParamSpec | undefined): {
+  readonly unit: string;
+  readonly toDisplay: (si: number) => number;
+  readonly fromDisplay: (shown: number) => number;
+} {
+  const [unit, toDisplay] = paramUnit(spec);
+  const converts = spec?.unit !== undefined && unit === spec.unit && unit !== unitOf(spec);
+  return { unit, toDisplay, fromDisplay: converts ? (v) => toSI(v, unit) : (v) => v };
+}
 
 /** A ledger tolerance in words, with the residual's unit. */
 export function toleranceText(t: LedgerTolerance, residualUnit: string): string {

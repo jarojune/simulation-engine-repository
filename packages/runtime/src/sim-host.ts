@@ -26,11 +26,17 @@ import type { FromWorker, ToWorker } from './protocol.js';
 
 export type SimMode = 'worker' | 'main';
 
+/**
+ * A message handler, declared as a method so its parameter is checked bivariantly: a DOM
+ * `Worker`, whose handler takes a full `MessageEvent`, is then assignable to `WorkerLike`.
+ */
+type Handler<E> = { bivariant(e: E): void }['bivariant'];
+
 /** The subset of Worker that SimHost uses (lets tests substitute an in-process fake). */
 export interface WorkerLike {
   postMessage(msg: ToWorker): void;
-  onmessage: ((e: { data: FromWorker }) => void) | null;
-  onerror: ((e: unknown) => void) | null;
+  onmessage: Handler<{ data: FromWorker }> | null;
+  onerror: Handler<unknown> | null;
   terminate(): void;
 }
 

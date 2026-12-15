@@ -145,7 +145,7 @@ Every engine faces two layers of tests: a **conformance suite** generated from i
 
 ### Conformance suite (generated, every engine)
 
-- **Determinism.** The same run record gives bit-identical observables in Node, in a worker and on the main thread, and after a snapshot/restore.
+- **Determinism.** The same run record gives bit-identical observables in Node, in a worker and on the main thread, and after a snapshot/restore, within one JavaScript engine and version. Across engines (Chromium and Node, say), a run may differ in the last bit, since `Math.exp`, `Math.log` and the trigonometric functions are implementation-approximated ([phase 3 plan, step 7](phase-3-plan.md#step-7-gallery)); whether the kernel should make them exact is decided at the start of phase 4.
 - **No allocation in `step`.** Heap growth over 10,000 steps stays under a small budget.
 - **Declarations match behaviour.** Every declared observable appears and is finite; every undeclared key fails; units match declared dimensions; the snapshot decodes against its layout.
 - **Params.** Defaults are valid and clamping is idempotent. A param `reconfigure` changes in place, changed and changed back, leaves the run exactly as it was ([ADR 0013](adr/0013-conformance-suite.md)).

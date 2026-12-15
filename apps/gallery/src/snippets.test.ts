@@ -26,28 +26,64 @@ const files = pages.map((page) => {
   return [page, file] as const;
 });
 
+/** TypeScript's complaints about these files, compiled as a user would with these libraries. */
+function typeErrors(paths: readonly string[], lib: string[], types: string[]): string[] {
+  const program = ts.createProgram(paths, {
+    target: ts.ScriptTarget.ES2023,
+    lib,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    strict: true,
+    noEmit: true,
+    skipLibCheck: true,
+    types,
+  });
+  return ts.getPreEmitDiagnostics(program).map((d) => {
+    const where = d.file
+      ? `${d.file.fileName}:${d.file.getLineAndCharacterOfPosition(d.start ?? 0).line + 1}`
+      : '';
+    return `${where} ${ts.flattenDiagnosticMessageText(d.messageText, '\n')}`;
+  });
+}
+
+// The worker snippets: the module compiles for a worker, the page for a browser.
+const workerFiles = pages.flatMap((page) => {
+  const dir = join(CACHE, `${page.id}-worker`);
+  mkdirSync(dir, { recursive: true });
+  const module = join(dir, 'engine.worker.ts');
+  const host = join(dir, 'page.ts');
+  writeFileSync(module, page.useIt.worker.module);
+  writeFileSync(host, page.useIt.worker.page);
+  return [[module, host] as const];
+});
+
 describe('Use it snippets', () => {
   it('type-check against the real packages', () => {
-    const program = ts.createProgram(
-      files.map(([, f]) => f),
-      {
-        target: ts.ScriptTarget.ES2023,
-        lib: ['lib.es2023.d.ts'],
-        module: ts.ModuleKind.ESNext,
-        moduleResolution: ts.ModuleResolutionKind.Bundler,
-        strict: true,
-        noEmit: true,
-        skipLibCheck: true,
-        types: ['node'],
-      },
-    );
-    const diagnostics = ts.getPreEmitDiagnostics(program).map((d) => {
-      const where = d.file
-        ? `${d.file.fileName}:${d.file.getLineAndCharacterOfPosition(d.start ?? 0).line + 1}`
-        : '';
-      return `${where} ${ts.flattenDiagnosticMessageText(d.messageText, '\n')}`;
-    });
-    expect(diagnostics).toEqual([]);
+    expect(
+      typeErrors(
+        files.map(([, f]) => f),
+        ['lib.es2023.d.ts'],
+        ['node'],
+      ),
+    ).toEqual([]);
+  });
+
+  it('in a worker: the module type-checks for a worker, the page for a browser', () => {
+    const lib = (extra: string) => ['lib.es2023.d.ts', extra];
+    expect(
+      typeErrors(
+        workerFiles.map(([m]) => m),
+        lib('lib.webworker.d.ts'),
+        [],
+      ),
+    ).toEqual([]);
+    expect(
+      typeErrors(
+        workerFiles.map(([, p]) => p),
+        lib('lib.dom.d.ts'),
+        [],
+      ),
+    ).toEqual([]);
   });
 
   it.each(files.map(([page, file]) => [page.id, file] as const))(

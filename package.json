@@ -9,6 +9,7 @@
   "scripts": {
     "build": "pnpm -r build",
     "test": "pnpm -r test",
+    "test:browser": "pnpm --filter @simengr/gallery test:browser",
     "typecheck": "pnpm -r typecheck && tsc -p tsconfig.json",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -17,7 +18,7 @@
     "check:pack": "tsx tools/check-pack.ts",
     "check:bibliography": "tsx tools/check-bibliography.ts",
     "check:references": "tsx tools/check-references.ts",
-    "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm check:deps && pnpm check:bibliography && pnpm test && pnpm build && pnpm check:pack",
+    "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm check:deps && pnpm check:bibliography && pnpm test && pnpm build && pnpm test:browser && pnpm check:pack",
     "changeset": "changeset",
     "version-packages": "changeset version && tsx tools/sync-engine-versions.ts",
     "baseline": "tsx tools/phase1-baseline.ts",
