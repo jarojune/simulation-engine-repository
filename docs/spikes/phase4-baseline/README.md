@@ -4,6 +4,9 @@ What the owner needs to settle **P4-D1**, exact maths in the kernel
 ([phase 4 plan](../../phase-4-plan.md), step 0), and what "unchanged" means before phase 4
 changes anything. No package or engine changed. Measured on 2026-12-15 at `5285046`.
 
+**Decided (2026-12-15): JRJune chose A, the fdlibm port.** The rest is the write-up as it was put to
+the owner.
+
 ## The answer
 
 **Step 0 confirms the cost, and exact maths works.** With either candidate below, every engine
