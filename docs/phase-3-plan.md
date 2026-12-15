@@ -6,7 +6,8 @@ so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13), a
 the owner's decisions on two claims. Step 6, the nightly workflow, is done (2026-12-14). Step 7,
 the gallery, is done (2026-12-15): pages, live demos and the browser Web Worker test, with
 determinism across JavaScript engines answered (one engine for phase 3; exact maths is decided
-in phase 4). Step 8 is prepared and its dry run passed; publishing waits on one open question.
+in phase 4). Step 8 is ready for review: its dry run passed, and the owner chose a short-lived token for
+the new packages' first publication.
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -678,7 +679,8 @@ at the start of phase 4 after measuring its cost. The concept's determinism chec
   Thermal Network need a patch release (0.1.2) for their manifests' units (step 7); their kernel
   range already admits 0.3.0, and a patch reproduces every golden trace of 0.1.1.
 
-**Prepared (2026-12-15); publishing waits on the open question below.**
+**Prepared (2026-12-15).** The owner chose a short-lived token for the five new packages'
+first publication (below).
 
 - **Versions.** Changesets for kernel and verify (minor) and for Heat Grid and Thermal Network
   (patch), run through `pnpm version-packages` in this step's pull request, as in phase 2. That
@@ -724,7 +726,13 @@ engines. Three ways:
    publishing and this release from CI. Five unused versions stay on npm.
 
 Recommendation: 1, since it is how phase 2 released its engines and every 0.1.0 gets
-provenance. Until it is answered, this step's pull request should not be merged.
+provenance.
+
+**Answered (2026-12-15): 1.** The release step passes `NPM_TOKEN` again, and
+[ADR 0001](adr/0001-npm-scope-and-registry.md) records it in an amendment. Before this step's
+pull request merges, the owner saves the token as the `NPM_TOKEN` repository secret. After
+the release, the owner sets up trusted publishing for the five packages and deletes the
+token, and a follow-up pull request stops passing it.
 
 ### Step 9: switch thermo-explore to the packages
 

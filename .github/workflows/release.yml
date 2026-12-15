@@ -58,6 +58,11 @@ jobs:
           commit: Release packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # No npm token: every package publishes through npm trusted publishing (OIDC), which
-          # needs id-token: write above. With no NPM_TOKEN, changesets/action writes no .npmrc.
+          # Packages already on npm publish through npm trusted publishing (OIDC), which needs
+          # id-token: write above. For phase 3's release only, a short-lived token publishes the
+          # five packages that are not on npm yet, where trusted publishing cannot be set up:
+          # npm tries OIDC first and falls back to the token (ADR 0001, amendment of
+          # 2026-12-15). Remove this line, and delete the secret, once trusted publishing is set
+          # up for them.
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
