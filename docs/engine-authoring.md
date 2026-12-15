@@ -286,7 +286,9 @@ run its browser tests (`pnpm test:browser`) before asking for review.
 ## 12. Physics review
 
 The owner reviews each engine before its first release
-([ADR 0019](adr/0019-physics-review.md)). Write the reviewer a guide, as
+([ADR 0019](adr/0019-physics-review.md)). For physics outside the owner's field, see gap 5 in
+section 14: an outside specialist where one is available, and agreement with a reference
+implementation always. Write the reviewer a guide, as
 [`docs/phase3-physics-review.md`](phase3-physics-review.md) does:
 
 - what to read, in a suggested order;
@@ -317,8 +319,9 @@ record a review yourself**: the owner records the outcome in the model card.
 
 ## 14. Gaps this guide found
 
-Writing the guide down showed what a new engine has no tool for yet. They are worth closing
-before EPANET starts:
+Writing the guide down showed what a new engine has no tool or rule for yet. Step 7b of the
+[phase 4 plan](phase-4-plan.md) closes all five before phase 5, so EPANET tests the guide rather
+than the missing tools:
 
 1. **Recording golden traces.** `pnpm golden` and `pnpm golden:phase3` read engines from a
    thermo-explore checkout. A new engine needs a tool that records from this repository, for
@@ -331,5 +334,8 @@ before EPANET starts:
 4. **A scaffold.** Copying an engine by hand works, but a template or a `pnpm new-engine <id>`
    would make step 2 one command and keep new packages consistent.
 5. **Reviewers outside the owner's field.** ADR 0019 makes the owner the reviewer because the
-   physics so far is the owner's field. An engine such as EPANET's hydraulics may need a reviewer
-   with other expertise. Who reviews, and how is it recorded?
+   physics so far is the owner's field. **Decided (P4-D11, option C):** a named outside
+   specialist, chosen by the owner, reviews such an engine where one is available, and the
+   engine must agree with an established reference implementation in every case. The owner
+   still accepts the outcome, and the model card records the reviewer's name, expertise and
+   date. ADR 0019 is amended in step 7b.
