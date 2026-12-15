@@ -6,9 +6,12 @@ so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13), a
 the owner's decisions on two claims. Step 6, the nightly workflow, is done (2026-12-14). Step 7,
 the gallery, is done (2026-12-15): pages, live demos and the browser Web Worker test, with
 determinism across JavaScript engines answered (one engine for phase 3; exact maths is decided
-in phase 4). Step 8, the release, is done (2026-12-15): kernel and verify 0.3.0, Heat Grid and Thermal
-Network 0.1.2, and the runtime and four engines at 0.1.0, all with provenance. Step 9 is done
-(2026-12-15): thermo-explore uses the published packages (thermo-explore pull request 3).
+in phase 4). Step 8, the release, is done (2026-12-15): kernel and verify 0.3.0, Heat Grid
+and Thermal Network 0.1.2, and the runtime and four engines at 0.1.0, all with provenance.
+Step 9 is done (2026-12-15): thermo-explore uses the published packages (thermo-explore pull
+request 3). Step 10, the gate check, is under way: the ADRs and the
+[write-up](spikes/phase3.md) are drafted, the 200-seed sweep is running, and the gate waits
+for 14 nightly runs and the owner's physics review sign-offs.
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -759,6 +762,20 @@ token, and a follow-up pull request stops passing it.
 - The 200-seed sweep on the released packages, and the nightly report over 14 nights.
 - Physics review sign-offs (P3-D12), recorded in each model card.
 - The gate checklist below, written up in `docs/spikes/phase3.md`, and ADRs for the decisions.
+
+**Under way (2026-12-15).** ADRs 0020–0024 record P3-D2 and P3-D4 to P3-D10, and an amendment to
+ADR 0014 records P3-D11; P3-D3, P3-D7 and P3-D9 already had amendments to ADRs 0011 and 0013.
+The [write-up](spikes/phase3.md) checks every gate item. All pass except three, which wait:
+
+- **The 200-seed sweep** of all six engines' tests on the released code, at 200 base seeds
+  drawn at random (not the bases 1–200 that step 5 tuned against).
+- **14 nights in a row.** The nightly workflow reached `main` on 2026-12-14 at 11:18 UTC; its
+  first scheduled night is 2026-12-15, so the 14th is 2026-12-28 at the earliest.
+- **The physics review sign-offs.** JRJune reviewed the four engines during step 5, and every
+  point was answered. Each model card still says "Not yet reviewed", and step 10 records each
+  sign-off once JRJune gives it: status, date and the version reviewed (0.1.0). As in phase 2
+  (ADR 0019), the sign-offs then ship in a patch release of each engine that changes no
+  number.
 
 ---
 
