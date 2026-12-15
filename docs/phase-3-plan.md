@@ -5,8 +5,9 @@ so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13), a
 (2026-12-14): Monte Carlo and Quanta Exchange, Particle Lab and Piston Lab, and a follow-up with
 the owner's decisions on two claims. Step 6, the nightly workflow, is done (2026-12-14). Step 7
 is under way: the four engines' gallery pages are done (2026-12-14), and its second and last
-part, the live demos and the browser Web Worker test, is ready for review. It raises one open
-question, on determinism across JavaScript engines (step 7, part 2).
+part, the live demos and the browser Web Worker test, is ready for review. Its question on
+determinism across JavaScript engines is answered: one engine for phase 3, and exact maths is
+decided in phase 4 (step 7, part 2).
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -660,6 +661,10 @@ browser, and an outside program is likely to be Node. Two ways:
 Recommendation: 1 for phase 3, with the concept's sentence qualified now. Decide 2 at the start
 of phase 4, after measuring its cost, since that phase's gate is the first to need a run to
 cross JavaScript engines.
+
+**Answered (2026-12-15): option 1 for phase 3.** JRJune chose 1 for this phase, and to decide 2
+at the start of phase 4 after measuring its cost. The concept's determinism check now says
+"within one JavaScript engine and version", and names the phase 4 decision.
 
 ### Step 8: release
 
