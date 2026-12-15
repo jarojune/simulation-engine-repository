@@ -17,7 +17,7 @@ const TRIANGLE = 3;
 
 export const THERMAL_NETWORK_MANIFEST: EngineManifest = {
   id: 'thermal-network',
-  version: '0.1.1',
+  version: '0.1.2',
   contract: '2',
   model:
     'Up to three lumped bodies with constant heat capacities, exchanging heat through contacts of one conductance G: classical fourth-order Runge–Kutta, with every stage moving heat between pairs of bodies',

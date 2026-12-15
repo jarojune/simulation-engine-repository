@@ -1,6 +1,6 @@
 {
   "name": "@simengr/heat-grid",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Heat Grid: 2D finite-volume heat conduction on a plate of mixed materials, explicit and in flux form, with heaters, coolers and convective edges. A contract v2 engine.",
   "license": "MIT",
   "repository": {

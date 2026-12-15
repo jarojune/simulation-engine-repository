@@ -6,8 +6,7 @@
 [Quanta Exchange](https://simengr-gallery.pages.dev/quanta-exchange/),
 [Monte Carlo spins](https://simengr-gallery.pages.dev/monte-carlo/),
 [Particle Lab](https://simengr-gallery.pages.dev/particle-lab/) and
-[Piston Lab](https://simengr-gallery.pages.dev/piston-lab/). The last four are not yet on npm;
-their pages say so.
+[Piston Lab](https://simengr-gallery.pages.dev/piston-lab/).
 
 The engine gallery: a static site with one page per engine, generated from its manifest,
 its `verification/verification.json`, `CHANGELOG.md`, golden traces and the shared

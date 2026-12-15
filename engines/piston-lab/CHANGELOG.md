@@ -1,0 +1,16 @@
+# @simengr/piston-lab
+
+## 0.1.0
+
+First release. The engine moved here from
+[thermo-explore](https://github.com/jarojune/thermo-explore) (`packages/core` at `4dedd6c`) with its
+git history and its tests. It reproduces all 36 golden traces recorded from thermo-explore's own
+engine bit for bit, and passes 12 claims and the conformance suite.
+
+- A 2D gas of soft disks in a cylinder under a moving piston, with an optional partition,
+  thermal walls, a second gas and a demon that sorts fast particles.
+- An energy ledger, ΔE = Q + W, and the demon's erasure cost. The piston's height and speed
+  and the demon's threshold are live inputs.
+
+On contract v2, with a manifest of its params, inputs, observables, ledgers, snapshot layout,
+envelope, cost and references. Its model card, `MODEL.md`, ships with it.

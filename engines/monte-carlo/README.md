@@ -27,9 +27,14 @@ monteCarlo.diagnostics!(s, p); // [] inside the verified envelope
   which conformance checks and claims passed for this version, with the measured errors, and
   each statistical claim's designed failure rate.
 
-It takes `@simengr/kernel` as a peer dependency. Not yet published: it is released in phase 3
-step 8, needing kernel 0.3.0 or a later 0.x release, whose contract its manifest uses
-([phase 3 plan](../../docs/phase-3-plan.md)).
+```bash
+npm install @simengr/monte-carlo @simengr/kernel
+```
+
+It takes `@simengr/kernel` 0.3.0 or any later 0.x release as a peer dependency: its manifest
+uses the contract additions of kernel 0.3.0. Its page in the
+[engine gallery](https://simengr-gallery.pages.dev/monte-carlo/) shows the same
+datasheet, the verification record and a live demo.
 
 Part of the [Simulation Engine Repository](https://github.com/jarojune/simulation-engine-repository).
 The code comes from [thermo-explore](https://github.com/jarojune/thermo-explore) at `4dedd6c`;

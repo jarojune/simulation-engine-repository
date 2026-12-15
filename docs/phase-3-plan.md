@@ -3,11 +3,11 @@
 **Status: accepted (2026-12-12).** The owner answered yes to all six questions (section 7),
 so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13), and step 5
 (2026-12-14): Monte Carlo and Quanta Exchange, Particle Lab and Piston Lab, and a follow-up with
-the owner's decisions on two claims. Step 6, the nightly workflow, is done (2026-12-14). Step 7
-is under way: the four engines' gallery pages are done (2026-12-14), and its second and last
-part, the live demos and the browser Web Worker test, is ready for review. Its question on
-determinism across JavaScript engines is answered: one engine for phase 3, and exact maths is
-decided in phase 4 (step 7, part 2).
+the owner's decisions on two claims. Step 6, the nightly workflow, is done (2026-12-14). Step 7,
+the gallery, is done (2026-12-15): pages, live demos and the browser Web Worker test, with
+determinism across JavaScript engines answered (one engine for phase 3; exact maths is decided
+in phase 4). Step 8 is ready for review: its dry run passed, and the owner chose a short-lived token for
+the new packages' first publication.
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -678,6 +678,61 @@ at the start of phase 4 after measuring its cost. The concept's determinism chec
   first release, or a one-time token, since npm configures it per package. Heat Grid and
   Thermal Network need a patch release (0.1.2) for their manifests' units (step 7); their kernel
   range already admits 0.3.0, and a patch reproduces every golden trace of 0.1.1.
+
+**Prepared (2026-12-15).** The owner chose a short-lived token for the five new packages'
+first publication (below).
+
+- **Versions.** Changesets for kernel and verify (minor) and for Heat Grid and Thermal Network
+  (patch), run through `pnpm version-packages` in this step's pull request, as in phase 2. That
+  gives kernel 0.3.0, verify 0.3.0, Heat Grid 0.1.2 and Thermal Network 0.1.2, with their
+  changelogs and model cards, and no pending changesets for the release workflow. Equations has
+  not changed since 0.1.1 and is not released.
+- **The new packages.** `@simengr/runtime` and the four engines lose `private` and get a
+  hand-written 0.1.0 changelog, as phase 2's first releases did; a changeset would have made
+  them 0.2.0 or 0.1.1. With `private` gone, the pack check, the bibliography check, the version
+  sync and the gallery all cover them, and pass.
+- **Kernel ranges.** Verify and the four engines use kernel 0.3.0's additions, so their peer
+  range is now `>=0.3.0 <1.0.0`, raised after `changeset version` as in phase 2. The runtime,
+  Heat Grid and Thermal Network keep `>=0.2.0`: the runtime uses nothing new, and kernel
+  0.2.0's `checkManifest`, run from its released source, accepts both 0.1.2 manifests.
+- **Dry run.** The nine tarballs were installed into a local thermo-explore branch at
+  `4dedd6c`, and step 9 was done there ([write-up](spikes/phase3-dry-run.md),
+  [patch](spikes/phase3-step9-dry-run.patch)):
+  - thermo-explore's `pnpm verify` passes, and so do its 94 end-to-end and axe tests;
+  - the installed engines reproduce all 189 golden traces bit for bit, phase 2's 60 and step
+    0's 129, the latter on the observables the baseline recorded;
+  - the Verified panels have the same 124 tags, every tagged test passing, with the 7 renames
+    and 4 additions of step 5;
+  - two JS chunks grow by 11.7–11.9 KB gzipped each, mostly the four engines' manifests.
+
+  Nothing in the packages had to change for it. A duplicate, identical `Average` declaration in
+  the runtime's estimator is gone. Step 9 needs two additions in thermo-explore: `@thermo/runtime`
+  names the kernel beside `@simengr/runtime`, and the test report reads the runtime's tests.
+
+**Open question: how do the five new packages first publish?** The release workflow now
+publishes only through npm trusted publishing, with no token (ADR 0001), and npm can set up
+trusted publishing only for a package that already exists. Merged as it is, this step would
+publish kernel, verify, Heat Grid and Thermal Network, and fail on the runtime and the four
+engines. Three ways:
+
+1. **A token for this release, as in phase 2.** The owner creates a short-lived npm granular
+   access token that can publish to the `@simengr` scope and saves it as the `NPM_TOKEN`
+   repository secret, and the release step passes it. npm uses trusted publishing where it is
+   set up and the token for the five new packages. After the release, the owner sets up trusted
+   publishing for them and deletes the token, and a follow-up pull request stops passing it.
+2. **The owner publishes the five by hand** from the packed tarballs, then sets up trusted
+   publishing. Their 0.1.0 would have no provenance, unlike every other version.
+3. **Placeholder versions by hand**, such as 0.0.0, to create the five packages, then trusted
+   publishing and this release from CI. Five unused versions stay on npm.
+
+Recommendation: 1, since it is how phase 2 released its engines and every 0.1.0 gets
+provenance.
+
+**Answered (2026-12-15): 1.** The release step passes `NPM_TOKEN` again, and
+[ADR 0001](adr/0001-npm-scope-and-registry.md) records it in an amendment. Before this step's
+pull request merges, the owner saves the token as the `NPM_TOKEN` repository secret. After
+the release, the owner sets up trusted publishing for the five packages and deletes the
+token, and a follow-up pull request stops passing it.
 
 ### Step 9: switch thermo-explore to the packages
 

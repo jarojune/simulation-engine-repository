@@ -1,7 +1,6 @@
 {
   "name": "@simengr/runtime",
   "version": "0.1.0",
-  "private": true,
   "description": "Runs contract engines: a deterministic driver with inputs, runUntil and per-frame diagnostics, a host for a Web Worker or the main thread, and an estimator for running means with block-averaged standard errors. Pure TypeScript, headless.",
   "license": "MIT",
   "repository": {

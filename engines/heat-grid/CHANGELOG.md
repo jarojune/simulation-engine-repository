@@ -1,5 +1,14 @@
 # @simengr/heat-grid
 
+## 0.1.2
+
+### Patch Changes
+
+- The manifest names the SI unit of every value declared by its dimension: W/m for the heat
+  flows, J/m for the heat totals and the energy balance, W/(m·K) and J/(m·K) for the entropy
+  rates and totals. They showed in base units before (m·kg·s⁻³ for W/m). No number and no golden
+  trace changes, and the manifest still passes `checkManifest` from kernel 0.2.0.
+
 ## 0.1.1
 
 ### Patch Changes

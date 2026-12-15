@@ -1,0 +1,966 @@
+diff --git a/packages/core/package.json b/packages/core/package.json
+index 15fddfd..ddb59e5 100644
+--- a/packages/core/package.json
++++ b/packages/core/package.json
+@@ -17,12 +17,16 @@
+   },
+   "dependencies": {
+     "@simengr/equations": "^0.1.1",
+-    "@simengr/heat-grid": "^0.1.0",
+-    "@simengr/kernel": "^0.2.0",
+-    "@simengr/thermal-network": "^0.1.0"
++    "@simengr/heat-grid": "^0.1.2",
++    "@simengr/kernel": "^0.3.0",
++    "@simengr/monte-carlo": "^0.1.0",
++    "@simengr/particle-lab": "^0.1.0",
++    "@simengr/piston-lab": "^0.1.0",
++    "@simengr/quanta-exchange": "^0.1.0",
++    "@simengr/thermal-network": "^0.1.2"
+   },
+   "devDependencies": {
+-    "@simengr/verify": "^0.2.0",
++    "@simengr/verify": "^0.3.0",
+     "fast-check": "^4.11.0",
+     "vitest": "^5.1.2"
+   }
+diff --git a/packages/core/src/engines/index.ts b/packages/core/src/engines/index.ts
+index d4fe34b..3378c3d 100644
+--- a/packages/core/src/engines/index.ts
++++ b/packages/core/src/engines/index.ts
+@@ -1,8 +1,8 @@
+-import { particleLab } from './particle-lab';
++import { particleLab } from '@simengr/particle-lab';
+ import { thermalNetwork } from '@simengr/thermal-network';
+-import { pistonLab } from './piston-lab';
+-import { quantaExchange } from './quanta-exchange';
+-import { monteCarlo } from './monte-carlo';
++import { pistonLab } from '@simengr/piston-lab';
++import { quantaExchange } from '@simengr/quanta-exchange';
++import { monteCarlo } from '@simengr/monte-carlo';
+ import { heatGrid } from '@simengr/heat-grid';
+ 
+ /** Engines planned in docs/architecture.md §4. Concept frontmatter may only reference these. */
+@@ -19,11 +19,11 @@ export const ENGINE_IDS = [
+ 
+ export type EngineId = (typeof ENGINE_IDS)[number];
+ 
+-export * from './particle-lab';
++export * from '@simengr/particle-lab';
+ export * from '@simengr/thermal-network';
+-export * from './piston-lab';
+-export * from './quanta-exchange';
+-export * from './monte-carlo';
++export * from '@simengr/piston-lab';
++export * from '@simengr/quanta-exchange';
++export * from '@simengr/monte-carlo';
+ export * from '@simengr/heat-grid';
+ 
+ /** Every engine implemented so far, by id (the Web Worker looks engines up here). */
+diff --git a/packages/runtime/package.json b/packages/runtime/package.json
+index 8875200..d76a8b5 100644
+--- a/packages/runtime/package.json
++++ b/packages/runtime/package.json
+@@ -13,6 +13,8 @@
+     "typecheck": "tsc -p tsconfig.json"
+   },
+   "dependencies": {
++    "@simengr/kernel": "^0.3.0",
++    "@simengr/runtime": "^0.1.0",
+     "@thermo/core": "workspace:*",
+     "nanostores": "^1.5.5"
+   },
+diff --git a/packages/runtime/src/driver.ts b/packages/runtime/src/driver.ts
+index 3337ead..2f1817d 100644
+--- a/packages/runtime/src/driver.ts
++++ b/packages/runtime/src/driver.ts
+@@ -1,148 +1,15 @@
+ /**
+- * EngineDriver: owns one engine's state, parameters and seeded PRNG, and advances it in
+- * ticks. The same class runs inside the Web Worker and on the main thread, so both modes
+- * produce identical frames for identical commands.
++ * The driver comes from @simengr/runtime (simulation-engine-repository, phase 3). Thermo
++ * Explore names engines by id, so this module looks them up in @thermo/core's registry.
+  */
+ 
+-import {
+-  type Engine,
+-  type Observables,
+-  type Rng,
+-  ENGINES,
+-  clampParams,
+-  createRng,
+-  defaultParams,
+-} from '@thermo/core';
++import { ENGINES } from '@thermo/core';
++import type { AnyEngine } from '@simengr/runtime';
+ 
+-export type Params = Record<string, number>;
+-export type AnyEngine = Engine<Params, unknown, Observables>;
++export { EngineDriver, type AnyEngine, type Frame, type Params } from '@simengr/runtime';
+ 
+ export function getEngine(id: string): AnyEngine {
+   const engine = (ENGINES as Record<string, unknown>)[id];
+   if (!engine) throw new Error(`Unknown engine "${id}"`);
+   return engine as AnyEngine;
+ }
+-
+-/** What the host receives after each tick. All physical values are SI. */
+-export interface Frame {
+-  /** Frame counter since the driver was created. */
+-  readonly seq: number;
+-  /** Increments whenever the state is re-initialised (reset, or a structural change). */
+-  readonly epoch: number;
+-  /** Increments on every parameter change; measurements across a change are not comparable. */
+-  readonly paramsVersion: number;
+-  readonly seed: number;
+-  readonly params: Params;
+-  /** Instantaneous observables at the end of the tick. */
+-  readonly obs: Observables;
+-  /** Interval measurements over this tick (engine.measure), {} on the first frame. */
+-  readonly measured: Observables;
+-  /** Render data (transferred from the worker), or null if not requested. */
+-  readonly snapshot: Float32Array | null;
+-  /** Physics steps taken in this tick. */
+-  readonly steps: number;
+-  /** Wall-clock milliseconds spent stepping. */
+-  readonly stepMs: number;
+-}
+-
+-const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+-
+-export class EngineDriver {
+-  readonly engine: AnyEngine;
+-  private _params: Params;
+-  private _seed: number;
+-  private state: unknown;
+-  private rng!: Rng;
+-  private dt!: number;
+-  private lastObs: Observables | null = null;
+-  private seq = 0;
+-  private epoch = 0;
+-  private paramsVersion = 0;
+-
+-  constructor(engine: AnyEngine | string, params: Partial<Params> = {}, seed = 1) {
+-    this.engine = typeof engine === 'string' ? getEngine(engine) : engine;
+-    this._params = clampParams(this.engine.params, {
+-      ...defaultParams(this.engine.params),
+-      ...params,
+-    });
+-    this._seed = seed >>> 0;
+-    this.init();
+-  }
+-
+-  get params(): Params {
+-    return this._params;
+-  }
+-
+-  get seed(): number {
+-    return this._seed;
+-  }
+-
+-  private init(): void {
+-    this.rng = createRng(this._seed);
+-    this.state = this.engine.init(this._params, this.rng);
+-    this.dt = this.engine.timestep(this._params);
+-    this.lastObs = null;
+-    this.epoch++;
+-  }
+-
+-  /** Apply a parameter change; returns true if the state had to be re-initialised. */
+-  setParams(partial: Partial<Params>): boolean {
+-    const next = clampParams(this.engine.params, { ...this._params, ...partial });
+-    if (Object.keys(next).every((k) => next[k] === this._params[k])) return false;
+-    const prev = this._params;
+-    this._params = next;
+-    this.paramsVersion++;
+-    const kept = this.engine.reconfigure?.(this.state, prev, next, this.rng) ?? false;
+-    if (!kept) {
+-      this.init();
+-      return true;
+-    }
+-    this.dt = this.engine.timestep(next);
+-    this.lastObs = null; // start a fresh measurement interval
+-    return false;
+-  }
+-
+-  /** Re-initialise with the same parameters (and the same seed unless one is given). */
+-  reset(seed?: number): void {
+-    if (seed !== undefined) this._seed = seed >>> 0;
+-    this.paramsVersion++;
+-    this.init();
+-  }
+-
+-  dispatch(action: string, args?: readonly number[]): void {
+-    const fn = this.engine.actions?.[action];
+-    if (!fn) throw new Error(`Engine "${this.engine.id}" has no action "${action}"`);
+-    fn(this.state, this._params, this.rng, args ?? []);
+-    this.paramsVersion++;
+-    this.lastObs = null;
+-  }
+-
+-  /** Timestep for the current parameters, s. */
+-  get timestep(): number {
+-    return this.dt;
+-  }
+-
+-  /** Advance by a whole number of steps and report a frame. */
+-  tick(steps: number, withSnapshot = true): Frame {
+-    const n = Math.max(0, Math.floor(steps));
+-    const start = now();
+-    for (let i = 0; i < n; i++) this.engine.step(this.state, this._params, this.dt, this.rng);
+-    const stepMs = now() - start;
+-    const obs = this.engine.observe(this.state, this._params);
+-    const measured =
+-      this.lastObs && n > 0 && this.engine.measure ? this.engine.measure(this.lastObs, obs) : {};
+-    if (n > 0 || !this.lastObs) this.lastObs = obs;
+-    return {
+-      seq: this.seq++,
+-      epoch: this.epoch,
+-      paramsVersion: this.paramsVersion,
+-      seed: this._seed,
+-      params: this._params,
+-      obs,
+-      measured,
+-      snapshot: withSnapshot && this.engine.snapshot ? this.engine.snapshot(this.state) : null,
+-      steps: n,
+-      stepMs,
+-    };
+-  }
+-}
+diff --git a/packages/runtime/src/engine-worker.ts b/packages/runtime/src/engine-worker.ts
+index 87ca38e..255b227 100644
+--- a/packages/runtime/src/engine-worker.ts
++++ b/packages/runtime/src/engine-worker.ts
+@@ -1,15 +1,10 @@
+ /**
+  * Web Worker entry: runs engines off the main thread (architecture §4.2). SimHost loads it
+- * with `new Worker(new URL('./engine-worker.ts', import.meta.url), { type: 'module' })`.
++ * with `new Worker(new URL('./engine-worker.ts', import.meta.url), { type: 'module' })`; it
++ * serves every engine in @thermo/core's registry.
+  */
+ 
+-import { createWorkerEndpoint, type ToWorker } from './protocol';
++import { serveEngines } from '@simengr/runtime';
++import { ENGINES } from '@thermo/core';
+ 
+-// The DOM and WebWorker libs conflict in one program, so declare just what is used here.
+-declare const self: {
+-  postMessage(message: unknown, transfer: Transferable[]): void;
+-  onmessage: ((e: MessageEvent<ToWorker>) => void) | null;
+-};
+-
+-const handle = createWorkerEndpoint((msg, transfer) => self.postMessage(msg, transfer));
+-self.onmessage = (e) => handle(e.data);
++serveEngines(ENGINES);
+diff --git a/packages/runtime/src/protocol.ts b/packages/runtime/src/protocol.ts
+index 772444d..eaf44e0 100644
+--- a/packages/runtime/src/protocol.ts
++++ b/packages/runtime/src/protocol.ts
+@@ -1,53 +1,3 @@
+-/** Messages between SimHost and the engine worker. */
++/** Messages between SimHost and the engine worker: @simengr/runtime's protocol. */
+ 
+-import { EngineDriver, type Frame, type Params } from './driver';
+-
+-export type ToWorker =
+-  | { type: 'init'; engine: string; params: Partial<Params>; seed: number }
+-  | { type: 'params'; params: Partial<Params> }
+-  | { type: 'reset'; seed?: number }
+-  | { type: 'action'; name: string; args?: number[] }
+-  | { type: 'tick'; steps: number; snapshot: boolean; sentAt: number };
+-
+-export type FromWorker =
+-  { type: 'frame'; frame: Frame; sentAt: number } | { type: 'error'; message: string };
+-
+-/**
+- * The worker's message handler, kept apart from the worker global so it can be tested
+- * in-process. `post` must transfer the listed buffers.
+- */
+-export function createWorkerEndpoint(
+-  post: (msg: FromWorker, transfer: Transferable[]) => void,
+-): (msg: ToWorker) => void {
+-  let driver: EngineDriver | null = null;
+-  return (msg) => {
+-    try {
+-      if (msg.type === 'init') {
+-        driver = new EngineDriver(msg.engine, msg.params, msg.seed);
+-        return;
+-      }
+-      if (!driver) throw new Error('Engine worker received a command before init');
+-      switch (msg.type) {
+-        case 'params':
+-          driver.setParams(msg.params);
+-          break;
+-        case 'reset':
+-          driver.reset(msg.seed);
+-          break;
+-        case 'action':
+-          driver.dispatch(msg.name, msg.args);
+-          break;
+-        case 'tick': {
+-          const frame = driver.tick(msg.steps, msg.snapshot);
+-          post(
+-            { type: 'frame', frame, sentAt: msg.sentAt },
+-            frame.snapshot ? [frame.snapshot.buffer as ArrayBuffer] : [],
+-          );
+-          break;
+-        }
+-      }
+-    } catch (err) {
+-      post({ type: 'error', message: err instanceof Error ? err.message : String(err) }, []);
+-    }
+-  };
+-}
++export { createWorkerEndpoint, type FromWorker, type ToWorker } from '@simengr/runtime';
+diff --git a/packages/runtime/src/recorder.test.ts b/packages/runtime/src/recorder.test.ts
+index 71fbbd6..1dcc6d2 100644
+--- a/packages/runtime/src/recorder.test.ts
++++ b/packages/runtime/src/recorder.test.ts
+@@ -1,7 +1,6 @@
+ import { describe, expect, it } from 'vitest';
+-import { createRng } from '@thermo/core';
+-import { RingBuffer, Recorder, WeightedSamples } from './recorder';
+-import { EngineDriver, type Frame } from './driver';
++import { RingBuffer, Recorder } from './recorder';
++import { EngineDriver, type Frame, getEngine } from './driver';
+ 
+ describe('RingBuffer', () => {
+   it('keeps the newest values, oldest first', () => {
+@@ -11,78 +10,9 @@ describe('RingBuffer', () => {
+   });
+ });
+ 
+-describe('WeightedSamples', () => {
+-  it('compaction preserves the weighted mean exactly', () => {
+-    const rng = createRng(1);
+-    const w = new WeightedSamples(64);
+-    let sw = 0;
+-    let swv = 0;
+-    for (let i = 0; i < 1000; i++) {
+-      const v = rng.normal();
+-      const wt = rng.uniform(0.5, 1.5);
+-      w.push(v, wt);
+-      sw += wt;
+-      swv += wt * v;
+-    }
+-    expect(w.length).toBeLessThanOrEqual(64);
+-    expect(w.estimate()!.mean).toBeCloseTo(swv / sw, 12);
+-    expect(w.estimate()!.weight).toBeCloseTo(sw, 9);
+-  });
+-
+-  it('gives σ/√n for independent samples', () => {
+-    const trials = 200;
+-    let covered = 0;
+-    for (let t = 0; t < trials; t++) {
+-      const rng = createRng(100 + t);
+-      const w = new WeightedSamples();
+-      for (let i = 0; i < 2000; i++) w.push(rng.normal(), 1);
+-      const e = w.estimate(20)!;
+-      expect(e.stderr).toBeGreaterThan(0.5 / Math.sqrt(2000));
+-      expect(e.stderr).toBeLessThan(1.6 / Math.sqrt(2000));
+-      if (Math.abs(e.mean) < e.stderr) covered++;
+-    }
+-    // ±1 standard error covers about 68 % (t-distribution with 19 dof: ≈ 67 %).
+-    expect(covered / trials).toBeGreaterThan(0.55);
+-    expect(covered / trials).toBeLessThan(0.8);
+-  });
+-
+-  it('estimates the true error of correlated samples (AR(1), τ ≈ 20), across compaction', () => {
+-    // 20 000 samples overflow the 4096-sample store several times, exercising pooling.
+-    const phi = 0.95;
+-    const n = 20000;
+-    const truth = Math.sqrt((1 + phi) / (1 - phi) / n); // ≈ 6.2 × the naive σ/√n
+-    const ratios: number[] = [];
+-    for (let seed = 0; seed < 40; seed++) {
+-      const rng = createRng(seed);
+-      const w = new WeightedSamples();
+-      let x = 0;
+-      for (let i = 0; i < n; i++) {
+-        x = phi * x + Math.sqrt(1 - phi * phi) * rng.normal();
+-        w.push(x, 1);
+-      }
+-      ratios.push(w.estimate(10)!.stderr / truth);
+-    }
+-    const meanRatio = ratios.reduce((a, r) => a + r, 0) / ratios.length;
+-    // Unbiased on average (a stride bug once inflated this to 1.75) …
+-    expect(meanRatio).toBeGreaterThan(0.85);
+-    expect(meanRatio).toBeLessThan(1.15);
+-    // … and far above the naive error that ignores correlation.
+-    expect(Math.min(...ratios) * truth * Math.sqrt(n)).toBeGreaterThan(2);
+-  });
+-
+-  it('withholds error bars until there are enough samples', () => {
+-    const w = new WeightedSamples();
+-    for (let i = 0; i < 5; i++) w.push(i, 1);
+-    expect(w.estimate()!.stderr).toBeNaN();
+-    w.push(1, 0); // zero weight ignored
+-    w.push(NaN, 1); // non-finite ignored
+-    expect(w.length).toBe(5);
+-  });
+-});
+-
+ describe('Recorder', () => {
+   function run(steps: number[], params = { N: 80, L: 0 }) {
+-    const d = new EngineDriver('particle-lab', params, 2);
++    const d = new EngineDriver(getEngine('particle-lab'), params, 2);
+     const rec = new Recorder({ capacity: 50, exclude: ['impulse', 'impulseSmooth', 'perimeter'] });
+     const frames: Frame[] = [];
+     for (const s of steps) {
+@@ -146,7 +76,7 @@ describe('Recorder', () => {
+ 
+ describe('Recorder: running totals', () => {
+   it('records cumulative observables but does not average them', () => {
+-    const d = new EngineDriver('particle-lab', { N: 50 }, 1);
++    const d = new EngineDriver(getEngine('particle-lab'), { N: 50 }, 1);
+     const rec = new Recorder({ cumulative: ['impulse'] });
+     for (let i = 0; i < 5; i++) rec.push(d.tick(10));
+     expect(rec.keys()).toContain('impulse');
+diff --git a/packages/runtime/src/recorder.ts b/packages/runtime/src/recorder.ts
+index ab57ca9..fe4a5f2 100644
+--- a/packages/runtime/src/recorder.ts
++++ b/packages/runtime/src/recorder.ts
+@@ -11,8 +11,11 @@
+  */
+ 
+ import type { Observables } from '@thermo/core';
++import { type Average, Estimator } from '@simengr/runtime';
+ import type { Frame } from './driver';
+ 
++export type { Average };
++
+ /** Fixed-capacity ring buffer of numbers. */
+ export class RingBuffer {
+   private data: Float64Array;
+@@ -47,108 +50,6 @@ export class RingBuffer {
+   }
+ }
+ 
+-/**
+- * Weighted samples with bounded memory. When full, adjacent pairs merge into one sample
+- * (their weighted mean, with summed weight) and the stride doubles: from then on, `stride`
+- * incoming samples are pooled before one is stored. Every stored sample therefore covers the
+- * same number of raw samples, so equal-count blocks stay equal-length blocks; that is what
+- * block averaging needs.
+- */
+-export class WeightedSamples {
+-  private v: Float64Array;
+-  private w: Float64Array;
+-  private n = 0;
+-  private stride = 1;
+-  private pendCount = 0;
+-  private pendW = 0;
+-  private pendWV = 0;
+-  private totalW = 0;
+-  private totalWV = 0;
+-
+-  constructor(private readonly capacity = 4096) {
+-    if (capacity % 2) throw new Error('capacity must be even');
+-    this.v = new Float64Array(capacity);
+-    this.w = new Float64Array(capacity);
+-  }
+-
+-  /** Stored (pooled) samples. */
+-  get length(): number {
+-    return this.n;
+-  }
+-
+-  push(value: number, weight: number): void {
+-    if (!(weight > 0) || !Number.isFinite(value)) return;
+-    this.totalW += weight;
+-    this.totalWV += weight * value;
+-    this.pendCount++;
+-    this.pendW += weight;
+-    this.pendWV += weight * value;
+-    if (this.pendCount < this.stride) return;
+-    if (this.n === this.capacity) this.compact();
+-    this.v[this.n] = this.pendWV / this.pendW;
+-    this.w[this.n] = this.pendW;
+-    this.n++;
+-    this.pendCount = 0;
+-    this.pendW = 0;
+-    this.pendWV = 0;
+-  }
+-
+-  private compact(): void {
+-    const half = this.n / 2;
+-    for (let k = 0; k < half; k++) {
+-      const w = this.w[2 * k]! + this.w[2 * k + 1]!;
+-      this.v[k] = (this.v[2 * k]! * this.w[2 * k]! + this.v[2 * k + 1]! * this.w[2 * k + 1]!) / w;
+-      this.w[k] = w;
+-    }
+-    this.n = half;
+-    this.stride *= 2;
+-  }
+-
+-  clear(): void {
+-    this.n = 0;
+-    this.stride = 1;
+-    this.pendCount = this.pendW = this.pendWV = 0;
+-    this.totalW = this.totalWV = 0;
+-  }
+-
+-  /**
+-   * Weighted mean of everything pushed, and its standard error from `blocks` equal blocks of
+-   * the stored samples.
+-   */
+-  estimate(blocks = 10): Average | null {
+-    if (this.totalW === 0) return null;
+-    const n = this.n;
+-    const mean = this.totalWV / this.totalW;
+-    const B = Math.min(blocks, Math.floor(n / 2));
+-    if (B < 4) return { mean, stderr: NaN, samples: n, blocks: 0, weight: this.totalW };
+-    const means: number[] = [];
+-    for (let b = 0; b < B; b++) {
+-      const lo = Math.floor((b * n) / B);
+-      const hi = Math.floor(((b + 1) * n) / B);
+-      let bw = 0;
+-      let bwv = 0;
+-      for (let k = lo; k < hi; k++) {
+-        bw += this.w[k]!;
+-        bwv += this.w[k]! * this.v[k]!;
+-      }
+-      means.push(bwv / bw);
+-    }
+-    const m = means.reduce((a, x) => a + x, 0) / B;
+-    const varB = means.reduce((a, x) => a + (x - m) ** 2, 0) / (B - 1);
+-    return { mean, stderr: Math.sqrt(varB / B), samples: n, blocks: B, weight: this.totalW };
+-  }
+-}
+-
+-export interface Average {
+-  mean: number;
+-  /** Standard error of the mean (NaN until there are enough samples). */
+-  stderr: number;
+-  samples: number;
+-  blocks: number;
+-  /** Total weight (simulated seconds) behind the average. */
+-  weight: number;
+-}
+-
+ export interface RecorderOptions {
+   /** Points kept for time-series plots. */
+   capacity?: number;
+@@ -166,7 +67,7 @@ export class Recorder {
+   private readonly exclude: Set<string>;
+   private readonly cumulative: Set<string>;
+   private readonly series = new Map<string, RingBuffer>();
+-  private readonly averages = new Map<string, WeightedSamples>();
++  private readonly averages = new Map<string, Estimator>();
+   private readonly time: RingBuffer;
+   private paramsVersion = -1;
+   private epoch = -1;
+@@ -210,7 +111,7 @@ export class Recorder {
+       ring.push(v);
+       if (dt > 0 && !this.cumulative.has(k)) {
+         let acc = this.averages.get(k);
+-        if (!acc) this.averages.set(k, (acc = new WeightedSamples()));
++        if (!acc) this.averages.set(k, (acc = new Estimator()));
+         acc.push(v, dt);
+       }
+     }
+diff --git a/packages/runtime/src/sim-host.ts b/packages/runtime/src/sim-host.ts
+index aff549c..f38cc86 100644
+--- a/packages/runtime/src/sim-host.ts
++++ b/packages/runtime/src/sim-host.ts
+@@ -1,293 +1,41 @@
+ /**
+- * SimHost (architecture §7): play / pause / step / reset / setParams / dispatch / subscribe
+- * around one engine. It runs the engine in a Web Worker or on the main thread; the API and
+- * the frames are the same either way.
+- *
+- * Timing: one tick per animation frame. In worker mode at most one tick is in flight, so a
+- * slow engine lowers the frame rate instead of building a queue (back-pressure). The number
+- * of physics steps per tick adapts to a time budget, so a heavy setting slows simulated time
+- * rather than the page.
++ * SimHost from @simengr/runtime, taking an engine id as Thermo Explore's islands do. It runs
++ * the engine in this package's worker when the platform has workers, and on the main thread
++ * with the same frames otherwise.
+  */
+ 
+-import { clampParams } from '@thermo/core';
+-import { EngineDriver, type Frame, type Params, getEngine } from './driver';
+-import type { FromWorker, ToWorker } from './protocol';
+-
+-export type SimMode = 'worker' | 'main';
+-
+-/** The subset of Worker that SimHost uses (lets tests substitute an in-process fake). */
+-export interface WorkerLike {
+-  postMessage(msg: ToWorker): void;
+-  onmessage: ((e: { data: FromWorker }) => void) | null;
+-  onerror: ((e: unknown) => void) | null;
+-  terminate(): void;
+-}
+-
+-export interface Scheduler {
+-  request(cb: (time: number) => void): number;
+-  cancel(handle: number): void;
+-}
+-
+-export interface SimHostOptions {
++import {
++  SimHost as EngineHost,
++  type SimHostOptions as EngineHostOptions,
++  type WorkerLike,
++} from '@simengr/runtime';
++import { getEngine } from './driver';
++
++export {
++  defaultScheduler,
++  type FrameListener,
++  type Scheduler,
++  type SimMode,
++  type SimStats,
++  type WorkerLike,
++} from '@simengr/runtime';
++
++export interface SimHostOptions extends Omit<EngineHostOptions, 'engine'> {
++  /** The engine's id in @thermo/core's registry. */
+   engine: string;
+-  params?: Partial<Params>;
+-  seed?: number;
+-  /** 'auto' (default) uses a worker when the platform has one. */
+-  mode?: SimMode | 'auto';
+-  /** Requested physics steps per frame (the speed control). */
+-  stepsPerFrame?: number;
+-  /** Milliseconds of stepping allowed per frame before steps are reduced. */
+-  budgetMs?: number;
+-  createWorker?: () => WorkerLike;
+-  scheduler?: Scheduler;
+-}
+-
+-export interface SimStats {
+-  mode: SimMode;
+-  /** Frames delivered per second (smoothed). */
+-  fps: number;
+-  /** Steps actually taken in the last frame. */
+-  steps: number;
+-  /** Milliseconds per physics step (smoothed). */
+-  msPerStep: number;
+-  /** Round trip from tick request to frame arrival, ms (smoothed; includes stepping). */
+-  latencyMs: number;
+ }
+ 
+-export type FrameListener = (frame: Frame, stats: SimStats) => void;
+-
+-const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+-
+-export const defaultScheduler: Scheduler =
+-  typeof requestAnimationFrame === 'function'
+-    ? { request: (cb) => requestAnimationFrame(cb), cancel: (h) => cancelAnimationFrame(h) }
+-    : {
+-        request: (cb) => setTimeout(() => cb(now()), 16) as unknown as number,
+-        cancel: (h) => clearTimeout(h),
+-      };
+-
+ function defaultWorker(): WorkerLike {
+-  return new Worker(new URL('./engine-worker.ts', import.meta.url), {
+-    type: 'module',
+-  }) as unknown as WorkerLike;
++  return new Worker(new URL('./engine-worker.ts', import.meta.url), { type: 'module' });
+ }
+ 
+-const smooth = (prev: number, next: number, a = 0.1) =>
+-  Number.isFinite(prev) && prev > 0 ? prev + a * (next - prev) : next;
+-
+-export class SimHost {
+-  readonly engineId: string;
+-  private driver: EngineDriver | null = null;
+-  private worker: WorkerLike | null = null;
+-  private listeners = new Set<FrameListener>();
+-  private scheduler: Scheduler;
+-  private handle: number | null = null;
+-  private inFlight = false;
+-  /** Steps requested while a tick was in flight (null: none). */
+-  private pending: number | null = null;
+-  private _running = false;
+-  private _params: Params;
+-  private _seed: number;
+-  private requested: number;
+-  private budgetMs: number;
+-  private lastFrameAt = 0;
+-  private destroyed = false;
+-  private _stats: SimStats;
+-  private last: Frame | null = null;
+-
++/** `engineId` is the engine's id, as before. */
++export class SimHost extends EngineHost {
+   constructor(opts: SimHostOptions) {
+-    this.engineId = opts.engine;
+-    this._seed = opts.seed ?? 1;
+-    this.scheduler = opts.scheduler ?? defaultScheduler;
+-    this.requested = opts.stepsPerFrame ?? 20;
+-    this.budgetMs = opts.budgetMs ?? 8;
+-    // The local driver validates the engine id and parameters even in worker mode.
+-    const local = new EngineDriver(opts.engine, opts.params ?? {}, this._seed);
+-    this._params = local.params;
+     const mode = opts.mode ?? 'auto';
+-    const wantWorker =
+-      mode === 'worker' ||
+-      (mode === 'auto' && (opts.createWorker !== undefined || typeof Worker !== 'undefined'));
+-    let started = false;
+-    if (wantWorker) {
+-      try {
+-        this.startWorker(opts.createWorker ?? defaultWorker);
+-        started = true;
+-      } catch {
+-        // Fall back to the main thread below.
+-      }
+-    }
+-    if (!started) this.driver = local;
+-    this._stats = {
+-      mode: started ? 'worker' : 'main',
+-      fps: 0,
+-      steps: 0,
+-      msPerStep: NaN,
+-      latencyMs: 0,
+-    };
+-  }
+-
+-  private startWorker(create: () => WorkerLike): void {
+-    const w = create();
+-    w.onmessage = (e) => this.onWorkerMessage(e.data);
+-    w.onerror = () => this.fallBackToMain();
+-    w.postMessage({ type: 'init', engine: this.engineId, params: this._params, seed: this._seed });
+-    this.worker = w;
+-  }
+-
+-  /** A failed worker (e.g. blocked by policy) degrades to the main thread, same state. */
+-  private fallBackToMain(): void {
+-    if (!this.worker) return;
+-    this.worker.terminate();
+-    this.worker = null;
+-    this.inFlight = false;
+-    this.driver = new EngineDriver(this.engineId, this._params, this._seed);
+-    this._stats = { ...this._stats, mode: 'main' };
+-    this.refresh();
+-  }
+-
+-  private onWorkerMessage(msg: FromWorker): void {
+-    if (this.destroyed) return;
+-    if (msg.type === 'error') {
+-      console.error(`[SimHost ${this.engineId}] ${msg.message}`);
+-      this.inFlight = false;
+-      return;
+-    }
+-    this.inFlight = false;
+-    this._stats.latencyMs = smooth(this._stats.latencyMs, now() - msg.sentAt);
+-    this.deliver(msg.frame);
+-    if (this.pending !== null && !this._running) {
+-      const steps = this.pending;
+-      this.pending = null;
+-      this.tick(steps);
+-    }
+-    this.pending = null;
+-  }
+-
+-  private deliver(frame: Frame): void {
+-    const t = now();
+-    if (this.lastFrameAt > 0 && this._running) {
+-      this._stats.fps = smooth(this._stats.fps, 1000 / Math.max(1, t - this.lastFrameAt));
+-    }
+-    this.lastFrameAt = t;
+-    this._stats.steps = frame.steps;
+-    if (frame.steps > 0) {
+-      this._stats.msPerStep = smooth(this._stats.msPerStep, frame.stepMs / frame.steps, 0.2);
+-    }
+-    this.last = frame;
+-    for (const l of this.listeners) l(frame, this._stats);
+-  }
+-
+-  /** Steps for the next tick: the requested speed, capped by the time budget. */
+-  private stepsForTick(): number {
+-    const ms = this._stats.msPerStep;
+-    const cap = Number.isFinite(ms) && ms > 0 ? Math.max(1, Math.floor(this.budgetMs / ms)) : 4;
+-    return Math.min(this.requested, cap);
+-  }
+-
+-  private tick(steps: number): void {
+-    if (this.destroyed) return;
+-    if (this.worker) {
+-      if (this.inFlight) {
+-        this.pending = (this.pending ?? 0) + steps;
+-        return;
+-      }
+-      this.inFlight = true;
+-      this.worker.postMessage({ type: 'tick', steps, snapshot: true, sentAt: now() });
+-    } else if (this.driver) {
+-      const sentAt = now();
+-      const frame = this.driver.tick(steps, true);
+-      this._stats.latencyMs = smooth(this._stats.latencyMs, now() - sentAt);
+-      this.deliver(frame);
+-    }
+-  }
+-
+-  private loop = (): void => {
+-    this.handle = null;
+-    if (!this._running || this.destroyed) return;
+-    if (!this.inFlight) this.tick(this.stepsForTick());
+-    this.handle = this.scheduler.request(this.loop);
+-  };
+-
+-  /** Ask for a frame without advancing (after a change while paused). */
+-  private refresh(): void {
+-    if (!this._running) this.tick(0);
+-  }
+-
+-  get running(): boolean {
+-    return this._running;
+-  }
+-  get params(): Params {
+-    return this._params;
+-  }
+-  get seed(): number {
+-    return this._seed;
+-  }
+-  get stats(): Readonly<SimStats> {
+-    return this._stats;
+-  }
+-  get lastFrame(): Frame | null {
+-    return this.last;
+-  }
+-  get stepsPerFrame(): number {
+-    return this.requested;
+-  }
+-
+-  play(): void {
+-    if (this._running || this.destroyed) return;
+-    this._running = true;
+-    this.lastFrameAt = 0;
+-    this.handle = this.scheduler.request(this.loop);
+-  }
+-
+-  pause(): void {
+-    this._running = false;
+-    if (this.handle !== null) this.scheduler.cancel(this.handle);
+-    this.handle = null;
+-  }
+-
+-  /** Advance by n physics steps (useful while paused). */
+-  step(n = 1): void {
+-    this.tick(n);
+-  }
+-
+-  setSpeed(stepsPerFrame: number): void {
+-    this.requested = Math.max(1, Math.round(stepsPerFrame));
+-  }
+-
+-  setParams(partial: Partial<Params>): void {
+-    // Clamp locally with the same rule the driver uses, so the host's view matches the engine's.
+-    const next = clampParams(getEngine(this.engineId).params, { ...this._params, ...partial });
+-    if (Object.keys(next).every((k) => next[k] === this._params[k])) return;
+-    this._params = next;
+-    this.driver?.setParams(next);
+-    this.worker?.postMessage({ type: 'params', params: next });
+-    this.refresh();
+-  }
+-
+-  reset(seed?: number): void {
+-    if (seed !== undefined) this._seed = seed >>> 0;
+-    if (this.driver) this.driver.reset(seed);
+-    this.worker?.postMessage(seed === undefined ? { type: 'reset' } : { type: 'reset', seed });
+-    this.refresh();
+-  }
+-
+-  dispatch(name: string, args?: number[]): void {
+-    if (this.driver) this.driver.dispatch(name, args);
+-    this.worker?.postMessage(args ? { type: 'action', name, args } : { type: 'action', name });
+-    this.refresh();
+-  }
+-
+-  subscribe(listener: FrameListener): () => void {
+-    this.listeners.add(listener);
+-    return () => this.listeners.delete(listener);
+-  }
+-
+-  destroy(): void {
+-    this.pause();
+-    this.destroyed = true;
+-    this.worker?.terminate();
+-    this.worker = null;
+-    this.listeners.clear();
++    const createWorker =
++      opts.createWorker ??
++      (mode !== 'main' && typeof Worker !== 'undefined' ? defaultWorker : undefined);
++    super({ ...opts, engine: getEngine(opts.engine), createWorker });
+   }
+ }
+diff --git a/packages/runtime/src/test-utils.ts b/packages/runtime/src/test-utils.ts
+index 5ab6ffb..58dcf08 100644
+--- a/packages/runtime/src/test-utils.ts
++++ b/packages/runtime/src/test-utils.ts
+@@ -1,7 +1,6 @@
+-/** Test doubles for SimHost: a manual animation-frame scheduler and an in-process worker. */
++/** Test double for SimHost: a manual animation-frame scheduler. */
+ 
+-import { createWorkerEndpoint, type FromWorker, type ToWorker } from './protocol';
+-import type { Scheduler, WorkerLike } from './sim-host';
++import type { Scheduler } from './sim-host';
+ 
+ export class ManualScheduler implements Scheduler {
+   private queue = new Map<number, (t: number) => void>();
+@@ -30,34 +29,3 @@ export class ManualScheduler implements Scheduler {
+     for (const cb of due) cb(this.time);
+   }
+ }
+-
+-/**
+- * Runs the real worker endpoint in-process. Messages are structured-cloned with transfer,
+- * like postMessage, and delivered only when `deliver()` is called, so tests control latency.
+- */
+-export class InProcessWorker implements WorkerLike {
+-  onmessage: ((e: { data: FromWorker }) => void) | null = null;
+-  onerror: ((e: unknown) => void) | null = null;
+-  terminated = false;
+-  readonly sent: ToWorker[] = [];
+-  private outbox: FromWorker[] = [];
+-  private inbox: ToWorker[] = [];
+-  private handle = createWorkerEndpoint((msg, transfer) => {
+-    this.outbox.push(structuredClone(msg, { transfer }));
+-  });
+-
+-  postMessage(msg: ToWorker): void {
+-    this.sent.push(msg);
+-    this.inbox.push(structuredClone(msg));
+-  }
+-
+-  /** Let the worker process its inbox, then deliver its replies to the host. */
+-  deliver(): void {
+-    for (const m of this.inbox.splice(0)) this.handle(m);
+-    for (const m of this.outbox.splice(0)) this.onmessage?.({ data: m });
+-  }
+-
+-  terminate(): void {
+-    this.terminated = true;
+-  }
+-}
+diff --git a/tools/build-test-report.ts b/tools/build-test-report.ts
+index bc2f448..e0b9865 100644
+--- a/tools/build-test-report.ts
++++ b/tools/build-test-report.ts
+@@ -70,16 +70,18 @@ interface PackageManifest {
+   devDependencies?: Record<string, string>;
+ }
+ 
+-/** The Vitest reports shipped by the @simengr packages @thermo/core depends on. */
++/** The Vitest reports shipped by the @simengr packages @thermo/core and @thermo/runtime use. */
+ function simengrReports(): { data: VitestReport; repoUrl: string; tag: string }[] {
+-  const corePkg = join(ROOT, 'packages/core/package.json');
+-  const core = JSON.parse(readFileSync(corePkg, 'utf8')) as PackageManifest;
+-  const require = createRequire(corePkg);
+-  const names = Object.keys({ ...core.dependencies, ...core.devDependencies })
+-    .filter((n) => n.startsWith('@simengr/'))
+-    .sort();
++  const owners = new Map<string, string>();
++  for (const dir of ['packages/core', 'packages/runtime']) {
++    const manifest = join(ROOT, dir, 'package.json');
++    const pkg = JSON.parse(readFileSync(manifest, 'utf8')) as PackageManifest;
++    for (const n of Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }))
++      if (n.startsWith('@simengr/') && !owners.has(n)) owners.set(n, manifest);
++  }
++  const names = [...owners.keys()].sort();
+   return names.flatMap((name) => {
+-    const manifestPath = require.resolve(`${name}/package.json`);
++    const manifestPath = createRequire(owners.get(name)!).resolve(`${name}/package.json`);
+     const pkg = JSON.parse(readFileSync(manifestPath, 'utf8')) as PackageManifest;
+     const repoUrl = (pkg.repository?.url ?? '').replace(/^git\+/, '').replace(/\.git$/, '');
+     const dir = join(dirname(manifestPath), 'verification');
