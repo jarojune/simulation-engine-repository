@@ -1,7 +1,9 @@
 # ADR 0014: The gallery is a static site built from manifests, on Cloudflare Pages
 
 - **Status:** accepted by the owner on 2026-12-11. The owner decided the scope and the host
-  (P2-D8, plan section 7, item 1), and accepted the rest on the step 5 pull request.
+  (P2-D8, plan section 7, item 1), and accepted the rest on the step 5 pull request. Amended
+  for phase 3 on 2026-12-15: a live demo on every page (P3-D11, accepted by the owner on
+  2026-12-12).
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 5
 
@@ -73,3 +75,28 @@ live demo needs the worker host, which moves here in phase 3.
 - Adding a live demo in phase 3 adds a section to the same template; nothing per engine.
 - Two repository secrets must be added before the first deploy. Until then CI passes and
   nothing is deployed.
+
+## Amendment: a live demo on every page (2026-12-15)
+
+P3-D11, accepted by the owner on 2026-12-12 and done in phase 3, step 7. A page now has a fifth
+part:
+
+- **Live demo,** built from the manifest alone (`apps/gallery/src/demo/spec.ts`):
+  - the engine runs in a Web Worker through `@simengr/runtime`'s `SimHost` (ADR 0021), one
+    worker serving all six engines;
+  - controls for the params and live inputs, in each param's display unit, the presets, and a
+    button for each action that takes no arguments;
+  - readouts of every observable, with mean ± standard error from `Averages` for those
+    declared `se: true`, and a strip chart of up to four of them;
+  - a picture of each snapshot array whose size two params give (a grid: Heat Grid's field,
+    the Ising lattice), drawn from the layout alone.
+
+  Nothing in it is specific to one engine: thermo-explore's canvas views stay there.
+
+- **A browser test** (`apps/gallery/e2e/worker.spec.ts`) runs each engine's presets through
+  the built worker module, in a Chromium Web Worker and on the page's main thread, and
+  requires every observable's bits and every snapshot's bytes to match. This is the browser
+  check P2-D11 left for phase 3. The same runs in Node are compared and reported without
+  failing, since V8's `Math` functions differ between Chromium and Node; the owner chose on
+  2026-12-15 to promise determinism within one JavaScript engine and version for phase 3, and
+  to decide deterministic maths at the start of phase 4.

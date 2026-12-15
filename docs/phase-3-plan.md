@@ -6,8 +6,12 @@ so every decision in section 2 is decided. Steps 0 to 4 are done (2026-12-13), a
 the owner's decisions on two claims. Step 6, the nightly workflow, is done (2026-12-14). Step 7,
 the gallery, is done (2026-12-15): pages, live demos and the browser Web Worker test, with
 determinism across JavaScript engines answered (one engine for phase 3; exact maths is decided
-in phase 4). Step 8 is ready for review: its dry run passed, and the owner chose a short-lived token for
-the new packages' first publication.
+in phase 4). Step 8, the release, is done (2026-12-15): kernel and verify 0.3.0, Heat Grid
+and Thermal Network 0.1.2, and the runtime and four engines at 0.1.0, all with provenance.
+Step 9 is done (2026-12-15): thermo-explore uses the published packages (thermo-explore pull
+request 3). Step 10, the gate check, is under way: the ADRs and the
+[write-up](spikes/phase3.md) are drafted, the 200-seed sweep passes, the owner has signed off
+the four engines, and the gate waits for 14 nightly runs (1 so far).
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -679,8 +683,9 @@ at the start of phase 4 after measuring its cost. The concept's determinism chec
   Thermal Network need a patch release (0.1.2) for their manifests' units (step 7); their kernel
   range already admits 0.3.0, and a patch reproduces every golden trace of 0.1.1.
 
-**Prepared (2026-12-15).** The owner chose a short-lived token for the five new packages'
-first publication (below).
+**Done (2026-12-15).** Released by pull request 47 (merge `ba98a48`): all nine versions
+are on npm with provenance. The owner chose a short-lived token for the five new packages'
+first publication (below); removing it is a follow-up.
 
 - **Versions.** Changesets for kernel and verify (minor) and for Heat Grid and Thermal Network
   (patch), run through `pnpm version-packages` in this step's pull request, as in phase 2. That
@@ -742,11 +747,39 @@ token, and a follow-up pull request stops passing it.
   `Estimator`. Stores, `connect`, params and URL state stay.
 - `pnpm verify`, end-to-end tests, Verified panels and page sizes against step 0.
 
+**Done (2026-12-15)** in thermo-explore pull request 3 (merge `a75a559`), as in the
+[dry run](spikes/phase3-dry-run.md), with the packages installed from npm:
+
+- thermo-explore's `pnpm verify` passes, and so do its 94 end-to-end and axe tests.
+- All 189 golden traces reproduce bit for bit with the installed engines.
+- The Verified panels keep the same 124 tags (36 concepts, 88 equations), every tagged test
+  passing; the report counts 1,616 tests, 1,610 passed and 6 not applicable.
+- The site's JS is 1,173,580 bytes raw and 382,787 gzipped over 41 pages, up 77,892 and
+  23,599 bytes from step 0, the same as the dry run.
+
 ### Step 10: gate check and write-up
 
 - The 200-seed sweep on the released packages, and the nightly report over 14 nights.
 - Physics review sign-offs (P3-D12), recorded in each model card.
 - The gate checklist below, written up in `docs/spikes/phase3.md`, and ADRs for the decisions.
+
+**Under way (2026-12-15).** ADRs 0020–0024 record P3-D2 and P3-D4 to P3-D10, and an amendment to
+ADR 0014 records P3-D11; P3-D3, P3-D7 and P3-D9 already had amendments to ADRs 0011 and 0013.
+The [write-up](spikes/phase3.md) checks every gate item. The 200-seed sweep of all six
+engines' tests on the released code, at 200 base seeds drawn at random (not the bases 1–200
+that step 5 tuned against), passes: one failure in 44,200 test runs, Particle Lab's
+`equipartition` once, within its designed rate of 1 in 1,000. All other items pass except one,
+which waits:
+
+- **14 nights in a row.** The nightly workflow reached `main` on 2026-12-14 at 11:18 UTC. Its
+  first scheduled night, due at 03:17 UTC on 2026-12-15, never started; a run started by hand
+  that day passed, and the owner counts runs started by hand (2026-12-15). The 14th night is
+  2026-12-28 at the earliest.
+
+The physics review sign-offs are recorded: JRJune approved all four engines at 0.1.0 with
+notes, reviewed on 2026-12-14 and given on pull request 48. Each model card records them, and
+patch changesets release them with no number changed (ADR 0019). The owner also accepted that
+the P3-D10 changes to the moved tests meet the gate (2026-12-15).
 
 ---
 
