@@ -202,9 +202,12 @@ Beside the suite, copy these checks from an existing engine:
 A claim is a test whose name carries exactly one `@claim:<engine>/<id>` tag
 ([ADR 0017](adr/0017-claims-and-golden-traces.md)).
 
+Shortened from Heat Grid's energy conservation claim (`engines/heat-grid/src/heat-grid.test.ts`):
+
 ```ts
-it('conserves energy on an insulated plate @claim:heat-grid/energy', (ctx) => {
-  claim(ctx, { measured: Math.abs(o.balance) / U0, tolerance: 1e-13 });
+it('conserves energy exactly on an insulated plate with mixed materials @claim:heat-grid/energy-conservation @concept:conduction', (ctx) => {
+  // … set up the plate, record U0, step 200 times, then measure U1 …
+  claim(ctx, { measured: rel(U1, U0), tolerance: 1e-13 });
 });
 ```
 
@@ -264,8 +267,9 @@ pass and before the physics review**, so the reviewed numbers are the ones pinne
 - They must list exactly the manifest's presets, the tagged claims and the manifest's
   references, each in its own form:
   - **Presets:** a table whose first column is the preset id in backticks.
-  - **Claims:** a table with the columns Class, Claim, Statement, Tolerance and Fails by
-    chance. The claim id, in backticks, is the **second** column.
+  - **Claims:** a table with the columns Class, Claim, Statement and Tolerance, plus Fails by
+    chance for an engine with statistical claims. The claim id, in backticks, is the
+    **second** column.
   - **References:** a list of bold keys with their locators, such as
     `- **schroeder** (§2.2): the Einstein solid.`
 - The Claims section also gives the reason for any claim class that does not apply.
@@ -302,8 +306,8 @@ run its browser tests (`pnpm test:browser`) before asking for review.
 
 The owner reviews each engine before its first release
 ([ADR 0019](adr/0019-physics-review.md)). For physics outside the owner's field, see gap 5 in
-section 14: an outside specialist where one is available, and agreement with a reference
-implementation always. Write the reviewer a guide, as
+section 14: an outside specialist where one is available, and always an independent-routes
+claim against an established reference implementation. Write the reviewer a guide, as
 [`docs/phase3-physics-review.md`](phase3-physics-review.md) does:
 
 - what to read, in a suggested order;
@@ -354,6 +358,7 @@ than the missing tools:
 5. **Reviewers outside the owner's field.** ADR 0019 makes the owner the reviewer because the
    physics so far is the owner's field. **Decided (P4-D11, option C):** a named outside
    specialist, chosen by the owner, reviews such an engine where one is available, and the
-   engine must agree with an established reference implementation in every case. The owner
-   still accepts the outcome, and the model card records the reviewer's name, expertise and
-   date. ADR 0019 is amended in step 7b.
+   owner still accepts the outcome. Whether or not a specialist reviews it, the engine carries
+   an independent-routes claim that compares it with an established reference implementation
+   over named cases, at a tolerance the claim states, in CI. The model card records the
+   reviewer's name, expertise and date. ADR 0019 is amended in step 7b.
