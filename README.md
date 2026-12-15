@@ -30,7 +30,9 @@ uses them.
   bars. thermo-explore installs all of them from npm. The 200-seed sweep passes; the gate waits
   for 14 nightly random-seed runs, the 14th on 2026-12-28 at the earliest.
 - **Phase 4, hosts beyond the browser (planning).** Run records, batch sweeps, a CLI and JSON
-  protocol, and a first program outside thermo-explore.
+  protocol, and a first program outside thermo-explore. Done so far: the exact-maths spike
+  (step 0), and the tools for new engines (step 7b): `pnpm new-engine`, `pnpm golden:record`,
+  `pnpm cost:engine` and `pnpm seed-sweep:engine`.
 
 Every package is published on npm with provenance, from CI.
 

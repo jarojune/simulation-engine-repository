@@ -1,6 +1,7 @@
 # ADR 0019: A physics reviewer signs off each engine version in its model card
 
-- **Status:** accepted by the owner on 2026-12-11 (P2-D10)
+- **Status:** accepted by the owner on 2026-12-11 (P2-D10). Amended on 2026-12-15 for physics
+  outside the owner's field (P4-D11, decided by the owner)
 - **Date:** 2026-12-12
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 8
 
@@ -34,3 +35,22 @@ to decide who reviews, what the review covers and where the sign-off lives.
 - A review can hold up an engine's first release. In phase 2 it came after the release,
   because the engines had to be published before thermo-explore could switch to them; later
   engines are reviewed before they are published.
+
+## Amendment: physics outside the owner's field (2026-12-15)
+
+Phase 4, step 7b; P4-D11 in the [phase 4 plan](../phase-4-plan.md), decided by the owner on
+2026-12-15 (option C of three).
+
+The owner reviews because the physics so far is the owner's field. Phase 5's first candidate,
+EPANET's hydraulics, is not.
+
+- **An engine whose physics is outside the owner's field** is reviewed by a named outside
+  specialist with the right expertise, where one is available, chosen by the owner. The owner
+  still accepts the outcome.
+- **Whether or not a specialist reviews it,** the engine carries an independent-routes claim
+  that compares it with an established reference implementation over named cases, at a
+  tolerance the claim states, in CI. For EPANET: OWA-EPANET through its WebAssembly build,
+  over named networks.
+- **The model card records** the reviewer's name, expertise and date in its "Physics review"
+  section, beside the owner's acceptance.
+- Engines in the owner's field are reviewed as above.

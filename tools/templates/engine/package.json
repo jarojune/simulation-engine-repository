@@ -1,0 +1,49 @@
+{
+  "name": "@simengr/__ENGINE_ID__",
+  "version": "0.1.0",
+  "private": true,
+  "description": "__ENGINE_TITLE__: a contract v2 engine. Generated from the template engine, a damped harmonic oscillator; describe the new engine here.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jarojune/simulation-engine-repository.git",
+    "directory": "engines/__ENGINE_ID__"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/__ENGINE_ID__.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "verification",
+    "MODEL.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/__ENGINE_ID__.d.ts",
+        "import": "./dist/__ENGINE_ID__.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run && tsx ../../tools/verification.ts",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@simengr/kernel": "workspace:>=0.3.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@simengr/kernel": "workspace:*",
+    "@simengr/verify": "workspace:*",
+    "vitest": "^5.1.2"
+  }
+}

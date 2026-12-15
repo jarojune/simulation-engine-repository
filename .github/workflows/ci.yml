@@ -128,6 +128,65 @@ jobs:
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Deployed to $url" >> "$GITHUB_STEP_SUMMARY"
 
+  new-engine:
+    # Phase 4, step 7b (P4-D12): a throwaway engine generated from the template goes through
+    # every tool a new engine needs, so neither the template nor the tools can drift from the
+    # contract. Nothing it writes is kept.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ID: throwaway-oscillator
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Generate a throwaway engine from the template
+        run: pnpm new-engine "$ID" --title "Throwaway Oscillator"
+
+      - name: Link it into the workspace (the lockfile changes, and is not kept)
+        run: pnpm install --no-frozen-lockfile --prefer-offline
+
+      - name: Lint, formatting, types, layering and bibliography, with the engine in place
+        run: |
+          pnpm lint
+          pnpm format:check
+          pnpm --filter "@simengr/$ID" typecheck
+          pnpm check:deps
+          pnpm check:bibliography
+
+      - name: Its tests pass as generated, and its build leaves out the dev-only files
+        run: |
+          pnpm --filter "@simengr/$ID" test
+          pnpm --filter "@simengr/$ID" build
+          test -e "engines/$ID/dist/$ID.js"
+          test ! -e "engines/$ID/dist/cases.js"
+          test ! -e "engines/$ID/dist/cost.js"
+
+      - name: Commit it locally, so the traces' source names a commit that holds it
+        run: |
+          git add "engines/$ID"
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "Throwaway engine"
+
+      - name: Record its golden traces, check them, and run its tests against them
+        run: |
+          pnpm golden:record "$ID"
+          pnpm golden:record "$ID" --check
+          pnpm --filter "@simengr/$ID" test
+
+      - name: Time it
+        run: pnpm cost:engine "$ID"
+
+      - name: Sweep its tests over 200 random base seeds
+        run: pnpm seed-sweep:engine "$ID" --runs 200 --jobs 4
+
   golden:
     # Phases 2 and 3, step 0: the recorded traces must come out of thermo-explore's engines in
     # CI too, not only on the machine that recorded them (docs/phase-2-plan.md, risks).

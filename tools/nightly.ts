@@ -34,6 +34,7 @@ import {
   appendFileSync,
 } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import {
   type BaseReport,
   NIGHTLY_LABEL,
@@ -52,7 +53,7 @@ const ROOT = resolve(import.meta.dirname, '..');
 const ENGINES_DIR = join(ROOT, 'engines');
 const UINT32 = /^(0|[1-9][0-9]{0,9})$/;
 
-function fail(message: string): never {
+export function fail(message: string): never {
   console.error(message);
   process.exit(2);
 }
@@ -69,7 +70,7 @@ function required(args: readonly string[], name: string): string {
   return option(args, name) ?? fail(`--${name} is required`);
 }
 
-function parseBases(text: string): number[] {
+export function parseBases(text: string): number[] {
   const bases = text
     .split(',')
     .map((s) => s.trim())
@@ -82,7 +83,7 @@ function parseBases(text: string): number[] {
 }
 
 /** Every engine package, by its folder name, which is its id. */
-function engines(): { engine: string; version: string }[] {
+export function engines(): { engine: string; version: string }[] {
   return readdirSync(ENGINES_DIR)
     .filter((d) => existsSync(join(ENGINES_DIR, d, 'package.json')))
     .sort()
@@ -94,7 +95,7 @@ function engines(): { engine: string; version: string }[] {
     });
 }
 
-function commit(): string {
+export function commit(): string {
   if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
   try {
     return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
@@ -128,7 +129,21 @@ function cmdBases(args: string[]): void {
 }
 
 /** An engine's tests can take a few minutes; a run that hangs is cut off here. */
-const ENGINE_TIMEOUT_MS = 20 * 60_000;
+export const ENGINE_TIMEOUT_MS = 20 * 60_000;
+
+/**
+ * How to run one engine's tests at base seed `base` (SIMENGR_SEEDS=random, P3-D7), writing
+ * Vitest's JSON report to `report`. Vitest exits 1 when a test fails: that is a result. No
+ * report is not. `pnpm seed-sweep:engine` runs the same command.
+ */
+export function engineTestRun(engine: string, base: number, report: string) {
+  return {
+    command: 'pnpm',
+    args: ['exec', 'vitest', 'run', '--reporter=json', `--outputFile.json=${report}`],
+    cwd: join(ENGINES_DIR, engine),
+    env: { ...process.env, SIMENGR_SEEDS: 'random', SIMENGR_SEED_BASE: String(base) },
+  };
+}
 
 function cmdRun(args: string[]): void {
   const [base] = parseBases(required(args, 'base'));
@@ -142,17 +157,14 @@ function cmdRun(args: string[]): void {
     rmSync(report, { force: true });
     rmSync(errorFile, { force: true });
     const t0 = performance.now();
-    const r = spawnSync(
-      'pnpm',
-      ['exec', 'vitest', 'run', '--reporter=json', `--outputFile.json=${report}`],
-      {
-        cwd: join(ENGINES_DIR, engine),
-        env: { ...process.env, SIMENGR_SEEDS: 'random', SIMENGR_SEED_BASE: String(base) },
-        encoding: 'utf8',
-        timeout: ENGINE_TIMEOUT_MS,
-        maxBuffer: 256 * 1024 * 1024,
-      },
-    );
+    const run = engineTestRun(engine, base, report);
+    const r = spawnSync(run.command, run.args, {
+      cwd: run.cwd,
+      env: run.env,
+      encoding: 'utf8',
+      timeout: ENGINE_TIMEOUT_MS,
+      maxBuffer: 256 * 1024 * 1024,
+    });
     const s = ((performance.now() - t0) / 1000).toFixed(0);
     // Vitest exits 1 when a test fails: that is a result. No report is not.
     if (existsSync(report)) {
@@ -351,7 +363,6 @@ function cmdReport(args: string[]): void {
   summary(tallyMarkdown(t));
 }
 
-const [command, ...rest] = process.argv.slice(2);
 const commands: Record<string, (args: string[]) => void> = {
   bases: cmdBases,
   run: cmdRun,
@@ -359,6 +370,12 @@ const commands: Record<string, (args: string[]) => void> = {
   issues: cmdIssues,
   report: cmdReport,
 };
-const run = command ? commands[command] : undefined;
-if (!run) fail(`Usage: pnpm nightly <${Object.keys(commands).join('|')}> … (see tools/nightly.ts)`);
-run(rest);
+
+// Run as a command; imported, as by tools/seed-sweep-engine.ts, it only exports.
+if (import.meta.url === pathToFileURL(process.argv[1]!).href) {
+  const [command, ...rest] = process.argv.slice(2);
+  const run = command ? commands[command] : undefined;
+  if (!run)
+    fail(`Usage: pnpm nightly <${Object.keys(commands).join('|')}> … (see tools/nightly.ts)`);
+  run(rest);
+}
