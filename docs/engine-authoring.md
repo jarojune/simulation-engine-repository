@@ -212,7 +212,7 @@ it('conserves energy on an insulated plate @claim:heat-grid/energy', (ctx) => {
   limit, statistical, independent routes, reference data. A class that does not apply is
   named in the model card with the reason.
 - **Derive each tolerance from the error analysis**, not from the error a run happened to
-  show. The model card's claims table gives both, and the reviewer checks the gap.
+  show. The reviewer's guide (section 12) gives both, and the reviewer checks the gap.
 - **Seeds come from `testSeed(n)`** in `@simengr/verify/seeds`, so the nightly runs can draw
   them at random ([ADR 0022](adr/0022-random-seeds-and-failure-rates.md)).
 - **A statistical claim passes `statistical`**, and its test is designed for a failure rate:
@@ -225,6 +225,17 @@ it('conserves energy on an insulated plate @claim:heat-grid/energy', (ctx) => {
 Before review, run every claim over many seeds. A claim that fails more often than its designed
 rate is wrong as stated: fix the test or the statement, then follow
 [ADR 0024](adr/0024-tolerances-tuned-to-a-seed.md) if a tolerance has to change.
+
+Until step 7b's sweep tool lands (section 14), sweep with the nightly tooling, which runs one
+engine's tests in this repository at a given base seed and adds up the runs:
+
+```bash
+pnpm nightly run --base <b> --out <dir>/nightly-base-<b> --engines <id>   # once per base
+pnpm nightly collect --in <dir> --bases <list> --out nightly.json
+```
+
+Draw the bases at random, as phase 3's 200-seed sweep did, and not from the bases a test was
+tuned against: sweeping those proves little.
 
 ---
 
@@ -246,14 +257,18 @@ pass and before the physics review**, so the reviewed numbers are the ones pinne
 `MODEL.md` explains the manifest in prose. `checkModelCard` keeps the two in step.
 
 - The first line is `# <Title>: model card`. The line under it gives the package and version,
-  the contract and the physics review status, as the other engines do.
+  the contract and the physics review status, as the other engines do. It must contain the
+  exact text `<version> · engine contract <n>`, such as `0.1.2 · engine contract 2`.
 - These `## ` sections, in this order: Equations, Discretisation, Units, Assumptions, Inputs
   and envelope, Ledgers, Presets, Claims, Cost, Known limitations, References, Physics review.
-- The Presets, Claims and References sections hold tables whose first column is the id in
-  backticks. They must list exactly the manifest's presets, the tagged claims and the
-  manifest's references.
-- The Claims table gives each claim's class, measured error, tolerance and seeds, and the
-  reason for any class that does not apply.
+- They must list exactly the manifest's presets, the tagged claims and the manifest's
+  references, each in its own form:
+  - **Presets:** a table whose first column is the preset id in backticks.
+  - **Claims:** a table with the columns Class, Claim, Statement, Tolerance and Fails by
+    chance. The claim id, in backticks, is the **second** column.
+  - **References:** a list of bold keys with their locators, such as
+    `- **schroeder** (§2.2): the Einstein solid.`
+- The Claims section also gives the reason for any claim class that does not apply.
 - Until the review, the Physics review section says the review is pending. Only the owner's
   review is recorded there.
 
@@ -309,10 +324,12 @@ record a review yourself**: the owner records the outcome in the model card.
   its release step.
 - At the release step, remove `"private": true`. The engine then needs its gallery lines, and
   `pnpm version-packages` writes its version into the manifest.
-- **The first publish of a new package needs the owner.** The release workflow publishes only
-  through npm trusted publishing, which npm can set up only for a package that already exists.
-  In phase 3, the owner published the five new packages with a short-lived token, then set up
-  trusted publishing (phase 3 plan, step 8).
+- **The first publish of a new package needs the owner.** npm can set up trusted publishing
+  only for a package that already exists. So the first version goes through the release
+  workflow with a short-lived `NPM_TOKEN` repository secret that the owner provides. The owner
+  then sets up trusted publishing for the package and deletes the token
+  ([ADR 0001](adr/0001-npm-scope-and-registry.md), amendment of 2026-12-15). Phase 3's five new
+  packages were published this way.
 - Update the README's table of engines.
 
 ---
@@ -328,9 +345,10 @@ than the missing tools:
    seeds 1 to 3, from its `contract.test.ts` cases.
 2. **Measuring cost.** `pnpm cost` and `pnpm cost:phase3` are written for the six engines. A
    generic tool would time any engine's step and fill the manifest's `cost`.
-3. **Seed sweeps.** `pnpm seed-sweep` runs a thermo-explore checkout's tests. The same sweep
-   over this repository's tests, at `SIMENGR_SEEDS=random`, is what a new engine needs before
-   review.
+3. **Seed sweeps.** `pnpm seed-sweep` runs a thermo-explore checkout's tests. Partly closed
+   already: `pnpm nightly run` and `pnpm nightly collect` sweep one engine in this repository
+   (section 7). What is missing is one command that draws the bases, runs them and checks each
+   statistical claim against its designed rate.
 4. **A scaffold.** Copying an engine by hand works, but a template or a `pnpm new-engine <id>`
    would make step 2 one command and keep new packages consistent.
 5. **Reviewers outside the owner's field.** ADR 0019 makes the owner the reviewer because the
