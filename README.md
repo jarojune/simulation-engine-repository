@@ -89,10 +89,10 @@ npm install --save-dev @simengr/verify
 | `@simengr/verify`          | Contract checks, the conformance suite, claim and seed helpers (dev dependency)            | 0.3.0   | 1     |
 | `@simengr/heat-grid`       | 2D finite-volume heat conduction with materials, boundaries and energy ledgers             | 0.1.2   | 2     |
 | `@simengr/thermal-network` | Lumped thermal bodies joined by conductances                                               | 0.1.2   | 2     |
-| `@simengr/particle-lab`    | Molecular dynamics of disks (WCA or Lennard-Jones), walls, gravity, two pressure routes    | 0.1.1   | 3     |
-| `@simengr/piston-lab`      | A gas under a moving piston: work and heat ledgers, a partition, Maxwell's demon           | 0.1.1   | 3     |
-| `@simengr/quanta-exchange` | Einstein solids exchanging quanta, the Ehrenfest urn, a solid against a reservoir          | 0.1.1   | 3     |
-| `@simengr/monte-carlo`     | Metropolis sampling of the 2D Ising model and a paramagnet                                 | 0.1.1   | 3     |
+| `@simengr/particle-lab`    | Molecular dynamics of disks (WCA or Lennard-Jones), walls, gravity, two pressure routes    | 0.1.2   | 3     |
+| `@simengr/piston-lab`      | A gas under a moving piston: work and heat ledgers, a partition, Maxwell's demon           | 0.1.2   | 3     |
+| `@simengr/quanta-exchange` | Einstein solids exchanging quanta, the Ehrenfest urn, a solid against a reservoir          | 0.1.2   | 3     |
+| `@simengr/monte-carlo`     | Metropolis sampling of the 2D Ising model and a paramagnet                                 | 0.1.2   | 3     |
 | `@simengr/runtime`         | Engine driver, `runUntil`, the Web Worker host, the `Estimator` (error bars)               | 0.1.0   | 3     |
 | `@simengr/runtime` (adds)  | Batch sweeps, run records (`record()` / `replay()`)                                        | planned | 4     |
 | `@simengr/protocol`        | CLI and a JSON protocol, so other languages can drive an engine                            | planned | 4     |
