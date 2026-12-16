@@ -2,16 +2,18 @@
 
 - **Status:** exploration, not a plan. The owner answered its three questions on 2026-12-16
   (section 6): equal weights stand, `vibration-lab` and `driveline` are two packages, and
-  `pipe-network` starts alongside the pilot.
+  `pipe-network` starts alongside the pilot. Five more candidates were added the same day from
+  [their own exploration](exploration-five-candidates.md); those decisions stand.
 - **Date:** 2026-12-16
 - **Combines:** [utility candidates](exploration-utility-candidates.md) (PR #58, merged
   2026-12-16), [Project Chrono](exploration-chrono.md) (2026-12-15, added with this document)
-  and [EPANET](exploration-epanet.md) (2026-12-12, owner's answers in its section 8).
+  [EPANET](exploration-epanet.md) (2026-12-12, owner's answers in its section 8) and
+  [five more candidates](exploration-five-candidates.md) (2026-12-16).
 
-The three explorations each rank engines by their own measures, and several of them name the
-same engine. This document puts every candidate on one scale, merges the duplicates and says
-where the explorations agree. It adds no new candidates and no new research: every claim and
-reference below comes from one of the three, which hold the detail and the sources.
+The explorations each rank engines by their own measures, and several of them name the same
+engine. This document puts every candidate on one scale, merges the duplicates and says where
+the explorations agree. It adds no research of its own: every claim and reference below comes
+from one of the four, which hold the detail and the sources.
 
 **Recommendation:** start phase 5 with `vibration-lab` as the admission pilot and `driveline`
 straight after it. Run `pipe-network` (EPANET stage 1) alongside them, because the owner has
@@ -39,45 +41,52 @@ The total is the plain sum, out of 15. Equal ties are broken by V, then E, then 
 still level share a rank. The scores are judgements, not measurements: no candidate has a
 measured cost, an agreed tolerance or a confirmed reviewer yet.
 
-**Sensitivity.** Doubling the weight of V and U leaves the top two unchanged. `heat-exchanger`
-and `detention-basin` then come next, and `pipe-network` rises to tie with `tracer-channel` and
-three others just below them; `water-quality` rises to tie with tier 3.
+**Sensitivity.** Doubling the weight of V and U leaves the top four unchanged. `heat-exchanger`,
+`detention-basin` and `circuit-lab` then come next, and `pipe-network` rises to tie with
+`tracer-channel` and three others just below them; `water-quality` rises to tie with tier 3.
 
 ## 2. The composite ranking
 
-Sources: **U** utility candidates, **Ch** Chrono, **Ep** EPANET. Tiers group equal totals.
+Sources: **U** utility candidates, **Ch** Chrono, **Ep** EPANET, **F** five more candidates.
+Tiers group equal totals.
 
 | Rank | Candidate (first release)                                       | Sources | V   | C   | E   | N   | U   | Total | Nearest engine here |
 | ---- | --------------------------------------------------------------- | ------- | --- | --- | --- | --- | --- | ----- | ------------------- |
 |      | **Tier 1**                                                      |         |     |     |     |     |     |       |                     |
-| 1    | `vibration-lab`: one driven mass–spring–damper, live force      | U       | 3   | 3   | 3   | 2   | 3   | 14    | —                   |
-| 2    | `driveline`: shafts, gears, torsion springs, clutch             | Ch      | 3   | 3   | 2   | 3   | 3   | 14    | Thermal Network     |
+| 1=   | `vibration-lab`: one driven mass–spring–damper, live force      | U       | 3   | 3   | 3   | 2   | 3   | 14    | —                   |
+| 1=   | `control-loop`: a physical plant under discrete PID control     | F       | 3   | 3   | 3   | 2   | 3   | 14    | `vibration-lab`     |
+| 3=   | `driveline`: shafts, gears, torsion springs, clutch             | Ch      | 3   | 3   | 2   | 3   | 3   | 14    | Thermal Network     |
+| 3=   | `batch-reactor`: well-mixed reactor, Arrhenius kinetics, heat   | F       | 3   | 3   | 2   | 3   | 3   | 14    | Thermal Network     |
 |      | **Tier 2**                                                      |         |     |     |     |     |     |       |                     |
-| 3    | `detention-basin`: one basin, stage–storage curve, outlet       | U       | 3   | 2   | 3   | 2   | 3   | 13    | —                   |
-| 4    | `tracer-channel`: 1D advection–diffusion at set velocity        | U       | 3   | 3   | 3   | 2   | 2   | 13    | Heat Grid           |
-| 5    | `heat-exchanger`: two counterflow streams with wall storage     | U       | 3   | 3   | 2   | 2   | 3   | 13    | Thermal Network     |
-| 6=   | `acoustic-line`: 1D linear pressure waves in a duct             | U       | 3   | 3   | 2   | 3   | 2   | 13    | —                   |
-| 6=   | `granular-lab`: 2D soft-sphere DEM with friction                | Ch      | 3   | 3   | 2   | 3   | 2   | 13    | Particle Lab        |
-| 8    | `drive-cycle-energy`: road load over set speed and grade        | U       | 2   | 3   | 3   | 2   | 3   | 13    | —                   |
+| 5    | `detention-basin`: one basin, stage–storage curve, outlet       | U       | 3   | 2   | 3   | 2   | 3   | 13    | —                   |
+| 6    | `tracer-channel`: 1D advection–diffusion at set velocity        | U       | 3   | 3   | 3   | 2   | 2   | 13    | Heat Grid           |
+| 7=   | `heat-exchanger`: two counterflow streams with wall storage     | U       | 3   | 3   | 2   | 2   | 3   | 13    | Thermal Network     |
+| 7=   | `circuit-lab`: linear R, L, C, sources, ideal op-amp (MNA)      | F       | 3   | 2   | 2   | 3   | 3   | 13    | Thermal Network     |
+| 9=   | `acoustic-line`: 1D linear pressure waves in a duct             | U       | 3   | 3   | 2   | 3   | 2   | 13    | —                   |
+| 9=   | `granular-lab`: 2D soft-sphere DEM with friction                | Ch      | 3   | 3   | 2   | 3   | 2   | 13    | Particle Lab        |
+| 11   | `drive-cycle-energy`: road load over set speed and grade        | U       | 2   | 3   | 3   | 2   | 3   | 13    | —                   |
 |      | **Tier 3**                                                      |         |     |     |     |     |     |       |                     |
-| 9=   | `phase-change-slab`: 1D melting and freezing by conduction      | U       | 3   | 3   | 2   | 2   | 2   | 12    | Heat Grid           |
-| 9=   | `orbit-lab`: planar two-body gravity                            | U       | 3   | 3   | 2   | 2   | 2   | 12    | Particle Lab        |
-| 11   | `pipe-network`: steady hydraulics, pipes, junctions, reservoirs | U, Ep   | 3   | 2   | 1   | 3   | 3   | 12    | —                   |
-| 12=  | `mechanism-lab`: planar bodies, revolute and prismatic joints   | Ch      | 3   | 3   | 1   | 3   | 2   | 12    | —                   |
-| 12=  | `shallow-channel`: flat-bed, wet 1D shallow water               | U       | 3   | 3   | 1   | 3   | 2   | 12    | —                   |
-| 14=  | `moist-air-zone`: one well-mixed zone, heat and moisture        | U       | 2   | 3   | 2   | 2   | 3   | 12    | Thermal Network     |
-| 14=  | `hot-water-storage`: stratified tank with draws and heater      | U       | 2   | 3   | 2   | 2   | 3   | 12    | Thermal Network     |
+| 12   | `ray-tracer`: 2D geometric optics, lenses and mirrors           | F       | 3   | 1   | 3   | 3   | 2   | 12    | —                   |
+| 13=  | `phase-change-slab`: 1D melting and freezing by conduction      | U       | 3   | 3   | 2   | 2   | 2   | 12    | Heat Grid           |
+| 13=  | `orbit-lab`: planar two-body gravity                            | U       | 3   | 3   | 2   | 2   | 2   | 12    | Particle Lab        |
+| 15   | `pipe-network`: steady hydraulics, pipes, junctions, reservoirs | U, Ep   | 3   | 2   | 1   | 3   | 3   | 12    | —                   |
+| 16=  | `mechanism-lab`: planar bodies, revolute and prismatic joints   | Ch      | 3   | 3   | 1   | 3   | 2   | 12    | —                   |
+| 16=  | `shallow-channel`: flat-bed, wet 1D shallow water               | U       | 3   | 3   | 1   | 3   | 2   | 12    | —                   |
+| 18=  | `moist-air-zone`: one well-mixed zone, heat and moisture        | U       | 2   | 3   | 2   | 2   | 3   | 12    | Thermal Network     |
+| 18=  | `hot-water-storage`: stratified tank with draws and heater      | U       | 2   | 3   | 2   | 2   | 3   | 12    | Thermal Network     |
 |      | **Tier 4**                                                      |         |     |     |     |     |     |       |                     |
-| 16   | `water-quality`: age, trace, one species, on given flows        | Ep      | 3   | 1   | 2   | 2   | 3   | 11    | —                   |
-| 17   | `beam`: Euler–Bernoulli beam, dynamics, statics and modes       | Ch      | 3   | 1   | 2   | 3   | 2   | 11    | Heat Grid (1D)      |
-| 18   | Peridynamics fracture (2D, bond-based)                          | Ch      | 2   | 3   | 1   | 3   | 2   | 11    | Particle Lab        |
-| 19   | `brownian-trap`: overdamped particles, free or trapped          | U       | 3   | 3   | 2   | 1   | 1   | 10    | Monte Carlo         |
-| 20   | `pipe-network` extended period: tanks, pumps, valves, controls  | U, Ep   | 3   | 1   | 1   | 2   | 3   | 10    | `pipe-network`      |
-| 21   | SPH fluid (2D, weakly compressible)                             | Ch      | 1   | 3   | 1   | 3   | 2   | 10    | —                   |
+| 20   | `water-quality`: age, trace, one species, on given flows        | Ep      | 3   | 1   | 2   | 2   | 3   | 11    | —                   |
+| 21   | `beam`: Euler–Bernoulli beam, dynamics, statics and modes       | Ch      | 3   | 1   | 2   | 3   | 2   | 11    | Heat Grid (1D)      |
+| 22   | Peridynamics fracture (2D, bond-based)                          | Ch      | 2   | 3   | 1   | 3   | 2   | 11    | Particle Lab        |
+| 23   | `brownian-trap`: overdamped particles, free or trapped          | U       | 3   | 3   | 2   | 1   | 1   | 10    | Monte Carlo         |
+| 24   | `pipe-network` extended period: tanks, pumps, valves, controls  | U, Ep   | 3   | 1   | 1   | 2   | 3   | 10    | `pipe-network`      |
+| 25   | SPH fluid (2D, weakly compressible)                             | Ch      | 1   | 3   | 1   | 3   | 2   | 10    | —                   |
+|      | **Not ranked: outside E1**                                      |         |     |     |     |     |     |       |                     |
+| —    | `epidemic-spread`: SIR reaction–diffusion on a grid             | F       | 3   | 3   | 3   | 2   | 2   | 13    | Heat Grid           |
 
 Why some scores are what they are:
 
-- **`pipe-network` ranks 11th** on effort (a sparse global solve) and on the network input it
+- **`pipe-network` ranks 15th** on effort (a sparse global solve) and on the network input it
   needs. Its rank does not undo the owner's decision of 2026-12-12 to port EPANET; it says the
   port costs more than the small engines above it, and that it is the right test case for the
   contract additions in [EPANET section 4](exploration-epanet.md).
@@ -91,6 +100,13 @@ Why some scores are what they are:
   are not time-stepping results and need a `solve` or modes computed in `init`, and the kernel
   would need a small symmetric eigensolver.
 - **SPH scores V = 1** because SPH converges slowly, so its accuracy claims are weak.
+- **`control-loop` ties with `vibration-lab`** on every criterion. It closes a loop around a
+  plant like the pilot's, so it follows it; the pilot decision stands.
+- **`circuit-lab` scores C = 2** because the uses scored under U need circuits a host
+  describes. **`ray-tracer` scores C = 1** for the same reason as Beam: its useful results come
+  from one trace, not from time-stepping.
+- **`epidemic-spread` is not ranked.** Concept E1 keeps the repository to physics at first, and
+  its parameters are not physical quantities. Its score is shown for comparison.
 
 ## 3. Duplicates and overlaps
 
@@ -103,12 +119,16 @@ Why some scores are what they are:
 | `shallow-channel` and SPH                                  | Both can run a dam break. The shallow-water Riemann solution gives `shallow-channel` far stronger claims.                                                                                                                                                                                   | Two rows                                 |
 | `granular-lab`, `orbit-lab`, peridynamics, `brownian-trap` | All build on Particle Lab's infrastructure (neighbour lists, snapshot layout, seeded ensembles).                                                                                                                                                                                            | Separate rows; effort reflects the reuse |
 | Cold-chain holdover (U, end-use #6)                        | An application of Thermal Network first, an engine only if phase-change coolant changes the decision.                                                                                                                                                                                       | Not ranked                               |
+| `control-loop` (F) and `vibration-lab`, Thermal Network    | The plants a controller acts on. A controller in the runtime that wraps any engine is coupling (E9); the five-candidate exploration recommends a standalone engine first.                                                                                                                   | Separate rows                            |
+| `circuit-lab` (F), Thermal Network and `pipe-network`      | Thermal Network is an RC circuit in thermal units; Kirchhoff's current law is the junction flow balance. They could share the network input design.                                                                                                                                         | Separate rows                            |
+| `epidemic-spread` (F), Heat Grid and `tracer-channel`      | The same reaction–diffusion numerics in another domain.                                                                                                                                                                                                                                     | Not ranked (E1)                          |
 | `battery-equivalent-circuit` (U watchlist)                 | Needs a scope decision and measured cell data before any claim about real hardware.                                                                                                                                                                                                         | Not ranked                               |
 
 ## 4. What several candidates share
 
 - **Structured model input.** `pipe-network`, `water-quality`, a host-described
-  `mechanism-lab` and `detention-basin`'s stage–storage curve all need a model passed to `init`
+  `mechanism-lab`, `detention-basin`'s stage–storage curve, `circuit-lab`'s netlist and a
+  host-supplied reaction scheme for `batch-reactor` all need a model passed to `init`
   as JSON with a schema. Designing it once, with EPANET as the test case and Mechanism Lab as the
   second, before kernel 1.0 ([ADR 0015](adr/0015-kernel-1-0-criteria.md)) lets it arrive as an
   addition rather than a breaking change.
@@ -116,7 +136,14 @@ Why some scores are what they are:
   independent-routes claim against an established reference, in CI. The explorations name one
   for every ranked candidate: OWA-EPANET through epanet-js; PyChrono traces recorded and checked
   in (Chrono's question 2, still open); and Modelica, Clawpack, FiPy, REBOUND, OpenMM, EnergyPlus,
-  EPA SWMM and FASTSim in the utility write-up.
+  EPA SWMM and FASTSim in the utility write-up; python-control, Cantera, ngspice and rayoptics
+  in the five-candidate exploration.
+- **Linear algebra in the kernel.** `circuit-lab` and `batch-reactor` need a small dense LU,
+  `pipe-network` a sparse Cholesky, `beam` a symmetric eigensolver and `mechanism-lab` a
+  constrained solve. The kernel's numerics have none yet; designing them once avoids private
+  copies in each engine.
+- **New quantities.** Electrical quantities (`circuit-lab`) and kinetics (`batch-reactor`) extend
+  the kernel's quantity registry, a kernel minor release.
 - **Component laws for `@simengr/equations`.** Not engines: EPANET's head-loss, pump, valve and
   leakage laws; Chrono's tyre laws (Fiala, TMeasy, Pacejka) and soft-soil laws; Hertz contact.
   Both explorations recommend adding them only when an engine uses them.
@@ -125,9 +152,10 @@ Why some scores are what they are:
 
 ## 5. Suggested order
 
-Ranking and order differ in one way: two of the explorations already argue for building the
-smallest admissible engine first, so that the step 7b tools and the admission checklist get
-their first real use on a candidate where little else can go wrong.
+Ranking and order differ where the owner's decisions or a dependency say so. Two of the
+explorations argue for building the smallest admissible engine first, so that the step 7b tools
+and the admission checklist get their first real use on a candidate where little else can go
+wrong, and the owner chose that on 2026-12-16.
 
 1. **`vibration-lab`**, the admission pilot (utility recommendation 1). Free decay and driven
    resonance presets, an energy ledger, a Python notebook replay.
@@ -135,9 +163,12 @@ their first real use on a candidate where little else can go wrong.
 3. **`pipe-network`**, in parallel from the start, because the contract additions it needs take
    design time and the owner has already committed to it. The utility write-up's go/no-go test
    applies; if the steady solve does not fit the driver, `acoustic-line` takes its place.
-4. **`heat-exchanger`**, paired with an outside coil-selection or controls tool (utility
+4. **`control-loop` and `batch-reactor`**, the two tier 1 newcomers. `control-loop` reuses the
+   pilot's plant; `batch-reactor` waits on the kernel's small dense solver.
+5. **`heat-exchanger`**, paired with an outside coil-selection or controls tool (utility
    recommendation 3).
-5. Then down the ranking: `detention-basin`, `tracer-channel`, `granular-lab`, `acoustic-line`.
+6. Then down the ranking: `detention-basin`, `tracer-channel`, `circuit-lab`, `acoustic-line`,
+   `granular-lab`.
 
 ## 6. Answered questions
 
@@ -152,5 +183,6 @@ Answered by the owner on 2026-12-16, each as recommended.
    reason in section 5.
 
 The open questions in the source explorations stay open there: Chrono's three (which engines
-enter phase 5, PyChrono as the mechanical reference, tyre laws in the equations package). EPANET's
+enter phase 5, PyChrono as the mechanical reference, tyre laws in the equations package) and the
+five-candidate exploration's two (epidemic spread and E1, the shape of `control-loop`). EPANET's
 three were answered on 2026-12-12.

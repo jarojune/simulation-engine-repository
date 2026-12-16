@@ -51,7 +51,9 @@ Every package is published on npm with provenance, from CI.
 - Explorations of phase 5 candidates: [EPANET](docs/exploration-epanet.md) (water distribution
   networks, and what they ask of the contract), [Project Chrono](docs/exploration-chrono.md)
   (mechanical engines), [utility candidates](docs/exploration-utility-candidates.md) (engines
-  ranked by use), and [one ranked list](docs/exploration-candidate-ranking.md) that combines them.
+  ranked by use), [five more candidates](docs/exploration-five-candidates.md) (controls,
+  kinetics, circuits, optics, epidemics), and
+  [one ranked list](docs/exploration-candidate-ranking.md) that combines them.
 - [Decision records](docs/adr/README.md): the ADRs behind the packages, contract, versioning,
   verification and releases.
 - [Instructions for agents](AGENTS.md): the house rules for changing code and documents here.
