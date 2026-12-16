@@ -1,14 +1,25 @@
 # Verified simulation engines: Phase 5 candidates
 
-**Recommendation:** Build `vibration-lab` first to exercise the admission process. Make `heat-exchanger` the a pilot with an external application, and run a narrow EPANET comparison in parallel.
+**Recommendation:** Build `vibration-lab` first to exercise the admission process. Make
+`heat-exchanger` a pilot with an external application, and run a narrow EPANET comparison in
+parallel.
 
 ## Scope and ranking
 
-The `simulation-engine-repository` concept calls for standalone `@simengr` packages that give games, learning sites, engineering tools, notebooks, and batch jobs the same engine and verification evidence. The existing catalog covers 2D conduction, lumped thermal networks, molecular dynamics, piston thermodynamics, energy exchange, and Ising Monte Carlo. The candidates below add capabilities beyond that baseline.
+The `simulation-engine-repository` concept calls for standalone `@simengr` packages that give games,
+learning sites, engineering tools, notebooks, and batch jobs the same engine and verification
+evidence. The existing catalog covers 2D conduction, lumped thermal networks, molecular dynamics,
+piston thermodynamics, energy exchange, and Ising Monte Carlo. The candidates below add capabilities
+beyond that baseline.
 
-- **Phase 5 ranking:** weights catalog expansion, verification strength, consumer usefulness, and effort to meet contract v2.
-- **End-use ranking:** weights the decision a host can support, whether it can obtain the inputs, and whether a narrow first release is useful on its own.
-- Both rankings are qualitative. Costs, accuracy tolerances, and reviewer availability have not been measured or confirmed. External solvers are proposed as comparison references, not runtime dependencies. The concept names EPANET as its first exploration; the separate exploration write-up was not reviewed here.
+- **Phase 5 ranking:** weights catalog expansion, verification strength, consumer usefulness, and
+  effort to meet contract v2.
+- **End-use ranking:** weights the decision a host can support, whether it can obtain the inputs,
+  and whether a narrow first release is useful on its own.
+- Both rankings are qualitative. Costs, accuracy tolerances, and reviewer availability have not been
+  measured or confirmed. External solvers are proposed as comparison references, not runtime
+  dependencies. The concept names EPANET as its first exploration; the separate exploration write-up
+  was not reviewed here.
 
 ## 1. Core Phase 5 shortlist
 
@@ -36,19 +47,48 @@ The `simulation-engine-repository` concept calls for standalone `@simengr` packa
 
 ### Extensions and watchlist
 
-- **`pipe-network`: pump and storage extension.** Promote it if a water-operations host wants to compare time to minimum tank level and pumping energy. Tank volume supplies real time evolution while pipe flows remain quasi-steady, as in [EPANET extended-period hydraulics](https://nepis.epa.gov/Exe/ZyPDF.cgi/P10113EM.PDF?Dockey=P10113EM.PDF). Add it only after the initial hydraulic comparison passes.
-- **`battery-equivalent-circuit`: scope decision first.** A one-RC Thevenin model could help runtime estimators and controller tests. [PyBaMM](https://docs.pybamm.org/en/stable/source/api/models/equivalent_circuit/thevenin.html) offers a comparison model. Require an explicit scope decision and measured cell data before making real-hardware voltage or runtime claims.
+- **`pipe-network`: pump and storage extension.** Promote it if a water-operations host wants to
+  compare time to minimum tank level and pumping energy. Tank volume supplies real time evolution
+  while pipe flows remain quasi-steady, as in [EPANET extended-period
+  hydraulics](https://nepis.epa.gov/Exe/ZyPDF.cgi/P10113EM.PDF?Dockey=P10113EM.PDF). Add it only
+  after the initial hydraulic comparison passes.
+- **`battery-equivalent-circuit`: scope decision first.** A one-RC Thevenin model could help runtime
+  estimators and controller tests.
+  [PyBaMM](https://docs.pybamm.org/en/stable/source/api/models/equivalent_circuit/thevenin.html)
+  offers a comparison model. Require an explicit scope decision and measured cell data before making
+  real-hardware voltage or runtime claims.
 
 ## 3. Recommended next steps
 
-1. **Prove the admission process with `vibration-lab`.** Ship _free decay_ and _driven resonance_ presets. Expose displacement, velocity, input work, damping loss, and the energy-balance residual. Replay the driven case from a Python notebook to exercise live inputs and cross-host reproducibility.
-2. **Give `pipe-network` a go/no-go test.** Treat a step as a fresh equilibrium for current inputs, not a simulation of how equilibrium is reached. Require analytic agreement, a pinned EPANET comparison, bounded solve cost, and a clear nonconvergence diagnostic. Promote `acoustic-line` instead if the steady solve does not fit the driver.
-3. **Pair `heat-exchanger` with a coil-selection or controls tool.** Replay an inlet-temperature and flow profile, compare two configurations, and export outlet temperatures, delivered heat, and out-of-envelope warnings. Use the pilot to test whether the engine supports the host's decision, not just whether it can draw a chart.
+1. **Prove the admission process with `vibration-lab`.** Ship _free decay_ and _driven resonance_
+   presets. Expose displacement, velocity, input work, damping loss, and the energy-balance
+   residual. Replay the driven case from a Python notebook to exercise live inputs and cross-host
+   reproducibility.
+2. **Give `pipe-network` a go/no-go test.** Treat a step as a fresh equilibrium for current inputs,
+   not a simulation of how equilibrium is reached. Require analytic agreement, a pinned EPANET
+   comparison, bounded solve cost, and a clear nonconvergence diagnostic. Promote `acoustic-line`
+   instead if the steady solve does not fit the driver.
+3. **Pair `heat-exchanger` with a coil-selection or controls tool.** Replay an inlet-temperature and
+   flow profile, compare two configurations, and export outlet temperatures, delivered heat, and
+   out-of-envelope warnings. Use the pilot to test whether the engine supports the host's decision,
+   not just whether it can draw a chart.
 
 ## 4. Admission and evidence
 
-Use a pure, self-contained TypeScript contract v2 engine, with SI at the public boundary where applicable, an allocation-free `step`, and a manifest declaring inputs, outputs, snapshots, ledgers, the verified envelope, and measured cost. Run Node and worker conformance; apply the repository's cross-JavaScript-engine replay check when its exact-math work lands. Keep coupling out of the first releases.
+Use a pure, self-contained TypeScript contract v2 engine, with SI at the public boundary where
+applicable, an allocation-free `step`, and a manifest declaring inputs, outputs, snapshots, ledgers,
+the verified envelope, and measured cost. Run Node and worker conformance; apply the repository's
+cross-JavaScript-engine replay check when its exact-math work lands. Keep coupling out of the first
+releases.
 
-Define claims and tolerances before measuring. Use applicable analytic limits, conservation or balance checks, convergence, independent comparisons, statistical tests, and reference data. Statistical claims should declare their failure rate and pass the 200-seed sweep. Document assumptions, limitations, and references in the model card; use the repository's independent physics review and applicable specialist review and CI reference requirements. Publish a versioned `verification.json`, record golden cases at seeds 1, 2, and 3, and ship at least two gallery presets.
+Define claims and tolerances before measuring. Use applicable analytic limits, conservation or
+balance checks, convergence, independent comparisons, statistical tests, and reference data.
+Statistical claims should declare their failure rate and pass the 200-seed sweep. Document
+assumptions, limitations, and references in the model card; use the repository's independent physics
+review and applicable specialist review and CI reference requirements. Publish a versioned
+`verification.json`, record golden cases at seeds 1, 2, and 3, and ship at least two gallery
+presets.
 
-**Golden traces establish replay, not physical accuracy.** A matched reference solver provides numerical corroboration; measurements are still needed before claiming performance for a real asset or configuration.
+**Golden traces establish replay, not physical accuracy.** A matched reference solver provides
+numerical corroboration; measurements are still needed before claiming performance for a real asset
+or configuration.
