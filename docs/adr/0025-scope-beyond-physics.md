@@ -1,6 +1,7 @@
 # ADR 0025: Engines may model mechanistic systems beyond physics, one domain at a time
 
-- **Status:** proposed, 2026-12-16. Not accepted: the owner decides.
+- **Status:** accepted by the owner on 2026-12-16, option B, with each recommendation in
+  "Questions for the owner"
 - **Date:** 2026-12-16
 - **Amends:** concept decision E1 (scope), and [ADR 0019](0019-physics-review.md) for the review
   of engines outside physics
@@ -39,9 +40,9 @@ Three things make the timing matter:
 | **B. Widen now, with a gate** | E1 widens on acceptance; the first engine outside physics waits for the gate in the decision below | Domains are checked against the contract before 1.0; evidence rules stay | One more design question during phase 5                                   |
 | C. Widen now, no gate         | Any mechanistic engine may enter phase 5 at once                                                   | Fastest                                                                  | The admission process has not yet run on a new engine, even a physics one |
 
-Option B is recommended.
+Option B was recommended, and the owner chose it.
 
-## Decision (proposed)
+## Decision
 
 1. **Scope.** The repository holds engines for _mechanistic_ models: a stated set of equations
    whose state evolves in time, deterministic or seeded, with parameters that mean something
@@ -74,22 +75,22 @@ Option B is recommended.
 
 ## Consequences
 
-- **Concept E1** would read: "Physics first; other mechanistic domains one at a time, after the
+- **Concept E1** reads: "Physics first; other mechanistic domains one at a time, after the
   gate in ADR 0025". The concept's principle 7 ("verification by physics, not by snapshot")
   and the admission criteria keep their wording; "physics" there covers the engine's model.
 - **Epidemic spread** becomes the likely first domain outside physics. Its exploration already
   exists in part (section 6 of the five-candidate exploration); a full domain exploration
   would follow the gate's second condition.
-- **The ranking** would rank `epidemic-spread` at 13 (tier 2) instead of leaving it unranked.
-- **ADR 0019** gains a dated amendment for point 4 when this ADR is accepted.
+- **The ranking** ranks `epidemic-spread` at 13 (tier 2, 6=) instead of leaving it unranked.
+- **ADR 0019** gains a dated amendment for point 4 (added 2026-12-16).
 - **Nothing changes in code** until the first engine outside physics is built. The gallery's
   "not a forecast" statement is then a small addition to the page template.
 
-## Questions for the owner
+## Questions for the owner (answered 2026-12-16)
 
-1. **Option B?** Recommendation: yes.
+1. **Option B?** Recommendation: yes. **Answer: yes.**
 2. **Is "mechanistic models" the right boundary?** It admits epidemiology and kinetics and
-   excludes models fitted to data. Recommendation: yes.
+   excludes models fitted to data. Recommendation: yes. **Answer: yes.**
 3. **Is `vibration-lab`'s admission the right first condition,** or should the gate wait for
    kernel 1.0's other criteria too? Recommendation: `vibration-lab`, because waiting for 1.0
-   is option A.
+   is option A. **Answer: `vibration-lab`.**

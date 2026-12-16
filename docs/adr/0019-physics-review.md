@@ -1,7 +1,8 @@
 # ADR 0019: A physics reviewer signs off each engine version in its model card
 
 - **Status:** accepted by the owner on 2026-12-11 (P2-D10). Amended on 2026-12-15 for physics
-  outside the owner's field (P4-D11, decided by the owner)
+  outside the owner's field (P4-D11, decided by the owner), and on 2026-12-16 for engines
+  outside physics (ADR 0025)
 - **Date:** 2026-12-12
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 8
 
@@ -54,3 +55,14 @@ EPANET's hydraulics, is not.
 - **The model card records** the reviewer's name, expertise and date in its "Physics review"
   section, beside the owner's acceptance.
 - Engines in the owner's field are reviewed as above.
+
+## Amendment: engines outside physics (2026-12-16)
+
+[ADR 0025](0025-scope-beyond-physics.md), accepted by the owner on 2026-12-16, admits
+mechanistic engines beyond physics, one domain at a time.
+
+- **An engine outside physics** is reviewed as the amendment above requires for physics outside
+  the owner's field: a named specialist in the domain where one is available, the owner's
+  acceptance, and an independent-routes claim against an established reference implementation
+  in CI.
+- **The model card section** keeps its name, "Physics review"; its text names the domain.

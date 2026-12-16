@@ -24,14 +24,15 @@ V, contract fit C, effort E, new to the catalogue N, usefulness U; each 1 to 3).
 | `batch-reactor`         | Physical chemistry         | 3   | 3   | 2   | 3   | 3   | 14    | Thermal Network                |
 | `circuit-lab`           | Physics (electrical)       | 3   | 2   | 2   | 3   | 3   | 13    | Thermal Network, pipe-network  |
 | `ray-tracer`            | Physics (optics)           | 3   | 1   | 3   | 3   | 2   | 12    | —                              |
-| `epidemic-spread`       | **Outside: not physics**   | 3   | 3   | 3   | 2   | 2   | 13    | Heat Grid, Monte Carlo         |
+| `epidemic-spread`       | Beyond physics (ADR 0025)  | 3   | 3   | 3   | 2   | 2   | 13    | Heat Grid, Monte Carlo         |
 
 Concept E1 (decided) keeps the repository to physics at first. Electrical circuits and optics
 are physics in the same sense as EPANET's pipe flow, which the EPANET exploration counted in
 scope. A batch reactor is physical chemistry with an energy balance, and a control loop is a
 physical plant with a feedback law on one of its inputs. Epidemic spread is population biology:
 its equations are a reaction–diffusion system, but its parameters are not physical quantities.
-It is scored for comparison and left unranked until E1 is reopened (section 8).
+It was left unranked at first (section 8); [ADR 0025](adr/0025-scope-beyond-physics.md),
+accepted later on 2026-12-16, admits it behind a gate.
 
 ## 2. `control-loop`: a plant under feedback control
 
@@ -153,8 +154,8 @@ SIR reactions and diffusion of movement, and a seeded stochastic lattice variant
   infected individual. Reference: a matched FiPy solve, as `tracer-channel` would use.
 - **Caution.** Like the cold-chain idea, its outputs are easily mistaken for forecasts; any
   real use needs calibrated data, and the model card would say so.
-- **Score.** V 3, C 3, E 3 (reuses Heat Grid), N 2, U 2 (teaching only). Total 13, unranked:
-  outside E1.
+- **Score.** V 3, C 3, E 3 (reuses Heat Grid), N 2, U 2 (teaching only). Total 13; ranked 6= since
+  ADR 0025, behind its gate.
 
 ## 7. What they share with earlier candidates
 
@@ -177,8 +178,8 @@ Answered by the owner on 2026-12-16, each as recommended.
 
 1. **Should epidemic spread stay out while E1 keeps to physics? Yes.** It is listed with its
    score, unranked; reopening E1 is a decision of its own.
-   [ADR 0025](adr/0025-scope-beyond-physics.md), proposed the same day, sets out when and how
-   E1 could widen.
+   [ADR 0025](adr/0025-scope-beyond-physics.md), accepted later the same day, widens E1 to
+   mechanistic models behind a gate, so it is now ranked but waits for that gate.
 2. **Should `control-loop` be its own engine with built-in plants, or a controller in the
    runtime that wraps any engine? Its own engine first.** The runtime controller is coupling,
    which belongs with the E9 decision in phase 5.
