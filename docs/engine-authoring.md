@@ -383,7 +383,9 @@ record a review yourself**: the owner records the outcome in the model card.
   then sets up trusted publishing for the package and deletes the token
   ([ADR 0001](adr/0001-npm-scope-and-registry.md), amendment of 2026-12-15). Phase 3's five new
   packages were published this way.
-- Update the README's table of engines.
+- Add the engine to the README's package table, with its version and phase; `pnpm check:readme`
+  (part of `pnpm verify`) fails until the row is there. Then check the concept's tree and
+  diagram ([`concept.md`](concept.md)), which name every engine.
 
 ---
 

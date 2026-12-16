@@ -279,6 +279,8 @@ tools only read engines, and the six engines' golden traces are untouched. May s
       traces, cost and seed sweep come from the new tools, in CI.
 - [ ] ADRs for P4-D1 to P4-D10 are written, and ADRs 0017 and 0019 carry the amendments for
       P4-D11 and P4-D12.
+- [ ] The README's status and package table, and the concept's migration table, contract,
+      host modes and open decisions, say what phase 4 delivered and decided.
 
 ---
 

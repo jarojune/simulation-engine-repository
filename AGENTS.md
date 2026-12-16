@@ -35,8 +35,8 @@ owner accepts.
 ## Commands
 
 - `pnpm install`, then `pnpm verify` before every push. It runs lint, the Prettier check,
-  typecheck, the layering rules, the bibliography check, all tests, the build and the pack
-  check. CI runs the same steps.
+  typecheck, the layering rules, the bibliography check, the README's package versions, all
+  tests, the build and the pack check. CI runs the same steps.
 - `pnpm --filter @simengr/<name> test` runs one package's tests while working.
 - `pnpm format` fixes formatting. Markdown is checked too, with `proseWrap: preserve`: wrap
   prose by hand at up to 100 columns (Prettier's `printWidth`), and let Prettier align tables.
@@ -151,6 +151,14 @@ Follow an existing engine (`engines/heat-grid` is the simplest). To build a new 
 - **Work follows the phase plan.** One step, or one part of a step, per pull request. Update
   the plan's status line when a step finishes, and record measurements in `docs/spikes/`.
   Evidence for a P3-D10 change goes in the plan, next to its step.
+- **Keep the README and the concept current, in the same pull request.** A pull request that
+  finishes a step, records an owner's decision or changes what a package holds also updates
+  every place in [`README.md`](README.md) and [`docs/concept.md`](docs/concept.md) that states
+  it: the README's status and package table; the concept's migration table, open decisions,
+  repository tree and any section that describes the decision (determinism, run records, host
+  modes, admission criteria). Each phase plan's gate checklist has an item for it.
+  `pnpm check:readme`, part of `pnpm verify`, checks the README's package versions;
+  `pnpm version-packages` rewrites them for a release.
 - **Moving code from thermo-explore keeps its history** (ADR 0009): import it with
   `git filter-repo` as the plans describe, not by copying files. A pull request that carries
   imported history must be merged with a merge commit, never squashed or rebased; say so at
