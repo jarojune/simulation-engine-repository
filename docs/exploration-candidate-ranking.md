@@ -1,7 +1,8 @@
 # Exploration: one ranked list of candidate engines
 
-- **Status:** exploration, not a plan. It ranks candidates; it decides nothing. Section 6 holds
-  the questions for the owner.
+- **Status:** exploration, not a plan. The owner answered its three questions on 2026-12-16
+  (section 6): equal weights stand, `vibration-lab` and `driveline` are two packages, and
+  `pipe-network` starts alongside the pilot.
 - **Date:** 2026-12-16
 - **Combines:** [utility candidates](exploration-utility-candidates.md) (PR #58, merged
   2026-12-16), [Project Chrono](exploration-chrono.md) (2026-12-15, added with this document)
@@ -138,15 +139,17 @@ their first real use on a candidate where little else can go wrong.
    recommendation 3).
 5. Then down the ranking: `detention-basin`, `tracer-channel`, `granular-lab`, `acoustic-line`.
 
-## 6. Questions for the owner
+## 6. Answered questions
 
-1. **Are these criteria and equal weights right for phase 5?** Recommendation: yes. The
-   sensitivity check in section 1 shows the top of the list does not depend on the weights.
-2. **Should `vibration-lab` and `driveline` be one package or two?** Recommendation: two.
-   Their quantities differ, and a separate small pilot keeps the first admission simple; the
-   second engine reuses its claims.
-3. **Should `pipe-network` start alongside the pilot rather than at its rank?** Recommendation:
-   yes, for the reason in section 5.
+Answered by the owner on 2026-12-16, each as recommended.
+
+1. **Are these criteria and equal weights right for phase 5? Yes.** The sensitivity check in
+   section 1 shows the top of the list does not depend on the weights.
+2. **Should `vibration-lab` and `driveline` be one package or two? Two.** Their quantities
+   differ, and a separate small pilot keeps the first admission simple; the second engine
+   reuses its claims.
+3. **Should `pipe-network` start alongside the pilot rather than at its rank? Yes,** for the
+   reason in section 5.
 
 The open questions in the source explorations stay open there: Chrono's three (which engines
 enter phase 5, PyChrono as the mechanical reference, tyre laws in the equations package). EPANET's
