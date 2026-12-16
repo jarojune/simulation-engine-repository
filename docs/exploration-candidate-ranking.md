@@ -106,7 +106,8 @@ Why some scores are what they are:
   describes. **`ray-tracer` scores C = 1** for the same reason as Beam: its useful results come
   from one trace, not from time-stepping.
 - **`epidemic-spread` is not ranked.** Concept E1 keeps the repository to physics at first, and
-  its parameters are not physical quantities. Its score is shown for comparison.
+  its parameters are not physical quantities; the owner confirmed on 2026-12-16 that it stays out
+  until E1 is reopened. Its score is shown for comparison.
 
 ## 3. Duplicates and overlaps
 
@@ -182,7 +183,7 @@ Answered by the owner on 2026-12-16, each as recommended.
 3. **Should `pipe-network` start alongside the pilot rather than at its rank? Yes,** for the
    reason in section 5.
 
-The open questions in the source explorations stay open there: Chrono's three (which engines
-enter phase 5, PyChrono as the mechanical reference, tyre laws in the equations package) and the
-five-candidate exploration's two (epidemic spread and E1, the shape of `control-loop`). EPANET's
-three were answered on 2026-12-12.
+The source explorations keep their own questions. Chrono's three (which engines enter phase 5,
+PyChrono as the mechanical reference, tyre laws in the equations package) are open. EPANET's three were answered on 2026-12-12, and the five-candidate
+exploration's two on 2026-12-16 (epidemic spread stays out while E1 keeps to physics;
+`control-loop` is its own engine first).

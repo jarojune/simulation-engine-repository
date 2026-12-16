@@ -1,7 +1,8 @@
 # Exploration: five more candidate engines
 
-- **Status:** exploration, not a plan. Nothing here is decided; section 8 holds the questions
-  for the owner. The scores feed [the ranked list](exploration-candidate-ranking.md).
+- **Status:** exploration, not a plan. The owner answered its two questions on 2026-12-16
+  (section 8), each as recommended. The scores feed
+  [the ranked list](exploration-candidate-ranking.md).
 - **Date:** 2026-12-16
 - **Checked against:** this repository's `main` at `113c40e` (contract v2, the kernel's
   quantity registry and numerics), and the reference tools' current releases (sources at the
@@ -30,7 +31,7 @@ are physics in the same sense as EPANET's pipe flow, which the EPANET exploratio
 scope. A batch reactor is physical chemistry with an energy balance, and a control loop is a
 physical plant with a feedback law on one of its inputs. Epidemic spread is population biology:
 its equations are a reaction–diffusion system, but its parameters are not physical quantities.
-It is scored for comparison and left unranked until E1 is reopened (question 1).
+It is scored for comparison and left unranked until E1 is reopened (section 8).
 
 ## 2. `control-loop`: a plant under feedback control
 
@@ -56,7 +57,7 @@ Optional sensor noise is seeded.
 - **Two shapes.** A standalone engine with built-in plants (above) fits contract v2 as it is. A
   controller in `@simengr/runtime` that closes a loop around any engine's live input and
   observable would be more general, but it is coupling, which concept E9 leaves open until
-  phase 5 (question 2).
+  phase 5 (section 8).
 - **Score.** V 3, C 3, E 3, N 2 (feedback is new; the plants are not), U 3 (controller tuning
   and control teaching, live inputs). Total 14.
 
@@ -170,13 +171,15 @@ SIR reactions and diffusion of movement, and a seeded stochastic lattice variant
   (python-control, Cantera, ngspice through its shared library, rayoptics), so the recorded
   trace pattern proposed for PyChrono covers them.
 
-## 8. Questions for the owner
+## 8. Answered questions
 
-1. **Should epidemic spread stay out while E1 keeps to physics?** Recommendation: yes. It is
-   listed with its score, unranked; reopening E1 is a decision of its own.
+Answered by the owner on 2026-12-16, each as recommended.
+
+1. **Should epidemic spread stay out while E1 keeps to physics? Yes.** It is listed with its
+   score, unranked; reopening E1 is a decision of its own.
 2. **Should `control-loop` be its own engine with built-in plants, or a controller in the
-   runtime that wraps any engine?** Recommendation: its own engine first. The runtime
-   controller is coupling, which belongs with the E9 decision in phase 5.
+   runtime that wraps any engine? Its own engine first.** The runtime controller is coupling,
+   which belongs with the E9 decision in phase 5.
 
 The ranking already says where the four in scope go; the decisions of 2026-12-16
 (`vibration-lab` first, `pipe-network` alongside, `driveline` a separate package) stand.
