@@ -1,6 +1,6 @@
 # Verified simulation engines — repository concept
 
-Dec 10, 2026 · @James
+Dec 10, 2026 · @James · updated Dec 16, 2026 to match the decisions of phases 2 to 4
 
 ## Summary
 
@@ -29,7 +29,7 @@ Ten practices in thermo-explore make its engines trustworthy. The new repository
 
 ## Gaps between site engines and pluggable engines
 
-The engines were built for one consumer, the site, and a few assumptions leak out of that. Each gap below is small in code but decides whether an outside program can use an engine without reading its source.
+The engines were built for one consumer, the site, and a few assumptions leak out of that. Each gap below is small in code but decides whether an outside program can use an engine without reading its source. The table describes thermo-explore's engines as they were on Dec 10, 2026. Phases 2 and 3 closed every gap for the six engines: contract v2 manifests ([ADR 0011](adr/0011-engine-contract-v2.md)), declared snapshot layouts ([ADR 0012](adr/0012-snapshot-layouts.md)), claims, `verification.json` and golden traces ([ADR 0017](adr/0017-claims-and-golden-traces.md)), and the `Estimator` and engine driver in `@simengr/runtime` ([ADR 0021](adr/0021-runtime-package.md)). The one part still open is the guarantee across JavaScript engines, which exact maths gives in phase 4 (P4-D1).
 
 | Gap                                         | What happens today                                                                                      | What a plug-in engine needs                                                                                                          |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -58,8 +58,7 @@ flowchart TB
   subgraph adapters["Adapters: how a host drives an engine"]
     direction LR
     runtime["@simengr/runtime<br/><small>direct, worker, batch drivers</small>"]
-    protocol["@simengr/protocol<br/><small>CLI, JSON over stdio or WS</small>"]
-    ui["@simengr/ui<br/><small>controls from manifests</small>"]
+    protocol["@simengr/protocol<br/><small>CLI, JSON over stdio</small>"]
   end
   subgraph engines["Engines: one package each, with manifest, claims and golden traces"]
     direction LR
@@ -81,22 +80,26 @@ flowchart TB
   engines -- "depends on" --> foundation
 ```
 
-`@simengr/verify` is the one dev-only package: every engine's tests import it, and no runtime code does.
+`@simengr/verify` is the one dev-only package: every engine's tests import it, and no runtime code does. Engines may also use `@simengr/equations` as a peer dependency ([ADR 0020](adr/0020-engines-may-use-equations.md)). The gallery builds its controls from manifests itself (`apps/gallery/src/demo/`); a separate controls package is not planned.
 
 ```
 simulation-engine-repository/
 ├─ packages/
-│  ├─ kernel/        contract v2, ParamSpec, units, quantities, constants, numerics, snapshot decoder
-│  ├─ equations/     equation registry + analytic models (ideal gas, vdW, Planck …)
-│  ├─ verify/        conformance suite generator, ledger/convergence/KS/χ² helpers, golden traces
-│  ├─ runtime/       EngineDriver, worker SimHost, batch sweeps, Estimator, run records
-│  ├─ protocol/      CLI and JSON protocol server
-│  └─ ui/            optional React controls generated from manifests
+│  ├─ kernel/        contract v1 and v2, ParamSpec, units, quantities, constants, numerics, RNG, snapshot decoder
+│  ├─ equations/     equation registry + analytic models (ideal gas, vdW, Planck, Einstein solid …)
+│  ├─ verify/        contract checks, the conformance suite, claim and seed helpers (Node-only entry points)
+│  ├─ runtime/       engine driver, runUntil, Web Worker SimHost, Estimator; batch sweeps and run records in phase 4
+│  └─ protocol/      phase 4: the simengr CLI and its JSON protocol (Node only)
 ├─ engines/
-│  └─ heat-grid/     src/engine.ts · manifest.ts · MODEL.md · presets/ · claims/*.test.ts · golden/
-├─ apps/gallery/     generated engine pages
-└─ docs/             decisions, ADRs, spikes, authoring guide for new engines
+│  └─ heat-grid/     src/heat-grid.ts · manifest.ts · contract.test.ts · claims.test.ts · MODEL.md · golden/
+├─ apps/gallery/     generated engine pages, with a live demo of each engine in a Web Worker
+├─ bibliography/     the shared bibliography that manifests and model cards cite by key
+├─ clients/python/   phase 4: the first outside program, a Python client for the protocol
+├─ tools/            verification records, golden traces, cost, seed sweeps, nightly report, new-engine scaffold
+└─ docs/             this concept, phase plans, ADRs, spikes, physics review guides, the engine authoring guide
 ```
+
+Presets live in the manifest. A new engine also keeps its golden cases in `src/cases.ts` and the unit of work a step does in `src/cost.ts`, which the build leaves out (P4-D12, [ADR 0017](adr/0017-claims-and-golden-traces.md)). [`engine-authoring.md`](engine-authoring.md) goes through every file, and `pnpm new-engine` scaffolds them.
 
 ## Engine contract v2
 
@@ -135,7 +138,7 @@ export interface EngineV2<P, I, S, O> extends Engine<P, S, O> {
 
 **Envelope and diagnostics.** The envelope is the parameter region where the claims were verified, often narrower than the `ParamSpec` ranges. Running outside it is allowed but flagged, so a host can tell users the result is unverified.
 
-**Run records.** A run is `engine@version + seed + params + a timestamped log of inputs and actions`. Replaying a run record reproduces every observable bit for bit on the same engine version. This generalises the URL state of thermo-explore: a URL is one way to serialise a run record.
+**Run records.** A run is `engine@version + seed + params + a log of params, inputs, actions and resets, each at a step count`. Counting in steps rather than seconds means a replay never depends on how a host split its time into `advance` calls. Checkpoints in the record hold the observables themselves, so a reader can see what differs. Replaying a run record reproduces every observable bit for bit on the same engine version. This generalises the URL state of thermo-explore: a URL is one way to serialise a run record. The format, `simengr-run/1`, is proposed in the [phase 4 plan](phase-4-plan.md) (P4-D2), with optional `save` and `restore` members on contract v2 so a record can start from a saved state (P4-D3).
 
 **Versioning.** Any change that alters an observable for a given run record is at least a minor version, and the changelog says which claims were re-verified. Golden traces (hashes of observables after N steps for fixed seeds) make such changes impossible to ship by accident.
 
@@ -145,7 +148,7 @@ Every engine faces two layers of tests: a **conformance suite** generated from i
 
 ### Conformance suite (generated, every engine)
 
-- **Determinism.** The same run record gives bit-identical observables in Node, in a worker and on the main thread, and after a snapshot/restore, within one JavaScript engine and version. Across engines (Chromium and Node, say), a run may differ in the last bit, since `Math.exp`, `Math.log` and the trigonometric functions are implementation-approximated ([phase 3 plan, step 7](phase-3-plan.md#step-7-gallery)); whether the kernel should make them exact is decided at the start of phase 4.
+- **Determinism.** The same run record gives bit-identical observables in Node, in a worker and on the main thread, and after a snapshot/restore, within one JavaScript engine and version. Across engines (Chromium and Node, say), a run may differ in the last bit today, since `Math.exp`, `Math.log` and the trigonometric functions are implementation-approximated ([phase 3 plan, step 7](phase-3-plan.md#step-7-gallery)). The owner decided on 2026-12-15 that the kernel makes them exact with a port of fdlibm (P4-D1 in the [phase 4 plan](phase-4-plan.md)). It lands after phase 3's gate, and every engine then gets a minor release with new golden traces (P4-D9). From then on the check drops "within one JavaScript engine and version", and the browser test fails on any difference between Chromium and Node (P4-D8).
 - **No allocation in `step`.** Heap growth over 10,000 steps stays under a small budget.
 - **Declarations match behaviour.** Every declared observable appears and is finite; every undeclared key fails; units match declared dimensions; the snapshot decodes against its layout.
 - **Params.** Defaults are valid and clamping is idempotent. A param `reconfigure` changes in place, changed and changed back, leaves the run exactly as it was ([ADR 0013](adr/0013-conformance-suite.md)).
@@ -167,24 +170,24 @@ A claim is a sentence a consumer can rely on, with its method, tolerance and tes
 | Independent routes agree | Wall pressure and virial pressure agree within their error bars                | Two estimators of one quantity exist     |
 | Reference data           | Material properties from CRC / Incropera; vdW critical constants               | Real-world inputs or outputs are claimed |
 
-CI writes `verification.json` per engine version: each claim, its status, measured error against tolerance, seeds, and the commit. It ships inside the npm package, so a host can check at runtime which claims hold for the version it loaded. Nightly random-seed runs track each statistical claim's failure rate, as thermo-explore already plans.
+CI writes `verification.json` per engine version: each claim, its status, measured error against tolerance, seeds, and the commit. It ships inside the npm package, so a host can check at runtime which claims hold for the version it loaded. Every test takes its seed from `testSeed(n)`, so the same tests can run at random seeds. Each statistical claim states how often it may fail by chance, at most 1 run in 1,000 unless it declares its own rate, and a sweep of 200 random seeds checks it ([ADR 0022](adr/0022-random-seeds-and-failure-rates.md)). A nightly workflow runs every engine's tests at random seeds and counts each claim's failures against its designed rate ([ADR 0023](adr/0023-nightly-random-seed-runs.md)). A test tuned to its seed may change only with that evidence and a physics review ([ADR 0024](adr/0024-tolerances-tuned-to-a-seed.md)).
 
 ## How host programs consume an engine
 
 A host chooses one of four ways to drive an engine; all four run the same `EngineDriver` loop, so results match across them.
 
-| Mode                    | API                                                                                                         | Typical host                                                |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Direct (synchronous)    | `const d = createDriver(heatGrid, {params, seed}); d.setInputs({...}); d.advance(seconds)`                  | A game loop, a Node service, a test                         |
-| Worker (browser)        | `SimHost` over `postMessage`, transferable snapshots                                                        | Interactive pages, including the gallery and thermo-explore |
-| Batch                   | `sweep(engine, {grid, seeds, until})` returns a table of measurements with standard errors                  | Design studies, dataset generation, notebooks               |
-| Protocol (any language) | `simengr serve heat-grid` speaks newline-delimited JSON over stdio or WebSocket; snapshots as binary frames | Python, Rust, Unity, a spreadsheet add-in                   |
+| Mode                    | API                                                                                                                        | Typical host                                                |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Direct (synchronous)    | `const d = createDriver(heatGrid, {params, seed}); d.setInputs({...}); d.advance(seconds)`                                 | A game loop, a Node service, a test                         |
+| Worker (browser)        | `SimHost` over `postMessage`, transferable snapshots                                                                       | Interactive pages, including the gallery and thermo-explore |
+| Batch                   | `sweep(engine, {grid, seeds, until})` returns a table of measurements with standard errors                                 | Design studies, dataset generation, notebooks               |
+| Protocol (any language) | `simengr serve` speaks newline-delimited JSON over stdio, with snapshots in base64; WebSocket and binary frames come later | Python, Rust, Unity, a spreadsheet add-in                   |
 
 Three helpers cover most needs beyond stepping:
 
 - **`runUntil(predicate)`** for steady states and events, with a step budget (generalises the `runToSteady` helper in the Heat Grid tests).
 - **`Estimator`** for running means with block-averaged standard errors, moved out of the UI recorder.
-- **`record()` / `replay()`** for run records, with CSV, JSON and Parquet export.
+- **`record()` / `replay()`** for run records. Sweeps export JSON and CSV; Parquet waits, since it needs a dependency.
 
 Example: a building game drives the Heat Grid from its own clock.
 
@@ -211,10 +214,10 @@ The gallery is a static site with one page per engine, generated mostly from the
 
 Each engine page has five parts:
 
-1. **Live demo.** The engine in a worker with controls generated from `params` and `inputs`, using the presets the engine ships. The URL is a run record.
+1. **Live demo.** The engine in a worker with controls generated from `params` and `inputs`, using the presets the engine ships. From phase 4, the URL is a run record.
 2. **Datasheet.** Model summary, observables with units, inputs, actions, snapshot layout, envelope and measured cost, all rendered from the manifest.
 3. **Verified.** Every claim with its status, measured error against tolerance, and a link to the test, read from `verification.json` for the version shown.
-4. **Use it.** Copy-paste snippets for direct, worker, batch and protocol use, plus a downloadable run record of the demo.
+4. **Use it.** Copy-paste snippets for direct, worker, batch and protocol use, plus, from phase 4, a downloadable run record of the demo.
 5. **Changelog.** Versions, which claims each version re-verified, and golden-trace changes.
 
 The gallery is also the integration test for hosts: if a page cannot be generated from an engine's manifest, the manifest is incomplete.
@@ -226,12 +229,13 @@ An engine is published only when every box below is ticked. This adapts thermo-e
 - [ ] **Pure and self-contained.** Implements contract v2; imports only `@simengr/kernel`, `@simengr/equations` (as peer dependencies) and its own models; no DOM, timers or runtime dependencies.
 - [ ] **Manifest complete.** Every param, input and observable declared with quantity or dimension; ledgers, snapshot layout, envelope, cost and references filled in.
 - [ ] **Conformance suite passes** in Node and in a worker.
-- [ ] **Claims dossier.** At least one claim from each class that applies (conservation, convergence, analytic limit, statistical, independent routes, reference data), each with tolerance and seeds.
-- [ ] **Spike recorded.** Cost per step measured on a stated machine, and the choices it drove written down (as in `docs/spikes`).
-- [ ] **Model card.** Equations solved, discretisation, assumptions, units mapping (reduced to SI), known limitations, and at least two references from the shared bibliography. The bibliography follows thermo-explore's format (`apps/site/src/references.ts`), and every article DOI is checked against Crossref, as its `check:references` tool does.
-- [ ] **Golden traces** recorded for at least three seeds.
+- [ ] **Claims dossier.** At least one claim from each class that applies (conservation, convergence, analytic limit, statistical, independent routes, reference data), each with tolerance and seeds. A class that does not apply is named in the model card, with the reason.
+- [ ] **Statistical claims** state their failure rate and pass a sweep of 200 random seeds (`pnpm seed-sweep:engine`).
+- [ ] **Spike recorded.** Cost per step measured on a stated machine (`pnpm cost:engine` prints the manifest's `cost` block), and the choices it drove written down (as in `docs/spikes`).
+- [ ] **Model card.** Equations solved, discretisation, assumptions, units mapping (reduced to SI), known limitations, and at least two references from the shared bibliography. The bibliography lives in `bibliography/references.ts`, in thermo-explore's format, and every article DOI is checked against Crossref with `pnpm check:references`; an entry not yet checked against its source is marked `needsChecking` ([ADR 0018](adr/0018-shared-bibliography.md)).
+- [ ] **Golden traces** recorded for each golden case at seeds 1, 2 and 3, with `pnpm golden:record`, once the claims pass and before the physics review.
 - [ ] **Gallery page builds** from the manifest, with at least two presets.
-- [ ] **Physics review** signed off by someone other than the author, with cited references.
+- [ ] **Physics review** signed off by someone other than the author, with cited references, and recorded in the model card ([ADR 0019](adr/0019-physics-review.md)). An engine whose physics is outside the owner's field is reviewed by a named outside specialist where one is available, and carries an independent-routes claim against an established reference implementation, checked in CI (P4-D11).
 
 A candidate that cannot meet a box (an engine with no known analytic limit, say) states why in its model card, and the reviewer accepts or rejects the reason.
 
@@ -239,28 +243,28 @@ A candidate that cannot meet a box (an engine with no known analytic limit, say)
 
 The engines move one group at a time, and thermo-explore stays green after every phase because it becomes the first consumer of the new packages. Each phase closes with a gate.
 
-| Phase                                    | Scope                                                                                                          | Gate                                                              | Status                                                                                            |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| 1 · Extract the foundation               | kernel, equations and verify move out of thermo-explore's core; thermo-explore imports the published packages  | Every thermo-explore test (1316 at the baseline) passes unchanged | **Done** 2026-12-11 ([plan](phase-1-plan.md), [results](spikes/phase1.md), [ADRs](adr/README.md)) |
-| 2 · Deterministic engines on contract v2 | heat-grid and thermal-network: manifests, ledgers, claims, golden traces, first gallery pages                  | Conformance and claims pass; pages build from manifests           | **Done** 2026-12-12 ([plan](phase-2-plan.md), [results](spikes/phase2.md), [ADRs](adr/README.md)) |
-| 3 · Stochastic engines                   | particle-lab, piston-lab, quanta-exchange, monte-carlo; block-averaged error bars move into a headless package | Statistical claims hold in nightly random-seed runs               | Gate under way: waits for 14 nightly runs ([plan](phase-3-plan.md), [write-up](spikes/phase3.md)) |
-| 4 · Hosts beyond the browser             | Batch sweeps, CLI and JSON protocol, run records; a first program outside thermo-explore uses an engine        | An outside program replays a gallery run bit for bit              | Planning ([plan](phase-4-plan.md), proposed)                                                      |
-| 5 · New engines                          | Each new engine enters through the admission criteria; engine coupling is designed once two engines need it    | Admission checklist ticked and physics review signed, per engine  |                                                                                                   |
+| Phase                                    | Scope                                                                                                          | Gate                                                              | Status                                                                                                                                                 |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1 · Extract the foundation               | kernel, equations and verify move out of thermo-explore's core; thermo-explore imports the published packages  | Every thermo-explore test (1316 at the baseline) passes unchanged | **Done** 2026-12-11 ([plan](phase-1-plan.md), [results](spikes/phase1.md), [ADRs](adr/README.md))                                                      |
+| 2 · Deterministic engines on contract v2 | heat-grid and thermal-network: manifests, ledgers, claims, golden traces, first gallery pages                  | Conformance and claims pass; pages build from manifests           | **Done** 2026-12-12 ([plan](phase-2-plan.md), [results](spikes/phase2.md), [ADRs](adr/README.md))                                                      |
+| 3 · Stochastic engines                   | particle-lab, piston-lab, quanta-exchange, monte-carlo; block-averaged error bars move into a headless package | Statistical claims hold in nightly random-seed runs               | Gate under way: waits for 14 nightly runs ([plan](phase-3-plan.md), [write-up](spikes/phase3.md))                                                      |
+| 4 · Hosts beyond the browser             | Batch sweeps, CLI and JSON protocol, run records; a first program outside thermo-explore uses an engine        | An outside program replays a gallery run bit for bit              | Planning ([plan](phase-4-plan.md), proposed). Steps 0 (exact-maths spike) and 7b (tools for new engines) done; P4-D1, D7, D9 to D12 decided            |
+| 5 · New engines                          | Each new engine enters through the admission criteria; engine coupling is designed once two engines need it    | Admission checklist ticked and physics review signed, per engine  | Not started. [Writing an engine](engine-authoring.md) and the step 7b tools are ready; [EPANET](exploration-epanet.md) is the first candidate explored |
 
 Heat Grid and Thermal Network go first because they are deterministic and conserve energy to rounding error, so their claims are the easiest to state exactly. The stochastic engines follow once the headless error-bar estimator exists, since their claims depend on it.
 
 ## Open decisions
 
-Each has a recommended default in the style of thermo-explore's `decisions.md`. The ones marked **needs input** depend on what you want the repository to be.
+Each has a recommended default in the style of thermo-explore's `decisions.md`. The Input column marks the ones the owner has decided. E3 was confirmed on 2026-12-16; E4 is settled by phase 1's `@simengr/equations` package and [ADR 0020](adr/0020-engines-may-use-equations.md); E9 stays open for phase 5.
 
 | #   | Decision                     | Recommendation                                                                                                         | Input       |
 | --- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- |
 | E1  | Scope                        | Physics only at first (thermal, mechanical, statistical); the contract stays general enough to add other domains later | **decided** |
 | E2  | Repository shape             | One pnpm monorepo, one npm package per engine, versioned independently with Changesets                                 | **decided** |
-| E3  | Language                     | TypeScript only; WASM for a hot engine only if a spike shows the need; other languages through the protocol            |             |
-| E4  | Equations registry           | Its own package (`@simengr/equations`), so the kernel stays small and engines that need no equations skip it           |             |
+| E3  | Language                     | TypeScript only; WASM for a hot engine only if a spike shows the need; other languages through the protocol            | **decided** |
+| E4  | Equations registry           | Its own package (`@simengr/equations`), so the kernel stays small and engines that need no equations skip it           | **decided** |
 | E5  | thermo-explore's role        | Port it: thermo-explore becomes the first consumer, depends on the published packages and keeps only teaching content  | **decided** |
 | E6  | Visibility and licence       | Same as thermo-explore: MIT for code; CC BY 4.0 for documents and model cards                                          | **decided** |
 | E7  | Name                         | simulation-engine-repository; npm scope `@simengr`                                                                     | **decided** |
 | E8  | Error estimates in `measure` | Value plus standard error as paired keys (`P2`, `P2.se`), not objects, to keep the hot path allocation-free            | **decided** |
-| E9  | Coupling                     | Out of scope for v1; designed for through inputs and observables                                                       |             |
+| E9  | Coupling                     | Out of scope for v1; designed for through inputs and observables. Open until phase 5                                   |             |
