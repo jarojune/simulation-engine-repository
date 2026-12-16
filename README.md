@@ -48,8 +48,10 @@ Every package is published on npm with provenance, from CI.
   It is deployed to Cloudflare Pages from CI ([deploy](docs/deploy.md)).
 - Physics review guides for [phase 2](docs/phase2-physics-review.md) and
   [phase 3](docs/phase3-physics-review.md); each engine's model card records its sign-off.
-- [EPANET exploration](docs/exploration-epanet.md): whether and how water distribution
-  network engines could follow thermo-explore's, and what they would ask of the contract.
+- Explorations of phase 5 candidates: [EPANET](docs/exploration-epanet.md) (water distribution
+  networks, and what they ask of the contract), [Project Chrono](docs/exploration-chrono.md)
+  (mechanical engines), [utility candidates](docs/exploration-utility-candidates.md) (engines
+  ranked by use), and [one ranked list](docs/exploration-candidate-ranking.md) that combines them.
 - [Decision records](docs/adr/README.md): the ADRs behind the packages, contract, versioning,
   verification and releases.
 - [Instructions for agents](AGENTS.md): the house rules for changing code and documents here.
