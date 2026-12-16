@@ -29,3 +29,4 @@ never edited to change a decision: a later record supersedes them.
 | [0022](0022-random-seeds-and-failure-rates.md) | Tests can run at random seeds, and each statistical claim states its failure rate           | accepted                     |
 | [0023](0023-nightly-random-seed-runs.md)       | A nightly workflow runs every engine's tests at random seeds                                | accepted                     |
 | [0024](0024-tolerances-tuned-to-a-seed.md)     | A test tuned to its seed may change, with the evidence and a physics review                 | accepted                     |
+| [0025](0025-scope-beyond-physics.md)           | Engines may model mechanistic systems beyond physics, one domain at a time                  | proposed                     |

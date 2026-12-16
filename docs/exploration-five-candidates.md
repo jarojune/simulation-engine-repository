@@ -177,6 +177,8 @@ Answered by the owner on 2026-12-16, each as recommended.
 
 1. **Should epidemic spread stay out while E1 keeps to physics? Yes.** It is listed with its
    score, unranked; reopening E1 is a decision of its own.
+   [ADR 0025](adr/0025-scope-beyond-physics.md), proposed the same day, sets out when and how
+   E1 could widen.
 2. **Should `control-loop` be its own engine with built-in plants, or a controller in the
    runtime that wraps any engine? Its own engine first.** The runtime controller is coupling,
    which belongs with the E9 decision in phase 5.
