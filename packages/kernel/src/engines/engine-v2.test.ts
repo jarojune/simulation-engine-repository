@@ -555,6 +555,18 @@ describe('checkManifest', () => {
       }),
       'observable "E": unit "J" given with quantity "E", which names its own',
     ],
+    [
+      'save without restore',
+      variant({ save: (s) => Float64Array.of(1, s.T) }),
+      'save() exists, but there is no restore()',
+    ],
+    [
+      'restore without save',
+      variant({
+        restore: (_d, p) => ({ T: p.T0, Tamb: p.Tamb, t: 0, Q: 0, U0: p.C * p.T0, C: p.C }),
+      }),
+      'restore() exists, but there is no save()',
+    ],
   ];
 
   it.each(cases)('finds exactly the problem: %s', (_name, engine, problem) => {

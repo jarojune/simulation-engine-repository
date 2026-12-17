@@ -8,7 +8,14 @@
  * any is set, and reports the engine's diagnostics with each frame.
  */
 
-import { clampInputs, clampParams, createRng, defaultParams, isEngineV2 } from '@simengr/kernel';
+import {
+  clampInputs,
+  clampParams,
+  createRng,
+  defaultParams,
+  isEngineV2,
+  rngFromState,
+} from '@simengr/kernel';
 import type { Diagnostic, Engine, EngineV2, Observables, Rng } from '@simengr/kernel';
 
 export type Params = Record<string, number>;
@@ -70,6 +77,26 @@ export interface DriverOptions {
   readonly params?: Partial<Params>;
   /** Seed of the run's generator. Default 1. */
   readonly seed?: number;
+}
+
+/**
+ * A driver's run, saved (P4-D3): everything `restore` needs to carry on as if the run had never
+ * stopped. Plain data: the engine's state is the numbers its own `save` wrote, in its own
+ * layout, which is why the engine's version is kept beside them.
+ */
+export interface SavedRun {
+  /** The engine's id. */
+  readonly engine: string;
+  /** The engine package's version: `restore` refuses a state saved by another version. */
+  readonly version: string;
+  readonly seed: number;
+  readonly params: Params;
+  /** The live inputs in effect, or null if none had been set. */
+  readonly inputs: Params | null;
+  /** The generator's state, `rng.state()`: four words, and a held normal deviate if any. */
+  readonly rng: readonly number[];
+  /** What the engine's `save` returned. */
+  readonly state: Float64Array;
 }
 
 const clock = (globalThis as { performance?: { now(): number } }).performance;
@@ -217,6 +244,56 @@ export class EngineDriver {
   /** Run an action, as `dispatch`. */
   action(name: string, args?: readonly number[]): void {
     this.dispatch(name, args);
+  }
+
+  /**
+   * Save the run (P4-D3): params, inputs, seed, the generator's state and the engine's own
+   * state. Changes nothing. Throws for an engine without `save`.
+   */
+  save(): SavedRun {
+    const engine = this.engine as AnyEngineV2;
+    if (!isEngineV2(engine) || !engine.save)
+      throw new Error(`Engine "${this.engine.id}" cannot save its state`);
+    return {
+      engine: engine.id,
+      version: engine.manifest.version,
+      seed: this._seed,
+      params: { ...this._params },
+      inputs: this._inputs && { ...this._inputs },
+      rng: [...this.rng.state()],
+      state: engine.save(this.state, this._params),
+    };
+  }
+
+  /**
+   * Carry on from a saved run: stepping on gives the same numbers, bit for bit, as the run that
+   * was saved. Starts a new epoch and a fresh measurement interval, as a reset does, so the
+   * first frame after it has no interval measurements. Throws if the run was saved from another
+   * engine or another version of it, or for an engine without `restore`.
+   */
+  restore(saved: SavedRun): void {
+    const engine = this.engine as AnyEngineV2;
+    if (!isEngineV2(engine) || !engine.restore)
+      throw new Error(`Engine "${this.engine.id}" cannot restore a saved state`);
+    if (saved.engine !== engine.id)
+      throw new Error(`Saved run is of engine "${saved.engine}", not "${engine.id}"`);
+    if (saved.version !== engine.manifest.version)
+      throw new Error(
+        `Saved run is of ${engine.id} ${saved.version}; this is ${engine.manifest.version}, which may lay out its state differently`,
+      );
+    const params = clampParams(engine.params, { ...defaultParams(engine.params), ...saved.params });
+    const rng = rngFromState(saved.rng);
+    const state: unknown = engine.restore(saved.state, params);
+    this._params = params;
+    this._inputs = saved.inputs && clampInputs(engine.manifest, saved.inputs);
+    this._seed = saved.seed >>> 0;
+    this.rng = rng;
+    this.state = state;
+    this.dt = engine.timestep(params);
+    this.carry = 0;
+    this.lastObs = null;
+    this.epoch++;
+    this.paramsVersion++;
   }
 
   /** Timestep for the current parameters, in the engine's time unit (s unless it says). */

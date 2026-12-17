@@ -8,6 +8,7 @@ import {
   checkLedgers,
   checkObservables,
   checkParams,
+  checkSaveRestore,
   checkSnapshotNeutrality,
   checkSnapshots,
 } from './checks.js';
@@ -63,6 +64,11 @@ describe('conformance checks pass a correct engine', () => {
   it('inputs', () => expect(checkInputs(cooling, random)).toEqual([]));
   it('inputs re-applied', () => expect(checkIdempotentInputs(cooling, random)).toEqual([]));
   it('ledgers', () => expect(checkLedgers(cooling, random)).toEqual([]));
+  it('save and restore', () => expect(checkSaveRestore(cooling, cases, random)).toEqual([]));
+  it('save and restore: nothing to check without them', () => {
+    const { save: _s, restore: _r, ...without } = cooling;
+    expect(checkSaveRestore(without as AnyEngineV2, cases, random)).toEqual([]);
+  });
   it('golden traces', () => {
     const golden = recordGolden(cooling, cases, { seeds: [1, 2], source: 'test' });
     expect(golden.traces).toHaveLength(4);
@@ -461,6 +467,72 @@ describe('each check fails an engine that breaks its rule', () => {
       },
     });
     expect(checkLedgers(wrongT, random)[0]).toMatch(/^ledger "entropy" does not shrink as dt\^1/);
+  });
+
+  it('save and restore: a field left out, shared memory, a save that changes the run', () => {
+    const save = cooling.save!;
+    const restore = cooling.restore!;
+    // Forgets the entropy carried in: the restored run's Sin starts again from zero.
+    const forgets = broken({
+      restore: (data, p) => {
+        const s = restore(data, p);
+        s.Sin = 0;
+        return s;
+      },
+    });
+    expect(checkSaveRestore(forgets, cases, random)).toContainEqual(
+      expect.stringMatching(
+        /^a restored run differs from the run it was saved from: observable "(Sin|entropyBalance)" is .* \(first at "defaults", seed 7, saved before step \d+, checkpoint at step \d+\)$/,
+      ),
+    );
+    // Keeps the data as its state: overwriting the data overwrites the run. Its states have
+    // accessors, so it steps them with its own copy of `step`: passing them to the shared one
+    // would make V8 box its numbers, and the allocation check of the suite below would fail.
+    const shares = broken({
+      step(s, _p, dt) {
+        const q = s.hA * (s.Tamb - s.T) * dt;
+        s.Sin += q / s.T;
+        s.T += q / s.C;
+        s.Q += q;
+        s.t += dt;
+      },
+      save: (s) => Float64Array.of(1, s.T, s.Tamb, s.t, s.Q, s.Qext, s.Sin, s.T0, s.C, s.hA),
+      restore: (data) => {
+        const s = {} as State;
+        const keys = ['T', 'Tamb', 't', 'Q', 'Qext', 'Sin', 'T0', 'C', 'hA'] as const;
+        keys.forEach((k, i) =>
+          Object.defineProperty(s, k, {
+            get: () => data[i + 1],
+            set: (v: number) => (data[i + 1] = v),
+            enumerable: true,
+          }),
+        );
+        return s;
+      },
+    });
+    expect(checkSaveRestore(shares, cases, random)[0]).toMatch(
+      /^saving a restored state gives other numbers \(or it shares memory with the data\): element 1 is \d.* against NaN/,
+    );
+    // Saving cools the body a little after taking its numbers.
+    const disturbs = broken({
+      save: (s, p) => {
+        const data = save(s, p);
+        s.T -= 1e-9;
+        return data;
+      },
+    });
+    expect(checkSaveRestore(disturbs, cases, random)).toContainEqual(
+      expect.stringMatching(/^saving changes the run: observable "T"/),
+    );
+    // Cannot read what it wrote.
+    const throws = broken({
+      restore: () => {
+        throw new Error('no');
+      },
+    });
+    expect(checkSaveRestore(throws, cases, random)[0]).toMatch(
+      /^restore throws on what save returned: no/,
+    );
   });
 
   it('golden traces: a change in the tenth digit', () => {

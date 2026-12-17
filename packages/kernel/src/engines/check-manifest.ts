@@ -155,6 +155,10 @@ export function checkManifest(engine: EngineV2<any, any, any, any>): string[] {
   if (!inputs.size && engine.applyInputs)
     out.push('applyInputs() exists, but no inputs are declared');
 
+  // Restorable state (P4-D3): both members or neither.
+  if (engine.save && !engine.restore) out.push('save() exists, but there is no restore()');
+  if (engine.restore && !engine.save) out.push('restore() exists, but there is no save()');
+
   // Ledgers.
   const seenLedger = new Set<string>();
   for (const l of m.ledgers ?? []) {

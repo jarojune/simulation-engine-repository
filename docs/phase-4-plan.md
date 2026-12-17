@@ -1,7 +1,7 @@
 # Phase 4 plan: hosts beyond the browser
 
-**Status: accepted (2026-12-17); steps 0, 4 and 7b done, steps 2, 3 and 5 to 7 may start.** JRJune
-accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17, so every decision in section 2 is now
+**Status: accepted (2026-12-17); steps 0, 2, 4 and 7b done, steps 3 and 5 to 7 may start.**
+JRJune accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17, so every decision in section 2 is now
 decided. Before that, the status was: proposed; the owner's four questions answered (2026-12-15). JRJune concurred with
 all four recommendations in section 7 on pull request 50, so P4-D1, P4-D7, P4-D9 and P4-D10
 are decided. The other decisions are the plan's proposal, accepted or changed with it. Phase
@@ -11,7 +11,8 @@ request (2026-12-15), to close the gaps the [engine authoring guide](engine-auth
 before phase 5. JRJune chose who reviews physics outside the owner's field, so P4-D11 is
 decided; P4-D12 is the plan's proposal, built in step 7b, which JRJune asked to start
 (2026-12-15): merging it accepts P4-D12. Step 0 is done, and JRJune chose the fdlibm port for
-P4-D1 (2026-12-15). Step 7b is done (2026-12-15). Step 4, batch sweeps, is done (2026-12-17).
+P4-D1 (2026-12-15). Step 7b is done (2026-12-15). Step 2, restorable state, and step 4, batch
+sweeps, are done (2026-12-17).
 
 **Goal.** Let programs other than a web page run the engines, and prove that they get the same
 numbers. A run becomes a **run record**: engine and version, seed, params, and a log of every
@@ -142,6 +143,37 @@ at random params.
 - `save` and `restore` in contract v2 and `checkManifest`; the driver's `save()` and
   `restore()`, which add the RNG's state; the conformance check of P4-D3.
 - Each engine implements them, with no change to its numbers (golden traces unchanged).
+
+**Done (2026-12-17).** What was built:
+
+- **Kernel.** `save?(state, params): Float64Array` and `restore?(data, params): S` on
+  `EngineV2`; `checkManifest` requires both or neither. `packState` and `StateReader` write and
+  read a state as a layout number followed by fields in an order only the engine knows, and
+  `StateReader` throws on another layout, a short state or numbers left over. `expectSize`
+  refuses a state saved under other params. `rng.state()` now carries the held normal deviate
+  of `normal()` as a fifth entry, and `rngFromState` reads it back: without it, a run saved
+  between the two draws of a pair would continue with a different number.
+- **Verify.** `checkSaveRestore`, in the suite as "save and restore: a restored run continues
+  bit for bit (P4-D3)". It saves each case at a random step, and 20 random runs inside the
+  envelope with random inputs at the start, other inputs at a random step and one param changed
+  in place at another. The restored run must give the same observables at every later
+  checkpoint, and the same snapshot at the end, bit for bit. It also checks that saving changes
+  nothing, that the restored state shares no memory with the data, and that saving it again
+  gives the same numbers.
+- **Runtime.** `EngineDriver.save()` returns a `SavedRun`: engine id and version, seed,
+  params, inputs, the generator's state and the engine's numbers. `restore(saved)` refuses
+  another engine or version, and starts a new epoch and a fresh measurement interval. `SimHost`
+  and the worker protocol gain `save` and `restore` with the run records of step 3.
+- **Engines.** All six save every field `step`, `observe` and `snapshot` read, including the
+  wall hits a snapshot has not handed over yet, and recompute only what follows from those and
+  the params: Heat Grid's capacities and conductances, Particle Lab's and Piston Lab's cell
+  lists, Quanta Exchange's equilibrium distribution, Monte Carlo's acceptance table. Monte Carlo
+  saves its running energy rather than recounting it, since a recount can differ in its last
+  bits. Every golden trace still passes, so no number changed and no physics review is needed.
+  The template engine of `pnpm new-engine` has them too.
+- Changesets wait for step 8, as for the rest of phase 4. The runtime's peer dependency on the
+  kernel should then rise to 0.4.0: with an older kernel, `rng.state()` leaves out the held
+  normal deviate, and a restored run that draws normals can differ.
 
 ### Step 3: run records (runtime 0.2.0)
 
@@ -298,8 +330,8 @@ tools only read engines, and the six engines' golden traces are untouched. May s
 
 - [ ] A Python program replays a gallery run of every preset of every engine through
       `simengr serve`, bit for bit at every checkpoint, in CI.
-- [ ] Every engine implements `save` and `restore`, and the conformance check passes for all
-      six.
+- [x] Every engine implements `save` and `restore`, and the conformance check passes for all
+      six (step 2, 2026-12-17).
 - [ ] Run records replay bit for bit in Node, `worker_threads`, a browser Web Worker and the
       browser main thread.
 - [ ] Without P4-D1: the gate's engines are named, and the others' first differing frame is

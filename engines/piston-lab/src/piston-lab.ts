@@ -32,7 +32,14 @@
  */
 
 import type { Diagnostic, EngineV2, ParamSchema } from '@simengr/kernel';
-import { ARGON, envelopeDiagnostics, reducedUnits } from '@simengr/kernel';
+import {
+  ARGON,
+  StateReader,
+  envelopeDiagnostics,
+  expectSize,
+  packState,
+  reducedUnits,
+} from '@simengr/kernel';
 import { DIM, dim } from '@simengr/kernel';
 import type { Rng } from '@simengr/kernel';
 import { WCA_CUTOFF } from '@simengr/equations/models/virial';
@@ -604,6 +611,104 @@ function setControls(s: PistonLabState, H: number, u: number, Td: number): void 
   s.speed = reducedV(u);
 }
 
+/** The layout `savePistonLab` writes; a change of layout gets a new number. */
+const SAVE_LAYOUT = 1;
+
+/**
+ * The state as numbers (P4-D3): the piston, the walls and the partition, every particle's
+ * position, velocity, force, mass and species, the running totals, the recent wall hits a
+ * snapshot has not yet handed over, the ledger's references and the demon's tallies. The cell
+ * list is rebuilt: its sizes are fixed, and its contents are scratch that every force
+ * evaluation refills.
+ */
+export function savePistonLab(s: PistonLabState): Float64Array {
+  return packState(SAVE_LAYOUT, [
+    s.n,
+    s.Y,
+    s.target,
+    s.speed,
+    s.U,
+    s.walls,
+    s.Tw,
+    s.partition,
+    s.open,
+    s.opening,
+    s.Ep,
+    s.x,
+    s.y,
+    s.vx,
+    s.vy,
+    s.fx,
+    s.fy,
+    s.mass,
+    s.species,
+    s.potential,
+    s.time,
+    s.heat,
+    s.work,
+    s.qLeft,
+    s.qRight,
+    s.pistonImpulse,
+    s.steps,
+    s.hits,
+    s.hitCount,
+    s.E0,
+    s.Ep0,
+    s.demonE,
+    s.bits,
+    s.passes,
+    s.S0,
+  ]);
+}
+
+/** A state rebuilt from `savePistonLab`'s numbers, under the params it was saved with. */
+export function restorePistonLab(data: Float64Array, p: PistonLabParams): PistonLabState {
+  const r = new StateReader(data, SAVE_LAYOUT, 'piston-lab');
+  const n = r.integer(1);
+  expectSize('piston-lab', 'N', n, Math.round(p.N));
+  // The same order of fields as `init`, so V8 gives both states one shape.
+  const s: PistonLabState = {
+    n,
+    Y: r.number(),
+    target: r.number(),
+    speed: r.number(),
+    U: r.number(),
+    walls: r.integer(),
+    Tw: r.number(),
+    partition: r.integer(),
+    open: r.boolean(),
+    opening: r.boolean(),
+    Ep: r.number(),
+    x: r.float64(n),
+    y: r.float64(n),
+    vx: r.float64(n),
+    vy: r.float64(n),
+    fx: r.float64(n),
+    fy: r.float64(n),
+    mass: r.float64(n),
+    species: r.into(new Uint8Array(n)),
+    potential: r.number(),
+    time: r.number(),
+    heat: r.number(),
+    work: r.number(),
+    qLeft: r.number(),
+    qRight: r.number(),
+    pistonImpulse: r.number(),
+    steps: r.integer(0),
+    cells: buildCells(n),
+    hits: r.float64(3 * HIT_CAPACITY),
+    hitCount: r.integer(0),
+    E0: r.number(),
+    Ep0: r.number(),
+    demonE: r.number(),
+    bits: r.number(),
+    passes: r.number(),
+    S0: r.number(),
+  };
+  r.end();
+  return s;
+}
+
 export const pistonLab: EngineV2<
   PistonLabParams,
   PistonLabInputs,
@@ -879,6 +984,9 @@ export const pistonLab: EngineV2<
       Td: U.toSI(s.demonE, DIM.temperature),
     });
   },
+
+  save: (s) => savePistonLab(s),
+  restore: (data, p) => restorePistonLab(data, p),
 
   actions: {
     /**

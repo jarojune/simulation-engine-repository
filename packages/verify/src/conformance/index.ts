@@ -14,6 +14,7 @@ export {
   RECOUNT_TOLERANCE,
   checkSnapshotNeutrality,
   checkSnapshots,
+  checkSaveRestore,
   type RandomRuns,
   type RoundTripExemptions,
 } from './checks.js';
@@ -38,6 +39,7 @@ export {
   type AnyEngineV2,
   type RunCase,
   type RunEvent,
+  type RunInterrupt,
   type RunPoint,
   type Values,
 } from './run.js';

@@ -1,11 +1,12 @@
 /**
  * A small, correct v2 engine for the conformance tests: one body cooling towards its
  * surroundings (Newton's law, explicit Euler), with the surroundings' temperature as a param
- * and as a live input (P2-D3), a heater action, two ledgers and a snapshot layout. The tests
+ * and as a live input (P2-D3), a heater action, two ledgers, a snapshot layout and restorable
+ * state (P4-D3). The tests
  * break it in one way at a time.
  */
 
-import { envelopeDiagnostics } from '@simengr/kernel';
+import { StateReader, envelopeDiagnostics, packState } from '@simengr/kernel';
 import type { EngineManifest, EngineV2, ParamSchema } from '@simengr/kernel';
 
 export interface CoolingParams extends Record<string, number> {
@@ -147,4 +148,21 @@ export const cooling: EngineV2<CoolingParams, CoolingInputs, CoolingState> = {
     },
   },
   snapshot: (s) => Float32Array.of(s.T, s.Tamb, s.Q, s.Qext),
+  save: (s) => packState(1, [s.T, s.Tamb, s.t, s.Q, s.Qext, s.Sin, s.T0, s.C, s.hA]),
+  restore(data) {
+    const r = new StateReader(data, 1, 'cooling');
+    const s: CoolingState = {
+      T: r.number(),
+      Tamb: r.number(),
+      t: r.number(),
+      Q: r.number(),
+      Qext: r.number(),
+      Sin: r.number(),
+      T0: r.number(),
+      C: r.number(),
+      hA: r.number(),
+    };
+    r.end();
+    return s;
+  },
 };

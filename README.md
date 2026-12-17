@@ -31,10 +31,12 @@ uses them.
   for 14 nightly random-seed runs, the 14th on 2026-12-28 at the earliest.
 - **Phase 4, hosts beyond the browser (under way).** Run records, batch sweeps, a CLI and JSON
   protocol, and a first program outside thermo-explore. Done so far: the exact-maths spike
-  (step 0), batch sweeps in `@simengr/runtime` (step 4, unreleased), and the tools for new
-  engines (step 7b): `pnpm new-engine`, `pnpm golden:record`, `pnpm cost:engine` and
-  `pnpm seed-sweep:engine`. Every decision of the plan is accepted; exact maths (step 1) waits
-  for phase 3's gate.
+  (step 0); save and restore (step 2): every engine writes its state as numbers and restores
+  it, the driver saves the generator beside it, and the conformance suite checks that a
+  restored run continues bit for bit; batch sweeps in `@simengr/runtime` (step 4,
+  unreleased); and the tools for new engines (step 7b): `pnpm new-engine`,
+  `pnpm golden:record`, `pnpm cost:engine` and `pnpm seed-sweep:engine`. Every decision of the
+  plan is accepted; exact maths (step 1) waits for phase 3's gate.
 
 Every package is published on npm with provenance, from CI.
 

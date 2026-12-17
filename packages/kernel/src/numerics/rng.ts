@@ -20,7 +20,11 @@ export interface Rng {
   exponential(rate?: number): number;
   /** Independent copy with identical future output. */
   clone(): Rng;
-  /** Internal state, for serialisation. */
+  /**
+   * Internal state, for serialisation: the generator's four 32-bit words, then, while one is
+   * held, the second normal deviate of the last pair `normal()` drew. `rngFromState` reads it
+   * back, so a restored generator continues exactly where this one is (P4-D3).
+   */
   state(): readonly number[];
 }
 
@@ -129,7 +133,8 @@ class Xoshiro128 implements Rng {
   }
 
   state(): readonly number[] {
-    return Array.from(this.s);
+    const words = Array.from(this.s);
+    return this.spare === undefined ? words : [...words, this.spare];
   }
 }
 
@@ -138,7 +143,19 @@ export function createRng(seed = 1): Rng {
   return new Xoshiro128([sm(), sm(), sm(), sm()]);
 }
 
+/**
+ * A generator that continues exactly where the one whose `state()` this is left off: the four
+ * words, and the held normal deviate when there is a fifth entry.
+ */
 export function rngFromState(state: readonly number[]): Rng {
-  if (state.length !== 4) throw new Error('xoshiro128** state must have 4 words');
-  return new Xoshiro128(state);
+  if (state.length !== 4 && state.length !== 5)
+    throw new Error('xoshiro128** state must have 4 words, and optionally a held normal deviate');
+  for (let i = 0; i < 4; i++) {
+    const w = state[i]!;
+    if (!Number.isInteger(w) || w < 0 || w > 0xffffffff)
+      throw new Error(`xoshiro128** state word ${i} is ${w}, not a 32-bit unsigned integer`);
+  }
+  if (state.length === 5 && !Number.isFinite(state[4]))
+    throw new Error(`the held normal deviate is ${state[4]}, not a finite number`);
+  return new Xoshiro128(state.slice(0, 4), state[4]);
 }

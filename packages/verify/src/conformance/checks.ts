@@ -10,6 +10,7 @@ import {
   createRng,
   decodeSnapshot,
   defaultParams,
+  rngFromState,
 } from '@simengr/kernel';
 import type { ObservableSpec, Observables, ParamSpec, Rng } from '@simengr/kernel';
 import { firstDifference, traceCase } from './golden.js';
@@ -17,6 +18,8 @@ import {
   type AnyEngine,
   type AnyEngineV2,
   type RunCase,
+  type RunEvent,
+  type RunInterrupt,
   type Values,
   observe,
   simulate,
@@ -543,6 +546,155 @@ export function checkLedgers(engine: AnyEngineV2, opts: RandomRuns): string[] {
           where,
         );
     }
+  }
+  return problems.list();
+}
+
+/** The first element where two saved states differ (NaN equal to NaN), or undefined. */
+function firstSavedDifference(a: Float64Array, b: Float64Array): string | undefined {
+  if (a.length !== b.length) return `${a.length} numbers against ${b.length}`;
+  for (let i = 0; i < a.length; i++)
+    if (!Object.is(a[i], b[i])) return `element ${i} is ${a[i]} against ${b[i]}`;
+  return undefined;
+}
+
+/**
+ * Save and restore (P4-D3): a run saved before some step, restored into a fresh state with its
+ * generator restored beside it, and run on, gives the same observables at every later
+ * checkpoint and the same snapshot at the end, bit for bit, as the run that never stopped.
+ * Also: saving changes nothing (a run that saves and carries on with its own state is the
+ * same run), the restored state shares no memory with the data, and saving it again gives the
+ * same numbers.
+ *
+ * It runs each case, saved at a random step, and `opts.runs` random runs inside the envelope
+ * with random inputs set at the start and changed at a random step, and one param changed in
+ * place at another, so that the state saved has been through `applyInputs` and `reconfigure`.
+ */
+export function checkSaveRestore(
+  engine: AnyEngineV2,
+  cases: readonly RunCase[],
+  opts: RandomRuns,
+): string[] {
+  const save = engine.save;
+  const restore = engine.restore;
+  if (!save || !restore) return [];
+  const problems = new Problems();
+  const rng = createRng(opts.seed >>> 0);
+  const keys = Object.keys(engine.params as Record<string, ParamSpec>);
+  const hasInputs = !!engine.applyInputs && !!engine.manifest.inputs?.length;
+
+  const runs: { c: RunCase; seed: number }[] = cases.map((c) => ({ c, seed: opts.seed }));
+  for (let r = 0; r < opts.runs; r++) {
+    const p = sampleParams(engine, rng);
+    const events: RunEvent[] = [];
+    if (hasInputs) {
+      events.push({ at: 0, inputs: sampleInputs(engine, rng) });
+      events.push({ at: rng.int(opts.steps), inputs: sampleInputs(engine, rng) });
+    }
+    if (engine.reconfigure && keys.length) {
+      const key = keys[rng.int(keys.length)]!;
+      const q = sampleParamChange(engine, rng, p, key);
+      events.push({ at: rng.int(opts.steps), params: { [key]: q[key]! } });
+    }
+    const c: RunCase = {
+      name: `random run ${r}, params ${fmt(p)}`,
+      params: p,
+      steps: opts.steps,
+      every: Math.max(1, Math.floor(opts.steps / 4)),
+      events,
+    };
+    runs.push({ c, seed: opts.seed + r });
+  }
+
+  for (const { c, seed } of runs) {
+    const at = rng.int(c.steps);
+    const where = `"${c.name}", seed ${seed}, saved before step ${at}`;
+    const trace = (interrupt?: RunInterrupt) => {
+      const obs: { step: number; o: Observables }[] = [];
+      const end = simulate(
+        engine,
+        c,
+        seed,
+        ({ step, state, params }) => obs.push({ step, o: observe(engine, state, params) }),
+        interrupt,
+      );
+      // Taken once: a snapshot may hand over render buffers and forget them.
+      return { obs, snapshot: engine.snapshot?.(end.state) };
+    };
+    const compare = (
+      a: ReturnType<typeof trace>,
+      b: ReturnType<typeof trace>,
+      what: string,
+    ): boolean => {
+      for (let i = 0; i < a.obs.length; i++) {
+        const x = a.obs[i]!;
+        const y = b.obs[i]!;
+        if (x.step <= at) continue;
+        for (const k of new Set([...Object.keys(x.o), ...Object.keys(y.o)]))
+          if (!Object.is(x.o[k], y.o[k])) {
+            problems.add(
+              `${what}: observable "${k}" is ${y.o[k]} against ${x.o[k]} without`,
+              `${where}, checkpoint at step ${x.step}`,
+            );
+            return false;
+          }
+      }
+      const sa = a.snapshot;
+      const sb = b.snapshot;
+      if (sa && sb) {
+        const diff =
+          sa.length !== sb.length
+            ? `snapshot lengths ${sb.length} and ${sa.length} without`
+            : sa.findIndex((v, i) => !Object.is(v, sb[i]));
+        if (typeof diff === 'string' || diff >= 0) {
+          problems.add(
+            `${what}: ${typeof diff === 'string' ? diff : `snapshot element ${diff} is ${sb[diff]} against ${sa[diff]} without`} at the end`,
+            where,
+          );
+          return false;
+        }
+      }
+      return true;
+    };
+
+    let swapped: Values | undefined;
+    const straight = trace();
+    const restored = trace({
+      at,
+      replace(state, params, liveRng) {
+        swapped = params;
+        const data = save.call(engine, state, params);
+        const copy = Float64Array.from(data);
+        let probe: unknown, fresh: unknown;
+        try {
+          probe = restore.call(engine, data, params);
+          fresh = restore.call(engine, Float64Array.from(copy), params);
+        } catch (err) {
+          problems.add(`restore throws on what save returned: ${(err as Error).message}`, where);
+          return { state, rng: liveRng };
+        }
+        // A state that shares memory with the data changes with it.
+        data.fill(Number.NaN);
+        const again = firstSavedDifference(copy, save.call(engine, probe, params));
+        if (again)
+          problems.add(
+            `saving a restored state gives other numbers (or it shares memory with the data): ${again}`,
+            where,
+          );
+        return { state: fresh, rng: rngFromState(liveRng.state()) };
+      },
+    });
+    if (swapped === undefined) continue;
+    if (!compare(straight, restored, 'a restored run differs from the run it was saved from'))
+      continue;
+    const saved = trace({
+      at,
+      replace(state, params, liveRng) {
+        save.call(engine, state, params);
+        return { state, rng: liveRng };
+      },
+    });
+    compare(straight, saved, 'saving changes the run');
   }
   return problems.list();
 }
