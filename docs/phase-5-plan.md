@@ -4,8 +4,9 @@
 merging pull request 69, after answering its six questions on 2026-12-17 (section 7): P5-D2 as
 kernel 1.0 waiting for more engines, and the other five as recommended. Step 0, the
 [contract gap register](spikes/phase5-contract-gaps.md), is done; it corrected three names in
-P5-D5 and P5-D6 to match the contract, and asks the owner one question (criterion 5).
-The owner's earlier decisions the plan builds on are listed under "Already decided" below.
+P5-D5 and P5-D6 to match the contract, and JRJune decided its one question the same day: the
+explorations with the register meet ADR 0015's criterion 5. The owner's earlier decisions the
+plan builds on are listed under "Already decided" below.
 
 **Goal.** Admit the first engines that did not come from thermo-explore, and use them to finish
 the engine contract. `vibration-lab` goes through every admission criterion first, as the pilot.
@@ -142,8 +143,8 @@ argued (steps of varying length, results that do not come from time-stepping, an
 passes per-element arrays), which is why kernel 1.0 waits (P5-D2). It also found two things the
 plan had not: a model's envelope and random models for the conformance suite (G5, G6, for step
 2), and that per-element inputs can start as actions with args, which the contract already has
-(G10). It corrected P5-D5 and P5-D6 to the contract's names. Its one question for the owner is
-whether the explorations meet criterion 5.
+(G10). It corrected P5-D5 and P5-D6 to the contract's names. JRJune decided (2026-12-17) that the
+explorations with the register meet criterion 5.
 
 ### Step 1: `vibration-lab`, the admission pilot
 

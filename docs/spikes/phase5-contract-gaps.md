@@ -1,6 +1,7 @@
 # Contract gap register (phase 5, step 0)
 
-**Status: written 2026-12-17.** One question for the owner, in section 5.
+**Status: written 2026-12-17.** The owner answered its one question the same day (section 5):
+the explorations with this register meet ADR 0015's criterion 5.
 
 Every gap between contract v2 and a candidate engine that the explorations found, in one list,
 with how it closes. This is the evidence for criteria 5 and 6 of
@@ -141,14 +142,16 @@ size and cost, not the contract's shape.
 
 ---
 
-## 5. Question for the owner
+## 5. Answered question
 
 1. **Do the four explorations, with this register, meet ADR 0015's criterion 5?** The
    criterion asks for "a written exploration" surveying the kinds of engines worth
    incorporating, each checked against the contract on paper. Recommendation: yes, for the
    kinds in section 4, with the unchecked kinds named there. If the owner wants one of them
    checked before 1.0 (3D is the likeliest to matter), it can be a short exploration of its own
-   later in phase 5; nothing in phase 5's engines waits on it.
+   later in phase 5; nothing in phase 5's engines waits on it. **Answered (JRJune,
+   2026-12-17): yes.** The four explorations, with this register, are the survey criterion 5
+   asks for.
 
 Criterion 6 cannot be ticked yet, and P5-D2 already says so: G9, G11 and G12's array coupling
 are argued, not proven.
