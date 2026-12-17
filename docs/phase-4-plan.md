@@ -9,7 +9,7 @@ request (2026-12-15), to close the gaps the [engine authoring guide](engine-auth
 before phase 5. JRJune chose who reviews physics outside the owner's field, so P4-D11 is
 decided; P4-D12 is the plan's proposal, built in step 7b, which JRJune asked to start
 (2026-12-15): merging it accepts P4-D12. Step 0 is done, and JRJune chose the fdlibm port for
-P4-D1 (2026-12-15). Step 7b is done (2026-12-15).
+P4-D1 (2026-12-15). Step 7b is done (2026-12-15). Step 4, batch sweeps, is done (2026-12-17).
 
 **Goal.** Let programs other than a web page run the engines, and prove that they get the same
 numbers. A run becomes a **run record**: engine and version, seed, params, and a log of every
