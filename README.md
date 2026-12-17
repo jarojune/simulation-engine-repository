@@ -49,7 +49,8 @@ phase 5 is being planned.**
   plan is accepted; exact maths (step 1) waits for phase 3's gate.
 - **Phase 5, new engines (planning).** The [plan](docs/phase-5-plan.md) is proposed for the
   owner: `vibration-lab` as the admission pilot, `pipe-network` (EPANET stage 1) alongside it,
-  then `driveline`, with the contract additions they need, closing with kernel 1.0.
+  then `driveline`, with the contract additions they need. Kernel 1.0 waits for more engines
+  (owner, 2026-12-17).
 
 Every package is published on npm with provenance, from CI.
 
@@ -60,7 +61,7 @@ Every package is published on npm with provenance, from CI.
   - [phase 2 plan](docs/phase-2-plan.md) and [results](docs/spikes/phase2.md);
   - [phase 3 plan](docs/phase-3-plan.md) and [gate write-up](docs/spikes/phase3.md);
   - [phase 4 plan](docs/phase-4-plan.md), accepted;
-  - [phase 5 plan](docs/phase-5-plan.md), proposed: new engines and kernel 1.0.
+  - [phase 5 plan](docs/phase-5-plan.md), proposed: new engines.
 - [Engine gallery](apps/gallery/README.md): a static site with one page per engine, generated
   from its manifest and verification record, with a live demo of each engine in a Web Worker.
   It is deployed to Cloudflare Pages from CI ([deploy](docs/deploy.md)).
