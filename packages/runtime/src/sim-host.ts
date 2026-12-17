@@ -13,16 +13,19 @@
  * worker itself, and touches nothing of the DOM, so it runs in Node.
  */
 
-import { clampParams } from '@simengr/kernel';
+import { clampInputs, clampParams, defaultParams, isEngineV2 } from '@simengr/kernel';
 import {
   type AnyEngine,
   EngineDriver,
   type Frame,
   type Params,
+  type RecordOptions,
+  type SavedRun,
   followParams,
   nextInputs,
 } from './driver.js';
 import type { FromWorker, ToWorker } from './protocol.js';
+import type { RunRecord } from './run-record.js';
 
 export type SimMode = 'worker' | 'main';
 
@@ -101,6 +104,10 @@ export const defaultScheduler: Scheduler =
 const smooth = (prev: number, next: number, a = 0.1) =>
   Number.isFinite(prev) && prev > 0 ? prev + a * (next - prev) : next;
 
+type Request =
+  | { kind: 'record'; resolve(r: RunRecord): void; reject(e: Error): void }
+  | { kind: 'save'; resolve(s: SavedRun): void; reject(e: Error): void };
+
 export class SimHost {
   readonly engine: AnyEngine;
   readonly engineId: string;
@@ -122,6 +129,10 @@ export class SimHost {
   private destroyed = false;
   private _stats: SimStats;
   private last: Frame | null = null;
+  /** The recording under way, if any, so a fall-back to the main thread can carry it on. */
+  private recordOptions: RecordOptions | null = null;
+  private requests = new Map<number, Request>();
+  private nextRequest = 1;
 
   constructor(opts: SimHostOptions) {
     this.engine = opts.engine;
@@ -175,12 +186,55 @@ export class SimHost {
     this.pending = null;
     this.driver = new EngineDriver(this.engine, this._params, this._seed);
     if (this._inputs) this.driver.setInputs(this._inputs);
+    // The worker's recording is lost with it; the new run is recorded from here.
+    if (this.recordOptions) this.driver.startRecording(this.recordOptions);
     this._stats = { ...this._stats, mode: 'main' };
+    for (const [id, req] of this.requests) {
+      this.requests.delete(id);
+      this.answer(req);
+    }
     this.refresh();
+  }
+
+  /** Answer a request from the main-thread driver. */
+  private answer(req: Request): void {
+    try {
+      if (req.kind === 'record') req.resolve(this.driver!.record());
+      else req.resolve(this.driver!.save());
+    } catch (err) {
+      req.reject(err instanceof Error ? err : new Error(String(err)));
+    }
+  }
+
+  /** Send a request to the worker, or answer it here on the main thread. */
+  private request<K extends Request['kind']>(
+    kind: K,
+  ): Promise<K extends 'record' ? RunRecord : SavedRun> {
+    return new Promise((resolve, reject) => {
+      const req = { kind, resolve, reject } as unknown as Request;
+      if (this.destroyed) return reject(new Error('SimHost: destroyed'));
+      if (!this.worker) return this.answer(req);
+      const id = this.nextRequest++;
+      this.requests.set(id, req);
+      this.worker.postMessage({ type: kind, id });
+    });
   }
 
   private onWorkerMessage(msg: FromWorker): void {
     if (this.destroyed) return;
+    if (msg.type === 'record' || msg.type === 'saved') {
+      const req = this.requests.get(msg.id);
+      this.requests.delete(msg.id);
+      if (req?.kind === 'record' && msg.type === 'record') req.resolve(msg.record);
+      else if (req?.kind === 'save' && msg.type === 'saved') req.resolve(msg.saved);
+      return;
+    }
+    if (msg.type === 'error' && msg.id !== undefined) {
+      const req = this.requests.get(msg.id);
+      this.requests.delete(msg.id);
+      req?.reject(new Error(msg.message));
+      return;
+    }
     if (msg.type === 'error') {
       env.console.error(`[SimHost ${this.engineId}] ${msg.message}`);
       if (msg.fatal) {
@@ -330,6 +384,65 @@ export class SimHost {
     this.refresh();
   }
 
+  /**
+   * Start recording the run (P4-D2), as `EngineDriver.startRecording`. The recording lives
+   * with the driver, in the worker or here, so changes are logged at the step count where the
+   * driver took them, and a run in a worker records the same as one on the main thread.
+   */
+  startRecording(options: RecordOptions = {}): void {
+    if (this.destroyed) return;
+    this.recordOptions = { ...options };
+    this.driver?.startRecording(options);
+    this.worker?.postMessage(
+      options.every === undefined
+        ? { type: 'record-start' }
+        : { type: 'record-start', every: options.every },
+    );
+  }
+
+  /** Stop recording. Take the record first with `record()` if it is wanted. */
+  stopRecording(): void {
+    this.recordOptions = null;
+    this.driver?.stopRecording();
+    this.worker?.postMessage({ type: 'record-stop' });
+  }
+
+  /**
+   * The run recorded so far, after every command sent before this call, as
+   * `EngineDriver.record`. Rejects if no recording is under way.
+   */
+  record(): Promise<RunRecord> {
+    return this.request('record');
+  }
+
+  /** Save the run (P4-D3), after every command sent before this call, as `EngineDriver.save`. */
+  save(): Promise<SavedRun> {
+    return this.request('save');
+  }
+
+  /**
+   * Carry on from a saved run, as `EngineDriver.restore`; throws here, before anything is sent,
+   * if it is of another engine or version, or if a recording is under way.
+   */
+  restore(saved: SavedRun): void {
+    const engine = this.engine;
+    if (!isEngineV2(engine) || !engine.restore)
+      throw new Error(`Engine "${engine.id}" cannot restore a saved state`);
+    if (saved.engine !== engine.id)
+      throw new Error(`Saved run is of engine "${saved.engine}", not "${engine.id}"`);
+    if (saved.version !== engine.manifest.version)
+      throw new Error(
+        `Saved run is of ${engine.id} ${saved.version}, not ${engine.manifest.version}`,
+      );
+    if (this.recordOptions) throw new Error('Cannot restore while recording');
+    this.driver?.restore(saved);
+    this.worker?.postMessage({ type: 'restore', saved });
+    this._params = clampParams(engine.params, { ...defaultParams(engine.params), ...saved.params });
+    this._inputs = saved.inputs && clampInputs(engine.manifest, saved.inputs);
+    this._seed = saved.seed >>> 0;
+    this.refresh();
+  }
+
   subscribe(listener: FrameListener): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -341,5 +454,7 @@ export class SimHost {
     this.worker?.terminate();
     this.worker = null;
     this.listeners.clear();
+    for (const req of this.requests.values()) req.reject(new Error('SimHost: destroyed'));
+    this.requests.clear();
   }
 }

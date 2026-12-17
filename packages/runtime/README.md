@@ -29,6 +29,33 @@ seed, params, inputs, the generator's state and the engine's own numbers), and
 `sim.restore(saved)` carries on from it bit for bit, on this driver or a fresh one. It needs an
 engine with `save` and `restore` (contract v2, P4-D3), which all six engines have.
 
+**Run records** (`"format": "simengr-run/1"`): a run as plain JSON, to share, store or
+replay elsewhere. It holds the engine and its version, the seed and the starting params, every
+change of params or inputs, every action and every reset at the step count where it took
+effect, and the observables every `every` steps. Time is counted in steps, so a replay never
+depends on how the run split `advance`. A run already under way records a saved state to start
+from, so it needs an engine with `save`.
+
+```ts
+import { createDriver, parseRunRecord, replay } from '@simengr/runtime';
+
+sim.startRecording({ every: 100 }); // steps between checkpoints
+sim.advance(60);
+sim.setParams({ hA: 50 });
+sim.advance(60);
+const text = JSON.stringify(sim.record()); // carries on recording; stopRecording() ends it
+
+const { matched, difference } = replay(heatGrid, parseRunRecord(text));
+// matched: every checkpoint the same double; else the first step and observable that differ
+```
+
+JSON has no −0, NaN or infinities, so a record writes those as strings (`"-0"`, `"NaN"`,
+`"Infinity"`, `"-Infinity"`); every other number is a JSON number in the shortest form that
+reads back to the same double. The JSON Schema ships in the package as
+`schema/run-record.schema.json`, and `checkRunRecord` lists a record's problems. `SimHost` has
+`startRecording`, `record()`, `save()` and `restore()` too; the recording lives with the
+driver, in the worker or on the main thread, so both record the same run.
+
 **In a worker**, for interactive pages. The page writes a small worker module that serves
 the engines it runs, so it bundles only those:
 

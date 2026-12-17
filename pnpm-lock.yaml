@@ -219,6 +219,27 @@ importers:
       '@simengr/kernel':
         specifier: workspace:*
         version: link:../kernel
+      '@simengr/monte-carlo':
+        specifier: workspace:*
+        version: link:../../engines/monte-carlo
+      '@simengr/particle-lab':
+        specifier: workspace:*
+        version: link:../../engines/particle-lab
+      '@simengr/piston-lab':
+        specifier: workspace:*
+        version: link:../../engines/piston-lab
+      '@simengr/quanta-exchange':
+        specifier: workspace:*
+        version: link:../../engines/quanta-exchange
+      '@simengr/thermal-network':
+        specifier: workspace:*
+        version: link:../../engines/thermal-network
+      '@simengr/verify':
+        specifier: workspace:*
+        version: link:../verify
+      ajv:
+        specifier: ^8.20.0
+        version: 8.20.0
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.8)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))

@@ -1,6 +1,6 @@
 # Phase 4 plan: hosts beyond the browser
 
-**Status: accepted (2026-12-17); steps 0, 2, 4 and 7b done, steps 3 and 5 to 7 may start.**
+**Status: accepted (2026-12-17); steps 0, 2, 3, 4 and 7b done, steps 5 to 7 may start.**
 JRJune accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17, so every decision in section 2 is now
 decided. Before that, the status was: proposed; the owner's four questions answered (2026-12-15). JRJune concurred with
 all four recommendations in section 7 on pull request 50, so P4-D1, P4-D7, P4-D9 and P4-D10
@@ -182,6 +182,43 @@ at random params.
   run in the worker records the same as one on the main thread.
 - Tests: record and replay every preset of every engine, with changes and actions mid-run, in
   Node and `worker_threads`.
+
+**Done (2026-12-17).** What was built, in `@simengr/runtime`:
+
+- **The format** (`src/run-record.ts`, `schema/run-record.schema.json`). As P4-D2, plus two
+  fields: `every`, the steps between checkpoints, and `steps`, the length of the run. Changes
+  are logged as the values that changed (params and inputs after clamping; the first `inputs`
+  event of a run holds every input). A checkpoint at a step holds the observables after every
+  event at that step, so the driver takes it just before the next step, and `record()` adds
+  one at the last step. JSON has no −0, NaN or infinities, so every number in a record is a
+  JSON number or one of the strings `"-0"`, `"NaN"`, `"Infinity"` and `"-Infinity"`; −0 is
+  kept apart from 0, since a saved state holding it must restore bit for bit. `checkRunRecord`
+  applies the schema's rules and the order of events and checkpoints, which a schema cannot
+  state; a test checks the two agree on records they refuse.
+- **The driver.** `startRecording({ every })`, `record()` (the run so far; recording carries
+  on) and `stopRecording()`. A driver still in the state `init` made records its seed and
+  params; one already under way records a saved state to start from (P4-D3). A restore while
+  recording is refused, since the format has no event for it. Recording changes no number
+  of the run (tested), and the stepping loop without a recording is unchanged.
+- **`replay(engine, record)`** refuses a record of another engine or version, runs it again
+  on a fresh driver and compares every checkpoint as doubles (−0 differs from 0, NaN matches
+  NaN). It returns whether all matched, how many were compared, the first difference (step,
+  observable, both values) and its own record.
+- **`SimHost`** gains `startRecording`, `record()`, `stopRecording`, `save()` and `restore()`,
+  with matching worker messages. The recording lives with the driver, in the worker or on the
+  main thread, so changes are logged at the step where the driver took them. If a worker
+  fails, the host records on from the main thread's fresh driver.
+- **Tests.** With the walkers fixture: events and checkpoints, a replay through JSON, a run
+  split into uneven `advance` calls recording the same as whole ticks, the first difference
+  reported, and SimHost in an in-process worker recording the same as on the main thread.
+  With the six engines (`src/run-record.engines.test.ts`, 32 presets): each preset runs with
+  an input, a param and every action changed mid-run, then a reset; the record from a
+  `worker_threads` worker equals the main thread's, and replays bit for bit through JSON. It
+  passed at the fixed seeds and at three random bases (about 5 s on a 2.30 GHz Xeon cloud VM).
+  The runtime now takes the six engines and verify as dev dependencies; nightly runs test the
+  engines only, so they are unaffected.
+- No engine's numbers change, and no golden trace moved. The browser's Web Worker and main
+  thread are step 6's (the gate's item for them stays open). Changesets wait for step 8.
 
 ### Step 4: batch sweeps (runtime 0.2.0)
 
