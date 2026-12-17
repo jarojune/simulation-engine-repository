@@ -47,6 +47,7 @@ function script(id: string, params: Record<string, number>, seed: number): ToWor
  */
 function print(msg: FromWorker): Print | string {
   if (msg.type === 'error') return msg.message;
+  if (msg.type !== 'frame') return `unexpected ${msg.type}`;
   const f = msg.frame;
   const view = new DataView(new ArrayBuffer(8));
   const bits = (x: number): string => {

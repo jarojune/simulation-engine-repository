@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jarojune/simulation-engine-repository/blob/main/packages/runtime/schema/run-record.schema.json",
+  "title": "simengr run record",
+  "description": "A run of a simengr engine: the engine and version, the seed and starting params, optionally a saved state to start from, every change at the step count where it took effect, and checkpoints of the observables (docs/phase-4-plan.md, P4-D2). Events are in order of step, and checkpoints in increasing order of step, at most `steps`; checkRunRecord in @simengr/runtime also checks those.",
+  "type": "object",
+  "required": [
+    "format",
+    "engine",
+    "version",
+    "contract",
+    "seed",
+    "params",
+    "every",
+    "steps",
+    "events",
+    "checkpoints"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "simengr-run/1" },
+    "engine": { "type": "string", "minLength": 1, "description": "The engine's id." },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The engine package's version. A record replays bit for bit on this version."
+    },
+    "contract": { "const": "2" },
+    "seed": { "$ref": "#/$defs/seed" },
+    "params": {
+      "$ref": "#/$defs/values",
+      "description": "Every param at the start, clamped and with defaults filled in."
+    },
+    "start": {
+      "type": "object",
+      "description": "A saved state to start from (P4-D3); `seed` and `params` are then as they were when it was saved.",
+      "required": ["inputs", "rng", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "inputs": { "oneOf": [{ "$ref": "#/$defs/values" }, { "type": "null" }] },
+        "rng": { "type": "array", "items": { "$ref": "#/$defs/number" } },
+        "state": { "type": "array", "items": { "$ref": "#/$defs/number" } }
+      }
+    },
+    "every": { "type": "integer", "minimum": 1, "description": "Steps between checkpoints." },
+    "steps": { "$ref": "#/$defs/count", "description": "Steps in the run." },
+    "events": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["step", "type", "params"],
+            "additionalProperties": false,
+            "properties": {
+              "step": { "$ref": "#/$defs/count" },
+              "type": { "const": "params" },
+              "params": { "$ref": "#/$defs/values" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["step", "type", "inputs"],
+            "additionalProperties": false,
+            "properties": {
+              "step": { "$ref": "#/$defs/count" },
+              "type": { "const": "inputs" },
+              "inputs": { "$ref": "#/$defs/values" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["step", "type", "name", "args"],
+            "additionalProperties": false,
+            "properties": {
+              "step": { "$ref": "#/$defs/count" },
+              "type": { "const": "action" },
+              "name": { "type": "string", "minLength": 1 },
+              "args": { "type": "array", "items": { "$ref": "#/$defs/number" } }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["step", "type", "seed"],
+            "additionalProperties": false,
+            "properties": {
+              "step": { "$ref": "#/$defs/count" },
+              "type": { "const": "reset" },
+              "seed": { "$ref": "#/$defs/seed" }
+            }
+          }
+        ]
+      }
+    },
+    "checkpoints": {
+      "type": "array",
+      "description": "The observables after `step` steps and every event at that step: at every multiple of `every`, and at `steps`.",
+      "items": {
+        "type": "object",
+        "required": ["step", "obs"],
+        "additionalProperties": false,
+        "properties": {
+          "step": { "$ref": "#/$defs/count" },
+          "obs": { "$ref": "#/$defs/values" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "number": {
+      "description": "A finite double as a JSON number in its shortest round-trip form, or a string for the values JSON lacks.",
+      "oneOf": [{ "type": "number" }, { "enum": ["-0", "NaN", "Infinity", "-Infinity"] }]
+    },
+    "values": { "type": "object", "additionalProperties": { "$ref": "#/$defs/number" } },
+    "count": { "type": "integer", "minimum": 0 },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 }
+  }
+}

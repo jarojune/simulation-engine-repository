@@ -17,6 +17,16 @@ import {
   rngFromState,
 } from '@simengr/kernel';
 import type { Diagnostic, Engine, EngineV2, Observables, Rng } from '@simengr/kernel';
+import {
+  RUN_RECORD_FORMAT,
+  encodeNumber,
+  encodeValues,
+  type Checkpoint,
+  type RecordValues,
+  type RecordedStart,
+  type RunEvent,
+  type RunRecord,
+} from './run-record.js';
 
 export type Params = Record<string, number>;
 /** Any engine, whatever its params, state and observables. */
@@ -99,6 +109,24 @@ export interface SavedRun {
   readonly state: Float64Array;
 }
 
+/** How `startRecording` records a run. */
+export interface RecordOptions {
+  /** Steps between checkpoints. Default 100. */
+  readonly every?: number;
+}
+
+/** A recording under way. */
+interface Recording {
+  readonly every: number;
+  readonly seed: number;
+  readonly params: Params;
+  readonly start: RecordedStart | undefined;
+  readonly events: RunEvent[];
+  readonly checkpoints: Checkpoint[];
+  /** Steps since the recording started. */
+  steps: number;
+}
+
 const clock = (globalThis as { performance?: { now(): number } }).performance;
 const now = () => clock?.now() ?? Date.now();
 
@@ -111,6 +139,14 @@ function startInputs(engine: AnyEngineV2, params: Params): Params {
 }
 
 const sameValues = (a: Params, b: Params) => Object.keys(a).every((k) => a[k] === b[k]);
+
+/** The values of `next` that differ from `prev`. */
+function changed(prev: Params, next: Params): RecordValues {
+  const out: Params = {};
+  for (const k of Object.keys(next)) if (!Object.is(next[k], prev[k])) out[k] = next[k]!;
+  return encodeValues(out);
+}
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
 /**
  * The inputs after setting `partial` on top of `current` (or, before any were set, on top of
@@ -161,6 +197,9 @@ export class EngineDriver {
   private seq = 0;
   private epoch = 0;
   private paramsVersion = 0;
+  /** True from `init` until the state moves on from what `init` made. */
+  private fresh = true;
+  private recording: Recording | null = null;
 
   constructor(engine: AnyEngine, params: Partial<Params> = {}, seed = 1) {
     this.engine = engine;
@@ -191,6 +230,7 @@ export class EngineDriver {
     this.dt = this.engine.timestep(this._params);
     this.carry = 0;
     this.lastObs = null;
+    this.fresh = true;
     this.epoch++;
   }
 
@@ -201,6 +241,7 @@ export class EngineDriver {
     const prev = this._params;
     this._params = next;
     this.paramsVersion++;
+    this.note({ type: 'params', params: changed(prev, next) });
     if (this._inputs) this._inputs = followParams(this.engine, this._inputs, prev, next);
     const kept = this.engine.reconfigure?.(this.state, prev, next, this.rng) ?? false;
     if (!kept) {
@@ -210,6 +251,7 @@ export class EngineDriver {
     this.dt = this.engine.timestep(next);
     this.carry = 0;
     this.lastObs = null; // start a fresh measurement interval
+    this.fresh = false;
     return false;
   }
 
@@ -221,6 +263,10 @@ export class EngineDriver {
   setInputs(partial: Partial<Params>): void {
     const next = nextInputs(this.engine, this._params, this._inputs, partial);
     if (this._inputs && sameValues(next, this._inputs)) return;
+    this.note({
+      type: 'inputs',
+      inputs: this._inputs ? changed(this._inputs, next) : encodeValues(next),
+    });
     this._inputs = next;
     this.paramsVersion++;
     this.lastObs = null;
@@ -230,6 +276,7 @@ export class EngineDriver {
   reset(seed?: number): void {
     if (seed !== undefined) this._seed = seed >>> 0;
     this.paramsVersion++;
+    this.note({ type: 'reset', seed: this._seed });
     this.init();
   }
 
@@ -239,6 +286,8 @@ export class EngineDriver {
     fn(this.state, this._params, this.rng, args ?? []);
     this.paramsVersion++;
     this.lastObs = null;
+    this.fresh = false;
+    this.note({ type: 'action', name: action, args: (args ?? []).map(encodeNumber) });
   }
 
   /** Run an action, as `dispatch`. */
@@ -275,6 +324,10 @@ export class EngineDriver {
     const engine = this.engine as AnyEngineV2;
     if (!isEngineV2(engine) || !engine.restore)
       throw new Error(`Engine "${this.engine.id}" cannot restore a saved state`);
+    if (this.recording)
+      throw new Error(
+        'Cannot restore while recording: a run record has no event for it. Take the record first, then start a new recording after restoring.',
+      );
     if (saved.engine !== engine.id)
       throw new Error(`Saved run is of engine "${saved.engine}", not "${engine.id}"`);
     if (saved.version !== engine.manifest.version)
@@ -292,8 +345,89 @@ export class EngineDriver {
     this.dt = engine.timestep(params);
     this.carry = 0;
     this.lastObs = null;
+    this.fresh = false;
     this.epoch++;
     this.paramsVersion++;
+  }
+
+  /** Whether a recording is under way. */
+  get recordingRun(): boolean {
+    return this.recording !== null;
+  }
+
+  /**
+   * Start recording the run (P4-D2), replacing any recording under way. From here on every
+   * change of params or inputs, every action and every reset is logged at the step count where
+   * it took effect, and the observables are kept every `every` steps. A driver still in the
+   * state `init` made records its seed and params; any other records a saved state to start
+   * from, so it needs an engine with `save` (P4-D3).
+   */
+  startRecording(options: RecordOptions = {}): void {
+    const every = Math.floor(options.every ?? 100);
+    if (!(every >= 1)) throw new Error('startRecording: every must be at least 1');
+    let start: RecordedStart | undefined;
+    if (!this.fresh) {
+      this.recording = null;
+      const saved = this.save();
+      start = {
+        inputs: saved.inputs && encodeValues(saved.inputs),
+        rng: saved.rng.map(encodeNumber),
+        state: Array.from(saved.state, encodeNumber),
+      };
+    }
+    this.recording = {
+      every,
+      seed: this._seed,
+      params: { ...this._params },
+      start,
+      events: [],
+      checkpoints: [],
+      steps: 0,
+    };
+    // Inputs already set on a fresh driver are its first event.
+    if (!start && this._inputs) this.note({ type: 'inputs', inputs: encodeValues(this._inputs) });
+  }
+
+  /** Stop recording, and return the record (null if none was under way). */
+  stopRecording(): RunRecord | null {
+    const out = this.recording && this.record();
+    this.recording = null;
+    return out;
+  }
+
+  /**
+   * The run recorded so far, as plain JSON-ready data, ending with a checkpoint at the current
+   * step. Recording carries on. Throws if no recording is under way.
+   */
+  record(): RunRecord {
+    const r = this.recording;
+    if (!r) throw new Error('record: no recording under way; call startRecording first');
+    const engine = this.engine as AnyEngineV2;
+    const checkpoints = [...r.checkpoints];
+    if (checkpoints.at(-1)?.step !== r.steps)
+      checkpoints.push({
+        step: r.steps,
+        obs: encodeValues(engine.observe(this.state, this._params)),
+      });
+    return {
+      format: RUN_RECORD_FORMAT,
+      engine: engine.id,
+      version: engine.manifest.version,
+      contract: '2',
+      seed: r.seed,
+      params: encodeValues(r.params),
+      ...(r.start && { start: r.start }),
+      every: r.every,
+      steps: r.steps,
+      events: [...r.events],
+      checkpoints,
+    };
+  }
+
+  /** Log an event at the current step, if recording. */
+  private note(event: DistributiveOmit<RunEvent, 'step'>): void {
+    const r = this.recording;
+    if (r) r.events.push({ step: r.steps, ...event } as RunEvent);
   }
 
   /** Timestep for the current parameters, in the engine's time unit (s unless it says). */
@@ -307,10 +441,27 @@ export class EngineDriver {
     const engine = this.engine as AnyEngineV2;
     const inputs = this._inputs;
     const start = now();
-    for (let i = 0; i < n; i++) {
-      if (inputs) engine.applyInputs!(this.state, inputs, this._params);
-      engine.step(this.state, this._params, this.dt, this.rng);
+    const r = this.recording;
+    if (r) {
+      // The checkpoint at a step is taken just before the next step, so that it follows every
+      // event at that step, as a replay applies them.
+      for (let i = 0; i < n; i++) {
+        if (r.steps % r.every === 0 && r.checkpoints.at(-1)?.step !== r.steps)
+          r.checkpoints.push({
+            step: r.steps,
+            obs: encodeValues(engine.observe(this.state, this._params)),
+          });
+        if (inputs) engine.applyInputs!(this.state, inputs, this._params);
+        engine.step(this.state, this._params, this.dt, this.rng);
+        r.steps++;
+      }
+    } else {
+      for (let i = 0; i < n; i++) {
+        if (inputs) engine.applyInputs!(this.state, inputs, this._params);
+        engine.step(this.state, this._params, this.dt, this.rng);
+      }
     }
+    if (n > 0) this.fresh = false;
     const stepMs = now() - start;
     const obs = engine.observe(this.state, this._params);
     const measured =

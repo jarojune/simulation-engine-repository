@@ -16,6 +16,7 @@
   },
   "files": [
     "dist",
+    "schema",
     "verification",
     "CHANGELOG.md"
   ],
@@ -42,6 +43,13 @@
   "devDependencies": {
     "@simengr/heat-grid": "workspace:*",
     "@simengr/kernel": "workspace:*",
+    "@simengr/monte-carlo": "workspace:*",
+    "@simengr/particle-lab": "workspace:*",
+    "@simengr/piston-lab": "workspace:*",
+    "@simengr/quanta-exchange": "workspace:*",
+    "@simengr/thermal-network": "workspace:*",
+    "@simengr/verify": "workspace:*",
+    "ajv": "^8.20.0",
     "vitest": "^5.1.2"
   }
 }

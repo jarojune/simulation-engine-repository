@@ -33,8 +33,9 @@ uses them.
   protocol, and a first program outside thermo-explore. Done so far: the exact-maths spike
   (step 0); save and restore (step 2): every engine writes its state as numbers and restores
   it, the driver saves the generator beside it, and the conformance suite checks that a
-  restored run continues bit for bit; batch sweeps in `@simengr/runtime` (step 4,
-  unreleased); and the tools for new engines (step 7b): `pnpm new-engine`,
+  restored run continues bit for bit; run records in `@simengr/runtime` (step 3,
+  unreleased): a run as JSON that replays bit for bit, recorded the same in a worker as on the
+  main thread; batch sweeps in `@simengr/runtime` (step 4, unreleased); and the tools for new engines (step 7b): `pnpm new-engine`,
   `pnpm golden:record`, `pnpm cost:engine` and `pnpm seed-sweep:engine`. Every decision of the
   plan is accepted; exact maths (step 1) waits for phase 3's gate.
 
@@ -102,7 +103,7 @@ npm install --save-dev @simengr/verify
 | `@simengr/quanta-exchange` | Einstein solids exchanging quanta, the Ehrenfest urn, a solid against a reservoir          | 0.1.2   | 3     |
 | `@simengr/monte-carlo`     | Metropolis sampling of the 2D Ising model and a paramagnet                                 | 0.1.2   | 3     |
 | `@simengr/runtime`         | Engine driver, `runUntil`, the Web Worker host, the `Estimator` (error bars)               | 0.1.0   | 3     |
-| `@simengr/runtime` (adds)  | Batch sweeps (`sweep`, built, unreleased), run records (`record()` / `replay()`)           | planned | 4     |
+| `@simengr/runtime` (adds)  | Batch sweeps (`sweep`) and run records (`record()` / `replay()`), built, unreleased        | planned | 4     |
 | `@simengr/protocol`        | CLI and a JSON protocol, so other languages can drive an engine                            | planned | 4     |
 
 ## Principles

@@ -1,6 +1,7 @@
 /** Messages between SimHost and the engine worker, and the worker's side of them. */
 
-import { type AnyEngine, EngineDriver, type Frame, type Params } from './driver.js';
+import { type AnyEngine, EngineDriver, type Frame, type Params, type SavedRun } from './driver.js';
+import type { RunRecord } from './run-record.js';
 
 /** The engines a worker serves, by id. */
 export type EngineRegistry = Readonly<Record<string, AnyEngine>>;
@@ -11,12 +12,25 @@ export type ToWorker =
   | { type: 'inputs'; inputs: Partial<Params> }
   | { type: 'reset'; seed?: number }
   | { type: 'action'; name: string; args?: number[] }
-  | { type: 'tick'; steps: number; snapshot: boolean; sentAt: number };
+  | { type: 'tick'; steps: number; snapshot: boolean; sentAt: number }
+  /** Start recording the run (P4-D2), with checkpoints every `every` steps. */
+  | { type: 'record-start'; every?: number }
+  | { type: 'record-stop' }
+  /** Reply with the run recorded so far, as `{ type: 'record', id }`. */
+  | { type: 'record'; id: number }
+  /** Reply with the saved run (P4-D3), as `{ type: 'saved', id }`. */
+  | { type: 'save'; id: number }
+  | { type: 'restore'; saved: SavedRun };
 
 export type FromWorker =
   | { type: 'frame'; frame: Frame; sentAt: number }
-  /** `fatal`: the worker cannot run the engine at all (it does not serve that id). */
-  | { type: 'error'; message: string; fatal?: boolean };
+  | { type: 'record'; id: number; record: RunRecord }
+  | { type: 'saved'; id: number; saved: SavedRun }
+  /**
+   * `fatal`: the worker cannot run the engine at all (it does not serve that id). `id`: the
+   * request (`record`, `save`) that failed.
+   */
+  | { type: 'error'; message: string; fatal?: boolean; id?: number };
 
 /**
  * The worker's message handler, kept apart from the worker global so it can be tested
@@ -56,6 +70,30 @@ export function createWorkerEndpoint(
           break;
         case 'action':
           driver.dispatch(msg.name, msg.args);
+          break;
+        case 'record-start':
+          driver.startRecording(msg.every === undefined ? {} : { every: msg.every });
+          break;
+        case 'record-stop':
+          driver.stopRecording();
+          break;
+        case 'record':
+          try {
+            post({ type: 'record', id: msg.id, record: driver.record() }, []);
+          } catch (err) {
+            post({ type: 'error', message: messageOf(err), id: msg.id }, []);
+          }
+          break;
+        case 'save':
+          try {
+            const saved = driver.save();
+            post({ type: 'saved', id: msg.id, saved }, [saved.state.buffer as ArrayBuffer]);
+          } catch (err) {
+            post({ type: 'error', message: messageOf(err), id: msg.id }, []);
+          }
+          break;
+        case 'restore':
+          driver.restore(msg.saved);
           break;
         case 'tick': {
           const frame = driver.tick(msg.steps, msg.snapshot);
