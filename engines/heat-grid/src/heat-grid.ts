@@ -24,7 +24,7 @@
  * convection with coefficient h to air at T₀ (half cell and film in series).
  */
 
-import { envelopeDiagnostics } from '@simengr/kernel';
+import { StateReader, envelopeDiagnostics, expectSize, packState } from '@simengr/kernel';
 import type { Diagnostic, EngineV2, ParamSchema } from '@simengr/kernel';
 import { HEAT_GRID_MANIFEST, HEAVY_SUBSTEPS } from './manifest.js';
 
@@ -720,6 +720,88 @@ export function heatGridDiagnostics(s: HeatGridState, p: HeatGridParams): Diagno
   return out;
 }
 
+/** The layout `saveHeatGrid` writes; a change of layout gets a new number. */
+const SAVE_LAYOUT = 1;
+
+/**
+ * The state as numbers (P4-D3): the grid's size, each cell's temperature, material and kind,
+ * and the scalars. Capacities, conductances and the stability limit follow from those and the
+ * params, so `restoreHeatGrid` rebuilds them; the substep scratch is not saved.
+ */
+export function saveHeatGrid(s: HeatGridState): Float64Array {
+  return packState(SAVE_LAYOUT, [
+    s.nx,
+    s.ny,
+    s.T,
+    s.mat,
+    s.kind,
+    s.substeps,
+    s.t,
+    s.Thot,
+    s.Tcold,
+    s.Tamb,
+    s.hconv,
+    s.Qhot,
+    s.Qcold,
+    s.Qbnd,
+    s.flowHot,
+    s.flowCold,
+    s.flowBnd,
+    s.U0,
+    s.Sgen,
+    s.Sexport,
+    s.SgenTotal,
+    s.SexpTotal,
+    s.S0,
+  ]);
+}
+
+/** A state rebuilt from `saveHeatGrid`'s numbers, under the params it was saved with. */
+export function restoreHeatGrid(data: Float64Array, p: HeatGridParams): HeatGridState {
+  const r = new StateReader(data, SAVE_LAYOUT, 'heat-grid');
+  const nx = r.integer(2);
+  const ny = r.integer(2);
+  expectSize('heat-grid', 'nx', nx, Math.round(p.nx));
+  expectSize('heat-grid', 'ny', ny, gridHeight(nx));
+  const n = nx * ny;
+  const s: HeatGridState = {
+    nx,
+    ny,
+    h: p.size / nx,
+    T: r.float64(n),
+    mat: r.into(new Uint8Array(n)),
+    kind: r.into(new Uint8Array(n)),
+    C: new Float64Array(n),
+    gx: new Float64Array((nx - 1) * ny),
+    gy: new Float64Array(nx * (ny - 1)),
+    gEdge: new Float64Array(n),
+    dQ: new Float64Array(n),
+    acc: new Float64Array(3),
+    dtStable: Infinity,
+    substeps: r.integer(1),
+    t: r.number(),
+    Thot: r.number(),
+    Tcold: r.number(),
+    Tamb: r.number(),
+    hconv: r.number(),
+    Qhot: r.number(),
+    Qcold: r.number(),
+    Qbnd: r.number(),
+    flowHot: r.number(),
+    flowCold: r.number(),
+    flowBnd: r.number(),
+    U0: r.number(),
+    Sgen: r.number(),
+    Sexport: r.number(),
+    SgenTotal: r.number(),
+    SexpTotal: r.number(),
+    S0: r.number(),
+  };
+  r.end();
+  rebuildGrid(s, p);
+  return s;
+}
+
 export const heatGrid: EngineV2<
   HeatGridParams,
   HeatGridInputs,
@@ -760,6 +842,8 @@ export const heatGrid: EngineV2<
   },
   applyInputs: (s, inputs, p) => applyHeatGridInputs(s, inputs, p),
   diagnostics: (s, p) => heatGridDiagnostics(s, p),
+  save: (s) => saveHeatGrid(s),
+  restore: (data, p) => restoreHeatGrid(data, p),
   cumulative: ['Qhot', 'Qcold', 'Qbnd', 'SgenTotal', 'SexpTotal'],
   actions: {
     paint: (s, p, _rng, args) => paintHeatGrid(s, p, args ?? []),

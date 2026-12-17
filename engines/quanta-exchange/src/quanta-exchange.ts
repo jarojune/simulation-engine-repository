@@ -20,7 +20,7 @@
 
 import type { EngineV2, ParamSchema } from '@simengr/kernel';
 import { lnMultiplicity, sharedQuanta } from '@simengr/equations/models/einstein-solid';
-import { lnBinomial } from '@simengr/kernel';
+import { StateReader, expectSize, lnBinomial, packState } from '@simengr/kernel';
 import { k_B as K_B } from '@simengr/kernel/constants';
 import { QUANTA_EXCHANGE_MANIFEST } from './manifest.js';
 
@@ -269,6 +269,9 @@ export function applyQuantaExchangeInputs(
   s.eps = inputs.eps;
 }
 
+/** The layout `save` writes; a change of layout gets a new number. */
+const SAVE_LAYOUT = 1;
+
 export const quantaExchange: EngineV2<
   QuantaExchangeParams,
   QuantaExchangeInputs,
@@ -407,6 +410,59 @@ export const quantaExchange: EngineV2<
   },
 
   applyInputs: (s, inputs) => applyQuantaExchangeInputs(s, inputs),
+
+  /**
+   * The state as numbers (P4-D3): the mode and sizes, the quanta on each oscillator (or each
+   * ball's urn), the tallies, contact, ε and the time. The equilibrium distribution follows
+   * from the sizes, so `restore` recomputes it.
+   */
+  save(s) {
+    return packState(SAVE_LAYOUT, [
+      s.mode,
+      s.NA,
+      s.NB,
+      s.q,
+      s.qA,
+      s.NL,
+      s.contact,
+      s.eps,
+      s.t,
+      s.n,
+    ]);
+  },
+
+  restore(data, p) {
+    const r = new StateReader(data, SAVE_LAYOUT, 'quanta-exchange');
+    const mode = r.integer(0, 1);
+    const urn = mode === QUANTA_MODES.urn;
+    expectSize('quanta-exchange', 'mode', mode, p.mode === QUANTA_MODES.urn ? 1 : 0);
+    const NA = r.integer(0);
+    const NB = r.integer(0);
+    const q = r.integer(0);
+    expectSize('quanta-exchange', urn ? 'balls' : 'NA', NA, Math.round(urn ? p.balls : p.NA));
+    expectSize('quanta-exchange', 'NB', NB, urn ? 0 : Math.round(p.NB));
+    expectSize('quanta-exchange', 'q', q, urn ? 0 : Math.round(p.q));
+    // The same order of fields as `init`, so V8 gives both states one shape.
+    const s: QuantaExchangeState = {
+      mode,
+      n: new Int32Array(NA + NB),
+      NA,
+      NB,
+      q,
+      qA: r.integer(0),
+      NL: r.integer(0),
+      contact: r.number(),
+      eps: r.number(),
+      t: r.number(),
+      dist: new Float64Array(1),
+      mostProbable: 0,
+      lnOmegaMax: 0,
+    };
+    r.into(s.n);
+    r.end();
+    equilibrium(s);
+    return s;
+  },
 
   actions: {
     /** Solids: every quantum back into A. Urn: every ball back into the left urn. */

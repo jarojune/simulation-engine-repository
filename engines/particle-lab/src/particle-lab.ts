@@ -28,7 +28,10 @@ import {
   type Diagnostic,
   type EngineV2,
   type ParamSchema,
+  StateReader,
   envelopeDiagnostics,
+  expectSize,
+  packState,
 } from '@simengr/kernel';
 import { ARGON, reducedUnits } from '@simengr/kernel';
 import { DIM, dim } from '@simengr/kernel';
@@ -534,6 +537,94 @@ function reducedTimestep(p: ParticleLabParams): number {
   return (0.004 * (p.d / ARGON.sigma) * Math.sqrt(reducedM(p.m))) / Math.sqrt(hottest);
 }
 
+/** The layout `saveParticleLab` writes; a change of layout gets a new number. */
+const SAVE_LAYOUT = 1;
+
+/**
+ * The state as numbers (P4-D3): the box, the particles' positions, velocities and
+ * accelerations, the running totals, the recent wall hits a snapshot has not yet handed over,
+ * and the displacements since the tracking origin. The cell list is rebuilt: its sizes follow
+ * from the box, and its contents are scratch that every force evaluation refills.
+ */
+export function saveParticleLab(s: ParticleLabState): Float64Array {
+  return packState(SAVE_LAYOUT, [
+    s.n,
+    s.L,
+    s.mass,
+    s.diameter,
+    s.walls,
+    s.Tw,
+    s.g,
+    s.attract,
+    s.x,
+    s.y,
+    s.vx,
+    s.vy,
+    s.ax,
+    s.ay,
+    s.potential,
+    s.virial,
+    s.virialIntegral,
+    s.time,
+    s.impulse,
+    s.heat,
+    s.steps,
+    s.hits,
+    s.hitCount,
+    s.dx,
+    s.dy,
+    s.originTime,
+    s.E0,
+  ]);
+}
+
+/** A state rebuilt from `saveParticleLab`'s numbers, under the params it was saved with. */
+export function restoreParticleLab(data: Float64Array, p: ParticleLabParams): ParticleLabState {
+  const r = new StateReader(data, SAVE_LAYOUT, 'particle-lab');
+  const n = r.integer(1);
+  expectSize('particle-lab', 'N', n, Math.round(p.N));
+  const L = r.number();
+  const mass = r.number();
+  const diameter = r.number();
+  const walls = wallMode(r.integer(0, 2));
+  const Tw = r.number();
+  const g = r.number();
+  const attract = r.boolean();
+  const s: ParticleLabState = {
+    n,
+    L,
+    mass,
+    diameter,
+    walls,
+    Tw,
+    g,
+    x: r.float64(n),
+    y: r.float64(n),
+    vx: r.float64(n),
+    vy: r.float64(n),
+    ax: r.float64(n),
+    ay: r.float64(n),
+    potential: r.number(),
+    virial: r.number(),
+    virialIntegral: r.number(),
+    time: r.number(),
+    impulse: r.number(),
+    heat: r.number(),
+    steps: r.integer(0),
+    // The same order of fields as `init`, so V8 gives both states one shape.
+    attract,
+    cells: buildCells(L, n, diameter, attract),
+    hits: r.float64(3 * HIT_CAPACITY),
+    hitCount: r.integer(0),
+    dx: r.float64(n),
+    dy: r.float64(n),
+    originTime: r.number(),
+    E0: r.number(),
+  };
+  r.end();
+  return s;
+}
+
 export const particleLab: EngineV2<
   ParticleLabParams,
   Record<string, never>,
@@ -771,6 +862,9 @@ export const particleLab: EngineV2<
       });
     return out;
   },
+
+  save: (s) => saveParticleLab(s),
+  restore: (data, p) => restoreParticleLab(data, p),
 
   actions: {
     /** Give every particle the same speed in a random direction, keeping the temperature. */

@@ -7,7 +7,7 @@
  *
  * Replace the physics with the new engine's own, keeping what the template shows: the whole
  * state built in `init`, an allocation-free `step`, observables in SI, a ledger that closes,
- * an input that mirrors a param, and diagnostics. docs/engine-authoring.md goes through each.
+ * an input that mirrors a param, diagnostics, and a state that saves and restores. docs/engine-authoring.md goes through each.
  *
  * Integrated with the implicit midpoint rule (Hairer, Nørsett and Wanner, ch. II.7), solved
  * exactly, since the system is linear. With v̄ the mean of the velocities before and after a
@@ -20,7 +20,9 @@ import {
   type Diagnostic,
   type EngineV2,
   type ParamSchema,
+  StateReader,
   envelopeDiagnostics,
+  packState,
 } from '@simengr/kernel';
 import { MANIFEST } from './manifest.js';
 
@@ -164,6 +166,9 @@ export function oscillatorDiagnostics(s: OscillatorState, p: OscillatorParams): 
   return out;
 }
 
+/** The layout `save` writes. Give a changed layout a new number, so old data is refused. */
+const SAVE_LAYOUT = 1;
+
 export const __engineExport__: EngineV2<
   OscillatorParams,
   OscillatorInputs,
@@ -251,4 +256,40 @@ export const __engineExport__: EngineV2<
   },
 
   diagnostics: oscillatorDiagnostics,
+
+  // Restorable state (P4-D3): every field `step`, `observe` and `snapshot` read, in one order
+  // for both. Fields that follow from others and the params may be recomputed instead.
+  save(s) {
+    return packState(SAVE_LAYOUT, [
+      s.x,
+      s.v,
+      s.t,
+      s.m,
+      s.k,
+      s.omega0,
+      s.c,
+      s.zeta,
+      s.E0,
+      s.dissipated,
+    ]);
+  },
+
+  restore(data) {
+    const r = new StateReader(data, SAVE_LAYOUT, '__ENGINE_ID__');
+    // The same order of fields as `init`, so V8 gives both states one shape.
+    const s: OscillatorState = {
+      x: r.number(),
+      v: r.number(),
+      t: r.number(),
+      m: r.number(),
+      k: r.number(),
+      omega0: r.number(),
+      c: r.number(),
+      zeta: r.number(),
+      E0: r.number(),
+      dissipated: r.number(),
+    };
+    r.end();
+    return s;
+  },
 };

@@ -24,6 +24,11 @@ const { reached, steps } = sim.runUntil(
 );
 ```
 
+**Save and restore**: `sim.save()` returns the run as plain data (engine id and version,
+seed, params, inputs, the generator's state and the engine's own numbers), and
+`sim.restore(saved)` carries on from it bit for bit, on this driver or a fresh one. It needs an
+engine with `save` and `restore` (contract v2, P4-D3), which all six engines have.
+
 **In a worker**, for interactive pages. The page writes a small worker module that serves
 the engines it runs, so it bundles only those:
 

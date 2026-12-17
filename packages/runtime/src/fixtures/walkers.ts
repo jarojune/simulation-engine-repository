@@ -7,7 +7,7 @@
  * arrives in step 4.
  */
 
-import { envelopeDiagnostics } from '@simengr/kernel';
+import { StateReader, envelopeDiagnostics, expectSize, packState } from '@simengr/kernel';
 import type { EngineManifest, EngineV2, ParamSchema } from '@simengr/kernel';
 
 export interface WalkersParams extends Record<string, number> {
@@ -119,6 +119,22 @@ export const walkers: EngineV2<WalkersParams, WalkersInputs, WalkersState> = {
   },
   diagnostics: (s, p) => envelopeDiagnostics(walkersManifest, p, { D: s.D, bias: s.bias }),
   cumulative: ['hits'],
+  save: (s) => packState(1, [s.x.length, s.x, s.L, s.D, s.bias, s.t, s.hits]),
+  restore(data, p) {
+    const r = new StateReader(data, 1, 'walkers');
+    const n = r.integer(1);
+    expectSize('walkers', 'N', n, p.N);
+    const s: WalkersState = {
+      x: r.float64(n),
+      L: r.number(),
+      D: r.number(),
+      bias: r.number(),
+      t: r.number(),
+      hits: r.integer(0),
+    };
+    r.end();
+    return s;
+  },
   actions: {
     /** Move every walker by `args[0]` m (default 1), keeping it inside the walls. */
     kick(s, _p, _rng, args) {

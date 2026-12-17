@@ -38,3 +38,6 @@ export * from './engines/engine.js';
 export * from './engines/engine-v2.js';
 export * from './engines/snapshot-layout.js';
 export { checkManifest } from './engines/check-manifest.js';
+
+/** Restorable state (P4-D3): helpers for an engine's `save` and `restore`. */
+export { packState, StateReader, expectSize, type StatePart } from './engines/saved-state.js';

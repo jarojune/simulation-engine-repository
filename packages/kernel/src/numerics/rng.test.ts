@@ -34,8 +34,23 @@ describe('seeded RNG (xoshiro128**)', () => {
     const c = rngFromState(a.state());
     const xa = Array.from({ length: 50 }, () => a.next());
     expect(Array.from({ length: 50 }, () => b.next())).toEqual(xa);
-    // rngFromState does not carry a cached normal deviate, but next() does not use it
     expect(Array.from({ length: 50 }, () => c.next())).toEqual(xa);
+  });
+
+  it('state() carries a held normal deviate, so a restored generator continues exactly', () => {
+    const a = createRng(11);
+    a.normal(); // draws a pair: the second is held
+    expect(a.state()).toHaveLength(5);
+    const b = rngFromState(a.state());
+    const draws = (r: typeof a) => Array.from({ length: 21 }, () => [r.normal(), r.next()]);
+    expect(draws(b)).toEqual(draws(a));
+    expect(createRng(11).state()).toHaveLength(4);
+  });
+
+  it('rngFromState rejects a state that is not one', () => {
+    expect(() => rngFromState([1, 2, 3])).toThrow(/4 words/);
+    expect(() => rngFromState([1, 2, 3, 0.5])).toThrow(/word 3/);
+    expect(() => rngFromState([1, 2, 3, 4, Number.NaN])).toThrow(/held normal/);
   });
 
   it('produces uniform [0,1) values (KS test, fixed seed)', () => {

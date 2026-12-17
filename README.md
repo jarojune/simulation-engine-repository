@@ -18,7 +18,7 @@ uses them.
 
 ## Status
 
-**Phases 1 and 2 are done; phase 3 waits only for its nightly runs; phase 4 is being planned.**
+**Phases 1 and 2 are done; phase 3 waits only for its nightly runs; phase 4 is under way.**
 
 - **Phase 1, the foundation (done 2026-12-11).** `@simengr/kernel`, `@simengr/equations` and
   `@simengr/verify` moved out of thermo-explore with their git history.
@@ -29,10 +29,12 @@ uses them.
   `@simengr/runtime` holds the engine driver, the Web Worker host and block-averaged error
   bars. thermo-explore installs all of them from npm. The 200-seed sweep passes; the gate waits
   for 14 nightly random-seed runs, the 14th on 2026-12-28 at the earliest.
-- **Phase 4, hosts beyond the browser (planning).** Run records, batch sweeps, a CLI and JSON
+- **Phase 4, hosts beyond the browser (under way).** Run records, batch sweeps, a CLI and JSON
   protocol, and a first program outside thermo-explore. Done so far: the exact-maths spike
-  (step 0), and the tools for new engines (step 7b): `pnpm new-engine`, `pnpm golden:record`,
-  `pnpm cost:engine` and `pnpm seed-sweep:engine`.
+  (step 0); save and restore (step 2): every engine writes its state as numbers and restores
+  it, the driver saves the generator beside it, and the conformance suite checks that a
+  restored run continues bit for bit; and the tools for new engines (step 7b):
+  `pnpm new-engine`, `pnpm golden:record`, `pnpm cost:engine` and `pnpm seed-sweep:engine`.
 
 Every package is published on npm with provenance, from CI.
 
@@ -42,7 +44,7 @@ Every package is published on npm with provenance, from CI.
   - [phase 1 plan](docs/phase-1-plan.md) and [results](docs/spikes/phase1.md);
   - [phase 2 plan](docs/phase-2-plan.md) and [results](docs/spikes/phase2.md);
   - [phase 3 plan](docs/phase-3-plan.md) and [gate write-up](docs/spikes/phase3.md);
-  - [phase 4 plan](docs/phase-4-plan.md), proposed.
+  - [phase 4 plan](docs/phase-4-plan.md), under way.
 - [Engine gallery](apps/gallery/README.md): a static site with one page per engine, generated
   from its manifest and verification record, with a live demo of each engine in a Web Worker.
   It is deployed to Cloudflare Pages from CI ([deploy](docs/deploy.md)).

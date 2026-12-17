@@ -236,6 +236,23 @@ export interface EngineV2<
   applyInputs?(state: S, inputs: I, params: P): void;
   /** Problems a host should know about: outside the envelope, ledger drift, heavy substepping. */
   diagnostics?(state: S, params: P): Diagnostic[];
+  /**
+   * The run's state as numbers, so that a host can store it and `restore` it later (P4-D3).
+   * The engine decides what its state is and how it is laid out (`packState` and `StateReader`
+   * help); the generator's state is not part of it, since the host saves that beside it
+   * (`rng.state()`). Everything `step`, `observe`, `measure` and `snapshot` read must come back
+   * from it, including render buffers such as recent wall hits; scratch that `step` overwrites
+   * before reading need not. Must not change the state. May allocate.
+   */
+  save?(state: S, params: P): Float64Array;
+  /**
+   * A state rebuilt from what `save` returned, under the params it was saved with. Stepping
+   * it with the generator restored beside it gives the same numbers, bit for bit, as the run
+   * that was saved: the conformance suite checks this at random steps. Throws if the data does
+   * not match these params or this version's layout. The state does not share memory with
+   * `data`. An engine has both `save` and `restore`, or neither.
+   */
+  restore?(data: Float64Array, params: P): S;
 }
 
 /** Whether an engine declares contract v2. */

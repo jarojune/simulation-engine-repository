@@ -15,7 +15,7 @@
  * balance, so the chain samples the Boltzmann distribution e^{−E/k_BT}/Z.
  */
 
-import { envelopeDiagnostics } from '@simengr/kernel';
+import { StateReader, envelopeDiagnostics, expectSize, packState } from '@simengr/kernel';
 import type { Diagnostic, EngineV2, ParamSchema } from '@simengr/kernel';
 import type { Rng } from '@simengr/kernel';
 import { MONTE_CARLO_MANIFEST } from './manifest.js';
@@ -325,6 +325,44 @@ export function monteCarloDiagnostics(s: MonteCarloState, p: MonteCarloParams): 
   return envelopeDiagnostics(MONTE_CARLO_MANIFEST, p, { kT: s.kT, h: s.h });
 }
 
+/** The layout `saveMonteCarlo` writes; a change of layout gets a new number. */
+const SAVE_LAYOUT = 1;
+
+/**
+ * The state as numbers (P4-D3): the lattice's side, the spins, the coupling, temperature and
+ * field in effect, the running energy and magnetisation (saved, not recounted: a recount can
+ * differ in its last bits), the sweeps done and the last acceptance rate. The acceptance
+ * table follows from J, kT and h, so `restoreMonteCarlo` refills it.
+ */
+export function saveMonteCarlo(s: MonteCarloState): Float64Array {
+  return packState(SAVE_LAYOUT, [s.L, s.s, s.J, s.kT, s.h, s.E, s.M, s.t, s.acceptRate]);
+}
+
+/** A state rebuilt from `saveMonteCarlo`'s numbers, under the params it was saved with. */
+export function restoreMonteCarlo(data: Float64Array, p: MonteCarloParams): MonteCarloState {
+  const r = new StateReader(data, SAVE_LAYOUT, 'monte-carlo');
+  const L = r.integer(1);
+  expectSize('monte-carlo', 'L', L, Math.round(p.L));
+  const N = L * L;
+  // The same order of fields as `createLattice`, so V8 gives both states one shape.
+  const s: MonteCarloState = {
+    L,
+    N,
+    s: r.into(new Int8Array(N)),
+    J: r.number(),
+    kT: r.number(),
+    h: r.number(),
+    E: r.number(),
+    M: r.number(),
+    accept: new Float64Array(10),
+    t: r.number(),
+    acceptRate: r.number(),
+  };
+  r.end();
+  fillAcceptance(s);
+  return s;
+}
+
 export const monteCarlo: EngineV2<
   MonteCarloParams,
   MonteCarloInputs,
@@ -377,6 +415,9 @@ export const monteCarlo: EngineV2<
 
   applyInputs: (s, inputs) => applyMonteCarloInputs(s, inputs),
   diagnostics: (s, p) => monteCarloDiagnostics(s, p),
+
+  save: (s) => saveMonteCarlo(s),
+  restore: (data, p) => restoreMonteCarlo(data, p),
 
   actions: {
     /** Every spin up: ordered, and a ground state when h ≥ 0 (all down is one when h ≤ 0). */

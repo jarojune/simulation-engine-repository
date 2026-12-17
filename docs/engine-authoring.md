@@ -144,6 +144,12 @@ The engine is a plain object implementing `EngineV2` from `@simengr/kernel`
   Applying the values already in effect must change nothing, bit for bit.
 - `diagnostics(state, params)`: report `out-of-envelope`, `ledger-drift` and
   `heavy-substepping`, and any codes of the engine's own.
+- `save(state, params)` and `restore(data, params)`: the state as a `Float64Array`, and a state
+  rebuilt from it under the same params (P4-D3). The engine chooses the layout; start it with a
+  layout number, and write it with `packState` and read it back with `StateReader` from the
+  kernel, field by field in the same order. Save everything `step`, `observe` and `snapshot`
+  read, render buffers included; recompute what follows from other fields and the params. The
+  host saves the generator's state beside it, so leave the `rng` out.
 
 Rules the conformance suite and the linters hold the engine to:
 
@@ -154,10 +160,12 @@ Rules the conformance suite and the linters hold the engine to:
 - **`reconfigure` returns `false`** for any change it cannot make in place; the host then
   re-initialises.
 
-> **Phase 4.** Engines get two optional members, `save(state, params): Float64Array` and
-> `restore(data, params)`, and the conformance suite checks that saving and restoring at any
-> step changes nothing (P4-D3). If the kernel's exact maths is adopted (P4-D1), `exp`, `log`,
-> `pow` and the trigonometric functions come from the kernel, not from `Math`.
+- **A restored run is the same run.** Saved at any step and restored with its generator, it
+  continues bit for bit. Build the restored state's fields in the same order as `init`'s, so V8
+  gives both one shape: a second shape can make `step` allocate.
+
+> **Phase 4.** When the kernel's exact maths arrives (P4-D1, step 1), `exp`, `log`, `pow` and
+> the trigonometric functions come from the kernel, not from `Math`.
 
 ---
 
@@ -211,7 +219,8 @@ conformance(engine, {
 It checks the manifest against itself and the engine, determinism (twice on one thread, and in
 a worker), the observables, snapshots and their layout, that snapshots leave the run alone,
 params and their round trips, inputs and their idempotence, every ledger over random runs,
-allocation, and the golden traces.
+allocation, save and restore at random steps (each case, and random runs with inputs and an
+in-place param change), and the golden traces.
 
 Write `cases` in `src/cases.ts` so that every preset, every action, every input and a param
 change that forces a fresh `init` appear at least once. The same list is what

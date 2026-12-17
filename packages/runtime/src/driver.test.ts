@@ -17,6 +17,64 @@ describe('EngineDriver', () => {
     expect(snap.T[5 * 16 + 4]).toBeCloseTo(373.15, 3);
   });
 
+  it('saves and restores a run: it continues bit for bit, generator included (P4-D3)', () => {
+    // An odd number of walkers leaves a normal deviate held between steps.
+    const a = new EngineDriver(walkers, { N: 61 }, 9);
+    a.setInputs({ bias: 0.3 });
+    a.tick(37);
+    const saved = a.save();
+    expect(saved).toMatchObject({ engine: 'walkers', version: '0.0.0', seed: 9 });
+    expect(saved.rng).toHaveLength(5);
+    expect(saved.inputs).toEqual({ D: 1, bias: 0.3 });
+
+    const b = new EngineDriver(walkers, { N: 61, L: 20 }, 1);
+    const epoch = b.tick(0).epoch;
+    b.restore(saved);
+    expect(b.params).toEqual(a.params);
+    expect(b.inputs).toEqual(a.inputs);
+    expect(b.seed).toBe(9);
+    const fb = b.tick(0);
+    expect(fb.epoch).toBe(epoch + 1);
+    expect(fb.measured).toEqual({}); // a fresh measurement interval
+    for (let i = 0; i < 3; i++) {
+      const x = a.tick(25);
+      const y = b.tick(25);
+      expect(y.obs).toEqual(x.obs);
+      expect(y.snapshot).toEqual(x.snapshot);
+    }
+    // The saved data is a copy: changing it changes neither run.
+    saved.state.fill(0);
+    expect(b.tick(1).obs).toEqual(a.tick(1).obs);
+  });
+
+  it('saves and restores Heat Grid with its inputs and a painted heater', () => {
+    const a = new EngineDriver(heatGrid, { scene: HEAT_SCENES.slab, nx: 24 }, 1);
+    a.dispatch('paint', [6, 6, 1, 1, 0]);
+    a.setInputs({ Thot: 400, hconv: 50 });
+    a.tick(40);
+    const b = new EngineDriver(heatGrid, { scene: HEAT_SCENES.slab, nx: 24 }, 1);
+    b.restore(a.save());
+    const x = a.tick(40);
+    const y = b.tick(40);
+    expect(y.obs).toEqual(x.obs);
+    expect(y.snapshot).toEqual(x.snapshot);
+  });
+
+  it('refuses a saved run of another engine or version, and engines that cannot save', () => {
+    const saved = new EngineDriver(walkers, { N: 10 }, 1).save();
+    const d = new EngineDriver(heatGrid, { nx: 16 }, 1);
+    expect(() => d.restore(saved)).toThrow('Saved run is of engine "walkers", not "heat-grid"');
+    const w = new EngineDriver(walkers, { N: 10 }, 1);
+    expect(() => w.restore({ ...saved, version: '9.9.9' })).toThrow(/walkers 9.9.9; this is 0.0.0/);
+    expect(() => w.restore({ ...saved, params: { N: 11 } })).toThrow(
+      /N = 10, but the params give 11/,
+    );
+    const { save: _s, restore: _r, ...plain } = walkers;
+    const p = new EngineDriver(plain as typeof walkers, { N: 10 }, 1);
+    expect(() => p.save()).toThrow('Engine "walkers" cannot save its state');
+    expect(() => p.restore(saved)).toThrow('Engine "walkers" cannot restore a saved state');
+  });
+
   it('rejects unknown engines', () => {
     // Engines are objects now (P3-D6); a worker rejects an id it does not serve.
     const sent: FromWorker[] = [];

@@ -17,6 +17,7 @@
  * Entropy needs no tally: with constant C, ΔS_i = C_i ln(T_i / T_i0) exactly.
  */
 
+import { StateReader, packState } from '@simengr/kernel';
 import type { Diagnostic, EngineV2, ParamSchema } from '@simengr/kernel';
 import { THERMAL_NETWORK_MANIFEST } from './manifest.js';
 
@@ -265,6 +266,9 @@ export function thermalNetworkDiagnostics(s: ThermalNetworkState): Diagnostic[] 
 /** No inputs in phase 2 (P2-D3): G is the only candidate, and the timestep depends on it. */
 export type ThermalNetworkInputs = Record<string, never>;
 
+/** The layout `save` writes; a change of layout gets a new number. */
+const SAVE_LAYOUT = 1;
+
 export const thermalNetwork: EngineV2<
   ThermalNetworkParams,
   ThermalNetworkInputs,
@@ -397,6 +401,49 @@ export const thermalNetwork: EngineV2<
     }
     flows(s, next.G, s.T, s.flow);
     return true;
+  },
+
+  /**
+   * The state as numbers (P4-D3): temperatures, start temperatures, capacities, contacts,
+   * heats, flows, the thermometer's place, the layout and the time. The RK4 scratch is not
+   * saved.
+   */
+  save(s) {
+    return packState(SAVE_LAYOUT, [
+      s.T,
+      s.T0,
+      s.C,
+      s.active,
+      s.Q,
+      s.flow,
+      s.thermoAt,
+      s.layout,
+      s.t,
+    ]);
+  },
+
+  restore(data) {
+    const r = new StateReader(data, SAVE_LAYOUT, 'thermal-network');
+    const k = new Float64Array(12);
+    const qk = new Float64Array(12);
+    const s: ThermalNetworkState = {
+      T: r.float64(3),
+      T0: r.float64(3),
+      C: r.float64(3),
+      active: r.float64(3),
+      Q: r.float64(3),
+      flow: r.float64(3),
+      thermoAt: r.integer(0, 1),
+      layout: r.integer(0, 3),
+      t: r.number(),
+      k,
+      tmp: new Float64Array(3),
+      qk,
+      dT: stages(k),
+      q: stages(qk),
+    };
+    r.end();
+    return s;
   },
 
   cumulative: ['QAB', 'QBC', 'QAC'],

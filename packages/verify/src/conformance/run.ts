@@ -49,17 +49,29 @@ export interface RunPoint {
 }
 
 /**
+ * Something done to a run just before step `at`, before that step's events: `replace` returns
+ * the state and generator to carry on with. The save and restore check swaps in a restored
+ * state here.
+ */
+export interface RunInterrupt {
+  readonly at: number;
+  replace(state: unknown, params: Values, rng: Rng): { state: unknown; rng: Rng };
+}
+
+/**
  * Run a case: params clamped, a param change goes through `reconfigure` (a fresh `init` with
  * the same seed when that returns false), the timestep is recomputed after every change, and
  * actions run between steps. A case that sets inputs holds an input record, starting from the
  * defaults with mirrored params (P2-D3) taken from the params, and applies it before every
- * step; a case that sets none never calls `applyInputs`, as a v1 host would not.
+ * step; a case that sets none never calls `applyInputs`, as a v1 host would not. An
+ * `interrupt` replaces the state and generator before one step.
  */
 export function simulate(
   engine: AnyEngine,
   c: RunCase,
   seed: number,
   onCheckpoint: (point: RunPoint) => void,
+  interrupt?: RunInterrupt,
 ): RunPoint {
   let params = clampParams(engine.params, { ...defaultParams(engine.params), ...c.params });
   let rng: Rng = createRng(seed >>> 0);
@@ -101,6 +113,7 @@ export function simulate(
 
   let point: RunPoint = { step: 0, epoch, state, params };
   for (let step = 0; step < c.steps; step++) {
+    if (interrupt?.at === step) ({ state, rng } = interrupt.replace(state, params, rng));
     for (const e of events) if (e.at === step) apply(e);
     if (inputs) applyInputs!.call(engine, state, inputs, params);
     engine.step(state, params, dt, rng);

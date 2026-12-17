@@ -13,6 +13,7 @@ import {
   checkLedgers,
   checkObservables,
   checkParams,
+  checkSaveRestore,
   checkSnapshotNeutrality,
   checkSnapshots,
 } from './checks.js';
@@ -120,6 +121,13 @@ export function conformance(engine: AnyEngineV2, options: ConformanceOptions): v
     it.skipIf(!m.ledgers?.length)('ledgers: close over random runs in the envelope', opts, () => {
       expect(checkLedgers(engine, random)).toEqual([]);
     });
+    it.skipIf(!engine.save)(
+      'save and restore: a restored run continues bit for bit (P4-D3)',
+      opts,
+      () => {
+        expect(checkSaveRestore(engine, cases, random)).toEqual([]);
+      },
+    );
     it.skipIf(!options.golden)('golden traces: reproduced bit for bit', opts, () => {
       expect(checkGolden(engine, options.golden!)).toEqual([]);
     });
