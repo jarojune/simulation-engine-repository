@@ -378,6 +378,8 @@ built:
   saved state; a one-bit change to a checkpoint reported at its step and observable, as the
   server's `replay` reports it; and refusals. They pass at the fixed seeds and with
   `SIMENGR_SEEDS=random`.
+  CI runs them; `pnpm verify` does not, since Python may not be installed where it runs
+  (JRJune, 2026-12-17).
 - **CI** (the `check` job): the browser tests record every preset of every engine in a Chromium
   Web Worker through the built gallery's worker module, with an action and a param change
   mid-run, and each engine's live demo link after about 3 s of play
