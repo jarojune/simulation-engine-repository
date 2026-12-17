@@ -47,10 +47,10 @@ phase 5 is being planned.**
   in CI for Monte Carlo; and the tools for new engines (step 7b): `pnpm new-engine`,
   `pnpm golden:record`, `pnpm cost:engine` and `pnpm seed-sweep:engine`. Every decision of the
   plan is accepted; exact maths (step 1) waits for phase 3's gate.
-- **Phase 5, new engines (planning).** The [plan](docs/phase-5-plan.md) is proposed for the
-  owner: `vibration-lab` as the admission pilot, `pipe-network` (EPANET stage 1) alongside it,
-  then `driveline`, with the contract additions they need. Kernel 1.0 waits for more engines
-  (owner, 2026-12-17).
+- **Phase 5, new engines (planning).** The [plan](docs/phase-5-plan.md) is proposed, with the
+  owner's questions answered: `vibration-lab` as the admission pilot, `pipe-network` (EPANET
+  stage 1) alongside it, then `driveline`, with the contract additions they need. Kernel 1.0
+  waits for more engines (owner, 2026-12-17).
 
 Every package is published on npm with provenance, from CI.
 
