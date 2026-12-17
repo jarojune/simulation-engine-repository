@@ -355,7 +355,9 @@ amendment to ADR 0019), a named outside specialist with the right expertise, cho
 owner, reviews it where one is available, and the owner still accepts the outcome. Whether or
 not a specialist reviews it, the engine carries an **independent-routes claim** that compares
 it with an established reference implementation over named cases, at a tolerance the claim
-states, in CI. The model card then records the reviewer's name, expertise and date. Write the
+states, in CI. For a mechanical engine the reference is PyChrono: record its traces once with a
+script, and check them in with the script and the Chrono version. The model card then records
+the reviewer's name, expertise and date. Write the
 reviewer a guide, as
 [`docs/phase3-physics-review.md`](phase3-physics-review.md) does:
 

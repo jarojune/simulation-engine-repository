@@ -1,7 +1,7 @@
 # Exploration: engine ideas from Project Chrono
 
-- **Status:** exploration, not a plan. Nothing here is decided; section 6 holds the questions
-  for the owner.
+- **Status:** exploration, not a plan. The owner answered question 2 on 2026-12-17: PyChrono
+  traces are the reference for mechanical engines (section 6). Questions 1 and 3 are open.
 - **Date:** 2026-12-15
 - **Checked against:** Project Chrono `main` at `b9c7456` (2026-12-14, version 11.0.0 in
   development; latest release 10.0.0, 2026-03-27), and this repository's contract v2 and
@@ -152,7 +152,8 @@ co-simulation frameworks. They are large, tied to C++ or the GPU, or not physics
 ## 4. Chrono as the reference implementation (P4-D11)
 
 P4-D11 (option C) requires every engine outside the owner's field to agree with an
-established reference implementation. For mechanical engines, Chrono is a natural reference:
+established reference implementation. For mechanical engines, Chrono is a natural reference,
+and the owner chose it on 2026-12-17 (section 6, question 2):
 
 - **PyChrono** installs from conda (`conda install projectchrono::pychrono -c conda-forge`;
   the `projectchrono/label/release` channel for the latest release), so a tool in `tools/`
@@ -181,9 +182,10 @@ Lab, timed with the structured-model-input design EPANET needs.
 
 1. **Which, if any, of these should enter phase 5?** Recommendation: Driveline and Granular
    Lab, in that order; Mechanism Lab once the structured model input is designed.
-2. **Should PyChrono be the reference implementation for mechanical engines under P4-D11?**
-   Recommendation: yes, through recorded reference traces checked in with the script and
-   Chrono version, not a conda install in CI.
+2. **Should PyChrono be the reference implementation for mechanical engines under P4-D11?
+   Yes,** answered by the owner on 2026-12-17: through reference traces recorded with PyChrono
+   and checked in with the script and Chrono version, not a conda install in CI. Recorded as an
+   amendment to [ADR 0019](adr/0019-physics-review.md).
 3. **Do the tyre and terramechanics laws belong in `@simengr/equations`?** Recommendation: not
    yet; only once an engine uses them.
 

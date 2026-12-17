@@ -1,8 +1,8 @@
 # ADR 0019: A physics reviewer signs off each engine version in its model card
 
 - **Status:** accepted by the owner on 2026-12-11 (P2-D10). Amended on 2026-12-15 for physics
-  outside the owner's field (P4-D11, decided by the owner), and on 2026-12-16 for engines
-  outside physics (ADR 0025)
+  outside the owner's field (P4-D11, decided by the owner), on 2026-12-16 for engines
+  outside physics (ADR 0025), and on 2026-12-17 for PyChrono as the mechanical reference
 - **Date:** 2026-12-12
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 8
 
@@ -66,3 +66,19 @@ mechanistic engines beyond physics, one domain at a time.
   acceptance, and an independent-routes claim against an established reference implementation
   in CI.
 - **The model card section** keeps its name, "Physics review"; its text names the domain.
+
+## Amendment: PyChrono traces as the mechanical reference (2026-12-17)
+
+Decided by the owner on 2026-12-17, answering question 2 of the
+[Project Chrono exploration](../exploration-chrono.md#6-questions-for-the-owner).
+
+- **For mechanical engines** (drivelines, granular contact, mechanisms, beams), the reference
+  implementation the first amendment requires is Project Chrono, through PyChrono.
+- **The reference traces are recorded once and checked in,** not produced in CI: installing
+  PyChrono needs conda, which is much heavier than an npm dev dependency. Each set of traces
+  is checked in with the script that recorded it and the Chrono version it came from.
+- **The independent-routes claim still runs in CI.** It compares the engine with the
+  checked-in traces over named cases, at a tolerance the claim states. Chrono uses its own
+  integrators, so agreement is within that tolerance, not bit for bit.
+- **New traces** are recorded only when a case or the Chrono version changes, and the claim's
+  pull request says which.
