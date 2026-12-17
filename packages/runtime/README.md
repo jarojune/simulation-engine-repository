@@ -60,6 +60,26 @@ estimates the mean and its standard error from 10 blocks. `Averages` keeps one p
 over a run's frames, restarting on a change, and reports `<key>.se` for the observables an
 engine declares `se: true`.
 
+**Batch sweeps**, for design studies, datasets and notebooks: every point of a grid of params
+with every seed, each run from a fresh start, as a table of averages with standard errors.
+Each row depends only on its params and seed, never on the other rows.
+
+```ts
+import { sweep, sweepToCSV } from '@simengr/runtime';
+import { MC_START, monteCarlo } from '@simengr/monte-carlo';
+
+const table = sweep(monteCarlo, {
+  grid: { kT: [1.5, 2, 2.5, 3] }, // the first key varies slowest
+  params: { L: 32, start: MC_START.up }, // held fixed
+  seeds: [1, 2, 3],
+  warmup: { steps: 600 }, // left out of the averages
+  until: { steps: 3000 }, // or { time }, or { predicate, maxSteps }
+  observables: ['e', 'absM'],
+});
+table.rows[0]!.values; // { e, 'e.se', absM, 'absM.se' }
+sweepToCSV(table); // or sweepToJSON(table)
+```
+
 Takes `@simengr/kernel` 0.2.0 or any later 0.x release as a peer dependency.
 
 Part of the [Simulation Engine Repository](https://github.com/jarojune/simulation-engine-repository).

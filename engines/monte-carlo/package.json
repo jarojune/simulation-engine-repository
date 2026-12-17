@@ -43,6 +43,7 @@
   "devDependencies": {
     "@simengr/equations": "workspace:*",
     "@simengr/kernel": "workspace:*",
+    "@simengr/runtime": "workspace:*",
     "@simengr/verify": "workspace:*",
     "fast-check": "^4.11.0",
     "vitest": "^5.1.2"
