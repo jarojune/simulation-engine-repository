@@ -33,7 +33,7 @@ uses them.
   protocol, and a first program outside thermo-explore. Done so far: the exact-maths spike
   (step 0), batch sweeps in `@simengr/runtime` (step 4, unreleased), and the tools for new
   engines (step 7b): `pnpm new-engine`, `pnpm golden:record`, `pnpm cost:engine` and
-  `pnpm seed-sweep:engine`. Every phase 4 decision is taken (2026-12-17).
+  `pnpm seed-sweep:engine`.
 
 Every package is published on npm with provenance, from CI.
 
