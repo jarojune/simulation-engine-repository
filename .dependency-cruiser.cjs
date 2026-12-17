@@ -5,11 +5,13 @@
  *   verify    → kernel
  *   runtime   → kernel (its tests may also use verify and engines)
  *   engines   → kernel and equations (P3-D2; their tests may also use verify and runtime)
- *   apps      → anything; nothing depends on an app (the gallery, phase 2 step 5)
+ *   protocol  → kernel, runtime and engines (its tests may also use verify); nothing depends on
+ *               it (phase 4, step 5; ADR 0026)
+ *   apps      → anything but the protocol; nothing depends on an app (the gallery, phase 2 step 5)
  * No package has third-party or Node built-in runtime dependencies, and packages reach
- * each other only through their package names. The one exception is
- * @simengr/verify/conformance, which runs only in Node under Vitest: it may use Node built-ins
- * and vitest (ADR 0013).
+ * each other only through their package names. The exceptions run only in Node:
+ * @simengr/verify/conformance and /seeds, under Vitest, may use Node built-ins and vitest
+ * (ADR 0013), and @simengr/protocol, the simengr CLI, may use Node built-ins (ADR 0026).
  * @type {import('dependency-cruiser').IConfiguration}
  */
 module.exports = {
@@ -74,6 +76,28 @@ module.exports = {
       to: { path: '^(packages/(?!kernel/|equations/|verify/|runtime/)|engines/(?!$1/))' },
     },
     {
+      name: 'protocol-only-kernel-runtime-engines',
+      comment:
+        '@simengr/protocol depends on the kernel, the runtime and the engines it serves (P4-D5). Its tests may also use verify.',
+      severity: 'error',
+      from: { path: '^packages/protocol/', pathNot: '\\.test\\.ts$' },
+      to: { path: '^packages/(?!protocol/|kernel/|runtime/)' },
+    },
+    {
+      name: 'protocol-tests-only-kernel-runtime-verify-engines',
+      severity: 'error',
+      from: { path: '^packages/protocol/.+\\.test\\.ts$' },
+      to: { path: '^packages/(?!protocol/|kernel/|runtime/|verify/)' },
+    },
+    {
+      name: 'nothing-depends-on-protocol',
+      comment:
+        '@simengr/protocol is Node only (ADR 0026): no package, engine or app may import it, so its Node code never reaches a browser.',
+      severity: 'error',
+      from: { path: '^(packages/(?!protocol/)|engines/|apps/)' },
+      to: { path: '^packages/protocol/' },
+    },
+    {
       name: 'cross-package-by-name',
       comment:
         'Import another package by its name (@simengr/...), never by a relative path into its folder.',
@@ -91,6 +115,8 @@ module.exports = {
         pathNot: [
           '\\.test\\.ts$',
           '^packages/verify/src/(conformance|seeds)/',
+          // The CLI, Node only (ADR 0026): checked by protocol-only-node-built-ins instead.
+          '^packages/protocol/src/',
           // Test fixtures, not shipped: the worker_threads worker for the cross-thread test.
           '^packages/runtime/src/fixtures/',
         ],
@@ -124,6 +150,27 @@ module.exports = {
           'npm-unknown',
         ],
         pathNot: ['^packages/', '(^|/)node_modules/vitest/'],
+      },
+    },
+    {
+      name: 'protocol-only-node-built-ins',
+      comment:
+        '@simengr/protocol may use Node built-ins, and no third-party package at run time (ADR 0026). Its tests may.',
+      severity: 'error',
+      from: {
+        path: '^packages/protocol/src/',
+        pathNot: ['\\.test\\.ts$', '^packages/protocol/src/test-utils\\.ts$'],
+      },
+      to: {
+        dependencyTypes: [
+          'npm',
+          'npm-dev',
+          'npm-optional',
+          'npm-peer',
+          'npm-no-pkg',
+          'npm-unknown',
+        ],
+        pathNot: '^(packages|engines)/',
       },
     },
     {

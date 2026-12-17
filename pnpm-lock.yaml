@@ -211,6 +211,46 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.8)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/protocol:
+    dependencies:
+      '@simengr/heat-grid':
+        specifier: workspace:^
+        version: link:../../engines/heat-grid
+      '@simengr/kernel':
+        specifier: workspace:^
+        version: link:../kernel
+      '@simengr/monte-carlo':
+        specifier: workspace:^
+        version: link:../../engines/monte-carlo
+      '@simengr/particle-lab':
+        specifier: workspace:^
+        version: link:../../engines/particle-lab
+      '@simengr/piston-lab':
+        specifier: workspace:^
+        version: link:../../engines/piston-lab
+      '@simengr/quanta-exchange':
+        specifier: workspace:^
+        version: link:../../engines/quanta-exchange
+      '@simengr/runtime':
+        specifier: workspace:^
+        version: link:../runtime
+      '@simengr/thermal-network':
+        specifier: workspace:^
+        version: link:../../engines/thermal-network
+    devDependencies:
+      '@simengr/verify':
+        specifier: workspace:*
+        version: link:../verify
+      '@types/node':
+        specifier: ^22.20.7
+        version: 22.20.8
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+
   packages/runtime:
     devDependencies:
       '@simengr/heat-grid':

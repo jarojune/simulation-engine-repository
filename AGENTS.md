@@ -26,6 +26,7 @@ owner accepts.
 | `packages/equations` | The equation registry and analytic models                                                    |
 | `packages/verify`    | Contract checks, the conformance suite (`@simengr/verify/conformance`), claim helpers, seeds |
 | `packages/runtime`   | Engine driver, Web Worker host, `runUntil`, the Estimator (error bars)                       |
+| `packages/protocol`  | The `simengr` CLI and its JSON protocol over stdio, Node only (ADR 0026)                     |
 | `engines/<id>`       | One npm package per engine (ADR 0016)                                                        |
 | `apps/gallery`       | Static site built from the engines' manifests and test reports (ADR 0014)                    |
 | `bibliography/`      | The shared bibliography that manifests and model cards cite by key (ADR 0018)                |
@@ -46,6 +47,8 @@ owner accepts.
   engine; `pnpm golden:record <engine>` records its golden traces from this repository (and
   `--check` compares); `pnpm cost:engine <engine>` prints its manifest's `cost` block;
   `pnpm seed-sweep:engine <engine> --runs 200` checks its statistical claims at random bases.
+- `pnpm simengr <command>` runs the `simengr` CLI from source (`serve`, `list`, `replay`,
+  `sweep`); [`docs/protocol.md`](docs/protocol.md) is its specification.
 - `pnpm nightly:report --fetch` adds up the nightly random-seed runs GitHub keeps (P3-D8):
   each failing claim's failures against its designed rate. A failure's issue gives the command
   that reproduces it.
@@ -62,10 +65,13 @@ a rule to make a change pass.
 - **Seeded.** Never `Math.random`. Use a seeded `Rng` from the kernel's numerics, passed in.
 - **Layered.** The kernel depends on nothing. Equations, verify and runtime depend only on the
   kernel. Engines depend only on the kernel and equations. Engine tests may also use verify
-  and runtime. Nothing depends on `apps/`.
+  and runtime. The protocol depends on the kernel, the runtime and the engines. Nothing
+  depends on `apps/` or on the protocol.
 - **No runtime dependencies.** Package sources import no npm packages and no Node built-ins,
   so they run unchanged in Node, a Web Worker or a browser. Tests may, and so may verify's
-  Node-only `conformance` and `seeds` entry points (ADR 0013). Dev dependencies are fine.
+  Node-only `conformance` and `seeds` entry points (ADR 0013), and `@simengr/protocol`, the
+  CLI, which may use Node built-ins but no npm package, and which nothing may import (ADR
+  0026). Dev dependencies are fine.
 - **Import other packages by name** (`@simengr/kernel`), never by relative path across
   package folders.
 - **SI at the boundary.** Params, inputs, timesteps and observables are SI values, each tied
