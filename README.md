@@ -31,8 +31,9 @@ uses them.
   for 14 nightly random-seed runs, the 14th on 2026-12-28 at the earliest.
 - **Phase 4, hosts beyond the browser (planning).** Run records, batch sweeps, a CLI and JSON
   protocol, and a first program outside thermo-explore. Done so far: the exact-maths spike
-  (step 0), and the tools for new engines (step 7b): `pnpm new-engine`, `pnpm golden:record`,
-  `pnpm cost:engine` and `pnpm seed-sweep:engine`.
+  (step 0), batch sweeps in `@simengr/runtime` (step 4, unreleased), and the tools for new
+  engines (step 7b): `pnpm new-engine`, `pnpm golden:record`, `pnpm cost:engine` and
+  `pnpm seed-sweep:engine`. Every phase 4 decision is taken (2026-12-17).
 
 Every package is published on npm with provenance, from CI.
 
@@ -98,7 +99,7 @@ npm install --save-dev @simengr/verify
 | `@simengr/quanta-exchange` | Einstein solids exchanging quanta, the Ehrenfest urn, a solid against a reservoir          | 0.1.2   | 3     |
 | `@simengr/monte-carlo`     | Metropolis sampling of the 2D Ising model and a paramagnet                                 | 0.1.2   | 3     |
 | `@simengr/runtime`         | Engine driver, `runUntil`, the Web Worker host, the `Estimator` (error bars)               | 0.1.0   | 3     |
-| `@simengr/runtime` (adds)  | Batch sweeps, run records (`record()` / `replay()`)                                        | planned | 4     |
+| `@simengr/runtime` (adds)  | Batch sweeps (`sweep`, built, unreleased), run records (`record()` / `replay()`)           | planned | 4     |
 | `@simengr/protocol`        | CLI and a JSON protocol, so other languages can drive an engine                            | planned | 4     |
 
 ## Principles
