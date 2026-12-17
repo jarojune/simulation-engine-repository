@@ -1,6 +1,7 @@
 /** Messages between SimHost and the engine worker, and the worker's side of them. */
 
 import { type AnyEngine, EngineDriver, type Frame, type Params, type SavedRun } from './driver.js';
+import { type ReplayResult, replayRun } from './replay.js';
 import type { RunRecord } from './run-record.js';
 
 /** The engines a worker serves, by id. */
@@ -20,15 +21,29 @@ export type ToWorker =
   | { type: 'record'; id: number }
   /** Reply with the saved run (P4-D3), as `{ type: 'saved', id }`. */
   | { type: 'save'; id: number }
-  | { type: 'restore'; saved: SavedRun };
+  | { type: 'restore'; saved: SavedRun }
+  /**
+   * Replace the run with a replay of `record` (P4-D2) and reply with the comparison, as
+   * `{ type: 'replayed', id }`. The run carries on from the record's last step, recording.
+   */
+  | { type: 'replay'; id: number; record: RunRecord };
 
 export type FromWorker =
   | { type: 'frame'; frame: Frame; sentAt: number }
   | { type: 'record'; id: number; record: RunRecord }
   | { type: 'saved'; id: number; saved: SavedRun }
+  /** The replay's comparison, and the run's params, inputs and seed at its end. */
+  | {
+      type: 'replayed';
+      id: number;
+      result: ReplayResult;
+      params: Params;
+      inputs: Params | null;
+      seed: number;
+    }
   /**
    * `fatal`: the worker cannot run the engine at all (it does not serve that id). `id`: the
-   * request (`record`, `save`) that failed.
+   * request (`record`, `save`, `replay`) that failed.
    */
   | { type: 'error'; message: string; fatal?: boolean; id?: number };
 
@@ -94,6 +109,25 @@ export function createWorkerEndpoint(
           break;
         case 'restore':
           driver.restore(msg.saved);
+          break;
+        case 'replay':
+          try {
+            const { result, driver: next } = replayRun(driver.engine, msg.record);
+            driver = next;
+            post(
+              {
+                type: 'replayed',
+                id: msg.id,
+                result,
+                params: next.params,
+                inputs: next.inputs,
+                seed: next.seed,
+              },
+              [],
+            );
+          } catch (err) {
+            post({ type: 'error', message: messageOf(err), id: msg.id }, []);
+          }
           break;
         case 'tick': {
           const frame = driver.tick(msg.steps, msg.snapshot);

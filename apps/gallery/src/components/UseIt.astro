@@ -36,6 +36,33 @@ const { page } = Astro.props;
   <pre><code>{page.useIt.worker.module}</code></pre>
   <pre><code>{page.useIt.worker.page}</code></pre>
 
-  <h3 id="batches">In batches, over a protocol</h3>
-  <p>Not yet: batch sweeps, run records and a JSON protocol for other languages come in phase 4.</p>
+  <h3 id="batches">In batches</h3>
+  <p>
+    <code>sweep</code> runs the engine over a grid of params and seeds, each run from a fresh
+    start, and returns a table: one row per run, with each average and its block-averaged
+    standard error. Rows depend only on their own params and seed. The gallery’s tests run this
+    snippet too.
+  </p>
+  <pre><code>{page.useIt.batch}</code></pre>
+
+  <h3 id="protocol">From another program</h3>
+  <p>
+    The <code>simengr</code> command, in <code>@simengr/protocol</code>, drives any engine from
+    a shell or from a program in any language. The same sweep as a file,{' '}
+    <code>sweep.json</code>:
+  </p>
+  <pre><code>{page.useIt.protocol.spec}</code></pre>
+  <pre><code>{page.useIt.protocol.commands}</code></pre>
+  <p>
+    <code>simengr serve</code> speaks newline-delimited JSON on stdin and stdout, one reply per
+    request (<a href={page.useIt.protocolSpec}>the specification</a>). This session runs the
+    preset, records it and stops; the record it returns is the same run record the live demo
+    above downloads, and either replays bit for bit with <code>simengr replay</code>:
+  </p>
+  <pre><code>{page.useIt.protocol.session}</code></pre>
+  <p class="note">
+    <code>@simengr/protocol</code> is not on npm yet. Until its release, run it from a checkout
+    of the repository: <code>pnpm simengr</code> in place of <code>npx simengr</code>. The
+    gallery’s tests run these commands and this session against it.
+  </p>
 </section>

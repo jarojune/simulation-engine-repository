@@ -223,7 +223,11 @@ export interface EnginePage {
     readonly checksPassed: number;
     readonly checksSkipped: number;
   };
-  readonly useIt: Snippets & { readonly preset: string };
+  readonly useIt: Snippets & {
+    readonly preset: string;
+    /** The protocol's specification, docs/protocol.md, on GitHub. */
+    readonly protocolSpec: string;
+  };
   readonly changelog: {
     readonly entries: readonly ChangelogEntry[];
     readonly golden?: {
@@ -590,6 +594,7 @@ export function buildEnginePage(src: EngineSources): EnginePage {
     useIt: {
       ...snippets(engine, src.packageName, exportName, firstPreset),
       preset: firstPreset.id,
+      protocolSpec: `${repo}/blob/main/docs/protocol.md`,
     },
     changelog: {
       entries: src.changelog ? parseChangelog(src.changelog) : [],

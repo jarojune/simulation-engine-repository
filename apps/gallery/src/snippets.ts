@@ -4,8 +4,8 @@
  * not work.
  */
 
-import type { EngineV2, ObservableSpec, Preset } from '@simengr/kernel';
-import { defaultParams } from '@simengr/kernel';
+import type { EngineV2, ObservableSpec, ParamSpec, Preset } from '@simengr/kernel';
+import { clampParams, defaultParams, isRelevant } from '@simengr/kernel';
 import { unitOf } from './format.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any engine, whatever its type parameters
@@ -17,6 +17,56 @@ export interface Snippets {
   readonly direct: string;
   /** Run it in a Web Worker with @simengr/runtime: the worker module, and the page. */
   readonly worker: { readonly module: string; readonly page: string };
+  /** A batch sweep with @simengr/runtime's `sweep`, printed as CSV. */
+  readonly batch: string;
+  /** The same through the `simengr` command, and a session of its JSON protocol. */
+  readonly protocol: {
+    /** The sweep as a spec file, `sweep.json`. */
+    readonly spec: string;
+    /** The shell commands: the sweep, and replaying a downloaded run record. */
+    readonly commands: string;
+    /** Requests to `simengr serve`, one JSON object per line. */
+    readonly session: string;
+  };
+}
+
+/** Steps of a sweep's warm-up and run, and of the protocol session: few, so a snippet runs
+ * in moments. */
+export const SWEEP_WARMUP = 200;
+export const SWEEP_STEPS = 1000;
+export const SWEEP_SEEDS = [1, 2, 3] as const;
+export const SESSION_STEPS = 500;
+
+/**
+ * The param a sweep snippet varies: the first physical quantity the preset uses, continuous,
+ * not zero and with room for three values; or null for an engine with none, whose sweep varies
+ * the seed alone. Its values are the preset's, and half and twice it on a log scale, or ±20 %
+ * on a linear one, clamped and rounded to three significant figures.
+ */
+export function sweepParam(
+  engine: AnyEngineV2,
+  preset: Preset,
+): { readonly key: string; readonly values: readonly number[] } | null {
+  const schema = engine.params as Readonly<Record<string, ParamSpec>>;
+  const params = clampParams(schema, {
+    ...defaultParams(schema),
+    ...preset.params,
+  }) as Record<string, number>;
+  for (const spec of Object.values(schema)) {
+    const v = params[spec.key]!;
+    if (!spec.quantity || spec.options || spec.integer || v === 0 || !isRelevant(spec, params))
+      continue;
+    const factors = spec.scale === 'log' ? [0.5, 1, 2] : [0.8, 1, 1.2];
+    const values = [
+      ...new Set(
+        factors.map((f) =>
+          f === 1 ? v : Number(Math.min(spec.max, Math.max(spec.min, f * v)).toPrecision(3)),
+        ),
+      ),
+    ];
+    if (values.length === factors.length) return { key: spec.key, values };
+  }
+  return null;
 }
 
 /** The observable a snippet prints: the first instant one with a unit, other than time. */
@@ -126,9 +176,76 @@ export function snippets(
     ].join('\n'),
   };
 
+  // A sweep over the preset: one param over three values, if it has one, and three seeds.
+  const swept = sweepParam(engine, preset);
+  const fixed = Object.entries(preset.params);
+  const sweepFields = (style: 'ts' | 'json') => {
+    const key = (k: string) => (style === 'ts' ? prop(k) : JSON.stringify(k));
+    const num = (x: number) => (style === 'ts' ? lit(x) : JSON.stringify(x));
+    const obj = (entries: [string, string][]) =>
+      `{ ${entries.map(([k, v]) => `${key(k)}: ${v}`).join(', ')} }`;
+    const list = (xs: readonly string[]) => `[${xs.join(', ')}]`;
+    const str = (t: string) => (style === 'ts' ? quote(t) : JSON.stringify(t));
+    return [
+      ...(fixed.length ? [[key('params'), obj(fixed.map(([k, v]) => [k, num(v)]))]] : []),
+      ...(swept ? [[key('grid'), obj([[swept.key, list(swept.values.map(num))]])]] : []),
+      [key('seeds'), list(SWEEP_SEEDS.map(num))],
+      [key('warmup'), obj([['steps', num(SWEEP_WARMUP)]])],
+      [key('until'), obj([['steps', num(SWEEP_STEPS)]])],
+      [key('observables'), list([str(head.key)])],
+    ] as [string, string][];
+  };
+  const what = swept
+    ? `${swept.key} over ${swept.values.length} values, each with ${SWEEP_SEEDS.length} seeds`
+    : `${SWEEP_SEEDS.length} seeds`;
+  const unitSteps = m.timeUnit ? `${m.timeUnit}s` : 'steps';
+  const batch = [
+    `import { sweep, sweepToCSV } from '@simengr/runtime';`,
+    `import { ${e} } from '${packageName}';`,
+    ``,
+    `// The "${preset.id}" preset: ${what}.`,
+    `// Each run warms up for ${SWEEP_WARMUP} ${unitSteps}, then averages ${head.key} over ${SWEEP_STEPS} more.`,
+    `const table = sweep(${e}, {`,
+    ...sweepFields('ts').map(([k, v]) => `  ${k}: ${v},`),
+    `});`,
+    `console.log(sweepToCSV(table));`,
+    ``,
+  ].join('\n');
+
+  const spec = [
+    `{`,
+    [[`"engine"`, JSON.stringify(engine.id)], ...sweepFields('json')]
+      .map(([k, v]) => `  ${k}: ${v}`)
+      .join(',\n'),
+    `}`,
+    ``,
+  ].join('\n');
+
+  const commands = [
+    `# The sweep above, its rows split between worker threads: the same table, bit for bit`,
+    `npx simengr sweep sweep.json --csv`,
+    ``,
+    `# Replay a run record downloaded from the live demo; exits 1 at the first difference`,
+    `npx simengr replay ${engine.id}-run.json`,
+    ``,
+  ].join('\n');
+
+  const run = '"run":"r1"';
+  const session = [
+    `{"id":1,"op":"open","engine":${JSON.stringify(engine.id)},"preset":${JSON.stringify(preset.id)},"seed":1}`,
+    `{"id":2,${run},"op":"record","mode":"start","every":100}`,
+    `{"id":3,${run},"op":"step","n":${SESSION_STEPS}}`,
+    `{"id":4,${run},"op":"observe"}`,
+    `{"id":5,${run},"op":"record","mode":"stop"}`,
+    `{"id":6,${run},"op":"close"}`,
+    ``,
+  ].join('\n');
+
   return {
     install: `npm install ${packageName} @simengr/kernel @simengr/runtime`,
     direct,
     worker,
+    batch,
+    protocol: { spec, commands, session },
   };
 }

@@ -54,7 +54,10 @@ JSON has no −0, NaN or infinities, so a record writes those as strings (`"-0"`
 reads back to the same double. The JSON Schema ships in the package as
 `schema/run-record.schema.json`, and `checkRunRecord` lists a record's problems. `SimHost` has
 `startRecording`, `record()`, `save()` and `restore()` too; the recording lives with the
-driver, in the worker or on the main thread, so both record the same run.
+driver, in the worker or on the main thread, so both record the same run. `SimHost.replay(record)`
+replaces the run with a replay of a record, resolves with the comparison, and carries on from
+the record's last step, recording on (the gallery's demo opens shared runs this way);
+`replayRun` does the same for a driver.
 
 **In a worker**, for interactive pages. The page writes a small worker module that serves
 the engines it runs, so it bundles only those:

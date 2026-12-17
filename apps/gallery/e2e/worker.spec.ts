@@ -11,12 +11,12 @@
  * use them agree across threads of one runtime but not across runtimes.
  */
 
-import { readdirSync } from 'node:fs';
 import { createWorkerEndpoint, type FromWorker, type ToWorker } from '@simengr/runtime';
 import { testSeed } from '@simengr/verify/seeds';
 import { type Page, expect, test } from '@playwright/test';
 import { ENGINES } from '../src/demo/engines.ts';
 import { demoSpec } from '../src/demo/spec.ts';
+import { builtWorker } from './built.ts';
 
 /** Frames per preset, and engine steps per frame (the demo's default speed). */
 const FRAMES = 40;
@@ -72,15 +72,6 @@ function inNode(commands: readonly ToWorker[]): (Print | string)[] {
   const handle = createWorkerEndpoint(ENGINES, (msg) => out.push(print(msg)));
   for (const c of commands) handle(c);
   return out;
-}
-
-/** The worker module the gallery built: the one file Vite emitted for `demo/worker.ts`. */
-function builtWorker(): string {
-  const dir = new URL('../dist/_astro/', import.meta.url);
-  const files = readdirSync(dir).filter((f) => /^worker-[\w-]+\.js$/.test(f));
-  if (files.length !== 1)
-    throw new Error(`expected one built worker in dist/_astro, found ${files.length}: build first`);
-  return `/_astro/${files[0]}`;
 }
 
 /** Run the commands through the built worker module, in a Web Worker or on this thread. */
