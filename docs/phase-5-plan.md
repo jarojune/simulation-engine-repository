@@ -1,0 +1,314 @@
+# Phase 5 plan: new engines and kernel 1.0
+
+**Status: proposed (2026-12-17).** Nothing in it is decided until JRJune accepts it. The owner's
+earlier decisions it builds on are listed under "Already decided" below. Section 7 holds the
+questions for the owner; the other decisions in section 2 follow from them and are accepted or
+changed with the plan.
+
+**Goal.** Admit the first engines that did not come from thermo-explore, and use them to finish
+the engine contract. `vibration-lab` goes through every admission criterion first, as the pilot.
+`pipe-network`, the first stage of the EPANET port, runs alongside it and brings the contract
+additions that a network needs. `driveline` follows the pilot and reuses its claims. The phase
+ends when the kernel has carried every kind of engine [ADR 0015](adr/0015-kernel-1-0-criteria.md)
+names, and the owner accepts the ADR that releases it as 1.0.0.
+
+**Gate** (from the [roadmap](concept.md#migration-plan-from-thermo-explore): "admission
+checklist ticked and physics review signed, per engine"). In practice:
+
+- `vibration-lab`, `pipe-network` (stage 1) and `driveline` are each published, with every
+  admission box ticked and a physics review signed in the model card. Each carries the
+  independent-routes claim P4-D11 asks for, against PyChrono traces or OWA-EPANET.
+- The contract additions the new engines need are ADRs the owner has accepted, are released in
+  the kernel as optional members, and leave the six existing engines' golden traces unchanged.
+- A release ADR checks each of ADR 0015's six criteria against its evidence, and the owner has
+  accepted it, so the kernel is 1.0.0 (P5-D2).
+- As in every phase, thermo-explore keeps working: it moves to the new kernel, and its
+  `pnpm verify` and end-to-end tests pass.
+
+**Why now.** Phase 4 has built everything a new engine needs that thermo-explore's engines did
+not: the [engine authoring guide](engine-authoring.md), `pnpm new-engine` and the other step 7b
+tools, run records, the protocol and a Python client to replay a new engine's runs. The owner
+has chosen the first engines (2026-12-16) and how engines outside the owner's field are checked
+(P4-D11, 2026-12-15 and 2026-12-17). What phase 4 cannot settle is whether the contract fits
+engines it was not written for; only building them shows that, and kernel 1.0 waits on it.
+
+Baseline: this repository at `61b487e` (phase 4 steps 0, 2 to 7 and 7b merged), with
+`@simengr/kernel` 0.3.0 published and 0.4.0 to come from phase 4's step 8.
+
+### Already decided
+
+These come from earlier decisions; the plan does not reopen them.
+
+- **The first engines** (owner, 2026-12-16, [ranking](exploration-candidate-ranking.md),
+  section 6): `vibration-lab` is the admission pilot; `pipe-network` starts alongside it;
+  `vibration-lab` and `driveline` are two packages; the ranking's equal weights stand.
+- **EPANET** (owner, 2026-12-12, [EPANET exploration](exploration-epanet.md), section 8): a
+  TypeScript port, stage by stage, checked against the WebAssembly build as a dev-only
+  reference. Stage 1 is steady-state hydraulics, published on its own, needing only the
+  network input and per-element results. Networks are JSON in a shape of the engines' own,
+  with a schema; an `.inp` reader is a separate package.
+- **Reviews outside the owner's field** (P4-D11, amendment to
+  [ADR 0019](adr/0019-physics-review.md)): a named outside specialist where one is available,
+  and always an independent-routes claim in CI against an established reference: OWA-EPANET for
+  networks, PyChrono traces recorded once and checked in for mechanical engines.
+- **Scope** ([ADR 0025](adr/0025-scope-beyond-physics.md)): physics first. The first engine
+  outside physics may enter only once `vibration-lab` is admitted and its domain has its own
+  contract exploration. No such engine is in this plan.
+- **Kernel 1.0** ([ADR 0015](adr/0015-kernel-1-0-criteria.md)): six criteria, and a release
+  ADR the owner accepts.
+- **Phase 4 is not finished.** Exact maths (phase 4, step 1) waits for phase 3's gate, the 14th
+  nightly run on 2026-12-28 at the earliest; then come phase 4's release, thermo-explore and
+  gate steps. This plan overlaps them (P5-D3).
+
+---
+
+## 1. What gets built
+
+| Piece                           | Where                                           | What it does                                                                                                                                                                       |
+| ------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vibration-lab`, the pilot      | `engines/vibration-lab`, 0.1.0                  | One translational mass–spring–damper driven by a sinusoidal force and a live force input. Free decay and driven resonance presets. Energy ledger: stored = work in − damping loss. |
+| `pipe-network`, EPANET stage 1  | `engines/pipe-network`, 0.1.0                   | Steady-state hydraulics of full pipes, junctions and fixed-head reservoirs, from a JSON network. Each step is a fresh equilibrium for the current inputs (P5-D7).                  |
+| `driveline`                     | `engines/driveline`, 0.1.0                      | Shafts with inertia joined by gears, torsion springs and dampers, and a clutch, as built-in scenes chosen by a param. Live throttle, clutch and load inputs.                       |
+| Mechanical quantities           | `@simengr/kernel`, a minor                      | Stiffness, damping coefficient, angular frequency, torque, moment of inertia, angle, angular velocity and torsional stiffness in the quantity registry (P5-D4).                    |
+| Structured model input          | kernel, verify, runtime, protocol: minors       | An optional `model` passed to `init`, declared in the manifest with a JSON Schema, and carried by run records, `SavedRun` and the protocol's `open` (P5-D5).                       |
+| Per-element results             | kernel, verify, runtime, protocol: minors       | An optional `results(state)` returning float64 arrays keyed by element id, beside the scalar observables (P5-D5).                                                                  |
+| A solver-tolerance ledger class | kernel and verify, minors                       | `tolerance: { kind: 'solver' }`, bounded by the convergence tolerance the engine declares, beside `rounding` and `order` (P5-D6).                                                  |
+| A sparse symmetric solver       | `@simengr/kernel`, `numerics/linalg`            | Sparse Cholesky with a fill-reducing order computed in `init`, and a dense Cholesky as its test oracle. Allocation-free once sized (P5-D8).                                        |
+| Head-loss laws                  | `@simengr/equations`, a minor                   | Hazen–Williams, Darcy–Weisbach (with EPANET's friction factor) and Chezy–Manning, and minor losses, as plain functions with their own claims.                                      |
+| Reference traces                | `tools/references/`, each engine's `reference/` | A script per reference (PyChrono, epanet-js) that records traces, checked in with the reference's version; CI compares the engine with them (P5-D9).                               |
+| Benchmark networks as JSON      | `engines/pipe-network/networks/`                | Hand-built cases and stage-1 versions of public networks, converted from `.inp` by a dev-only script in `tools/`. The published `.inp` reader waits (P5-D10).                      |
+| Design ADRs for kernel 1.0      | `docs/adr/`                                     | Steps of varying length (ADR 0015, criterion 4) and engine coupling (concept E9), designed on paper and shown to close by additions only (P5-D11, P5-D12).                         |
+| The contract gap register       | `docs/spikes/phase5-contract-gaps.md`           | Every gap any exploration found, with how it closed or why it can close later by addition (ADR 0015, criteria 5 and 6).                                                            |
+| Kernel 1.0                      | `@simengr/kernel` 1.0.0                         | The release ADR, then the release, with equations and verify at their new majors (ADR 0010, ADR 0015).                                                                             |
+
+### Package dependencies after phase 5
+
+Unchanged in shape from phase 4. The three engines depend on the kernel and, for
+`pipe-network`, the equations package; `@simengr/protocol` adds them to the engines it loads by
+id (P4-D5). epanet-js and PyChrono are never runtime dependencies: epanet-js is a dev
+dependency of `pipe-network`'s tests and of the reference tool, and PyChrono runs only in the
+recording script.
+
+---
+
+## 2. Decisions to record as ADRs
+
+| #      | Decision                                        | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Input |
+| ------ | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| P5-D1  | Which engines phase 5 admits                    | **Three: `vibration-lab`, `pipe-network` stage 1 and `driveline`.** This answers the Chrono exploration's first question: Driveline enters phase 5; Granular Lab and Mechanism Lab wait for a later phase, Mechanism Lab until structured model input has been used once (it needs a host-described mechanism). The rest of the ranking (`control-loop`, `batch-reactor`, `heat-exchanger` and down) waits too. Three engines are enough to exercise every contract addition kernel 1.0 needs, and a phase with a fixed list can close.                                                                                                                                                                                          |       |
+| P5-D2  | Phase 5 closes with kernel 1.0                  | The gate includes the owner accepting ADR 0015's release ADR. ADR 0015 expects 1.0 "partway through phase 5"; with P5-D1's three engines, criteria 3 to 6 are all met by the work in this plan, so tying the two gives the phase a clear end. The alternative, a gate on the three engines alone with 1.0 left open, is possible if the owner wants a fourth engine first.                                                                                                                                                                                                                                                                                                                                                       |       |
+| P5-D3  | Starting before phase 4 finishes                | `vibration-lab` and the design steps may start now. Engines stay `"private": true` until released, and a private engine changes no published number. Every new engine uses the kernel's exact functions from phase 4's step 1 once they land, under the same lint rule: `vibration-lab`'s drive force calls `sin` every step, so without them it would not replay bit for bit from Chromium in Node (P4-D8). No engine of this phase is released before kernel 0.4.0.                                                                                                                                                                                                                                                            |       |
+| P5-D4  | Quantities for mechanical engines               | Register the quantities the engines' params and main observables need, in one kernel minor before `vibration-lab`'s release: stiffness (N/m), damping coefficient (N·s/m), angular frequency (rad/s), and for `driveline` torque (N·m), moment of inertia (kg·m²), angle (rad), angular velocity (rad/s), torsional stiffness (N·m/rad) and torsional damping (N·m·s/rad). The template engine uses bare dimensions, which the gallery shows without a name; a registered quantity gives the label, symbol and description once for every engine that uses it. Engine-specific keys keep bare dimensions.                                                                                                                        |       |
+| P5-D5  | Structured model input and per-element results  | Two optional additions to contract v2, in one ADR. **Model:** the manifest declares `model: { schema, examples }` (a JSON Schema as data, and named example models that presets may name); `init(params, seed, model)` receives a value the driver has checked against the schema. Run records gain a `model` field (an addition to `simengr-run/1`), and so do `SavedRun` and the protocol's `open`. **Results:** `results(state): Record<string, Float64Array>`, keyed by element kind (`heads`, `flows`), with the element ids in the order the model gave them; the manifest declares each array's quantity. Snapshots stay float32 for display. Neither changes an existing engine.                                         |       |
+| P5-D6  | A ledger class for iterative solvers            | `tolerance: { kind: 'solver', relative }`: the ledger closes to a bound set by the engine's declared convergence tolerance, which is neither rounding nor a power of dt. `pipe-network`'s junction flow balance and loop head balance use it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |       |
+| P5-D7  | What a step of `pipe-network` means             | As the utility exploration proposed: each step solves the equilibrium for the current inputs (a global demand multiplier and reservoir heads, both live inputs), starting from the last solution, and time advances by a fixed nominal dt that only labels the step. This keeps the driver, run records and the protocol unchanged. Per-element inputs, demand patterns and steps of varying length wait for stage 2 (owner, 2026-12-12). If the steady solve cannot meet the conformance suite inside this shape, the go/no-go test in step 5 fails and `acoustic-line` takes its place, as the ranking says.                                                                                                                   |       |
+| P5-D8  | Linear algebra in the kernel                    | A sparse Cholesky solver in `@simengr/kernel/numerics`, not private to `pipe-network`: EPANET's own solver is a sparse Cholesky with a minimum-degree order, and `circuit-lab`, `batch-reactor`, `beam` and `mechanism-lab` need the same family later. Only what `pipe-network` uses is built now (symmetric positive definite, sparse, with a dense Cholesky as the test oracle); dense LU waits for the first engine that needs it.                                                                                                                                                                                                                                                                                           |       |
+| P5-D9  | References in CI                                | Traces checked in, as P4-D11 chose for PyChrono, for both references. A script per reference in `tools/references/` records them with the reference's version and the case list; CI compares the engine against the checked-in traces, and a separate job (manual, or when the script changes) re-records them and fails if they move. For `pipe-network`, epanet-js is an npm dev dependency, so CI can also run it directly; recording traces still keeps the claim fast and pins the version. `vibration-lab`'s reference is PyChrono (a spring–damper link), as for every mechanical engine. The licence of `@epanet-js/epanet-engine` (its npm metadata names none; epanet-js itself is MIT) is checked before it is added. |       |
+| P5-D10 | Benchmark networks without the `.inp` reader    | A dev-only script in `tools/` converts `.inp` files into the JSON network shape for the tests, with the converted networks checked in. The published `.inp` reader package waits until a host asks for it: phase 5 needs the shape, not the reader. Stage 1 cannot run the EPANET examples as they are (Net1 has a pump and a tank), so stage 1 compares on hand-built cases and on versions of public networks with their pumps, tanks and valves replaced by fixed-head reservoirs, each change listed with the network.                                                                                                                                                                                                       |       |
+| P5-D11 | Steps of varying length (ADR 0015, criterion 4) | Designed now, built with EPANET stage 2. Recommendation for the ADR: an optional engine member `maxStep(state, params): number`, which the driver calls before each step and uses to shorten `dt` (to the next tank filling, control firing or pattern change). `step`'s signature does not change, fixed-step engines do not implement it, and run records already count steps, so they record a shortened step like any other. The ADR also states what a shortened step means for golden traces and `advance(seconds)`.                                                                                                                                                                                                       |       |
+| P5-D12 | Coupling (concept E9)                           | **Decide E9 now as: coupling is a host's work, outside the contract.** A coupler in `@simengr/runtime` drives two or more engines at a shared timestep and passes observables of one to inputs of another, and its own ledger test checks that nothing is lost at the seam, as the concept already sketches. The contract needs nothing new, so coupling closes by addition and does not hold up kernel 1.0 (criterion 6). The ADR is written in phase 5; the coupler is built when two admitted engines need it (EPANET water quality on `pipe-network`'s flows, or `control-loop` around `vibration-lab`), not in this phase.                                                                                                  |       |
+| P5-D13 | Tyre and soil laws in `@simengr/equations`      | **Not yet**, as the Chrono exploration recommended (its question 3): component laws enter the equations package with the first engine that uses them, as the head-loss laws do here.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |       |
+| P5-D14 | Releases                                        | Each engine is released when its admission is complete, through Changesets as usual, at 0.1.0. The kernel's additions go out as minors (0.5.0 for P5-D4 to P5-D6 and P5-D8, if phase 4's step 8 has made it 0.4.0) before the engine that needs them. There is no single phase-wide release step until kernel 1.0. Changesets go with each pull request that should release, unlike phases 3 and 4, where they waited for the release step.                                                                                                                                                                                                                                                                                      |       |
+
+---
+
+## 3. Work breakdown
+
+One step, or part of one, per pull request, as before. Steps 1 to 5 may run in parallel; step 6
+waits for step 1's admission; steps 8 and 9 come last.
+
+### Step 0: the contract gap register (ADR 0015, criteria 5 and 6)
+
+- `docs/spikes/phase5-contract-gaps.md`: every gap found by the [EPANET](exploration-epanet.md),
+  [Chrono](exploration-chrono.md), [utility](exploration-utility-candidates.md) and
+  [five-candidate](exploration-five-candidates.md) explorations, merged as the
+  [ranking](exploration-candidate-ranking.md)'s section 4 began. For each: which engine needs
+  it, whether this plan closes it (and in which step), or why it can close later by addition
+  only. The C = 1 candidates (`water-quality`, `beam`, `ray-tracer`, EPANET stages 2 and 3)
+  each get a paragraph, since their gaps are the ones most likely to break something.
+- Decide whether the four explorations together meet criterion 5 ("a written exploration
+  surveys the kinds of engines … and checks each against the contract on paper"), and name any
+  kind of engine still unchecked. Recommendation: they do, with the register as the summary.
+
+### Step 1: `vibration-lab`, the admission pilot
+
+Follows the [engine authoring guide](engine-authoring.md) from its first section to the end,
+and records every place where the guide or the tools fell short.
+
+- `pnpm new-engine vibration-lab --title "Vibration Lab"`. The template is already a damped
+  oscillator with the implicit midpoint rule, so the work is what it lacks: a sinusoidal drive
+  (amplitude and frequency params), a live force input, the quantities of P5-D4, and the
+  ledger extended with the work the drive and the input do.
+- Presets, at least: free decay (underdamped), critically damped, and driven resonance near the
+  undamped natural frequency.
+- Claims, one per class that applies: exact free decay (under-, critically and over-damped);
+  steady-state amplitude and phase against the analytic frequency response, over a sweep of
+  drive frequencies (a sweep from `@simengr/runtime`); the energy ledger (stored energy = work
+  in − damping loss, to rounding, as the template's midpoint rule allows); second-order
+  convergence; independent routes against PyChrono traces of the same cases (P5-D9). No
+  statistical claim applies (the engine is deterministic), and the model card says so.
+- Cost (`pnpm cost:engine`), golden traces (`pnpm golden:record`), gallery page, model card,
+  two bibliography entries (marked `needsChecking` until checked).
+- A run of the driven preset replayed in Python with `clients/python/replay.py`, as the utility
+  exploration's first recommendation asks.
+- Physics review by the owner, or an outside reviewer if the owner prefers; recorded in the
+  model card. Then the release (P5-D14), after kernel 0.4.0 (P5-D3).
+- Close-out: the guide's status leaves "draft" once a generated engine has been through every
+  step, and section 14 lists what this engine found. ADR 0025's gate (the first condition) is
+  then met; the plan records that, without starting an engine outside physics.
+
+### Step 2: contract additions (P5-D4 to P5-D6)
+
+- ADRs for structured model input and per-element results (P5-D5) and the solver ledger class
+  (P5-D6), proposed for the owner. They extend [ADR 0011](adr/0011-engine-contract-v2.md) and
+  [ADR 0012](adr/0012-snapshot-layouts.md) by amendment.
+- Kernel: the manifest fields, `init`'s optional third argument, `results`, the ledger class,
+  the quantities, and `checkManifest`'s rules. A small JSON Schema checker in the kernel, for
+  the subset of JSON Schema the manifests use, since the packages may not import one.
+- Verify: conformance checks for a model (an engine with `model` is run at each example model;
+  a model that fails the schema is refused) and for results (the arrays' lengths match the
+  model's elements; results are float64 and allocation-free after `init`).
+- Runtime and protocol: the model in `EngineDriver`, `SavedRun`, run records and `open`; the
+  protocol specification updated; the Python client passes a model through.
+- The six engines and the template are unchanged; their golden traces prove it.
+
+### Step 3: the sparse solver (P5-D8)
+
+- `numerics/linalg`: sparse symmetric storage, a minimum-degree order and symbolic
+  factorisation in `init`, numeric factorisation and solve with no allocation. Tests against a
+  dense Cholesky over random symmetric positive-definite matrices (seeded through `testSeed`)
+  and against EPANET's own ordering on the benchmark networks' matrices.
+
+### Step 4: head-loss laws in `@simengr/equations`
+
+- Hazen–Williams, Darcy–Weisbach (Swamee–Jain and the laminar and transitional forms EPANET
+  uses) and Chezy–Manning, and minor losses, as registry entries with their units, citing
+  EPANET's manual and the original sources. Claims against tabulated values.
+
+### Step 5: `pipe-network`, EPANET stage 1
+
+- The JSON network shape and its schema (P5-D5), with hand-built cases: one pipe between two
+  reservoirs, pipes in series and in parallel, a loop, a near-zero flow and a flow reversal.
+  The benchmark networks converted by the tools script (P5-D10).
+- The solver: EPANET's global gradient algorithm (Todini and Pilati), with the sparse solver of
+  step 3 and the laws of step 4. Steps as P5-D7.
+- Claims: the closed-form flow for a single pipe under each head-loss law; series and parallel
+  equivalents; the flow balance at every junction and the head balance round every loop, in
+  the solver class (P5-D6); convergence of the solve to its tolerance; independent routes
+  against OWA-EPANET through epanet-js on every hand-built and benchmark network, heads and
+  flows within a stated tolerance (P5-D9). No statistical claim applies.
+- **Go/no-go**, before the gallery and the review: analytic agreement, the EPANET comparison,
+  a bounded solve cost measured with `pnpm cost:engine`, and a clear diagnostic when the solve
+  does not converge. If it fails, the plan records why and `acoustic-line` takes the slot
+  (owner's decision on 2026-12-16, ranking section 5).
+- Gallery page with a network drawn from the snapshot (heads and flows per element), model card,
+  review by a named outside specialist in water distribution if the owner finds one (P4-D11),
+  release.
+
+### Step 6: `driveline`
+
+- After step 1's admission, from `pnpm new-engine`, reusing `vibration-lab`'s claims in
+  rotation. Scenes chosen by a param: a two-inertia torsional rig, an engine–clutch–gearbox–
+  wheel line, and a gear pair under constant torque.
+- Claims from the [Chrono exploration](exploration-chrono.md), section 2.1: the gear pair's
+  `α₁ = T / (J₁ + J₂r²)`; the natural frequencies of the two- and three-inertia systems; the
+  clutch lock-up time under constant torque; the energy ledger with clutch and damper
+  dissipation; angular momentum where no external torque acts; convergence; PyChrono traces of
+  each scene.
+- Gallery, model card, review, release.
+
+### Step 7: design ADRs for kernel 1.0 (P5-D11, P5-D12)
+
+- Steps of varying length: the ADR with the `maxStep` design (or the owner's choice), a
+  throwaway spike in `docs/spikes/` that runs a fixed-step engine and a toy event-driven engine
+  through the driver, run records and the protocol, and the statement that fixed-step engines
+  and hosts are unchanged.
+- Coupling: the ADR deciding E9, with a sketch of the runtime's coupler and the seam ledger. If
+  the owner wants proof beyond paper, a spike couples two existing engines through inputs and
+  observables, without changing either.
+
+### Step 8: kernel 1.0
+
+- The release ADR: each of ADR 0015's six criteria, with links to its evidence (phase 3's
+  write-up, phase 4's gate, `pipe-network`'s release, step 7's ADR, step 0's register).
+- After the owner accepts it: kernel 1.0.0, equations and verify at their new majors (ADR 0010),
+  and every engine's peer range moved. thermo-explore moves to the new versions; its
+  `pnpm verify` and end-to-end tests pass.
+
+### Step 9: gate check and write-up
+
+- The gate checklist below, written up in `docs/spikes/phase5.md`, with the ADRs for the
+  decisions in section 2.
+
+---
+
+## 4. Gate checklist
+
+- [ ] `vibration-lab` is admitted: every box of the admission criteria ticked, physics review
+      signed, published with provenance.
+- [ ] `pipe-network` (EPANET stage 1) is admitted, agreeing with OWA-EPANET on every named
+      network in CI.
+- [ ] `driveline` is admitted, agreeing with its PyChrono traces in CI.
+- [ ] Structured model input, per-element results and the solver ledger class are accepted
+      ADRs, released in the kernel as optional additions; the six earlier engines' golden
+      traces did not move.
+- [ ] Every new engine's runs replay bit for bit from Chromium in Node and in Python.
+- [ ] The contract gap register lists every gap found, each closed or shown closable by
+      addition; steps of varying length and coupling have accepted design ADRs.
+- [ ] The owner has accepted the kernel 1.0 release ADR, and kernel 1.0.0 is published.
+- [ ] thermo-explore's `pnpm verify` and end-to-end tests pass on the new versions.
+- [ ] The engine authoring guide is out of draft, with what the three engines found.
+- [ ] The README's status and package table, and the concept's migration table, contract,
+      admission criteria and open decisions (E9), say what phase 5 delivered and decided.
+
+---
+
+## 5. Risks
+
+| Risk                                                                   | Mitigation                                                                                                                                                                                                                     |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The pilot is so close to the template that it proves little            | Its value is the first full run of the admission process, not new physics: new quantities, a live input, a PyChrono reference, a gallery page, a physics review and a release. Step 1 records every gap it finds in the guide. |
+| The EPANET port is larger than its stage-1 scope suggests              | Stage 1 has no tanks, pumps, valves or patterns, and the go/no-go test in step 5 decides early. `acoustic-line` is the named fallback.                                                                                         |
+| A contract addition turns out to break an existing engine or host      | Every addition is optional; the six engines' golden traces and the conformance suite must pass unchanged; the run record and protocol gain fields, never change one.                                                           |
+| Kernel 1.0 slips because a design ADR stays open                       | P5-D2 can be relaxed: the owner may close the phase on the three engines and leave 1.0 to the next.                                                                                                                            |
+| No outside specialist is available for water distribution              | P4-D11 allows that: the independent-routes claim against OWA-EPANET carries the evidence, and the model card says no specialist reviewed it.                                                                                   |
+| PyChrono is hard to install where traces are recorded                  | Traces are recorded once per Chrono version, on any machine with conda, and checked in with the script and version (P4-D11). CI never installs Chrono.                                                                         |
+| New engines differ between JavaScript engines before exact maths lands | No new engine is released before kernel 0.4.0 (P5-D3); the lint rule from phase 4's step 1 covers them from then on.                                                                                                           |
+| Work overlaps phase 4's last steps and phase 3's nightly runs          | Nothing in this plan changes a published engine's number. The kernel additions wait for phase 4's release, so phase 4's step 8 publishes 0.4.0 first.                                                                          |
+
+---
+
+## 6. Out of scope
+
+- Every candidate in the ranking beyond P5-D1's three, including `control-loop`,
+  `batch-reactor`, `heat-exchanger`, Granular Lab and Mechanism Lab.
+- Engines outside physics (ADR 0025's gate opens after step 1, but no such engine is planned).
+- EPANET stages 2 to 5 (extended period, valves, water quality, rules) and the published `.inp`
+  reader.
+- Building the coupler or steps of varying length; phase 5 decides their design only.
+- Component laws no engine of this phase uses (tyres, soft soil, Hertz contact).
+- Dense LU and eigensolvers in the kernel.
+
+---
+
+## 7. Questions for the owner
+
+1. **P5-D1, which engines.** Is phase 5 `vibration-lab`, `pipe-network` stage 1 and `driveline`,
+   with Granular Lab, Mechanism Lab and the rest of the ranking left for later? This also
+   answers the Chrono exploration's question 1. Recommendation: yes.
+2. **P5-D2, kernel 1.0.** Should phase 5 close with kernel 1.0 (the owner accepting ADR 0015's
+   release ADR)? Recommendation: yes; the three engines meet criteria 3 to 6.
+3. **P5-D3, overlap with phase 4.** May `vibration-lab` and the design work start now, with no
+   new engine released before kernel 0.4.0 and every new engine on exact maths once it lands?
+   Recommendation: yes.
+4. **P5-D10, benchmark networks.** Are hand-built cases and public networks with their pumps
+   and tanks replaced by reservoirs enough for stage 1's EPANET comparison, with the `.inp`
+   reader package left for later? Recommendation: yes.
+5. **P5-D12, coupling (concept E9).** Should E9 be decided now as host-side coupling in the
+   runtime, through inputs and observables, with no contract change, built when two admitted
+   engines need it? Recommendation: yes.
+6. **P5-D13, tyre and soil laws.** Should they stay out of `@simengr/equations` until an engine
+   uses them (the Chrono exploration's question 3)? Recommendation: yes.
+
+The other decisions (P5-D4 to P5-D9, P5-D11, P5-D14) follow from these and are the plan's
+proposal; the owner accepts or changes them with the plan.
