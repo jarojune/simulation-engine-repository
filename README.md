@@ -40,8 +40,10 @@ uses them.
   ([specification](docs/protocol.md)), replays run records and runs sweeps in parallel; the
   gallery (step 6, apart from the strict Chromium and Node check, which waits for step 1): each
   demo's link holds its run record, which downloads, and a record pasted, opened or linked
-  replays in place, and "Use it" shows batch and protocol snippets; and the tools for new
-  engines (step 7b): `pnpm new-engine`,
+  replays in place, and "Use it" shows batch and protocol snippets; a Python client for the
+  protocol (step 7, [`clients/python`](clients/python/README.md), apart from the same strict
+  check): its `replay.py` replays the gallery's run records through `simengr serve`, bit for bit
+  in CI for Monte Carlo; and the tools for new engines (step 7b): `pnpm new-engine`,
   `pnpm golden:record`, `pnpm cost:engine` and `pnpm seed-sweep:engine`. Every decision of the
   plan is accepted; exact maths (step 1) waits for phase 3's gate.
 

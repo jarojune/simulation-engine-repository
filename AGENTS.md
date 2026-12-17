@@ -29,6 +29,7 @@ owner accepts.
 | `packages/protocol`  | The `simengr` CLI and its JSON protocol over stdio, Node only (ADR 0026)                     |
 | `engines/<id>`       | One npm package per engine (ADR 0016)                                                        |
 | `apps/gallery`       | Static site built from the engines' manifests and test reports (ADR 0014)                    |
+| `clients/python`     | The Python client for the protocol and `replay.py`, standard library only (P4-D7)            |
 | `bibliography/`      | The shared bibliography that manifests and model cards cite by key (ADR 0018)                |
 | `tools/`             | Repository scripts: verification records, golden traces, cost, seed sweeps, release          |
 | `docs/`              | Concept, phase plans, ADRs, spikes (measurements), physics review guides, explorations       |
@@ -47,6 +48,9 @@ owner accepts.
   engine; `pnpm golden:record <engine>` records its golden traces from this repository (and
   `--check` compares); `pnpm cost:engine <engine>` prints its manifest's `cost` block;
   `pnpm seed-sweep:engine <engine> --runs 200` checks its statistical claims at random bases.
+- `pnpm test:python` runs the Python client's tests (`clients/python`, Python 3.9 or later)
+  against `simengr serve` from source. CI runs it, and replays the browser's run records with
+  `clients/python/replay.py`.
 - `pnpm simengr <command>` runs the `simengr` CLI from source (`serve`, `list`, `replay`,
   `sweep`); [`docs/protocol.md`](docs/protocol.md) is its specification.
 - `pnpm nightly:report --fetch` adds up the nightly random-seed runs GitHub keeps (P3-D8):

@@ -14,3 +14,5 @@ engines/*/verification/
 # Playwright output from the gallery's browser tests (P3-D11).
 test-results/
 playwright-report/
+# Python's bytecode caches, from the Python client (clients/python).
+__pycache__/

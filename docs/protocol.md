@@ -21,6 +21,9 @@ $ npx simengr serve
 
 WebSocket and binary frames are not part of version 1 (phase 4 plan, section 6).
 
+A client in Python, standard library only, is in [`clients/python`](../clients/python/README.md)
+(phase 4, step 7), with `replay.py`, which replays run records through `simengr serve`.
+
 ## Requests and replies
 
 A request is an object with an `op`, the operation, and usually an `id`: a string, a number or
