@@ -1,0 +1,62 @@
+{
+  "name": "@simengr/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The simengr command-line tool and its JSON protocol: drive any @simengr engine from another program or language over newline-delimited JSON on stdio, replay run records and run batch sweeps in parallel. Node only.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jarojune/simulation-engine-repository.git",
+    "directory": "packages/protocol"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "bin": {
+    "simengr": "./dist/cli.js"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "verification",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@simengr/heat-grid": "workspace:^",
+    "@simengr/kernel": "workspace:^",
+    "@simengr/monte-carlo": "workspace:^",
+    "@simengr/particle-lab": "workspace:^",
+    "@simengr/piston-lab": "workspace:^",
+    "@simengr/quanta-exchange": "workspace:^",
+    "@simengr/runtime": "workspace:^",
+    "@simengr/thermal-network": "workspace:^"
+  },
+  "devDependencies": {
+    "@simengr/verify": "workspace:*",
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.2"
+  }
+}

@@ -35,7 +35,10 @@ uses them.
   it, the driver saves the generator beside it, and the conformance suite checks that a
   restored run continues bit for bit; run records in `@simengr/runtime` (step 3,
   unreleased): a run as JSON that replays bit for bit, recorded the same in a worker as on the
-  main thread; batch sweeps in `@simengr/runtime` (step 4, unreleased); and the tools for new engines (step 7b): `pnpm new-engine`,
+  main thread; batch sweeps in `@simengr/runtime` (step 4, unreleased); `@simengr/protocol`
+  (step 5, unreleased): the `simengr` CLI, which drives any engine over JSON on stdio
+  ([specification](docs/protocol.md)), replays run records and runs sweeps in parallel; and
+  the tools for new engines (step 7b): `pnpm new-engine`,
   `pnpm golden:record`, `pnpm cost:engine` and `pnpm seed-sweep:engine`. Every decision of the
   plan is accepted; exact maths (step 1) waits for phase 3's gate.
 
@@ -82,7 +85,7 @@ are kept general enough to add other domains later.
 ## Packages
 
 Packages publish under the `@simengr` scope on npm. The foundation, the runtime and six
-engines are published; the protocol is planned.
+engines are published; the protocol is built and waits for phase 4's release step.
 
 ```bash
 npm install @simengr/kernel @simengr/equations @simengr/runtime
@@ -91,20 +94,20 @@ npm install @simengr/particle-lab @simengr/piston-lab @simengr/quanta-exchange @
 npm install --save-dev @simengr/verify
 ```
 
-| Package                    | Contents                                                                                   | Version | Phase |
-| -------------------------- | ------------------------------------------------------------------------------------------ | ------- | ----- |
-| `@simengr/kernel`          | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG  | 0.3.0   | 1     |
-| `@simengr/equations`       | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid …) | 0.1.1   | 1     |
-| `@simengr/verify`          | Contract checks, the conformance suite, claim and seed helpers (dev dependency)            | 0.3.0   | 1     |
-| `@simengr/heat-grid`       | 2D finite-volume heat conduction with materials, boundaries and energy ledgers             | 0.1.2   | 2     |
-| `@simengr/thermal-network` | Lumped thermal bodies joined by conductances                                               | 0.1.2   | 2     |
-| `@simengr/particle-lab`    | Molecular dynamics of disks (WCA or Lennard-Jones), walls, gravity, two pressure routes    | 0.1.2   | 3     |
-| `@simengr/piston-lab`      | A gas under a moving piston: work and heat ledgers, a partition, Maxwell's demon           | 0.1.2   | 3     |
-| `@simengr/quanta-exchange` | Einstein solids exchanging quanta, the Ehrenfest urn, a solid against a reservoir          | 0.1.2   | 3     |
-| `@simengr/monte-carlo`     | Metropolis sampling of the 2D Ising model and a paramagnet                                 | 0.1.2   | 3     |
-| `@simengr/runtime`         | Engine driver, `runUntil`, the Web Worker host, the `Estimator` (error bars)               | 0.1.0   | 3     |
-| `@simengr/runtime` (adds)  | Batch sweeps (`sweep`) and run records (`record()` / `replay()`), built, unreleased        | planned | 4     |
-| `@simengr/protocol`        | CLI and a JSON protocol, so other languages can drive an engine                            | planned | 4     |
+| Package                    | Contents                                                                                                    | Version | Phase |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------- | ------- | ----- |
+| `@simengr/kernel`          | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG                   | 0.3.0   | 1     |
+| `@simengr/equations`       | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid …)                  | 0.1.1   | 1     |
+| `@simengr/verify`          | Contract checks, the conformance suite, claim and seed helpers (dev dependency)                             | 0.3.0   | 1     |
+| `@simengr/heat-grid`       | 2D finite-volume heat conduction with materials, boundaries and energy ledgers                              | 0.1.2   | 2     |
+| `@simengr/thermal-network` | Lumped thermal bodies joined by conductances                                                                | 0.1.2   | 2     |
+| `@simengr/particle-lab`    | Molecular dynamics of disks (WCA or Lennard-Jones), walls, gravity, two pressure routes                     | 0.1.2   | 3     |
+| `@simengr/piston-lab`      | A gas under a moving piston: work and heat ledgers, a partition, Maxwell's demon                            | 0.1.2   | 3     |
+| `@simengr/quanta-exchange` | Einstein solids exchanging quanta, the Ehrenfest urn, a solid against a reservoir                           | 0.1.2   | 3     |
+| `@simengr/monte-carlo`     | Metropolis sampling of the 2D Ising model and a paramagnet                                                  | 0.1.2   | 3     |
+| `@simengr/runtime`         | Engine driver, `runUntil`, the Web Worker host, the `Estimator` (error bars)                                | 0.1.0   | 3     |
+| `@simengr/runtime` (adds)  | Batch sweeps (`sweep`) and run records (`record()` / `replay()`), built, unreleased                         | planned | 4     |
+| `@simengr/protocol`        | The `simengr` CLI and a JSON protocol over stdio, so other languages can drive an engine, built, unreleased | planned | 4     |
 
 ## Principles
 

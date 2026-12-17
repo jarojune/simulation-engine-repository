@@ -30,3 +30,4 @@ never edited to change a decision: a later record supersedes them.
 | [0023](0023-nightly-random-seed-runs.md)       | A nightly workflow runs every engine's tests at random seeds                                | accepted                                             |
 | [0024](0024-tolerances-tuned-to-a-seed.md)     | A test tuned to its seed may change, with the evidence and a physics review                 | accepted                                             |
 | [0025](0025-scope-beyond-physics.md)           | Engines may model mechanistic systems beyond physics, one domain at a time                  | accepted                                             |
+| [0026](0026-protocol-package.md)               | `@simengr/protocol` is a Node-only package, the `simengr` CLI, and nothing depends on it    | accepted                                             |

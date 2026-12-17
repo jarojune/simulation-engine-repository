@@ -1,6 +1,6 @@
 # Phase 4 plan: hosts beyond the browser
 
-**Status: accepted (2026-12-17); steps 0, 2, 3, 4 and 7b done, steps 5 to 7 may start.**
+**Status: accepted (2026-12-17); steps 0, 2, 3, 4, 5 and 7b done, steps 6 and 7 may start.**
 JRJune accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17, so every decision in section 2 is now
 decided. Before that, the status was: proposed; the owner's four questions answered (2026-12-15). JRJune concurred with
 all four recommendations in section 7 on pull request 50, so P4-D1, P4-D7, P4-D9 and P4-D10
@@ -12,7 +12,8 @@ before phase 5. JRJune chose who reviews physics outside the owner's field, so P
 decided; P4-D12 is the plan's proposal, built in step 7b, which JRJune asked to start
 (2026-12-15): merging it accepts P4-D12. Step 0 is done, and JRJune chose the fdlibm port for
 P4-D1 (2026-12-15). Step 7b is done (2026-12-15). Step 2, restorable state, and step 4, batch
-sweeps, are done (2026-12-17).
+sweeps, are done (2026-12-17), and so are step 3, run records, and step 5, the protocol and
+the `simengr` CLI (2026-12-17).
 
 **Goal.** Let programs other than a web page run the engines, and prove that they get the same
 numbers. A run becomes a **run record**: engine and version, seed, params, and a log of every
@@ -262,6 +263,41 @@ at random params.
 - `docs/protocol.md`, the specification; `serve`, `replay`, `sweep` and `list`; tests that
   drive `simengr serve` as a child process. The ADR for its use of Node built-ins.
 - Published with provenance like the other packages, starting `"private": true` until step 8.
+
+**Done (2026-12-17).** What was built, in a new package, `packages/protocol`:
+
+- **The specification**, [`docs/protocol.md`](protocol.md): protocol 1, newline-delimited
+  JSON over stdio, one reply per request, matched by `id`. Replies are `{ id, ok: true, result }`
+  or `{ id, ok: false, error: { code, message } }`, with seven error codes. Numbers follow the
+  run record's rule: −0, NaN and the infinities travel as strings, every other number in the
+  shortest form that reads back to the same double. Snapshots are float32, little-endian, in
+  base64.
+- **The operations** of P4-D4, on any number of runs at once, each an `EngineDriver`: `hello`,
+  `list`, `open` (engine, preset, params, seed), `setParams`, `setInputs`, `action`, `step`,
+  `advance`, `observe`, `snapshot`, `save`, `restore`, `record` (`start`, `take`, `stop`),
+  `replay` and `close`, plus `reset`, which P4-D4 did not list but a run record logs.
+  `ProtocolServer` takes a line and returns a line, so the server is tested in process too.
+- **The command**, `simengr` (`bin`): `serve`; `list` (`--json` for the full descriptions);
+  `replay <record>`, which exits 1 at the first difference; and `sweep <spec>` (`--jobs`,
+  `--csv`, `--out`), which splits the rows between `worker_threads` workers. A sweep spec is
+  the runtime's `SweepSpec` as JSON with the engine's id; a run stops after a number of steps or
+  a span of time, since a predicate cannot be written in JSON. In this repository,
+  `pnpm simengr <command>` runs it from source.
+- **Engines** (P4-D5): the six, as dependencies, by id; `--engine <package or file>` adds every
+  engine a module exports, replacing a built-in of the same id.
+- **The exception for Node built-ins**, [ADR 0026](adr/0026-protocol-package.md), with three
+  dependency-cruiser rules: the protocol depends only on the kernel, the runtime and the
+  engines; it may import Node built-ins but no npm package; and nothing imports it. AGENTS.md
+  names the exception.
+- **Tests** (18): in process, every operation and error code, and a run through the protocol
+  matching the runtime's driver bit for bit (params, inputs, an action, `advance`, a reset,
+  snapshots), save and restore through JSON, and recording and replaying the first preset of
+  every engine. As child processes through tsx: `serve` over stdio with a malformed line in the
+  middle, `list`, `--engine` with a fixture engine, `replay` matching and differing, and
+  `sweep` giving the runtime's table bit for bit with 1, 3 and 4 workers, as JSON and CSV
+  (about 5 s on a 2.30 GHz Xeon cloud VM).
+- The package is `"private": true`, version 0.0.0, so step 8's changeset makes it 0.1.0. No
+  engine's numbers change, and no golden trace moved.
 
 ### Step 6: gallery
 
