@@ -10,6 +10,7 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "test:browser": "pnpm --filter @simengr/gallery test:browser",
+    "test:python": "python3 -m unittest discover -s clients/python/tests -t clients/python",
     "typecheck": "pnpm -r typecheck && tsc -p tsconfig.json",
     "lint": "eslint .",
     "format": "prettier --write .",

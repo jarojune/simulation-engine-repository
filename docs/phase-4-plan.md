@@ -1,6 +1,6 @@
 # Phase 4 plan: hosts beyond the browser
 
-**Status: accepted (2026-12-17); steps 0, 2, 3, 4, 5, 6 and 7b done (step 6's strict browser check waits for step 1), step 7 may start.**
+**Status: accepted (2026-12-17); steps 0, 2, 3, 4, 5, 6, 7 and 7b done (the strict Chromium and Node checks of steps 6 and 7 wait for step 1).**
 JRJune accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17, so every decision in section 2 is now
 decided. Before that, the status was: proposed; the owner's four questions answered (2026-12-15). JRJune concurred with
 all four recommendations in section 7 on pull request 50, so P4-D1, P4-D7, P4-D9 and P4-D10
@@ -355,6 +355,46 @@ at random params.
   preset in Chromium through the built gallery, then replays each in Python through
   `simengr serve`, and fails on any difference.
 
+**Done (2026-12-17), except failing on every difference, which waits for step 1.** What was
+built:
+
+- **The client**, [`clients/python/`](../clients/python/README.md): Python 3.9 or later,
+  standard library only, not on PyPI. `Client` starts `simengr serve` (`SIMENGR_SERVE`, else
+  the CLI from source in this repository, else `simengr` on the PATH) and has a method for every
+  operation of [protocol 1](protocol.md). It writes −0, NaN and the infinities as the protocol's
+  strings and raises `ProtocolError` with the error's code. `decode_number` reads the strings
+  back, and `same_double` compares two doubles bit for bit (−0 differs from 0; NaN matches NaN).
+- **`replay.py`** takes a run record's JSON, a gallery link (`…#run=…`, read with `zlib` and
+  `base64`), a file holding one, or a folder of them. It replays each in Python, request by
+  request: `open` with the record's engine, seed and params (or `restore` of its saved start),
+  each logged change at its step, and `observe` at every checkpoint, compared with the record.
+  It does not use the server's `replay`, so the comparison is the outside program's own. Exit
+  code 0 if all matched, 1 on a difference, 2 if a record could not be read; `--lenient`
+  engines' differences are reported without failing.
+- **Tests** (`pnpm test:python`, 14, against `simengr serve` from source, about 1 s on a
+  2.30 GHz Xeon cloud VM): the number encoding, link decoding, `testSeed`'s derivation, and every
+  preset of every engine (31) recorded through the protocol with an input, a param and an action
+  changed mid-run and a reset, then replayed in Python bit for bit; a record that starts from a
+  saved state; a one-bit change to a checkpoint reported at its step and observable, as the
+  server's `replay` reports it; and refusals. They pass at the fixed seeds and with
+  `SIMENGR_SEEDS=random`.
+  CI runs them; `pnpm verify` does not, since Python may not be installed where it runs
+  (JRJune, 2026-12-17).
+- **CI** (the `check` job): the browser tests record every preset of every engine in a Chromium
+  Web Worker through the built gallery's worker module, with an action and a param change
+  mid-run, and each engine's live demo link after about 3 s of play
+  (`apps/gallery/e2e/python-records.spec.ts`, when `SIMENGR_RECORDS_DIR` is set; it shares its
+  helpers with `run-records.spec.ts` through `e2e/in-page.ts`). Then `replay.py` replays all 37 (31 presets and 6 links).
+- **Not yet strict across runtimes** (P4-D8). Python agrees with step 6's report: Monte Carlo's
+  records all replay bit for bit, and so do 15 of the other engines' 32 records; the
+  rest first differ in the last bits, at the same steps as step 6 found (Heat Grid "slab" at
+  step 600, Thermal Network "thermometer" at 550, Piston Lab "conducting-partition" and
+  "mixing" at 300, Quanta Exchange and Particle Lab as listed there, and the two engines' demo
+  links from step 0). So CI passes `--lenient` for Heat Grid, Particle Lab, Piston Lab, Quanta
+  Exchange and Thermal Network, and fails on any difference for Monte Carlo and on any record
+  that cannot be read or replayed. Step 1 removes `--lenient`.
+- No engine's numbers change, and no golden trace moved. Changesets wait for step 8.
+
 ### Step 7b: tools for new engines (P4-D11, P4-D12)
 
 Closes the gaps listed in section 14 of the [engine authoring guide](engine-authoring.md), so
@@ -445,7 +485,8 @@ tools only read engines, and the six engines' golden traces are untouched. May s
 ## 4. Gate checklist
 
 - [ ] A Python program replays a gallery run of every preset of every engine through
-      `simengr serve`, bit for bit at every checkpoint, in CI.
+      `simengr serve`, bit for bit at every checkpoint, in CI. (Step 7: the program and the
+      CI job are built; Monte Carlo is strict, the other five engines wait for step 1.)
 - [x] Every engine implements `save` and `restore`, and the conformance check passes for all
       six (step 2, 2026-12-17).
 - [ ] Run records replay bit for bit in Node, `worker_threads`, a browser Web Worker and the
