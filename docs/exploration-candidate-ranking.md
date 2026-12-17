@@ -137,7 +137,7 @@ Why some scores are what they are:
 - **Reference implementations (P4-D11).** Each candidate outside the owner's field needs an
   independent-routes claim against an established reference, in CI. The explorations name one
   for every ranked candidate: OWA-EPANET through epanet-js; PyChrono traces recorded and checked
-  in (Chrono's question 2, still open); and Modelica, Clawpack, FiPy, REBOUND, OpenMM, EnergyPlus,
+  in (Chrono's question 2, decided by the owner on 2026-12-17); and Modelica, Clawpack, FiPy, REBOUND, OpenMM, EnergyPlus,
   EPA SWMM and FASTSim in the utility write-up; python-control, Cantera, ngspice and rayoptics
   in the five-candidate exploration.
 - **Linear algebra in the kernel.** `circuit-lab` and `batch-reactor` need a small dense LU,
@@ -184,8 +184,9 @@ Answered by the owner on 2026-12-16, each as recommended.
 3. **Should `pipe-network` start alongside the pilot rather than at its rank? Yes,** for the
    reason in section 5.
 
-The source explorations keep their own questions. Chrono's three (which engines enter phase 5,
-PyChrono as the mechanical reference, tyre laws in the equations package) are open. EPANET's three were answered on 2026-12-12, and the five-candidate
+The source explorations keep their own questions. Of Chrono's three, PyChrono as the
+mechanical reference was decided on 2026-12-17 (yes, as traces recorded and checked in); which
+engines enter phase 5 and tyre laws in the equations package are open. EPANET's three were answered on 2026-12-12, and the five-candidate
 exploration's two on 2026-12-16 (epidemic spread stays out while E1 keeps to physics;
 `control-loop` is its own engine first). The owner then accepted
 [ADR 0025](adr/0025-scope-beyond-physics.md) the same day, which widens E1 with a gate.
