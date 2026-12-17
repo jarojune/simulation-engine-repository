@@ -34,7 +34,8 @@ uses them.
   (step 0); save and restore (step 2): every engine writes its state as numbers and restores
   it, the driver saves the generator beside it, and the conformance suite checks that a
   restored run continues bit for bit; and the tools for new engines (step 7b):
-  `pnpm new-engine`, `pnpm golden:record`, `pnpm cost:engine` and `pnpm seed-sweep:engine`.
+  `pnpm new-engine`, `pnpm golden:record`, `pnpm cost:engine` and `pnpm seed-sweep:engine`. Every decision of the plan is accepted;
+  exact maths (step 1) waits for phase 3's gate.
 
 Every package is published on npm with provenance, from CI.
 
@@ -44,7 +45,7 @@ Every package is published on npm with provenance, from CI.
   - [phase 1 plan](docs/phase-1-plan.md) and [results](docs/spikes/phase1.md);
   - [phase 2 plan](docs/phase-2-plan.md) and [results](docs/spikes/phase2.md);
   - [phase 3 plan](docs/phase-3-plan.md) and [gate write-up](docs/spikes/phase3.md);
-  - [phase 4 plan](docs/phase-4-plan.md), under way.
+  - [phase 4 plan](docs/phase-4-plan.md), accepted.
 - [Engine gallery](apps/gallery/README.md): a static site with one page per engine, generated
   from its manifest and verification record, with a live demo of each engine in a Web Worker.
   It is deployed to Cloudflare Pages from CI ([deploy](docs/deploy.md)).

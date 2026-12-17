@@ -1,6 +1,8 @@
 # Phase 4 plan: hosts beyond the browser
 
-**Status: under way; every decision accepted (2026-12-17).** JRJune concurred with
+**Status: accepted (2026-12-17); steps 0, 2 and 7b done, steps 3 to 7 may start.** JRJune
+accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17, so every decision in section 2 is now
+decided. Before that, the status was: proposed; the owner's four questions answered (2026-12-15). JRJune concurred with
 all four recommendations in section 7 on pull request 50, so P4-D1, P4-D7, P4-D9 and P4-D10
 are decided. The other decisions are the plan's proposal, accepted or changed with it. Phase
 3's gate is still open: it waits for 14 nightly runs, the 14th on 2026-12-28 at the earliest,
@@ -8,9 +10,8 @@ and exact maths waits for it (P4-D10). Step 7b, tools for new engines, was added
 request (2026-12-15), to close the gaps the [engine authoring guide](engine-authoring.md) found
 before phase 5. JRJune chose who reviews physics outside the owner's field, so P4-D11 is
 decided; P4-D12 is the plan's proposal, built in step 7b, which JRJune asked to start
-(2026-12-15): merging it (pull request 55) accepted P4-D12. Step 0 is done, and JRJune chose the fdlibm port for
-P4-D1 (2026-12-15). Step 7b is done (2026-12-15). JRJune accepted P4-D2 to P4-D6 and P4-D8 as
-written (2026-12-17), and asked to start steps 2 and 4. Step 2, restorable state, is done
+(2026-12-15): merging it accepts P4-D12. Step 0 is done, and JRJune chose the fdlibm port for
+P4-D1 (2026-12-15). Step 7b is done (2026-12-15). Step 2, restorable state, is done
 (2026-12-17).
 
 **Goal.** Let programs other than a web page run the engines, and prove that they get the same
@@ -394,3 +395,8 @@ JRJune chose **C**. P4-D11 states the agreement as a checkable claim.
 implementation for mechanical engines, through PyChrono traces recorded once and checked in
 with their script and Chrono version, and compared in CI (question 2 of the
 [Chrono exploration](exploration-chrono.md); amendment to ADR 0019).
+
+**The rest of the plan (2026-12-17).** JRJune accepted P4-D2 to P4-D6 and P4-D8 as written in
+section 2: the run record, restorable state, the protocol, where the CLI finds engines, batch
+sweeps and determinism across JavaScript engines. P4-D12 was accepted when step 7b merged
+(2026-12-15). Every decision of the plan is now decided, and steps 2 to 7 may start (P4-D10).
