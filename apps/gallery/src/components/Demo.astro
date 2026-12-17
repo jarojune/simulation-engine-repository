@@ -15,6 +15,12 @@ const { page } = Astro.props;
     from its manifest; error bars are block-averaged standard errors from the runtime’s{' '}
     <code>Averages</code>, which restart when anything changes.
   </p>
+  <p>
+    Every run is recorded from its last preset or reset: once you use the demo, the page’s
+    address holds the run record, so the link reproduces the run, step for step. Download the
+    record to replay it elsewhere, such as with <code>simengr replay</code> (below), or replay
+    one here: every checkpoint is compared bit for bit, and the run carries on from its end.
+  </p>
   <div class="demo" data-demo data-engine={page.id}>
     <noscript>The live demo needs JavaScript.</noscript>
     <p class="demo-loading">Loading the engine…</p>

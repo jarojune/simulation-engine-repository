@@ -42,6 +42,24 @@ export interface ReplayResult {
  * only on the version that wrote it.
  */
 export function replay(engine: AnyEngine, record: RunRecord): ReplayResult {
+  return replayRun(engine, record).result;
+}
+
+/** A replay, and the driver that ran it. */
+export interface ReplayedRun {
+  readonly result: ReplayResult;
+  /**
+   * The driver after the replay: at the record's last step, still recording, with the record's
+   * `every`. A host carries on the run from here, and its record goes on from the replayed one.
+   */
+  readonly driver: EngineDriver;
+}
+
+/**
+ * Replay `record` as `replay` does, and return the driver too, so a host (SimHost, a worker)
+ * can carry on from the end of the replayed run. Throws as `replay` does.
+ */
+export function replayRun(engine: AnyEngine, record: RunRecord): ReplayedRun {
   const problems = checkRunRecord(record);
   if (problems.length) throw new Error(`Not a valid run record: ${problems.join('; ')}`);
   if (!isEngineV2(engine)) throw new Error(`Engine "${engine.id}" is not on contract v2`);
@@ -89,11 +107,9 @@ export function replay(engine: AnyEngine, record: RunRecord): ReplayResult {
   }
   if (record.steps > at) driver.tick(record.steps - at, false);
   const mine = driver.record();
-  const result = (compared: number, difference: ReplayDifference | null): ReplayResult => ({
-    matched: difference === null,
-    compared,
-    difference,
-    record: mine,
+  const result = (compared: number, difference: ReplayDifference | null): ReplayedRun => ({
+    result: { matched: difference === null, compared, difference, record: mine },
+    driver,
   });
 
   const theirs = new Map(record.checkpoints.map((c) => [c.step, c]));

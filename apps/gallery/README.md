@@ -20,8 +20,11 @@ published.
   strip charts and grid pictures from the manifest; `demo.ts` draws them and drives the engine
   through `@simengr/runtime`'s `SimHost`; `worker.ts` is the one Web Worker, serving all six
   engines.
+  `run-link.ts` puts the demo's run record in its URL (`#run=`, raw DEFLATE in base64url) and
+  reads one back from a link, a paste or a file (phase 4, step 6).
 - `e2e/`: browser tests (Playwright, Chromium) against the built site: each engine's presets
-  give the same frames in a Web Worker as on the main thread, and each page's demo runs.
+  give the same frames and the same run records in a Web Worker as on the main thread, each
+  record replays on the other, each page's demo runs, and its link replays its run.
 
 ```bash
 pnpm test                               # the engines' tests write verification.json

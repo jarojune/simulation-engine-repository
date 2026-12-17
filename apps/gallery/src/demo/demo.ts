@@ -4,11 +4,24 @@
  * with error bars from the runtime's `Averages`, strip charts, and a picture of any snapshot
  * array that is a grid. Everything comes from the engine (spec.ts); nothing here names one.
  *
+ * The run is recorded (P4-D2) from the last preset or reset: the page's URL holds the run
+ * record after `#run=` (run-link.ts), so the link reproduces the run; "Download run record"
+ * saves it as JSON; and a record pasted, opened from a file or linked is replayed in place,
+ * checked checkpoint by checkpoint, and the run carries on from its end (phase 4, step 6).
+ *
  * Browser-only: the page's script calls `mountDemos` once the page has loaded.
  */
 
 import { clampParams, decodeSnapshot, defaultParams } from '@simengr/kernel';
-import { Averages, type Frame, SimHost, type SimStats } from '@simengr/runtime';
+import {
+  Averages,
+  type Frame,
+  type RunRecord,
+  SimHost,
+  type SimStats,
+  decodeValues,
+} from '@simengr/runtime';
+import { LINK_KEY, MAX_LINK_CHARS, encodeRunLink, linkPayload, readRunRecord } from './run-link.ts';
 import {
   type Control,
   type DemoEngine,
@@ -40,6 +53,12 @@ const HISTORY = 300;
 const TEXT_EVERY_MS = 200;
 /** Significant figures on a strip chart's axis: fewer than the readouts, so the axis stays quiet. */
 const AXIS_DIGITS = 3;
+/** Steps between a run record's checkpoints: a minute of the demo fits in a link. */
+const CHECKPOINT_EVERY = 1000;
+/** While the demo plays, the link follows the run at most this often, ms. */
+const LINK_EVERY_MS = 2000;
+/** After a change, the link follows this soon, ms. */
+const LINK_SOON_MS = 300;
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -83,8 +102,17 @@ class Demo {
   private readonly status: HTMLElement;
   private readonly diagnostics: HTMLElement;
   private readonly presetSelect: HTMLSelectElement;
+  private readonly replayStatus: HTMLElement;
+  private readonly linkNote: HTMLElement;
+  private readonly fromRecord: HTMLOptionElement;
   private lastText = 0;
   private epoch = -1;
+  private lastLink = 0;
+  private linkTimer: ReturnType<typeof setTimeout> | null = null;
+  /** True while a record is being replayed: the link waits for its end. */
+  private replaying = false;
+  /** False until the demo is set up: the URL changes only once the person uses the demo. */
+  private mounted = false;
 
   constructor(
     host: HTMLElement,
@@ -97,9 +125,12 @@ class Demo {
     this.playButton = el('button', { type: 'button', class: 'demo-play' }, 'Play');
     this.playButton.addEventListener('click', () => this.togglePlay());
     const stepButton = el('button', { type: 'button' }, 'Step');
-    stepButton.addEventListener('click', () => this.sim.step(1));
+    stepButton.addEventListener('click', () => {
+      this.sim.step(1);
+      this.linkSoon();
+    });
     const resetButton = el('button', { type: 'button' }, 'Reset');
-    resetButton.addEventListener('click', () => this.sim.reset());
+    resetButton.addEventListener('click', () => this.restart(() => this.sim.reset()));
 
     const speed = el('select', { 'aria-label': `${this.spec.stepName}s per frame` });
     for (const n of SPEEDS)
@@ -110,15 +141,24 @@ class Demo {
     this.presetSelect = el('select', { 'aria-label': 'Preset' });
     for (const p of this.spec.presets)
       this.presetSelect.append(el('option', { value: p.id }, p.label));
+    this.fromRecord = el('option', { value: '', disabled: '' }, 'From a run record');
+    this.fromRecord.hidden = true;
+    this.presetSelect.append(this.fromRecord);
     this.presetSelect.addEventListener('change', () => this.applyPreset(this.presetSelect.value));
 
     const actions = this.spec.actions.map((a) => {
       const b = el('button', { type: 'button', title: a.name }, a.label);
-      b.addEventListener('click', () => this.sim.dispatch(a.name));
+      b.addEventListener('click', () => {
+        this.sim.dispatch(a.name);
+        this.linkSoon();
+      });
       return b;
     });
 
     this.status = el('p', { class: 'demo-status', 'aria-live': 'off' });
+    this.replayStatus = el('p', { class: 'demo-replay-status', role: 'status' });
+    this.replayStatus.hidden = true;
+    this.linkNote = el('span', { class: 'demo-link-note' });
     this.diagnostics = el('ul', { class: 'demo-diagnostics' });
 
     const toolbar = el(
@@ -152,6 +192,8 @@ class Demo {
     host.replaceChildren(
       toolbar,
       actionBar,
+      this.recordBar(),
+      this.replayStatus,
       this.status,
       el(
         'div',
@@ -166,6 +208,214 @@ class Demo {
     this.sim.subscribe((frame, stats) => this.onFrame(frame, stats));
     this.applyPreset(this.spec.presets[0]?.id ?? '');
     this.syncFields();
+    this.mounted = true;
+    const linked = linkPayload(location.href);
+    if (linked) void this.open(linked, 'link');
+  }
+
+  /** The run record's controls: download, copy the link, and replay one pasted or opened. */
+  private recordBar(): HTMLElement {
+    const download = el(
+      'button',
+      { type: 'button', class: 'demo-download' },
+      'Download run record',
+    );
+    download.addEventListener('click', () => void this.download());
+    const copy = el('button', { type: 'button', class: 'demo-copy-link' }, 'Copy link');
+    copy.addEventListener('click', () => void this.copyLink(copy));
+
+    const pasted = el('textarea', {
+      class: 'demo-replay-input',
+      rows: '3',
+      'aria-label': 'Run record to replay',
+      placeholder: 'Paste a run record (JSON) or a link to one',
+    });
+    const replay = el('button', { type: 'button', class: 'demo-replay-button' }, 'Replay');
+    replay.addEventListener('click', () => void this.open(pasted.value, 'paste'));
+    const file = el('input', {
+      type: 'file',
+      accept: '.json,application/json',
+      'aria-label': 'Open a run record file',
+    });
+    file.addEventListener('change', () => {
+      const f = file.files?.[0];
+      if (f) void f.text().then((text) => this.open(text, 'file'));
+      file.value = '';
+    });
+    const details = el(
+      'details',
+      { class: 'demo-replay' },
+      el('summary', {}, 'Replay a run record'),
+      el(
+        'p',
+        {},
+        'A record replays on the engine version that wrote it. Every checkpoint is compared bit for bit, and the run carries on from its end.',
+      ),
+      pasted,
+      el('div', { class: 'demo-toolbar' }, replay, el('label', {}, 'or open a file ', file)),
+    );
+    return el(
+      'div',
+      { class: 'demo-record' },
+      el('div', { class: 'demo-toolbar' }, download, copy, this.linkNote),
+      details,
+    );
+  }
+
+  /** Start a fresh recording around a change that starts the run over (a preset, a reset). */
+  private restart(change: () => void): void {
+    this.sim.stopRecording();
+    change();
+    this.sim.startRecording({ every: CHECKPOINT_EVERY });
+    this.fromRecord.hidden = true;
+    this.linkSoon();
+  }
+
+  /** Put the run record in the URL soon, after a change. */
+  private linkSoon(): void {
+    if (!this.mounted) return;
+    if (this.linkTimer !== null) clearTimeout(this.linkTimer);
+    this.linkTimer = setTimeout(() => {
+      this.linkTimer = null;
+      void this.updateLink();
+    }, LINK_SOON_MS);
+  }
+
+  /** The run so far, in the URL's fragment, unless it is too long for a link. */
+  private async updateLink(): Promise<void> {
+    if (this.replaying) return;
+    this.lastLink = performance.now();
+    let record: RunRecord;
+    try {
+      record = await this.sim.record();
+    } catch {
+      return; // not recording: nothing to link
+    }
+    const encoded = await encodeRunLink(record);
+    const url = new URL(location.href);
+    if (encoded.length > MAX_LINK_CHARS) {
+      url.hash = '';
+      this.linkNote.textContent = 'This run is too long for a link: download its run record.';
+    } else {
+      url.hash = `${LINK_KEY}=${encoded}`;
+      this.linkNote.textContent = `The link holds this run: ${record.steps.toLocaleString('en-GB')} ${this.spec.stepName}s.`;
+    }
+    history.replaceState(history.state, '', url);
+  }
+
+  private async download(): Promise<void> {
+    let record: RunRecord;
+    try {
+      record = await this.sim.record();
+    } catch (err) {
+      return this.report('bad', `No run record to download: ${String(err)}`);
+    }
+    const blob = new Blob([`${JSON.stringify(record, null, 1)}\n`], { type: 'application/json' });
+    const a = el('a', {
+      href: URL.createObjectURL(blob),
+      download: `${record.engine}-${record.version}-seed${record.seed}-${record.steps}steps.json`,
+    });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+  }
+
+  private async copyLink(button: HTMLButtonElement): Promise<void> {
+    await this.updateLink();
+    try {
+      await navigator.clipboard.writeText(location.href);
+      button.textContent = 'Copied';
+    } catch {
+      button.textContent = 'Copy the address bar';
+    }
+    setTimeout(() => (button.textContent = 'Copy link'), 2000);
+  }
+
+  private report(kind: 'ok' | 'bad', text: string, ...more: (Node | string)[]): void {
+    this.replayStatus.hidden = false;
+    this.replayStatus.className = `demo-replay-status demo-replay-${kind}`;
+    this.replayStatus.replaceChildren(text, ...more);
+  }
+
+  /** Replay a record from a link, a paste or a file, and carry on from its end. */
+  private async open(text: string, from: 'link' | 'paste' | 'file'): Promise<void> {
+    // Hold the link as it is until the replay is done, so a link that is opened stays put.
+    this.replaying = true;
+    try {
+      await this.replayText(text, from);
+    } finally {
+      this.replaying = false;
+    }
+  }
+
+  private async replayText(text: string, from: 'link' | 'paste' | 'file'): Promise<void> {
+    let record: RunRecord;
+    try {
+      record = await readRunRecord(text);
+    } catch (err) {
+      return this.report('bad', err instanceof Error ? err.message : String(err));
+    }
+    const engine = this.engine.manifest;
+    if (record.engine !== engine.id) {
+      // Send the person to the engine's own page, with the record in its link.
+      const there = new URL(`../${encodeURIComponent(record.engine)}/`, location.href);
+      there.hash = `${LINK_KEY}=${await encodeRunLink(record)}`;
+      return this.report(
+        'bad',
+        `This run record is of the engine "${record.engine}", not ${this.spec.title}. `,
+        el('a', { href: there.href }, 'Open it on its own page'),
+        '.',
+      );
+    }
+    if (record.version !== engine.version)
+      return this.report(
+        'bad',
+        `This run record was written by ${this.spec.title} ${record.version}; this page runs ${engine.version}. A record replays bit for bit only on the version that wrote it.`,
+      );
+
+    this.sim.pause();
+    this.playButton.textContent = 'Play';
+    this.report('ok', `Replaying ${record.steps.toLocaleString('en-GB')} ${this.spec.stepName}s…`);
+    try {
+      const result = await this.sim.replay(record);
+      this.epoch = -1;
+      this.averages.clear();
+      for (const c of this.charts) c.clear();
+      this.showPreset(record);
+      this.syncFields();
+      const source = { link: 'the link', paste: 'the pasted record', file: 'the file' }[from];
+      const checkpoints = `${result.compared} checkpoint${result.compared === 1 ? '' : 's'}`;
+      if (result.matched)
+        this.report(
+          'ok',
+          `Replayed ${record.steps.toLocaleString('en-GB')} ${this.spec.stepName}s from ${source}: all ${checkpoints} match bit for bit. The run carries on from here.`,
+        );
+      else {
+        const d = result.difference!;
+        this.report(
+          'bad',
+          d.key === null
+            ? `Replayed ${source}, but the checkpoints at ${this.spec.stepName} ${d.step} do not line up.`
+            : `Replayed ${source}: it differs at ${this.spec.stepName} ${d.step}, in ${d.key}: recorded ${String(d.recorded)}, replayed ${String(d.replayed)} (${checkpoints} compared).`,
+        );
+      }
+    } catch (err) {
+      this.report('bad', err instanceof Error ? err.message : String(err));
+    }
+    this.linkSoon();
+  }
+
+  /** Show the preset the record started from, if its params are a preset's. */
+  private showPreset(record: RunRecord): void {
+    const params = decodeValues(record.params);
+    const defaults = defaultParams(this.engine.params) as Values;
+    const preset = this.spec.presets.find((p) => {
+      const full = clampParams(this.engine.params, { ...defaults, ...p.params }) as Values;
+      return Object.keys(full).every((k) => Object.is(full[k], params[k]));
+    });
+    this.fromRecord.hidden = preset !== undefined;
+    this.presetSelect.value = preset?.id ?? '';
   }
 
   private controlGroup(title: string, note: string, controls: readonly Control[]): HTMLElement {
@@ -210,13 +460,16 @@ class Demo {
     if (c.target === 'param') this.sim.setParams({ [c.key]: si });
     else this.sim.setInputs({ [c.key]: si });
     this.syncFields();
+    this.linkSoon();
   }
 
   private applyPreset(id: string): void {
     const preset = this.spec.presets.find((p) => p.id === id);
     const params: Values = { ...defaultParams(this.engine.params), ...(preset?.params ?? {}) };
-    this.sim.setParams(clampParams(this.engine.params, params));
-    this.sim.reset();
+    this.restart(() => {
+      this.sim.setParams(clampParams(this.engine.params, params));
+      this.sim.reset();
+    });
     this.syncFields();
   }
 
@@ -283,6 +536,7 @@ class Demo {
     if (this.sim.running) this.sim.pause();
     else this.sim.play();
     this.playButton.textContent = this.sim.running ? 'Pause' : 'Play';
+    this.linkSoon();
   }
 
   private onFrame(frame: Frame, stats: SimStats): void {
@@ -302,6 +556,8 @@ class Demo {
       }
     }
     const now = performance.now();
+    if (this.sim.running && !this.replaying && now - this.lastLink > LINK_EVERY_MS)
+      void this.updateLink();
     if (now - this.lastText < TEXT_EVERY_MS && this.sim.running) return;
     this.lastText = now;
     this.showText(frame, stats, values);

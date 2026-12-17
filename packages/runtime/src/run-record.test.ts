@@ -355,4 +355,64 @@ describe('SimHost records (P4-D2)', () => {
     expect(replay(walkers, later).matched).toBe(true);
     host.destroy();
   });
+  it('replays a record through the host and carries on from its end, in the worker and on the main thread', async () => {
+    // The run straight through: the recorded run, then 40 more steps.
+    const straight = scripted(20);
+    const record = roundTrip(straight.record());
+    straight.tick(40);
+    const expected = straight.record();
+    for (const mode of ['worker', 'main'] as const) {
+      let worker = null as InProcessWorker | null;
+      const host = new SimHost({
+        engine: walkers,
+        params: { N: 5 },
+        seed: 1,
+        mode,
+        scheduler: new ManualScheduler(),
+        createWorker: () => (worker = new InProcessWorker({ walkers })),
+      });
+      host.setInputs({ bias: 0.4 }); // dropped by the replay, which starts afresh
+      host.step(10);
+      const replaying = host.replay(record);
+      worker?.deliver();
+      const result = await replaying;
+      expect(result.matched, mode).toBe(true);
+      expect(result.compared).toBe(record.checkpoints.length);
+      expect(host.stats.mode).toBe(mode);
+      expect(host.params).toEqual(straight.params);
+      expect(host.inputs).toEqual(straight.inputs);
+      expect(host.seed).toBe(9);
+      host.step(40);
+      worker?.deliver();
+      worker?.deliver(); // the 40 steps were held back while the replay's refresh was in flight
+      const taking = host.record();
+      worker?.deliver();
+      expect(await taking, mode).toEqual(expected);
+      host.destroy();
+    }
+  });
+
+  it('rejects a replay of another engine or a malformed record, and the run carries on', async () => {
+    const record = scripted().record();
+    for (const mode of ['worker', 'main'] as const) {
+      let worker = null as InProcessWorker | null;
+      const host = new SimHost({
+        engine: walkers,
+        mode,
+        scheduler: new ManualScheduler(),
+        createWorker: () => (worker = new InProcessWorker({ walkers })),
+      });
+      host.startRecording({ every: 5 });
+      host.step(12);
+      const other = host.replay({ ...record, engine: 'other' });
+      const broken = host.replay({ ...record, every: 0 });
+      worker?.deliver();
+      await expect(other).rejects.toThrow(/engine "other"/);
+      await expect(broken).rejects.toThrow(/every/);
+      const taking = host.record();
+      worker?.deliver();
+      expect((await taking).steps, mode).toBe(12);
+      host.destroy();
+    }
+  });
 });

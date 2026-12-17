@@ -37,8 +37,11 @@ uses them.
   unreleased): a run as JSON that replays bit for bit, recorded the same in a worker as on the
   main thread; batch sweeps in `@simengr/runtime` (step 4, unreleased); `@simengr/protocol`
   (step 5, unreleased): the `simengr` CLI, which drives any engine over JSON on stdio
-  ([specification](docs/protocol.md)), replays run records and runs sweeps in parallel; and
-  the tools for new engines (step 7b): `pnpm new-engine`,
+  ([specification](docs/protocol.md)), replays run records and runs sweeps in parallel; the
+  gallery (step 6, apart from the strict Chromium and Node check, which waits for step 1): each
+  demo's link holds its run record, which downloads, and a record pasted, opened or linked
+  replays in place, and "Use it" shows batch and protocol snippets; and the tools for new
+  engines (step 7b): `pnpm new-engine`,
   `pnpm golden:record`, `pnpm cost:engine` and `pnpm seed-sweep:engine`. Every decision of the
   plan is accepted; exact maths (step 1) waits for phase 3's gate.
 

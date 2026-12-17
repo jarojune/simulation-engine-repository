@@ -297,6 +297,43 @@ dl.cost dd {
   font-variant-numeric: tabular-nums;
   margin: 0 0 0.75rem;
 }
+.demo-record {
+  margin-bottom: 0.5rem;
+}
+.demo-link-note {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.demo-replay summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.demo-replay p {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0.4rem 0;
+}
+.demo-replay-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
+}
+.demo-replay-status {
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border-left: 3px solid var(--line);
+  background: var(--panel);
+}
+.demo-replay-ok {
+  border-left-color: var(--ok);
+}
+.demo-replay-bad {
+  border-left-color: var(--bad);
+}
 .demo-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 18rem;

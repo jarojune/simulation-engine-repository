@@ -25,6 +25,7 @@ import {
   nextInputs,
 } from './driver.js';
 import type { FromWorker, ToWorker } from './protocol.js';
+import { type ReplayResult, replayRun } from './replay.js';
 import type { RunRecord } from './run-record.js';
 
 export type SimMode = 'worker' | 'main';
@@ -106,7 +107,13 @@ const smooth = (prev: number, next: number, a = 0.1) =>
 
 type Request =
   | { kind: 'record'; resolve(r: RunRecord): void; reject(e: Error): void }
-  | { kind: 'save'; resolve(s: SavedRun): void; reject(e: Error): void };
+  | { kind: 'save'; resolve(s: SavedRun): void; reject(e: Error): void }
+  | {
+      kind: 'replay';
+      record: RunRecord;
+      resolve(r: ReplayResult): void;
+      reject(e: Error): void;
+    };
 
 export class SimHost {
   readonly engine: AnyEngine;
@@ -200,33 +207,49 @@ export class SimHost {
   private answer(req: Request): void {
     try {
       if (req.kind === 'record') req.resolve(this.driver!.record());
-      else req.resolve(this.driver!.save());
+      else if (req.kind === 'save') req.resolve(this.driver!.save());
+      else {
+        const { result, driver } = replayRun(this.engine, req.record);
+        this.driver = driver;
+        this.replayed(driver.params, driver.inputs, driver.seed, req.record.every);
+        req.resolve(result);
+      }
     } catch (err) {
       req.reject(err instanceof Error ? err : new Error(String(err)));
     }
   }
 
+  /** Take on the params, inputs and seed a replay ended with, and show its last frame. */
+  private replayed(params: Params, inputs: Params | null, seed: number, every: number): void {
+    this._params = params;
+    this._inputs = inputs;
+    this._seed = seed;
+    this.recordOptions = { every };
+    this.refresh();
+  }
+
   /** Send a request to the worker, or answer it here on the main thread. */
-  private request<K extends Request['kind']>(
-    kind: K,
-  ): Promise<K extends 'record' ? RunRecord : SavedRun> {
-    return new Promise((resolve, reject) => {
-      const req = { kind, resolve, reject } as unknown as Request;
-      if (this.destroyed) return reject(new Error('SimHost: destroyed'));
-      if (!this.worker) return this.answer(req);
-      const id = this.nextRequest++;
-      this.requests.set(id, req);
-      this.worker.postMessage({ type: kind, id });
-    });
+  private request(req: Request): void {
+    if (this.destroyed) return req.reject(new Error('SimHost: destroyed'));
+    if (!this.worker) return this.answer(req);
+    const id = this.nextRequest++;
+    this.requests.set(id, req);
+    this.worker.postMessage(
+      req.kind === 'replay' ? { type: 'replay', id, record: req.record } : { type: req.kind, id },
+    );
   }
 
   private onWorkerMessage(msg: FromWorker): void {
     if (this.destroyed) return;
-    if (msg.type === 'record' || msg.type === 'saved') {
+    if (msg.type === 'record' || msg.type === 'saved' || msg.type === 'replayed') {
       const req = this.requests.get(msg.id);
       this.requests.delete(msg.id);
       if (req?.kind === 'record' && msg.type === 'record') req.resolve(msg.record);
       else if (req?.kind === 'save' && msg.type === 'saved') req.resolve(msg.saved);
+      else if (req?.kind === 'replay' && msg.type === 'replayed') {
+        this.replayed(msg.params, msg.inputs, msg.seed, req.record.every);
+        req.resolve(msg.result);
+      }
       return;
     }
     if (msg.type === 'error' && msg.id !== undefined) {
@@ -412,12 +435,28 @@ export class SimHost {
    * `EngineDriver.record`. Rejects if no recording is under way.
    */
   record(): Promise<RunRecord> {
-    return this.request('record');
+    return new Promise((resolve, reject) => this.request({ kind: 'record', resolve, reject }));
   }
 
   /** Save the run (P4-D3), after every command sent before this call, as `EngineDriver.save`. */
   save(): Promise<SavedRun> {
-    return this.request('save');
+    return new Promise((resolve, reject) => this.request({ kind: 'save', resolve, reject }));
+  }
+
+  /**
+   * Replace the run with a replay of `record` (P4-D2), where the engine runs, and resolve with
+   * the comparison of every checkpoint, as `replay`. The run then carries on from the record's
+   * last step, recording with the record's `every`, so `record()` goes on from the replayed
+   * run. Steps asked for while a tick was in flight, and not yet sent, are dropped. Rejects if
+   * the record is not well formed or is of another engine or version, and the run carries on
+   * as it was. The host's params, inputs and seed follow the replay when it resolves.
+   */
+  replay(record: RunRecord): Promise<ReplayResult> {
+    // Steps held back while a tick is in flight belong to the run being replaced.
+    this.pending = null;
+    return new Promise((resolve, reject) =>
+      this.request({ kind: 'replay', record, resolve, reject }),
+    );
   }
 
   /**

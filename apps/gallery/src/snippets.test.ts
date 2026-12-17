@@ -1,16 +1,21 @@
 /**
  * Every "Use it" snippet the gallery shows is type-checked against the real packages and run.
  * The snippets are written to .cache/ (gitignored), inside the gallery, so that
- * `@simengr/...` imports resolve as they would for a user.
+ * `@simengr/...` imports resolve as they would for a user. The protocol's snippets run
+ * through the `simengr` command from source, as a child process: the gallery may not import
+ * `@simengr/protocol` (ADR 0026), but it may run it, as a user does.
  */
 
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { ENGINE_PACKAGES } from './engines.ts';
 import { buildEnginePage } from './page.ts';
+import { SESSION_STEPS } from './snippets.ts';
 import { readEngineSources } from './sources.ts';
 
 const CACHE = join(import.meta.dirname, '..', '.cache', 'snippets');
@@ -25,6 +30,36 @@ const files = pages.map((page) => {
   writeFileSync(file, page.useIt.direct);
   return [page, file] as const;
 });
+const batchFiles = pages.map((page) => {
+  const file = join(CACHE, `${page.id}-batch.ts`);
+  writeFileSync(file, page.useIt.batch);
+  return [page, file] as const;
+});
+
+const tsx = pathToFileURL(createRequire(import.meta.url).resolve('tsx')).href;
+const cli = fileURLToPath(new URL('../../../packages/protocol/src/cli.ts', import.meta.url));
+
+/** `simengr <args>`, from source, with `input` on stdin, in `cwd`. */
+function simengr(args: readonly string[], input = '', cwd = CACHE) {
+  const r = spawnSync(process.execPath, ['--import', tsx, cli, ...args], {
+    input,
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: 1 << 26,
+  });
+  return { status: r.status, stdout: r.stdout, stderr: r.stderr };
+}
+
+/** Run a snippet module, returning what it printed with console.log. */
+async function printed(file: string): Promise<unknown[]> {
+  const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+  try {
+    await import(/* @vite-ignore */ pathToFileURL(file).href);
+    return log.mock.calls.map((c) => c[0] as unknown);
+  } finally {
+    log.mockRestore();
+  }
+}
 
 /** TypeScript's complaints about these files, compiled as a user would with these libraries. */
 function typeErrors(paths: readonly string[], lib: string[], types: string[]): string[] {
@@ -61,7 +96,7 @@ describe('Use it snippets', () => {
   it('type-check against the real packages', () => {
     expect(
       typeErrors(
-        files.map(([, f]) => f),
+        [...files, ...batchFiles].map(([, f]) => f),
         ['lib.es2023.d.ts'],
         ['node'],
       ),
@@ -89,16 +124,68 @@ describe('Use it snippets', () => {
   it.each(files.map(([page, file]) => [page.id, file] as const))(
     '%s: runs, prints a finite observable and no diagnostics',
     async (_, file) => {
-      const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-      try {
-        await import(/* @vite-ignore */ pathToFileURL(file).href);
-        const printed = log.mock.calls.map((c) => c[0] as unknown);
-        expect(typeof printed[0]).toBe('number');
-        expect(Number.isFinite(printed[0])).toBe(true);
-        if (printed.length > 1) expect(printed[1]).toEqual([]);
-      } finally {
-        log.mockRestore();
-      }
+      const out = await printed(file);
+      expect(typeof out[0]).toBe('number');
+      expect(Number.isFinite(out[0])).toBe(true);
+      if (out.length > 1) expect(out[1]).toEqual([]);
+    },
+  );
+
+  it.for(batchFiles.map(([page, file]) => [page.id, page, file] as const))(
+    '%s: the batch sweep runs, and `simengr sweep` gives the same table from sweep.json',
+    async ([id, page, file]) => {
+      const [csv] = await printed(file);
+      expect(typeof csv).toBe('string');
+      const lines = (csv as string).trimEnd().split('\n');
+      const spec = JSON.parse(page.useIt.protocol.spec) as {
+        grid?: Record<string, number[]>;
+        seeds: number[];
+        observables: string[];
+      };
+      const runs = Object.values(spec.grid ?? {}).reduce((n, v) => n * v.length, 1);
+      expect(lines.length, id).toBe(1 + runs * spec.seeds.length);
+      expect(lines[0]!.split(',')).toContain(spec.observables[0]);
+      for (const line of lines.slice(1)) expect(line).not.toMatch(/(^|,)(NaN)?(,|$)/);
+
+      const dir = join(CACHE, `${id}-protocol`);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'sweep.json'), page.useIt.protocol.spec);
+      const command = page.useIt.protocol.commands
+        .split('\n')
+        .find((l) => l.startsWith('npx simengr sweep'))!;
+      const r = simengr(command.split(' ').slice(2), '', dir);
+      expect(r.stderr).toBe('');
+      expect(r.status).toBe(0);
+      expect(r.stdout).toBe(csv);
+    },
+  );
+
+  it.for(pages.map((page) => [page.id, page] as const))(
+    '%s: the protocol session runs, and its run record replays with `simengr replay`',
+    ([id, page]) => {
+      const r = simengr(['serve'], page.useIt.protocol.session);
+      expect(r.status).toBe(0);
+      const replies = r.stdout
+        .trimEnd()
+        .split('\n')
+        .map((l) => JSON.parse(l) as { id: number; ok: boolean; result?: Record<string, unknown> });
+      expect(replies.map((x) => [x.id, x.ok])).toEqual(
+        page.useIt.protocol.session
+          .trimEnd()
+          .split('\n')
+          .map((_, i) => [i + 1, true]),
+      );
+      const record = replies.find((x) => x.id === 5)!.result!.record as { steps: number };
+      expect(record.steps).toBe(SESSION_STEPS);
+      const dir = join(CACHE, `${id}-protocol`);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, `${id}-run.json`), JSON.stringify(record));
+      const command = page.useIt.protocol.commands
+        .split('\n')
+        .find((l) => l.startsWith('npx simengr replay'))!;
+      const replayed = simengr(command.split(' ').slice(2), '', dir);
+      expect(replayed.stderr).toBe('');
+      expect(replayed.status, replayed.stdout).toBe(0);
     },
   );
 });

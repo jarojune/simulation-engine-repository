@@ -1,6 +1,6 @@
 # Phase 4 plan: hosts beyond the browser
 
-**Status: accepted (2026-12-17); steps 0, 2, 3, 4, 5 and 7b done, steps 6 and 7 may start.**
+**Status: accepted (2026-12-17); steps 0, 2, 3, 4, 5, 6 and 7b done (step 6's strict browser check waits for step 1), step 7 may start.**
 JRJune accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17, so every decision in section 2 is now
 decided. Before that, the status was: proposed; the owner's four questions answered (2026-12-15). JRJune concurred with
 all four recommendations in section 7 on pull request 50, so P4-D1, P4-D7, P4-D9 and P4-D10
@@ -13,7 +13,8 @@ decided; P4-D12 is the plan's proposal, built in step 7b, which JRJune asked to 
 (2026-12-15): merging it accepts P4-D12. Step 0 is done, and JRJune chose the fdlibm port for
 P4-D1 (2026-12-15). Step 7b is done (2026-12-15). Step 2, restorable state, and step 4, batch
 sweeps, are done (2026-12-17), and so are step 3, run records, and step 5, the protocol and
-the `simengr` CLI (2026-12-17).
+the `simengr` CLI (2026-12-17). Step 6, the gallery, is done (2026-12-17) except its strict
+comparison of Chromium with Node, which needs exact maths (step 1).
 
 **Goal.** Let programs other than a web page run the engines, and prove that they get the same
 numbers. A run becomes a **run record**: engine and version, seed, params, and a log of every
@@ -306,6 +307,48 @@ at random params.
   from the manifest like the others.
 - The browser test compares Chromium and Node strictly (P4-D8).
 
+**Done (2026-12-17), except the strict comparison, which waits for step 1.** What was built:
+
+- **The link.** The demo records its run from the last preset or reset, with a checkpoint
+  every 1,000 steps, and once the person uses the demo it keeps the run record in the page's
+  URL, after `#run=`: the record's JSON, compressed with raw DEFLATE and written in base64url
+  (`apps/gallery/src/demo/run-link.ts`; Python reads it with `zlib` and `base64`). The link
+  follows the run every 2 s while it plays and 0.3 s after a change. A link stops at 100,000
+  characters, about 460 checkpoints for Particle Lab and 1,600 for Monte Carlo (about 200 and
+  60 characters a checkpoint, compressed; measured on a 2.30 GHz Xeon cloud VM); a longer run
+  is downloaded instead, and the demo says so.
+- **Download and replay.** "Download run record" saves the record as JSON. "Replay a run
+  record" takes a pasted record, a pasted link or a file, and opening a link replays its
+  record. The replay runs where the demo's engine runs, and the page says whether every
+  checkpoint matched bit for bit or where the first difference is; the run then carries on
+  from the record's last step, recording on, so the link grows from the one opened. A record
+  of another engine links to that engine's page; one of another version is refused.
+- **In the runtime** (needed for the above, unreleased with the rest of 0.2.0):
+  `SimHost.replay(record)`, a `replay` worker message, and `replayRun`, which returns the
+  driver that replayed the record so a host can carry on from it.
+- **"Use it"** gains a batch sweep (`sweep` and `sweepToCSV`), the same sweep as a
+  `sweep.json` for `simengr sweep`, `simengr replay` for a downloaded record, and a
+  `simengr serve` session that records a run. All are generated from the manifest: the sweep
+  varies the first continuous physical param of the first preset over three values, with three
+  seeds. The gallery's tests type-check and run the batch snippet, run `simengr sweep` on the
+  spec (the same CSV, byte for byte), run the session through `simengr serve` and replay its
+  record with `simengr replay`. The gallery runs the CLI from source as a child process; it
+  still imports nothing from `@simengr/protocol` (ADR 0026).
+- **Browser tests** (`apps/gallery/e2e/run-records.spec.ts`, Chromium): every preset of every
+  engine, recorded with an action and a param change mid-run, gives the same record in a Web
+  Worker and on the main thread, and each replays bit for bit on the other; each demo's link
+  replays its run, the pasted record does too, and a record of another engine leads to its
+  page.
+- **Not yet strict across runtimes** (P4-D8). Replaying the browser's records in Node is
+  reported, not required, until step 1. At the tests' fixed seeds, Monte Carlo replays bit for
+  bit in Node; the others first differ at these steps (checkpoints every 50 steps): Heat Grid,
+  "slab", step 600 (the last checkpoint); Thermal Network, "thermometer", step 550; Quanta
+  Exchange, "reservoir" from step 300 and its other four presets from step 0; Particle Lab,
+  "maxwell-boltzmann" from step 200, "atmosphere" from step 250 and its other four presets
+  from step 0; Piston Lab, "conducting-partition" and "mixing" from step 300. Every other
+  preset replays bit for bit. Step 1 turns this report into a failure.
+- No engine's numbers change, and no golden trace moved. Changesets wait for step 8.
+
 ### Step 7: the outside program
 
 - `clients/python/`: the protocol client and `replay.py`. A CI job records a run of every
@@ -406,7 +449,9 @@ tools only read engines, and the six engines' golden traces are untouched. May s
 - [x] Every engine implements `save` and `restore`, and the conformance check passes for all
       six (step 2, 2026-12-17).
 - [ ] Run records replay bit for bit in Node, `worker_threads`, a browser Web Worker and the
-      browser main thread.
+      browser main thread. (Node and `worker_threads`: step 3; a Web Worker and the main thread
+      in Chromium, each replaying the other's records: step 6. Across them, Chromium to Node:
+      after step 1.)
 - [ ] Without P4-D1: the gate's engines are named, and the others' first differing frame is
       recorded. With P4-D1: the browser test passes strictly, and every engine's claims pass at
       their fixed seeds and in a 200-seed sweep at the new numbers.
