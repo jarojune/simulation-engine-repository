@@ -1,6 +1,6 @@
 # Phase 4 plan: hosts beyond the browser
 
-**Status: accepted (2026-12-17); steps 0 and 7b done, steps 2 to 7 may start.** JRJune
+**Status: accepted (2026-12-17); steps 0, 4 and 7b done, steps 2, 3 and 5 to 7 may start.** JRJune
 accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17, so every decision in section 2 is now
 decided. Before that, the status was: proposed; the owner's four questions answered (2026-12-15). JRJune concurred with
 all four recommendations in section 7 on pull request 50, so P4-D1, P4-D7, P4-D9 and P4-D10
@@ -11,7 +11,7 @@ request (2026-12-15), to close the gaps the [engine authoring guide](engine-auth
 before phase 5. JRJune chose who reviews physics outside the owner's field, so P4-D11 is
 decided; P4-D12 is the plan's proposal, built in step 7b, which JRJune asked to start
 (2026-12-15): merging it accepts P4-D12. Step 0 is done, and JRJune chose the fdlibm port for
-P4-D1 (2026-12-15). Step 7b is done (2026-12-15).
+P4-D1 (2026-12-15). Step 7b is done (2026-12-15). Step 4, batch sweeps, is done (2026-12-17).
 
 **Goal.** Let programs other than a web page run the engines, and prove that they get the same
 numbers. A run becomes a **run record**: engine and version, seed, params, and a log of every
@@ -155,6 +155,38 @@ at random params.
 
 - `sweep` and its JSON and CSV export (P4-D6), with tests that rebuild a few claims' numbers
   from a sweep, such as Monte Carlo's magnetisation curve against Onsager.
+
+**Done (2026-12-17).** What was built, in `packages/runtime/src/sweep.ts`:
+
+- **`sweep(engine, spec)`** runs every point of the grid's cartesian product (the first key
+  varying slowest) with every seed, each from a fresh driver, and returns a table,
+  `"format": "simengr-sweep/1"`, with the engine's id and version, the swept params and one row
+  per run. A row holds every param as it ran (defaults filled in, clamped), the seed, the steps
+  run, whether the stopping rule was met, the averages with their `.se`, and the observables
+  at the end of the run (`final`).
+- **The spec.** `grid`, fixed `params`, `seeds`, `until` (`{ steps }`, `{ time }` in the
+  engine's time unit, or `{ predicate, maxSteps }` as `runUntil` takes), a `warmup` left out of
+  the averages, the `observables` to report, `sampleEvery` (steps between samples) and
+  `blocks`. Averages come from the runtime's `Averages`, so a sweep's numbers are the ones a
+  driver and `Averages` give over the same frames, and `.se` appears for the observables the
+  manifest declares `se: true` (P3-D3), as in the gallery. Cumulative observables are not
+  averaged; they appear in `final`.
+- **Rows are independent.** `sweepPoints` lists the runs and `sweepRow` runs one; a row
+  depends only on the spec and its point, never on the other rows or their order (tested).
+  That is what step 5's `simengr sweep` needs to split rows between `worker_threads`.
+- **Export.** `sweepToJSON` (NaN and infinities become null, since JSON has neither) and
+  `sweepToCSV` (every param, `seed`, `steps`, `reached`, the averages and their `.se`, then
+  `final.<key>`; NaN prints as `NaN`). Numbers print in the shortest form that reads back to the
+  same double, and a test reads them back.
+- **Claims rebuilt from a table** (`engines/monte-carlo/src/sweep.test.ts`, tests of the
+  sweep, not new claims). A sweep of the 32 × 32 Ising lattice over k_BT from 1.5 to 3.5, 600
+  sweeps of warm-up and 3,000 measured, each temperature from the ordered state, matches
+  Onsager's energy and Yang's magnetisation within the claims' 0.02; over 120 random seeds the
+  largest errors were 0.010 in e and 0.008 in ⟨|m|⟩. A 3 × 3 grid of temperature and field for
+  the paramagnet matches tanh(h/k_BT) within the claim's 0.01; over 200 random seeds the
+  largest error was 0.0063. Both measured on a 2.30 GHz Xeon cloud VM, about 0.6 s a seed for
+  the Ising sweep.
+- No engine's numbers change: the runtime only drives engines, and no golden trace moved.
 
 ### Step 5: `@simengr/protocol` and the `simengr` CLI
 
