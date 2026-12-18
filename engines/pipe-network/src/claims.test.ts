@@ -377,7 +377,7 @@ describe('Pipe Network: EPANET', () => {
       // tends to zero. Rounding in the heads moves a pipe's flow by 8u (1/h′)(|H_a| + |H_b|), and
       // every junction stays balanced, so the pipes round it carry that error too: each flow is
       // allowed the network's largest. It matters only where a pipe has no flow (the bridge and
-      // the benchmarks), since 1/h′ is then about 10⁶ m²/s.
+      // Net3), since 1/h′ is then about 10⁶ m²/s.
       let worst = 0;
       c.heads.forEach((h, i) => {
         const allowed = 2 * (c.headCorrections[i]! + s.headChange[i]!) + 1e-12 * s.headRange;

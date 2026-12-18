@@ -66,34 +66,32 @@ EPANET manual's printed coefficients (step 4). This review covers how the engine
 Measured at the default seeds on 2026-12-18. Ratio is measured ÷ tolerance. No claim is
 statistical, so none has a designed failure rate; the claims over random networks draw them from
 a seed. A sweep of 200 random seeds passed every claim at every seed except `convergence`, which
-failed at 35 of them (point 1 below). Here u = 2⁻⁵³, and the head range is the highest node head
+failed at one of them (point 1 below). Here u = 2⁻⁵³, and the head range is the highest node head
 less the lowest.
 
-| Claim             | Statement                                                                                                                                                                                      | Measured                                                                                   | Tolerance, and where it comes from                                                                                        | Ratio        |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| `one-junction`    | One pipe under each law and with a minor loss, two in series, three in parallel, a junction between two reservoirs (also at peak demand and reversed): the head and every flow match bisection | at most 2.8 × 10⁻¹¹ of the head range (series)                                             | 2 × `tol` (10⁻¹⁰): the solve stops at a head imbalance of `tol`, and the factor 2 covers the flows' share                 | ≤ 0.14       |
-| `bridge-symmetry` | The balanced bridge's cross pipe carries no flow                                                                                                                                               | 2.6 × 10⁻¹¹ m³/s                                                                           | 9 × 10⁻⁹ m³/s: 8u (1/h′)(\|H₂\| + \|H₃\|), the flow that rounding in the end heads drives through the pipe                | 0.003        |
-| `flow-balance`    | Every junction balances and the reservoirs supply the demand, on 211 networks                                                                                                                  | 2.5 × 10⁻¹⁶ of `flowRounding`                                                              | 10⁻¹³, about 450 units of rounding on each side (2u); 1.05 was the worst of 6000 random solves                            | 0.003        |
-| `head-balance`    | Every pipe loses the head between its ends, by a head loss computed in the test, on the same networks                                                                                          | 8.9 × 10⁻¹¹ of the head range                                                              | `tol` = 10⁻¹⁰, the stopping rule itself                                                                                   | 0.89         |
-| `convergence`     | At `tol` = 10⁻⁶, 10⁻⁸ and 10⁻¹⁰, every head is within 10 `tol` of the head range of the solution at 10⁻¹², in at most 30 iterations, on 300 random networks                                    | 1.32, 0.84 and 0.58 × `tol` × head range                                                   | 10: the error is the residual times the network's conditioning, with room for networks worse conditioned than those drawn | 0.13 or less |
-| `epanet`          | Heads and flows match OWA-EPANET 2.2 on the six examples, two input changes and Net1 to Net3                                                                                                   | 0.83 of the allowance (Net3), 0.50 (bridge), 0.32 (Net2), at most 0.013 on the other eight | 1: twice both solvers' last corrections, plus 8u(1/h′)(\|Hₐ\| + \|H_b\|) for a flow, plus 10⁻¹² of the network's scale    | 0.83         |
-| `epanet-fill`     | The sparse factor of the head system has at most 10 % more entries than EPANET's                                                                                                               | 1.09 (Net2), 1.05 (Net3), 1 on the rest                                                    | 1.1, set from these measurements: a claim about cost, not physics                                                         | 0.99         |
+| Claim             | Statement                                                                                                                                                                                      | Measured                                                                                   | Tolerance, and where it comes from                                                                                                           | Ratio        |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `one-junction`    | One pipe under each law and with a minor loss, two in series, three in parallel, a junction between two reservoirs (also at peak demand and reversed): the head and every flow match bisection | at most 2.8 × 10⁻¹¹ of the head range (series)                                             | 2 × `tol` (10⁻¹⁰): the solve stops at a head imbalance of `tol`, and the factor 2 covers the flows' share                                    | ≤ 0.14       |
+| `bridge-symmetry` | The balanced bridge's cross pipe carries no flow                                                                                                                                               | 8.6 × 10⁻¹³ m³/s                                                                           | 1.1 × 10⁻⁷ m³/s: 8u (1/h′)(\|H₂\| + \|H₃\|), the flow that rounding in the end heads drives through the pipe                                 | 10⁻⁵         |
+| `flow-balance`    | Every junction balances and the reservoirs supply the demand, on 211 networks                                                                                                                  | 1.3 × 10⁻¹⁶ of `flowRounding`                                                              | 10⁻¹³, about 450 units of rounding on each side (2u); 8.8 was the worst of 450,000 random solves                                             | 0.001        |
+| `head-balance`    | Every pipe loses the head between its ends, by a head loss computed in the test, on the same networks; heads measured from the datum                                                           | 8.9 × 10⁻¹¹ of the head range                                                              | `tol` = 10⁻¹⁰, the stopping rule itself                                                                                                      | 0.89         |
+| `convergence`     | At `tol` = 10⁻⁶, 10⁻⁸ and 10⁻¹⁰, every head is within 10 `tol` of the head range of the solution at 10⁻¹², in at most 30 iterations, on 300 random networks                                    | 1.32, 0.84 and 0.58 × `tol` × head range                                                   | 10: the error is the residual times the network's conditioning, with room for networks worse conditioned than those drawn                    | 0.13 or less |
+| `epanet`          | Heads and flows match OWA-EPANET 2.2 on the six examples, two input changes and Net1 to Net3                                                                                                   | 0.50 of the allowance (bridge), 0.37 (Net3), 0.08 (Net2), at most 0.015 on the other eight | 1: twice both solvers' last corrections, plus the network's largest 8u(1/h′)(\|Hₐ\| + \|H_b\|) for a flow, plus 10⁻¹² of the network's scale | 0.50         |
+| `epanet-fill`     | The sparse factor of the head system has at most 10 % more entries than EPANET's                                                                                                               | 1.09 (Net2), 1.05 (Net3), 1 on the rest                                                    | 1.1, set from these measurements: a claim about cost, not physics                                                                            | 0.99         |
 
-In metres, the heads agree with EPANET to 3 × 10⁻¹³ m on seven of the eleven cases; the worst is
-1.4 × 10⁻⁷ m, on Net3.
+In metres, the heads agree with EPANET to 3.2 × 10⁻¹³ m on eight of the eleven cases; the worst
+is 2.8 × 10⁻⁸ m, on Net3.
 
 **Why `head-balance` sits at 0.89.** The tolerance is the rule the solve stops on, so a solve
 that stops just inside it is expected: with 211 networks, some will. It cannot pass it.
 
 ## Points that need an engineer's judgment
 
-1. **The `convergence` claim fails when almost no water flows.** It passes at its own seed and
-   failed at 35 of 200 random ones. With one reservoir and a demand multiplier near zero the
-   head range is tiny, and rounding in heads of about 80 m is more than 10 `tol` of it. The head
-   errors are at most 4.5 × 10⁻⁹ m, and a few such networks end with `not-converged` (build
-   notes, section 10). I recommend solving for heads measured from the first reservoir, which
-   removed every failure found; the owner decides (plan, step 5). If that is adopted the
-   engine's last bits change, and I will update this guide before you sign off.
+1. **The `convergence` factor.** The claim allows a head error of 10 `tol` of the head range. That
+   is not a bound: 13 of 1.2 million random networks exceeded it, by a factor of 3.3 at most,
+   and 1 of 200 random seeds fails. These networks lose 44 m to 26 km of head through small
+   pipes, and the errors are at most 3.7 × 10⁻⁵ m (build notes, section 11). Should the factor
+   be larger, the random networks more realistic, or the solve take one more iteration?
 2. **How independent is the EPANET claim?** The engine ports EPANET's algorithm and uses its
    coefficients, so `epanet` compares two implementations of one method: it would catch a
    mistake in the port, not one in EPANET. What does not rest on EPANET's algorithm is
@@ -122,11 +120,13 @@ that stops just inside it is expected: with 211 networks, some will. It cannot p
    keeps the balance exact at every iteration, so it closes to rounding (accepted by JRJune on
    2026-12-18). The scale, `flowRounding`, adds 2 max|H| Σ 1/h′ to Σ|Q|. On the balanced bridge
    that term is 10⁷ m³/s, so the bound there allows 10⁻⁶ m³/s (the measured imbalance is
-   3.5 × 10⁻¹¹ m³/s). Is that a fair scale, or should it be taken junction by junction?
+   1.7 × 10⁻¹² m³/s). Is that a fair scale, or should it be taken junction by junction?
 8. **The `epanet` allowance.** It is twice both solvers' last corrections, because Newton's
    method converges linearly, at about 0.46 an iteration, where a power law's flow tends to
-   zero. Is that argument sound? EPANET's last correction is the difference between its run and
-   one an iteration shorter.
+   zero. EPANET's last correction is the difference between its run and one an iteration shorter.
+   Each flow is also allowed the network's largest rounding term, about 10⁻⁷ m³/s where a pipe
+   has no flow, because the pipes round such a pipe carry its error (build notes, section 11,
+   with the exact solution of Net3). Are both arguments sound?
 9. **Net1 to Net3, reduced.** Pumps and tanks became reservoirs at a fixed head (the reference
    README lists each change), so these are the published networks only in shape, and their
    numbers are not the published ones. Do they still test what a reader will assume from the
@@ -147,10 +147,7 @@ that stops just inside it is expected: with 211 networks, some will. It cannot p
     of 1000 random networks' pipes, about 1 in 70 under Darcy–Weisbach is laminar or
     transitional. I suggest recording Net1 to Net3 under the other two laws as well. Would you
     ask for that before the release?
-13. **No flow at all.** With no demand and every reservoir at one head the head range is zero,
-    so the solve reports `not-converged` although its heads are right. The card lists it as a
-    limitation outside the envelope. Should it be fixed before the release?
-14. **The reference-data class.** The card says it does not apply, because the published results
+13. **The reference-data class.** The card says it does not apply, because the published results
     for Net1 to Net3 are EPANET's own. Do you know of measured heads and flows from a real
     network, or a laboratory loop, that a claim should use?
 

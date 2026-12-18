@@ -332,20 +332,22 @@ node, so the golden traces were recorded again; every observable and result in t
 unchanged, bit for bit. CI replays the engine's browser runs leniently until the kernel's exact
 maths, as for step 1: its laws use `Math.pow`, whose last bit differs between Chromium and Node.
 
-**Open question for the owner: the `convergence` claim fails at some random seeds.** The sweep
-for the guide found it failing at 35 of 200 random seed bases; it passes at its own seed. When
-almost no water flows, the head range is tiny and rounding in heads of about 80 m exceeds
-10 `tol` of it. The errors are at most 4.5×10⁻⁹ m
-([build notes](spikes/pipe-network.md), section 10). The choices:
+**The solve works from a datum (2026-12-18).** The sweep for the guide found the `convergence`
+claim failing at 35 of 200 random seed bases: when almost no water flows, rounding in heads of
+about 80 m exceeds 10 `tol` of the tiny head range. At JRJune's request the solve now works with
+heads measured from the first reservoir. The claim is unchanged; of 150,000 random networks, 86
+broke it before and none does now ([build notes](spikes/pipe-network.md), section 11). The
+golden traces were recorded again. Open for the owner:
 
-1. **Solve for heads measured from the first reservoir (recommended).** It removes the cause:
-   all 86 failures found in 150,000 networks then pass, with the claim and its tolerance
-   unchanged. It changes the last bits of the engine's numbers, so the golden traces are
-   recorded again and every claim re-run, before the physics review.
-2. Add a term for rounding in the heads to the claim's tolerance and to the stopping rule.
-3. Narrow the claim and the envelope to networks with a head range above a stated size.
+1. **Two claims' tests changed with it.** `head-balance` measures heads from the datum, with the
+   same tolerance. `epanet` allows each flow the network's largest rounding term, not its own
+   pipe's, which loosens the flows on the bridge and Net3 to about 10⁻⁷ m³/s. Merging the pull
+   request accepts both.
+2. **`convergence` still fails at 1 of 200 seed bases**, for another reason: networks that lose
+   tens of metres to kilometres of head through small pipes can exceed the factor 10 (13 of
+   1.2 million). Recommended: leave it to the physics review (the guide's first point).
 
-Left: that decision; the physics review, by JRJune, who has experience in pipe flow analysis
+Left: these; the physics review, by JRJune, who has experience in pipe flow analysis
 (2026-12-18); then the release, which waits for kernel 0.4.0 (P5-D3). The guide asks the
 reviewer whether EPANET should also be recorded on Net1 to Net3 under Darcy–Weisbach and
 Chezy–Manning, which the comparison covers on five pipes only.

@@ -8,12 +8,12 @@ i9-14900HX laptop (32 logical CPUs), Windows 11 (10.0.26300), Node 22.23.4.
 
 The plan's step 5 sets four tests before the gallery and the review. All four pass: **go**.
 
-| Test                  | Result                                                                                                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Analytic agreement    | `one-junction` (single pipe under each law and with a minor loss, series, parallel, two reservoirs, reversed): at most 2.8×10⁻¹¹ of the head range, against 2×10⁻¹⁰ |
-| The EPANET comparison | `epanet`: 11 cases, every head and flow within its allowance (worst 0.83 of it, Net3); heads within 3×10⁻¹³ m on seven cases, 1.4×10⁻⁷ m worst (Net3)               |
-| A bounded solve cost  | 56–94 ns per pipe for a step with unchanged inputs; a re-solve after an input change 140–184 ns per pipe per iteration, 2–5 iterations; Net3 65 µs                  |
-| A clear diagnostic    | `not-converged` (error) after 200 iterations or a singular head system, with the imbalances; `negative-pressure` (warning); tested in `contract.test.ts`            |
+| Test                  | Result                                                                                                                                                                                              |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Analytic agreement    | `one-junction` (single pipe under each law and with a minor loss, series, parallel, two reservoirs, reversed): at most 2.8×10⁻¹¹ of the head range, against 2×10⁻¹⁰                                 |
+| The EPANET comparison | `epanet`: 11 cases, every head and flow within its allowance (worst 0.83 of it, Net3); heads within 3×10⁻¹³ m on seven cases, 1.4×10⁻⁷ m worst (Net3). Section 11 gives the figures since the datum |
+| A bounded solve cost  | 56–94 ns per pipe for a step with unchanged inputs; a re-solve after an input change 140–184 ns per pipe per iteration, 2–5 iterations; Net3 65 µs                                                  |
+| A clear diagnostic    | `not-converged` (error) after 200 iterations or a singular head system, with the imbalances; `negative-pressure` (warning); tested in `contract.test.ts`                                            |
 
 Over 3000 random networks with changed inputs, no solve took more than 14 iterations and none
 failed to converge; EPANET takes 2–9 iterations on the reference cases, the engine 2–8.
@@ -54,20 +54,21 @@ $h = \mathrm{RQTOL}\,Q$, so $P = 1/h' \approx 9.3\times10^5$ m²/s. Two conseque
   solver's last correction for that reason.
 
 The claims carry a term $8u\,P_k(|H_a| + |H_b|)$, $u = 2^{-53}$, for this. Without it Net3's
-pipe 333 fails at 2979 times the corrections; with it, 0.83 of the allowance.
+pipe 333 fails at 2979 times the corrections; with it, 0.83 of the allowance. Since the datum
+(section 11) `epanet` takes the network's largest such term.
 
 ## 4. The flow balance closes to rounding (a departure from P5-D6)
 
-P5-D6 put the junction flow balance in the solver class, relative to the flows' size. The
-first solve did not converge on the bridge and Net3 at `tol` 10⁻¹²: the zero-flow pipes above
-keep the imbalance near 10⁻¹⁴ of $\sum|Q|$ whatever the solver does. The gradient method keeps
-the flow balance exact at every iteration (the flow update satisfies it identically, given the
-head solve), so its residual is rounding, of the flows and of the head-driven flows through
-large $P$. The ledger is now in the **rounding** class, bound 10⁻¹³, scaled by
-$\texttt{flowRounding} = \sum|Q| + 2\max|H|\sum P$. Over 6000 random solves the worst residual
-was 1.05 units of rounding of that scale; 10⁻¹³ is about 450. The head balance stays in the
-solver class, and it alone decides when the solve stops. JRJune accepted
-this on 2026-12-18 (pull request 81); the physics review should still note it.
+P5-D6 put the junction flow balance in the solver class, relative to the flows' size. The first
+solve did not converge on the bridge and Net3 at `tol` 10⁻¹²: the zero-flow pipes above keep the
+imbalance near 10⁻¹⁴ of $\sum|Q|$ whatever the solver does. The gradient method keeps the flow
+balance exact at every iteration (the flow update satisfies it identically, given the head
+solve), so its residual is rounding, of the flows and of the head-driven flows through large $P$.
+The ledger is now in the **rounding** class, bound 10⁻¹³, scaled by
+$\texttt{flowRounding} = \sum|Q| + 2\max|H|\sum P$. Over 6000 random solves the worst residual was 1.05 units of rounding
+of that scale; 10⁻¹³ is about 450 (section 11: 8.8 units since the datum). The head balance stays
+in the solver class, and it alone decides when the solve stops. JRJune accepted this on
+2026-12-18 (pull request 81); the physics review should still note it.
 
 ## 5. Convergence
 
@@ -130,7 +131,8 @@ Chromium's `Math.pow` differs from Node's in the last bit, so the browser's run 
 replay bit for bit in Python (through Node): all three presets differ from the first checkpoint
 on. `supply` differs by 10⁻¹⁵ m³/s or less on `two-loops` and `two-reservoirs`, and by
 7.5×10⁻¹¹ m³/s on `balanced-bridge`, where the cross pipe turns rounding in the heads into flow
-(section 3). In one browser the records replay exactly, in a Web Worker and on the main thread.
+(section 3); since the datum (section 11) the bridge's difference is 2×10⁻¹⁵ m³/s. In one browser
+the records replay exactly, in a Web Worker and on the main thread.
 
 ## 10. Random seeds
 
@@ -154,6 +156,66 @@ than 10 `tol` of so small a range.
   head and elevation leaves the physics unchanged and the rounding much smaller: all 86 then
   meet the claim and converge.
 
-Nothing is changed for it yet: the claim, its tolerance and the solver are as they were, and
-what to do is the owner's decision (phase 5 plan, step 5). Until then the nightly random-seed
-run can be expected to report this claim on about one night in six.
+JRJune asked for the fix on 2026-12-18.
+
+## 11. Heads measured from the first reservoir
+
+The solve now works with heads less the first reservoir's (its shift included) and adds that
+head back for the results. `convergence` is unchanged: same test, tolerance and seed.
+
+| Measured on the same random networks            | Before          | After             |
+| ----------------------------------------------- | --------------- | ----------------- |
+| `convergence` broken, of 150,000                | 86              | 0                 |
+| Solves not converged, same 150,000              | 3 networks      | none              |
+| Most iterations                                 | 200             | 14                |
+| Seed sweep: bases failing `convergence`, of 200 | 35              | 1                 |
+| A network with no demand and one reservoir      | `not-converged` | converges, flow 0 |
+
+**Against the exact solution.** The Hazen–Williams cases were solved in 50-digit arithmetic
+(Newton's method in Python's `decimal`, from the engine's own resistances, until the flows
+changed by less than 10⁻³² m³/s), which gives each solver's true error:
+
+| Case   | Largest flow error, m³/s: EPANET | Before    | After     | Largest head error, m: EPANET | Before    | After     |
+| ------ | -------------------------------- | --------- | --------- | ----------------------------- | --------- | --------- |
+| bridge | 9.6×10⁻¹¹                        | 2.6×10⁻¹¹ | 1.6×10⁻¹² | 1.5×10⁻⁸                      | 2.9×10⁻⁹  | 2.6×10⁻¹⁰ |
+| Net1   | 4.4×10⁻¹⁴                        | 7.5×10⁻¹⁴ | 2.4×10⁻¹⁷ | 1.2×10⁻¹³                     | 1.7×10⁻¹³ | 2.7×10⁻¹⁴ |
+| Net2   | 1.2×10⁻¹³                        | 2.5×10⁻¹² | 2.5×10⁻¹² | 8.9×10⁻¹³                     | 5.3×10⁻¹² | 4.1×10⁻¹² |
+| Net3   | 1.6×10⁻⁸                         | 1.3×10⁻⁸  | 5.4×10⁻¹⁰ | 2.6×10⁻⁹                      | 1.5×10⁻⁷  | 3.0×10⁻⁸  |
+
+**Two claims' tests had to change**, both for the owner to accept:
+
+1. **`head-balance`** now measures each pipe's head drop from the datum, with its tolerance as it
+   was. Read from the results, the drop between two heads of about 80 m is rounded to 10⁻¹⁴ m.
+   The old solve hid this, because it computed the flows from the rounded heads. Measured the
+   old way, 128 of 150,000 networks exceed the tolerance and 29 of 200 seed bases fail; from the
+   datum, none.
+2. **`epanet`** failed on one flow of Net3 (pipe 191) at 2.77 times its allowance, although the
+   engine had moved closer to EPANET there, from 4.9×10⁻¹⁰ to 1.9×10⁻¹⁰ m³/s. The allowance
+   includes the engine's own last correction, which fell from 3.2×10⁻¹⁰ to 2.6×10⁻¹¹ m³/s. The
+   exact solution shows the gap is about half EPANET's error (9.7×10⁻¹¹ m³/s, where its last
+   correction is 2.9×10⁻¹²) and half the engine's (9.2×10⁻¹¹). Both are rounding from pipes with
+   no flow: the flow balance is exact, so an error in such a pipe is carried by the pipes round
+   it. The rounding term $8u\,P_k(|H_a| + |H_b|)$ is now the network's largest instead of the
+   pipe's own. That loosens the flows' allowance to 1.1×10⁻⁷ m³/s on the bridge (largest flow
+   0.06 m³/s) and 1.8×10⁻⁷ m³/s on Net3 (0.94 m³/s), which have pipes with no flow. On the other
+   nine cases the term is at most 10⁻¹² m³/s, and no head's allowance changes.
+
+`bridge-symmetry` keeps its formula, but its value rises from 9×10⁻⁹ to 1.1×10⁻⁷ m³/s: the cross
+pipe now sits fully on the RQTOL line, where $P$ is 9.3×10⁵ m²/s. The measured flow fell from
+2.6×10⁻¹¹ to 8.6×10⁻¹³ m³/s.
+
+**What is left.** One seed base of 200 still fails `convergence`, at 14.3 against 10, for another
+reason: conditioning. Over 1.2 million random networks at `tol` = 10⁻¹⁰, 13 exceed 10, 33 at
+most. All lose between 44 m and 26 km of head, through small pipes asked for several times what
+they could carry; the errors are at most 3.7×10⁻⁵ m. The old solver had 20 such networks in the
+same 1.2 million, beside 585 from rounding. So the factor 10 is not a bound, and the nightly run
+can be expected to report it about once in 300 nights. The choices are a larger factor, random
+networks with realistic head losses, or one more Newton iteration after the stopping test; none
+is taken here.
+
+**The golden traces** were recorded again. Every iteration count is the same. `headRange` and
+`minPressure` move by at most 2.6×10⁻⁹ m and `supply` by 1.6×10⁻¹¹ m³/s, all on the bridge or in
+the last digits. `flowRounding` changes most, as its heads are now measured from the datum.
+
+**Cost** is unchanged within the noise: 49–90 and 52–81 ns per pipe, against 47–76 and 51–86 for
+the old solver in alternate runs. The recorded 56–94 stays.
