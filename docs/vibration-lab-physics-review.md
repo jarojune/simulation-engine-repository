@@ -68,14 +68,16 @@ Measured at the default seeds on 2026-12-18 (the build notes, section 2, give ev
 is measured ÷ tolerance. No claim is statistical, so none has a designed failure rate; a sweep
 of 200 random seed bases ran every test 200 times with no failure.
 
-| Claim                | Statement                                                                                | Measured                                                | Tolerance, and where it comes from                                                                     | Ratio       |
-| -------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------- |
-| `free-decay`         | The free motion follows the exact solution for 10 natural periods at ζ = 0.05, 1 and 2.5 | 8.9 × 10⁻⁶, 2.4 × 10⁻⁷, 6.4 × 10⁻⁸ m                    | 1.01 × max t h² \|x‴(t)\|/12, the leading global error of the midpoint rule on a linear system, + n·4u | 0.990       |
-| `frequency-response` | The steady amplitude and phase match the analytic response at Ω/ω₀ = 0.3 to 3, ζ = 0.05  | amplitude 4 × 10⁻⁵ to 6 × 10⁻⁴; phase to 1.6 × 10⁻³ rad | 1.01 × the gap between the analytic response and the scheme's exact discrete response, + 10⁻⁹          | 0.985–0.990 |
-| `static-deflection`  | Under a constant input force F the mass comes to rest at F/k                             | 4.0 × 10⁻¹⁵ relative                                    | 4u/(ζω₀h): a few roundings a step, over the rate at which the update damps an error                    | 0.14        |
-| `second-order`       | Driven, the error at a fixed time falls as Δt² from 100 to 400 steps a period            | orders 2.0003 and 2.00008                               | ± 0.01, from the size of the next term at the coarsest step                                            | ≤ 0.03      |
-| `energy-ledger`      | E − E₀ = driveWork + inputWork − dissipated, over 50 random runs of 20,000 steps         | 2.2 × 10⁻¹² of the turnover                             | 16u of the turnover a step (u = 2⁻⁵³), from the rounding of x and v in one step                        | 0.12        |
-| `pychrono`           | The four presets agree with Project Chrono's traces over 10 s                            | 1.2 × 10⁻⁹ to 1.6 × 10⁻⁶ m                              | 1.1 × (the engine's + Chrono's Richardson error estimates) + 10⁻¹² m                                   | 0.907       |
+| Claim                | Statement                                                                                           | Measured                                                 | Tolerance, and where it comes from                                                                     | Ratio         |
+| -------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------- |
+| `free-decay`         | The free motion follows the exact solution for 10 natural periods at ζ = 0.05, 1 and 2.5            | 8.9 × 10⁻⁶, 2.4 × 10⁻⁷, 6.4 × 10⁻⁸ m                     | 1.01 × max t h² \|x‴(t)\|/12, the leading global error of the midpoint rule on a linear system, + n·4u | 0.990         |
+| `frequency-response` | The steady amplitude and phase match the analytic response at Ω/ω₀ = 0.3 to 3, ζ = 0.05             | amplitude 4 × 10⁻⁵ to 6 × 10⁻⁴; phase to 1.6 × 10⁻³ rad  | 1.01 × the gap between the analytic response and the scheme's exact discrete response, + 10⁻⁹          | 0.985–0.990   |
+| `step-response`      | Under a step-held input force, x and v follow the exact step response (ζ = 0.05)                    | 1.2 × 10⁻⁶ m, 1.2 × 10⁻⁵ m/s                             | 1.01 × max t h² \|x‴\|/12 (m) and t h² \|x⁗\|/12 (m/s), + n·4u                                         | 0.990         |
+| `resonance-accuracy` | At ζ = 0.005, driven at ω₀, 200 steps a period: amplitude and phase                                 | 9.4 × 10⁻⁵ relative, 0.0165 rad                          | 10⁻³ and 0.02 rad, the accuracy the envelope promises at its floor                                     | 0.09, 0.82    |
+| `static-deflection`  | With c > 0, a constant input force F and no drive, the mass comes to rest at F/k                    | 4.0 × 10⁻¹⁵ relative                                     | 4u/(1 − ρ) + κρⁿ: rounding over the slow mode's actual contraction ρ, plus the transient left          | 0.14          |
+| `second-order`       | Driven, the error at a fixed time falls as Δt² from 100 to 400 steps a period                       | orders 2.0003 and 2.00008                                | ± 0.01, from the size of the next term at the coarsest step                                            | ≤ 0.03        |
+| `energy-ledger`      | E − E₀ = driveWork + inputWork − dissipated, 50 random runs of 20,000 steps; 3 corners of 10⁶ steps | 2.2 × 10⁻¹²; corners up to 1.7 × 10⁻¹¹ of the turnover   | 16u of the turnover a step (u = 2⁻⁵³), from the rounding of x and v in one step; 2 × 10⁻⁹ at 10⁶ steps | 0.06; ≤ 0.009 |
+| `pychrono`           | The four presets agree with Project Chrono's traces over 10 s, x and v                              | 1.2 × 10⁻⁹ to 1.6 × 10⁻⁶ m; 5.6 × 10⁻⁸ to 1.6 × 10⁻⁵ m/s | largest gap over the trace ≤ 1.1 × (largest engine + Chrono Richardson estimates) + 10⁻¹² (m, m/s)     | 0.907         |
 
 **Why the analytic claims sit at 0.99.** Their analysis is exact to leading order, so the measured
 error is the predicted error, and the 1 % is room for the next term. Each test also checks the
@@ -146,6 +148,45 @@ example:
 
 Before the first release any change is free: a tolerance, a claim or the card's text changes in
 this repository, and the golden traces are recorded again if the numbers move (P4-D12).
+
+## Changes after the first review (issue #76)
+
+JRJune's review of 2026-12-18 ([issue #76](https://github.com/jarojune/simulation-engine-repository/issues/76))
+asked for changes before sign-off. Each point, and what changed:
+
+1. **Narrow the advertised accuracy range.** The envelope now sets `stepsPerPeriod` to 200 or
+   more and its notes list the cases, resolutions and quantities actually checked; "verified over
+   the whole range" is gone from the manifest and the model card ("Inputs and envelope").
+2. **Resonance detuning.** The model card explains it, with the warp ε ≈ (Ωh)²/12 against the
+   width ζ. A new claim, `resonance-accuracy`, runs the review's case (1 kg, 100 N/m,
+   0.1 N·s/m, 1 N at 10 rad/s) at 200 steps a period, with explicit limits of 10⁻³ in amplitude
+   and 0.02 rad in phase (measured 9.4 × 10⁻⁵ and 0.0165 rad). A regression test at 20 steps a
+   period checks the engine reproduces the closed-form detuned response (amplitude 0.52 of the
+   analytic one) and that `diagnostics` reports it. `diagnostics` now reports
+   `resonance-detuning` whenever the closed-form error at the params' timestep passes those
+   limits, and when an undamped drive sits at exact resonance.
+3. **Energy ledger at 10⁶ steps.** The `energy-ledger` claim now also runs 10⁶ steps at three
+   deterministic corners: strong overdamping with small steps, a long lightly damped drive at
+   resonance, and an undamped drive with a changing input. The worst is 1.7 × 10⁻¹¹ of the
+   turnover against 2 × 10⁻⁹, so the bound is tested, not extrapolated.
+4. **Model wording.** The phase lag is written as atan2(cΩ, k − mΩ²); a live change of drive
+   frequency is described by the accumulated phase ∫Ω dt; settling to F/k is stated to need
+   c > 0, a constant input and no drive; undamped exact resonance is stated to have no bounded
+   steady response.
+5. **Step-held input.** A new claim, `step-response`, checks displacement and velocity against
+   the closed-form transient, each with its own tolerance in m and m/s.
+6. **Static deflection.** The tolerance now uses the slow mode's actual contraction ρ a step,
+   computed from the two eigenvalues, plus κρⁿ for the transient left.
+7. **PyChrono.** The claim compares the largest gap over each trace with the largest error
+   estimates, and says why it does not test sample by sample (Richardson estimates are not
+   pointwise bounds where a trace decays into rounding, as the critically damped one does near
+   1.8 × 10⁻¹² m). Velocity is now part of the claim, with its own tolerance in m/s; the
+   measured gaps match the review's table. The recorder's `--check` now confirms the case
+   names, params, timestep, sampling and every channel's length before comparing samples of
+   both x and v. The traces were recorded again with the changed script: every sample is
+   bit for bit the same; only the script's hash changed.
+
+The golden traces are unchanged: no number the engine computes moved.
 
 ## Running the claims yourself (optional)
 

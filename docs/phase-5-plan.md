@@ -190,7 +190,10 @@ gallery page and the [reviewer's guide](vibration-lab-physics-review.md); CI now
 preset in the browser and replays it in Python, leniently until exact `sin` (a driven run
 already differs in the last bit between Chromium and Node). Left for step 1: the physics review
 (JRJune chose on 2026-12-18 to review it himself, with the Chrono claim as P4-D11's
-independent check), then the release after kernel 0.4.0. The frequency-response claim runs the engine directly rather than through a
+independent check), then the release after kernel 0.4.0. His review (issue #76, 2026-12-18)
+asked for changes; the envelope now starts at 200 steps a period, two claims are added
+(`step-response`, `resonance-accuracy`), the ledger is tested at 10⁶ steps, the Chrono claim
+covers velocity, and `diagnostics` reports resonance detuning (the guide's last section). The frequency-response claim runs the engine directly rather than through a
 runtime sweep, which reports averages and so cannot give a phase (build notes, section 6).
 
 ### Step 2: contract additions (P5-D4 to P5-D6)

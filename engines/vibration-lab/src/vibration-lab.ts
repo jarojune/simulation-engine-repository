@@ -207,9 +207,73 @@ function residual(s: VibrationState): number {
   return energy(s) - s.E0 - s.driveWork - s.inputWork + s.dissipated;
 }
 
-/** What a host should know (contract v2): outside the envelope, or the ledger open. */
+/** The engine's timestep for params p: see `timestep`. */
+function timestepFor(p: Readonly<VibrationParams>): number {
+  return TWO_PI / (p.driveFrequency * stepsPerDrivePeriod(p));
+}
+
+/** Amplitude and phase lag of the steady response x = X sin(wt − φ) to a unit force at w. */
+function response(p: Readonly<VibrationParams>, w: number): { X: number; phi: number } {
+  const re = p.k - p.m * w * w;
+  const im = p.c * w;
+  return { X: 1 / Math.hypot(re, im), phi: Math.atan2(im, re) };
+}
+
+/**
+ * How far the engine's steady response to the drive is from the analytic one, at these
+ * params' timestep: the relative amplitude error and the phase error, rad. The midpoint rule's
+ * steady state is exactly the analytic response at the warped frequency (2/h) tan(Ωh/2), times
+ * sec(Ωh/2) (MODEL.md, Discretisation), so the errors are known in closed form. Near a sharp
+ * resonance they grow as the warp, about (Ωh)²/12 of Ω, approaches the damping ratio ζ. Both
+ * are Infinity for an undamped drive at exact resonance, which has no bounded steady response.
+ */
+export function steadyResponseError(p: Readonly<VibrationParams>): {
+  amplitude: number;
+  phase: number;
+} {
+  const h = timestepFor(p);
+  const W = p.driveFrequency;
+  const exact = response(p, W);
+  const warped = response(p, (2 / h) * Math.tan(0.5 * W * h));
+  if (!Number.isFinite(exact.X) || !Number.isFinite(warped.X))
+    return { amplitude: Infinity, phase: Infinity };
+  return {
+    amplitude: Math.abs(warped.X / Math.cos(0.5 * W * h) / exact.X - 1),
+    phase: Math.abs(warped.phi - exact.phi),
+  };
+}
+
+/**
+ * The steady-response errors past which `diagnostics` reports `resonance-detuning`: the
+ * accuracy the envelope promises, and that the `resonance-accuracy` claim checks, at its
+ * coarsest resolution (relative amplitude 10⁻³, phase 0.02 rad).
+ */
+export const DETUNING_LIMITS = { amplitude: 1e-3, phase: 0.02 } as const;
+
+/**
+ * What a host should know (contract v2): outside the envelope, the ledger open, or, with the
+ * drive on, a timestep too coarse for the steady response near resonance.
+ */
 export function vibrationDiagnostics(s: VibrationState, p: VibrationParams): Diagnostic[] {
   const out = envelopeDiagnostics(MANIFEST, p, { force: s.u });
+  if (p.driveAmplitude > 0) {
+    const e = steadyResponseError(p);
+    if (!Number.isFinite(e.amplitude))
+      out.push({
+        code: 'resonance-detuning',
+        severity: 'warning',
+        key: 'driveFrequency',
+        message:
+          'an undamped drive at the natural frequency has no bounded steady response: the amplitude grows without limit',
+      });
+    else if (e.amplitude > DETUNING_LIMITS.amplitude || e.phase > DETUNING_LIMITS.phase)
+      out.push({
+        code: 'resonance-detuning',
+        severity: 'warning',
+        key: 'stepsPerPeriod',
+        message: `at this timestep the steady amplitude is off by ${(100 * e.amplitude).toPrecision(2)} % and the phase by ${e.phase.toPrecision(2)} rad; raise the steps per period`,
+      });
+  }
   const ledger = MANIFEST.ledgers![0]!;
   const r = residual(s);
   const bound = ledger.tolerance.bound * s.turnover;
@@ -260,7 +324,7 @@ export const vibrationLab: EngineV2<
   },
 
   timestep(p) {
-    return TWO_PI / (p.driveFrequency * stepsPerDrivePeriod(p));
+    return timestepFor(p);
   },
 
   step(s, _p, dt) {
