@@ -66,4 +66,6 @@ step 5's tools script (P5-D10), so they are not in the repository yet. And EPANE
 epanet-js exposes the order or the fill. Getting it means building OWA-EPANET from source in a
 dev-only tool and reading its sparse-matrix structure (`Smatrix.XLNZ`) after `EN_openH`. That
 was not possible in the session that built this step. The comparison moves to step 5, with the
-networks; the pull request asks the owner how to get EPANET's numbers.
+networks. JRJune decided on 2026-12-18 how to get EPANET's numbers: a dev-only script in
+`tools/references/` builds OWA-EPANET (MIT) from a pinned commit, opens each benchmark network
+and records its fill, checked in like the PyChrono traces (P5-D9).

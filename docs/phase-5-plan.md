@@ -244,7 +244,10 @@ oracle, in `@simengr/kernel`'s numerics. 200 random network-shaped and 200 mixed
 agree with the dense oracle; the fill matches elimination by hand. Two departures: the random
 cases are drawn by fast-check, not `testSeed`, because the kernel's tests may not import
 `@simengr/verify`; and the comparison with EPANET's own order waits for step 5, which brings
-the benchmark networks, and for a way to read EPANET's order (open question in the pull request).
+the benchmark networks, and for a way to read EPANET's order. JRJune decided that way on
+2026-12-18: a dev-only script in `tools/references/` builds OWA-EPANET from a pinned commit,
+opens each benchmark network and records its fill, checked in like the PyChrono traces (P5-D9);
+the test then holds the sparse solver's fill to EPANET's within a stated margin.
 
 ### Step 4: head-loss laws in `@simengr/equations`
 
@@ -257,7 +260,8 @@ the benchmark networks, and for a way to read EPANET's order (open question in t
 - The JSON network shape and its schema (P5-D5), with hand-built cases: one pipe between two
   reservoirs, pipes in series and in parallel, a loop, a near-zero flow and a flow reversal.
   The benchmark networks converted by the tools script (P5-D10), and, moved here from step 3,
-  the sparse solver's fill on their matrices compared with EPANET's own order.
+  the sparse solver's fill on their matrices compared with EPANET's own order, read by a
+  dev-only script that builds OWA-EPANET (owner, 2026-12-18).
 - The solver: EPANET's global gradient algorithm (Todini and Pilati), with the sparse solver of
   step 3 and the laws of step 4. Steps as P5-D7.
 - Claims: the closed-form flow for a single pipe under each head-loss law; series and parallel
