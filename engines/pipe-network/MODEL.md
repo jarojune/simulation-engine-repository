@@ -210,7 +210,9 @@ inputs unchanged, which evaluates every head loss once and does no iteration.
 A step after an input change re-solves: 140–184 ns per pipe per iteration, in 2–5 iterations.
 Net3 (116 pipes, 91 junctions) re-solves in 65 µs after a change of demand multiplier.
 `init` solves from EPANET's starting flows: 17 µs for the two-loop network, 247 µs for Net3.
-`observe` takes 0.02 µs. There is no snapshot: per-element values come from `results`.
+`observe` takes 0.02 µs, and `snapshot` 0.6–1.0 µs on the presets' networks. The snapshot is for
+drawing, in float32: where each node is, its head and pressure head, and each pipe's flow. For
+numbers, read `results`, which are float64.
 
 ## Known limitations
 

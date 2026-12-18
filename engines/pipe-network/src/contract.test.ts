@@ -1,5 +1,11 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { createRng, defaultInputs, defaultParams, prepareModel } from '@simengr/kernel';
+import {
+  createRng,
+  decodeSnapshot,
+  defaultInputs,
+  defaultParams,
+  prepareModel,
+} from '@simengr/kernel';
 import {
   type GoldenFile,
   checkModelCard,
@@ -93,6 +99,50 @@ describe('Pipe Network: contract v2', () => {
         junctions: [...base.junctions, { id: 'K', elevation: 0, demand: 0.01 }],
       }),
     ).toThrow('junction "K" is not connected to any reservoir');
+  });
+
+  it('the snapshot draws the solution the results give, node by node and pipe by pipe', () => {
+    for (const e of EXAMPLES) {
+      const { p, rng, s } = setup(e.model);
+      pipeNetwork.applyInputs!(s, { demandMultiplier: 1.5, headShift: -3 }, p);
+      pipeNetwork.step(s, p, pipeNetwork.timestep(p), rng);
+      const { header, arrays } = decodeSnapshot(
+        pipeNetwork.manifest.snapshot!,
+        pipeNetwork.snapshot!(s),
+      );
+      const r = pipeNetwork.results!(s);
+      const model: Network = e.model;
+      const nodes = [...model.junctions, ...model.reservoirs];
+      expect(header).toEqual({ nodeCount: nodes.length, pipeCount: model.pipes.length, t: 3600 });
+      nodes.forEach((n, k) => {
+        const junction = k < model.junctions.length;
+        const head = junction
+          ? r.heads![k]!
+          : model.reservoirs[k - model.junctions.length]!.head +
+            (n.id === 'R' || n.id === 'R1' ? -3 : 0);
+        expect([...arrays.nodes!.subarray(5 * k, 5 * k + 5)], `${e.id} ${n.id}`).toEqual(
+          [n.x!, n.y!, junction ? 0 : 1, head, junction ? r.pressures![k]! : 0].map(Math.fround),
+        );
+      });
+      model.pipes.forEach((pipe, k) => {
+        const [from, to, flow] = arrays.pipes!.subarray(3 * k, 3 * k + 3);
+        expect([nodes[from!]!.id, nodes[to!]!.id]).toEqual([pipe.from, pipe.to]);
+        expect(flow).toBe(Math.fround(r.flows![k]!));
+      });
+    }
+  });
+
+  it('the snapshot places the nodes on a circle when the model does not place every one', () => {
+    const base: Network = EXAMPLES[0]!.model;
+    const { x: _x, y: _y, ...bare } = base.junctions[2]!;
+    const { s } = setup({
+      ...base,
+      junctions: base.junctions.map((j, k) => (k === 2 ? bare : j)),
+    });
+    const { arrays } = decodeSnapshot(pipeNetwork.manifest.snapshot!, pipeNetwork.snapshot!(s));
+    const at = Array.from({ length: 7 }, (_, k) => [...arrays.nodes!.subarray(5 * k, 5 * k + 2)]);
+    for (const [x, y] of at) expect(Math.hypot(x!, y!)).toBeCloseTo(1, 6);
+    expect(new Set(at.map(String)).size).toBe(7);
   });
 
   it('random networks satisfy the schema', () => {

@@ -169,6 +169,9 @@ export interface PipeNetworkState {
   /** The sparse factorisation of the head system; null for a network with no junction. */
   readonly solver: SparseCholesky | null;
   readonly out: Readonly<Record<string, Float64Array>>;
+  /** Where each node is drawn, for the snapshot alone: the model's coordinates, or a circle. */
+  readonly nodeX: Float64Array;
+  readonly nodeY: Float64Array;
   // Inputs in effect
   demandMultiplier: number;
   headShift: number;
@@ -265,6 +268,21 @@ export function indexNetwork(model: Network): {
   return { from, to };
 }
 
+/**
+ * Where the nodes are drawn: at the model's coordinates if every node has them, otherwise
+ * evenly round a circle of radius 1, in the order junctions then reservoirs. The solve never
+ * reads them.
+ */
+function positions(model: Network): { readonly x: Float64Array; readonly y: Float64Array } {
+  const nodes = [...model.junctions, ...model.reservoirs];
+  const placed = nodes.every((n) => n.x !== undefined && n.y !== undefined);
+  const angle = (k: number) => (2 * Math.PI * k) / nodes.length;
+  return {
+    x: Float64Array.from(nodes, (n, k) => (placed ? n.x! : Math.cos(angle(k)))),
+    y: Float64Array.from(nodes, (n, k) => (placed ? n.y! : Math.sin(angle(k)))),
+  };
+}
+
 function build(model: Network): PipeNetworkState {
   const { from, to } = indexNetwork(model);
   const nj = model.junctions.length;
@@ -308,6 +326,7 @@ function build(model: Network): PipeNetworkState {
   const pressures = new Float64Array(nj);
   const outflows = new Float64Array(nr);
   const baseHead = Float64Array.from(model.reservoirs, (r) => r.head);
+  const { x: nodeX, y: nodeY } = positions(model);
   return {
     model,
     nj,
@@ -340,6 +359,8 @@ function build(model: Network): PipeNetworkState {
     outflows,
     solver,
     out: { heads, pressures, flows, outflows },
+    nodeX,
+    nodeY,
     demandMultiplier: 1,
     headShift: 0,
     t: 0,
@@ -557,6 +578,35 @@ function observe(s: PipeNetworkState): PipeNetworkObservables {
   };
 }
 
+/** Header fields, then fields per node and per pipe, of the manifest's snapshot layout. */
+const SNAPSHOT_HEADER = 3;
+const NODE_FIELDS = 5;
+const PIPE_FIELDS = 3;
+
+/** The network as it is drawn (ADR 0012): where the nodes are, and the solution on them. */
+function snapshot(s: PipeNetworkState): Float32Array {
+  const { nj, np } = s;
+  const nodes = nj + s.nr;
+  const out = new Float32Array(SNAPSHOT_HEADER + nodes * NODE_FIELDS + np * PIPE_FIELDS);
+  out[0] = nodes;
+  out[1] = np;
+  out[2] = s.t;
+  let o = SNAPSHOT_HEADER;
+  for (let k = 0; k < nodes; k++) {
+    out[o++] = s.nodeX[k]!;
+    out[o++] = s.nodeY[k]!;
+    out[o++] = k < nj ? 0 : 1;
+    out[o++] = nodeHead(s, k);
+    out[o++] = k < nj ? s.pressures[k]! : 0;
+  }
+  for (let k = 0; k < np; k++) {
+    out[o++] = s.from[k]!;
+    out[o++] = s.to[k]!;
+    out[o++] = s.flows[k]!;
+  }
+  return out;
+}
+
 function diagnostics(s: PipeNetworkState, p: PipeNetworkParams): Diagnostic[] {
   const out: Diagnostic[] = envelopeDiagnostics(
     MANIFEST,
@@ -616,6 +666,7 @@ export const pipeNetwork: EngineV2<
   },
   observe,
   results: (s) => s.out,
+  snapshot,
   reconfigure: () => true,
   applyInputs(s, inputs) {
     s.demandMultiplier = inputs.demandMultiplier;

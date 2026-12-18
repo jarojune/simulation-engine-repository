@@ -89,6 +89,14 @@ export const MANIFEST: EngineManifest = {
   observables: [
     { key: 't', kind: 'instant', quantity: 't', label: 'Time' },
     {
+      key: 'minPressure',
+      kind: 'instant',
+      dimension: LENGTH,
+      unit: 'm',
+      label: 'Lowest pressure head',
+      description: 'The lowest head less elevation at any junction.',
+    },
+    {
       key: 'demand',
       kind: 'instant',
       dimension: FLOW,
@@ -103,6 +111,15 @@ export const MANIFEST: EngineManifest = {
       unit: 'm³/s',
       label: 'Total supply',
       description: 'Net outflow of the reservoirs: equal to the demand once the flows balance.',
+    },
+    {
+      key: 'headRange',
+      kind: 'instant',
+      dimension: LENGTH,
+      unit: 'm',
+      label: 'Head range',
+      description:
+        'The highest head less the lowest, over every node: the scale the head balance is held to.',
     },
     {
       key: 'flowImbalance',
@@ -139,15 +156,6 @@ export const MANIFEST: EngineManifest = {
         'The largest |H_from − H_to − h(Q)| over the pipes: how far the heads and flows are from the head-loss law.',
     },
     {
-      key: 'headRange',
-      kind: 'instant',
-      dimension: LENGTH,
-      unit: 'm',
-      label: 'Head range',
-      description:
-        'The highest head less the lowest, over every node: the scale the head balance is held to.',
-    },
-    {
       key: 'iterations',
       kind: 'instant',
       dimension: {},
@@ -163,14 +171,6 @@ export const MANIFEST: EngineManifest = {
       label: 'Last flow correction',
       description:
         'The largest change of any pipe’s flow in the last Newton iteration, as EPANET’s MAXFLOWCHANGE: a bound on the error left in the flows.',
-    },
-    {
-      key: 'minPressure',
-      kind: 'instant',
-      dimension: LENGTH,
-      unit: 'm',
-      label: 'Lowest pressure head',
-      description: 'The lowest head less elevation at any junction.',
     },
   ],
   inputs: [
@@ -250,6 +250,30 @@ export const MANIFEST: EngineManifest = {
       description: 'Net flow out of each reservoir into the network; negative where it fills.',
     },
   ],
+  snapshot: {
+    type: 'float32',
+    header: [
+      { key: 'nodeCount', dimension: {}, description: 'Junctions and reservoirs.' },
+      { key: 'pipeCount', dimension: {}, description: 'Pipes.' },
+      { key: 't', quantity: 't' },
+    ],
+    arrays: [
+      {
+        key: 'nodes',
+        count: ['nodeCount'],
+        fields: ['x', 'y', 'kind', 'heads', 'pressures'],
+        description:
+          'The junctions, then the reservoirs, in the model’s order. x and y place a node on a drawing, y upwards: the model’s coordinates, or a circle if any node has none. kind is 0 for a junction, 1 for a reservoir. Head and pressure head are in m; a reservoir’s pressure head is 0.',
+      },
+      {
+        key: 'pipes',
+        count: ['pipeCount'],
+        fields: ['from', 'to', 'flows'],
+        description:
+          'The pipes, in the model’s order. from and to are positions in nodes; the flow, in m³/s, is positive from the first to the second.',
+      },
+    ],
+  },
   envelope: {
     model: {
       '/pipes/*/diameter': { min: 0.1, max: 1 },
@@ -268,7 +292,7 @@ export const MANIFEST: EngineManifest = {
     machine: 'Intel(R) Core(TM) i9-14900HX (32 logical CPUs), Windows_NT 10.0.26300, Node v22.23.4',
     measured: '2026-12-18',
     notes:
-      'A step with unchanged inputs does no iteration: it evaluates every pipe’s head loss once to check the balances. A step after an input change re-solves, at 140–184 ns per pipe per iteration in 2–5 iterations: 65 µs for Net3 (116 pipes). init solves from EPANET’s starting flows: 17 µs for the two-loop network, 247 µs for Net3. observe 0.02 µs; no snapshot.',
+      'A step with unchanged inputs does no iteration: it evaluates every pipe’s head loss once to check the balances. A step after an input change re-solves, at 140–184 ns per pipe per iteration in 2–5 iterations: 65 µs for Net3 (116 pipes). init solves from EPANET’s starting flows: 17 µs for the two-loop network, 247 µs for Net3. observe 0.02 µs; snapshot 0.6–1.0 µs on the presets’ networks.',
   },
   references: [
     {
