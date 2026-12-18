@@ -156,7 +156,41 @@ export const REFERENCES = {
     edition: '2nd',
     publisher: 'Springer, Berlin',
     needsChecking:
-      'the chapter Thermal Network cites (ch. II.1) has not been checked against the book',
+      'the chapters Thermal Network (ch. II.1) and Vibration Lab, after the template engine (ch. II.7), cite have not been checked against the book',
+  },
+  // ---- Phase 5 engines -----------------------------------------------------------------------
+  'rao-vibrations': {
+    kind: 'book',
+    authors: ['S. S. Rao'],
+    year: 2017,
+    title: 'Mechanical Vibrations',
+    edition: '6th',
+    publisher: 'Pearson, Hoboken',
+    needsChecking:
+      'the chapters Vibration Lab cites (ch. 2 and 3) and the edition details have not been checked against the book',
+  },
+  'tasora-chrono': {
+    kind: 'article',
+    authors: [
+      'A. Tasora',
+      'R. Serban',
+      'H. Mazhar',
+      'A. Pazouki',
+      'D. Melanz',
+      'J. Fleischmann',
+      'M. Taylor',
+      'H. Sugiyama',
+      'D. Negrut',
+    ],
+    year: 2016,
+    title: 'Chrono: An open source multi-physics dynamics engine',
+    journal:
+      'High Performance Computing in Science and Engineering, Lecture Notes in Computer Science',
+    volume: '9611',
+    pages: '19–49',
+    doi: '10.1007/978-3-319-40361-8_2',
+    needsChecking:
+      'written from memory: the DOI, the pages and the author list have not been checked against Crossref or the paper',
   },
   // ---- Historical sources (from thermo-explore at d6d551c) ----------------------------------
   'fourier-1822': {

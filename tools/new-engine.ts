@@ -45,9 +45,15 @@ export function problemWith(id: string, title: string): string | undefined {
   return undefined;
 }
 
-/** Replace the three placeholders. */
+/**
+ * Replace the three placeholders. Prettier rewrites `__ENGINE_ID__` and `__ENGINE_TITLE__` in
+ * the template's Markdown as bold text, `**ENGINE_ID**`, so that form is replaced too (found by
+ * Vibration Lab, phase 5 step 1: its model card was generated with the placeholder in its title).
+ */
 export function fill(text: string, id: string, title: string): string {
   return text
+    .replaceAll('**ENGINE_ID**', id)
+    .replaceAll('**ENGINE_TITLE**', title)
     .replaceAll('__ENGINE_ID__', id)
     .replaceAll('__ENGINE_TITLE__', title)
     .replaceAll('__engineExport__', exportName(id));

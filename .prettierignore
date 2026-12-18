@@ -9,5 +9,7 @@ docs/spikes/phase2-baseline/golden/
 docs/spikes/phase3-baseline/golden/
 docs/spikes/phase3-baseline/seed-sweep.json
 engines/*/golden/
+# Written by the reference scripts in tools/references/ (P5-D9).
+engines/*/reference/*.json
 # Astro's generated types.
 .astro/

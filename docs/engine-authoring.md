@@ -174,19 +174,19 @@ Rules the conformance suite and the linters hold the engine to:
 The manifest is plain data: no functions, so it serialises to JSON and hosts in other
 languages can read it.
 
-| Field         | Guidance                                                                                                                                                                                                    |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `version`     | The package version. A test checks they match, and `pnpm version-packages` keeps them in step.                                                                                                              |
-| `model`       | The physics and the method in one line.                                                                                                                                                                     |
-| `observables` | Every key `observe` and `measure` return. Each has a `quantity` id or a `dimension`; `keyIsQuantity: false` where the key only shares an id; `se: true` where hosts average it; `nanWhen` if it can be NaN. |
-| `inputs`      | Numbers a host changes between steps. An input that is also a param names it in `param`, with the same range, and must give the same bits as `reconfigure` to that value.                                   |
-| `ledgers`     | Each conserved total: a residual observable, the cumulative observables for its flows, and a tolerance of class `rounding` or `order`, with a bound in SI or relative to a `scale` observable.              |
-| `snapshot`    | The layout of the `float32` buffer: header fields, then arrays. The gallery draws an array as a grid when its `count` is two header fields and each record is one number.                                   |
-| `envelope`    | Where the claims were verified. Often narrower than the param ranges. `diagnostics` flags runs outside it.                                                                                                  |
-| `cost`        | Measured nanoseconds per unit of work, the machine and the date. From the spike, then from `pnpm cost:engine <id>`, which prints the block (section 5, below).                                              |
-| `references`  | At least two keys from `bibliography/references.ts`, each with a `locator` and what it `supports`.                                                                                                          |
-| `presets`     | At least two, with ids in lower case joined by hyphens. Each value must be one the param accepts as it is. The gallery shows them and the conformance suite runs each.                                      |
-| `timeUnit`    | What a step counts, when it is not seconds: `'sweep'`, `'hop attempt'`.                                                                                                                                     |
+| Field         | Guidance                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version`     | The package version. A test checks they match, and `pnpm version-packages` keeps them in step.                                                                                                                                                                                                                                                                                                                                     |
+| `model`       | The physics and the method in one line.                                                                                                                                                                                                                                                                                                                                                                                            |
+| `observables` | Every key `observe` and `measure` return. Each has a `quantity` id or a `dimension`; `keyIsQuantity: false` where the key only shares an id; `se: true` where hosts average it; `nanWhen` if it can be NaN.                                                                                                                                                                                                                        |
+| `inputs`      | Numbers a host changes between steps. An input that is also a param names it in `param`, with the same range, and must give the same bits as `reconfigure` to that value.                                                                                                                                                                                                                                                          |
+| `ledgers`     | Each conserved total: a residual observable, the cumulative observables for its flows, and a tolerance of class `rounding` or `order`, with a bound in SI or relative to a `scale` observable. The scale must bound every term of the ledger in every run: the starting energy is zero for a run from rest, so Vibration Lab scales by its turnover. Measure the bound again over random runs; the template's does not carry over. |
+| `snapshot`    | The layout of the `float32` buffer: header fields, then arrays. The gallery draws an array as a grid when its `count` is two header fields and each record is one number.                                                                                                                                                                                                                                                          |
+| `envelope`    | Where the claims were verified. Often narrower than the param ranges. `diagnostics` flags runs outside it.                                                                                                                                                                                                                                                                                                                         |
+| `cost`        | Measured nanoseconds per unit of work, the machine and the date. From the spike, then from `pnpm cost:engine <id>`, which prints the block (section 5, below).                                                                                                                                                                                                                                                                     |
+| `references`  | At least two keys from `bibliography/references.ts`, each with a `locator` and what it `supports`.                                                                                                                                                                                                                                                                                                                                 |
+| `presets`     | At least two, with ids in lower case joined by hyphens. Each value must be one the param accepts as it is. The gallery shows them and the conformance suite runs each.                                                                                                                                                                                                                                                             |
+| `timeUnit`    | What a step counts, when it is not seconds: `'sweep'`, `'hop attempt'`.                                                                                                                                                                                                                                                                                                                                                            |
 
 ### Measuring the cost
 
@@ -365,7 +365,13 @@ owner, reviews it where one is available, and the owner still accepts the outcom
 not a specialist reviews it, the engine carries an **independent-routes claim** that compares
 it with an established reference implementation over named cases, at a tolerance the claim
 states, in CI. For a mechanical engine the reference is PyChrono: record its traces once with a
-script, and check them in with the script and the Chrono version. The model card then records
+script, and check them in with the script and the Chrono version. Vibration Lab's layout is the
+example: the script in `tools/references/<engine>-pychrono.py`, the traces and a README naming
+the version in the engine's `reference/` folder, and the claim in `src/reference.test.ts`, which
+also checks the script's SHA-256 and that the cases are the manifest's presets. PyChrono
+installs in a cloud session from the `projectchrono` conda channel with micromamba. Converge
+Chrono's Newton iterations to rounding: its default tolerances leave more error than its
+integrator does ([build notes](spikes/vibration-lab.md), section 4). The model card then records
 the reviewer's name, expertise and date. Write the
 reviewer a guide, as
 [`docs/phase3-physics-review.md`](phase3-physics-review.md) does:
@@ -413,3 +419,19 @@ than the missing tools:
 5. **Reviewers outside the owner's field:** P4-D11, in section 12 and ADR 0019.
 
 The guide stays a draft until a generated engine has gone through every step but the release.
+
+### Found by Vibration Lab (phase 5, step 1)
+
+The first engine generated from the template found these; the
+[build notes](spikes/vibration-lab.md), section 6, give each in full.
+
+1. `pnpm new-engine` left `**ENGINE_TITLE**` in the model card and README, because Prettier had
+   rewritten the template's Markdown placeholders. Fixed, and CI now checks for leftovers.
+2. A ledger scaled by the starting energy fails a run from rest (section 5 now says so).
+3. A batch sweep reports averages of observables, so it cannot measure a steady amplitude and
+   phase; the claim runs the engine directly.
+4. The quantity registry's `zeta` (drag coefficient) shares the damping coefficient's dimension
+   and the damping ratio's symbol; the damping coefficient is `cdamp`.
+5. The kernel's units have no `rad` or `Hz`; declare an angular frequency by its quantity.
+6. Reference traces had no layout (section 12 now gives Vibration Lab's).
+7. The template's ledger bound did not carry over (section 5).

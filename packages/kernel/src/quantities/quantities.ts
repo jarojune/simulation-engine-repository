@@ -299,6 +299,47 @@ export const J = defineQuantity({
   typical: [1e-25, 1e3],
 });
 
+// Vibration (phase 5, P5-D4): the spring and damper of a mass–spring–damper, and the
+// angular frequency of a vibration or a drive.
+
+export const kspring = defineQuantity({
+  id: 'kspring',
+  symbol: 'k',
+  name: 'Stiffness',
+  dimension: dim({ kg: 1, s: -2 }),
+  siUnit: 'N/m',
+  displayUnits: ['N/m', 'kN/m', 'N/mm'],
+  kind: 'intensive',
+  description: 'Force a spring or structure exerts per unit of deflection: F = −k x.',
+  typical: [1e-3, 1e9],
+});
+
+export const cdamp = defineQuantity({
+  id: 'cdamp',
+  symbol: 'c',
+  name: 'Damping coefficient',
+  dimension: dim({ kg: 1, s: -1 }),
+  siUnit: 'N·s/m',
+  displayUnits: ['N·s/m', 'kg/s'],
+  kind: 'intensive',
+  description:
+    'Force a viscous damper exerts per unit of speed: F = −c v. Critical damping is c = 2√(k m).',
+  typical: [1e-4, 1e6],
+});
+
+export const omega = defineQuantity({
+  id: 'omega',
+  symbol: '\\omega',
+  name: 'Angular frequency',
+  dimension: dim({ s: -1 }),
+  siUnit: 'rad/s',
+  displayUnits: ['rad/s'],
+  kind: 'intensive',
+  description:
+    'Rate of change of phase, 2π times the frequency: ω₀ = √(k/m) for a mass on a spring.',
+  typical: [1e-3, 1e6],
+});
+
 // --- Energy ---------------------------------------------------------------------------
 
 export const E = defineQuantity({

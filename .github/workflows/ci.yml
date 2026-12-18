@@ -166,6 +166,9 @@ jobs:
       - name: Generate a throwaway engine from the template
         run: pnpm new-engine "$ID" --title "Throwaway Oscillator"
 
+      - name: No placeholder is left in what it wrote
+        run: '! grep -rnE "ENGINE_ID|ENGINE_TITLE|engineExport" "engines/$ID"'
+
       - name: Link it into the workspace (the lockfile changes, and is not kept)
         run: pnpm install --no-frozen-lockfile --prefer-offline
 

@@ -51,7 +51,10 @@ phase 5 has started.**
   `vibration-lab` as the admission pilot, `pipe-network` (EPANET stage 1) alongside it, then
   `driveline`, with the contract additions they need. Kernel 1.0 waits for more engines (owner,
   2026-12-17). Step 0, the [contract gap register](docs/spikes/phase5-contract-gaps.md), is
-  done.
+  done. Step 1 is under way: `vibration-lab` is built, private, with its claims, golden traces
+  and an independent-routes claim against PyChrono traces
+  ([build notes](docs/spikes/vibration-lab.md)); its gallery page and physics review come next,
+  and its release waits for kernel 0.4.0.
 
 Every package is published on npm with provenance, from CI.
 
@@ -120,6 +123,7 @@ npm install --save-dev @simengr/verify
 | `@simengr/runtime`         | Engine driver, `runUntil`, the Web Worker host, the `Estimator` (error bars)                                | 0.1.0   | 3     |
 | `@simengr/runtime` (adds)  | Batch sweeps (`sweep`) and run records (`record()` / `replay()`), built, unreleased                         | planned | 4     |
 | `@simengr/protocol`        | The `simengr` CLI and a JSON protocol over stdio, so other languages can drive an engine, built, unreleased | planned | 4     |
+| `@simengr/vibration-lab`   | A driven mass–spring–damper: free decay, resonance, an energy ledger; built, private until kernel 0.4.0     | planned | 5     |
 
 ## Principles
 

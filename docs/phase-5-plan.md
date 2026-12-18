@@ -1,6 +1,6 @@
 # Phase 5 plan: new engines
 
-**Status: accepted (2026-12-17); step 0 done (2026-12-17).** JRJune accepted the plan by
+**Status: accepted (2026-12-17); step 0 done (2026-12-17); step 1 under way (2026-12-18).** JRJune accepted the plan by
 merging pull request 69, after answering its six questions on 2026-12-17 (section 7): P5-D2 as
 kernel 1.0 waiting for more engines, and the other five as recommended. Step 0, the
 [contract gap register](spikes/phase5-contract-gaps.md), is done; it corrected three names in
@@ -172,6 +172,21 @@ and records every place where the guide or the tools fell short.
 - Close-out: the guide's status leaves "draft" once a generated engine has been through every
   step, and section 14 lists what this engine found. ADR 0025's gate (the first condition) is
   then met; the plan records that, without starting an engine outside physics.
+
+**Progress (2026-12-18).** The engine, its claims and its reference are built, private, in
+`engines/vibration-lab` ([build notes](spikes/vibration-lab.md)). Six claims pass: exact free
+decay in all three regimes, the steady amplitude and phase at seven drive frequencies, the
+static deflection under the input force, second order, the energy ledger, and agreement with
+PyChrono traces of every preset (recorded in a cloud session with `pychrono` 11.0.0.dev20363 and
+checked in, P5-D9). The kernel's registry gains `kspring`, `cdamp` and `omega` (the three
+quantities of P5-D4 this engine needs; `driveline`'s come with it or with step 2). Cost and the
+model card are done, two bibliography entries are added (`needsChecking`), and a run of the
+driven preset replays bit for bit in Python. The tools fell short in seven places, listed in
+the build notes and in the [guide](engine-authoring.md)'s section 14; `pnpm new-engine`'s
+placeholder bug is fixed. Golden traces are recorded from the engine (P4-D12); they are recorded
+again when the kernel's exact `sin` replaces `Math.sin` (P5-D3). Left for step 1: the gallery
+page, the reviewer's guide, the physics review, then the release after kernel 0.4.0. The frequency-response claim runs the engine directly rather than through a
+runtime sweep, which reports averages and so cannot give a phase (build notes, section 6).
 
 ### Step 2: contract additions (P5-D4 to P5-D6)
 
