@@ -83,7 +83,9 @@ export async function inPage(
       for (const c of commands) scope.__serve({ data: structuredClone(c) });
       return (await done) as never;
     },
-    { url, commands, where },
+    // As unknown: the commands are plain JSON, and a model's recursive JSON type (ADR 0027) is
+    // too deep for Playwright's check of what it can serialise.
+    { url, commands: commands as readonly unknown[], where },
   );
 }
 

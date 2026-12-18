@@ -1,7 +1,7 @@
 # Phase 5 plan: new engines
 
-**Status: accepted (2026-12-17); step 0 done (2026-12-17); steps 1 and 2 under way
-(2026-12-18).** JRJune accepted the plan by
+**Status: accepted (2026-12-17); steps 0 (2026-12-17) and 2 (2026-12-18) done; step 1 under
+way (2026-12-18).** JRJune accepted the plan by
 merging pull request 69, after answering its six questions on 2026-12-17 (section 7): P5-D2 as
 kernel 1.0 waiting for more engines, and the other five as recommended. Step 0, the
 [contract gap register](spikes/phase5-contract-gaps.md), is done; it corrected three names in
@@ -218,8 +218,12 @@ rotation quantities for `driveline`; in verify, the model and results checks, mo
 runs (from the examples, or a generator the engine supplies), results in golden traces, and a
 test engine (`fixtures/line.ts`) that uses all three additions; the gallery's wording for the
 new class. No changeset, so that nothing opens a kernel release before phase 4's step 8
-(P5-D14). Left for a second pull request: the runtime (`EngineDriver`, `SavedRun`, run records),
-the protocol and its specification, and the Python client.
+(P5-D14). Done in a second pull request: the runtime (`EngineDriver` and `createDriver` take a
+model, `driver.results()`, `SavedRun.model`, run records' optional `model` with the schema,
+replay, `SimHost` and its worker, and sweeps over one model), the protocol (`open` takes
+`model` or `example`, a new `results` operation, models in `save`, `restore` and sweep files;
+[specification](protocol.md) updated) and the Python client (`open(model=, example=)`,
+`results`, and `replay.py` passing a record's model through). Step 2 is done.
 
 ### Step 3: the sparse solver (P5-D8)
 

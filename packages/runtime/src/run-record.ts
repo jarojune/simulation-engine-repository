@@ -10,6 +10,8 @@
  * and `replay` (replay.ts) reads them.
  */
 
+import type { JsonValue } from '@simengr/kernel';
+
 export const RUN_RECORD_FORMAT = 'simengr-run/1';
 
 /**
@@ -68,6 +70,11 @@ export interface RunRecord {
   readonly seed: number;
   /** Every param at the start, clamped and with defaults filled in. */
   readonly params: RecordValues;
+  /**
+   * The structured model the run used (ADR 0027), as plain JSON. Absent: the engine's first
+   * example model, or no model for an engine that takes none.
+   */
+  readonly model?: JsonValue;
   /**
    * The state to start from. Absent: the run starts from `init` with `seed` and `params`.
    * Present: from the saved state, with `seed` and `params` as they were when it was saved.
@@ -130,6 +137,14 @@ const isRecordNumber = (v: unknown): v is RecordNumber =>
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
+/** Plain JSON: what JSON.parse can give, with finite numbers. */
+function isJson(v: unknown): boolean {
+  if (v === null || typeof v === 'boolean' || typeof v === 'string') return true;
+  if (typeof v === 'number') return Number.isFinite(v);
+  if (Array.isArray(v)) return v.every(isJson);
+  return isObject(v) && Object.values(v).every(isJson);
+}
+
 const isCount = (v: unknown): v is number =>
   typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 
@@ -166,6 +181,7 @@ export function checkRunRecord(value: unknown): string[] {
   if (r.contract !== '2') out.push('contract is not "2"');
   if (!isSeed(r.seed)) out.push('seed is not a 32-bit unsigned integer');
   valueProblems('params', r.params, out);
+  if ('model' in r && !isJson(r.model)) out.push('model is not plain JSON');
   if (r.start !== undefined) {
     if (!isObject(r.start)) out.push('start is not an object');
     else {

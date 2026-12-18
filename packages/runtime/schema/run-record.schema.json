@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/jarojune/simulation-engine-repository/blob/main/packages/runtime/schema/run-record.schema.json",
   "title": "simengr run record",
-  "description": "A run of a simengr engine: the engine and version, the seed and starting params, optionally a saved state to start from, every change at the step count where it took effect, and checkpoints of the observables (docs/phase-4-plan.md, P4-D2). Events are in order of step, and checkpoints in increasing order of step, at most `steps`; checkRunRecord in @simengr/runtime also checks those.",
+  "description": "A run of a simengr engine: the engine and version, the seed and starting params, optionally a structured model (ADR 0027) and a saved state to start from, every change at the step count where it took effect, and checkpoints of the observables (docs/phase-4-plan.md, P4-D2). Events are in order of step, and checkpoints in increasing order of step, at most `steps`; checkRunRecord in @simengr/runtime also checks those.",
   "type": "object",
   "required": [
     "format",
@@ -30,6 +30,9 @@
     "params": {
       "$ref": "#/$defs/values",
       "description": "Every param at the start, clamped and with defaults filled in."
+    },
+    "model": {
+      "description": "The structured model the run used (ADR 0027), as plain JSON, valid against the engine's modelInput schema. Absent: the engine's first example model, or none for an engine that takes no model."
     },
     "start": {
       "type": "object",

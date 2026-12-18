@@ -10,8 +10,8 @@
  */
 
 import { clampParams, defaultParams, isEngineV2 } from '@simengr/kernel';
-import type { Observables } from '@simengr/kernel';
-import { EngineDriver } from './driver.js';
+import type { JsonValue, Observables } from '@simengr/kernel';
+import { EngineDriver, driverModel } from './driver.js';
 import type { AnyEngine, Frame, Params } from './driver.js';
 import { Averages } from './estimator.js';
 
@@ -55,6 +55,11 @@ export interface SweepSpec {
   readonly sampleEvery?: number;
   /** Blocks for the standard error (the Estimator's block averaging). Default 10. */
   readonly blocks?: number;
+  /**
+   * The structured model every row runs on, for an engine that takes one (ADR 0027): a sweep
+   * varies params over one model. Omitted: the first example.
+   */
+  readonly model?: JsonValue;
 }
 
 /** One run of a sweep: a grid point and a seed. */
@@ -106,6 +111,7 @@ function check(engine: AnyEngine, spec: SweepSpec): void {
     if (!(key in engine.params)) throw new Error(`Engine "${engine.id}" has no param "${key}"`);
   if ('predicate' in spec.until && !(spec.until.maxSteps >= 0))
     throw new Error('A sweep that stops on a predicate needs maxSteps');
+  driverModel(engine, spec.model);
 }
 
 /** The sweep's runs, one per grid point and seed, in the table's order. */
@@ -130,7 +136,7 @@ export function sweepPoints(engine: AnyEngine, spec: SweepSpec): SweepPoint[] {
 
 /** Run one point of a sweep. The row depends only on the spec and the point. */
 export function sweepRow(engine: AnyEngine, spec: SweepSpec, point: SweepPoint): SweepRow {
-  const driver = new EngineDriver(engine, point.params, point.seed);
+  const driver = new EngineDriver(engine, point.params, point.seed, spec.model);
   const every = Math.max(1, Math.floor(spec.sampleEvery ?? 1));
   const averages = new Averages(engine, { blocks: spec.blocks ?? 10 });
 

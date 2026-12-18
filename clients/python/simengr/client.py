@@ -188,7 +188,14 @@ class Client:
         preset: Optional[str] = None,
         params: Optional[Mapping[str, float]] = None,
         seed: Optional[int] = None,
+        model: Any = None,
+        example: Optional[str] = None,
     ) -> dict[str, Any]:
+        """
+        Open a run. ``model`` is a structured model for an engine that takes one (ADR 0027), as
+        plain JSON data; ``example`` names one of the engine's example models instead. With
+        neither, the preset's example model, or the engine's first.
+        """
         fields: dict[str, Any] = {"engine": engine}
         if preset is not None:
             fields["preset"] = preset
@@ -196,6 +203,10 @@ class Client:
             fields["params"] = dict(params)
         if seed is not None:
             fields["seed"] = seed
+        if model is not None:
+            fields["model"] = model
+        if example is not None:
+            fields["example"] = example
         return self.request("open", **fields)
 
     def set_params(self, run: str, params: Mapping[str, float]) -> dict[str, Any]:
@@ -222,6 +233,10 @@ class Client:
 
     def snapshot(self, run: str) -> dict[str, Any]:
         return self.request("snapshot", run=run)
+
+    def results(self, run: str) -> dict[str, list[float]]:
+        """The run's per-element results (ADR 0027): a list of numbers per element kind."""
+        return self.request("results", run=run)["results"]
 
     def save(self, run: str) -> dict[str, Any]:
         return self.request("save", run=run)["saved"]

@@ -14,9 +14,11 @@ import {
   createRng,
   defaultParams,
   isEngineV2,
+  jsonEquals,
+  prepareModel,
   rngFromState,
 } from '@simengr/kernel';
-import type { Diagnostic, Engine, EngineV2, Observables, Rng } from '@simengr/kernel';
+import type { Diagnostic, Engine, EngineV2, JsonValue, Observables, Rng } from '@simengr/kernel';
 import {
   RUN_RECORD_FORMAT,
   encodeNumber,
@@ -33,7 +35,7 @@ export type Params = Record<string, number>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the driver treats state generically
 export type AnyEngine = Engine<any, any, any>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- as above
-type AnyEngineV2 = EngineV2<any, any, any, any>;
+type AnyEngineV2 = EngineV2<any, any, any, any, any>;
 
 /** What the host receives after each tick. All physical values are SI. */
 export interface Frame {
@@ -87,6 +89,11 @@ export interface DriverOptions {
   readonly params?: Partial<Params>;
   /** Seed of the run's generator. Default 1. */
   readonly seed?: number;
+  /**
+   * The structured model, for an engine that takes one (ADR 0027). Omitted: the manifest's
+   * first example. Checked against the schema; a model that fails is refused.
+   */
+  readonly model?: JsonValue;
 }
 
 /**
@@ -107,6 +114,24 @@ export interface SavedRun {
   readonly rng: readonly number[];
   /** What the engine's `save` returned. */
   readonly state: Float64Array;
+  /**
+   * The run's structured model (ADR 0027): `restore` gives it back to the engine. Present
+   * exactly when the engine takes a model.
+   */
+  readonly model?: JsonValue;
+}
+
+/**
+ * The model a driver gives `init` (ADR 0027): `model`, or the first example, checked and
+ * frozen; undefined for an engine that takes none. Throws for a model that fails the schema,
+ * and for a model given to an engine that takes none.
+ */
+export function driverModel(engine: AnyEngine, model?: JsonValue): JsonValue | undefined {
+  if (!isEngineV2(engine)) {
+    if (model !== undefined) throw new Error(`Engine "${engine.id}" takes no model`);
+    return undefined;
+  }
+  return prepareModel(engine.manifest, model);
 }
 
 /** How `startRecording` records a run. */
@@ -188,6 +213,7 @@ export class EngineDriver {
   private _params: Params;
   private _inputs: Params | null = null;
   private _seed: number;
+  private _model: JsonValue | undefined;
   private state: unknown;
   private rng!: Rng;
   private dt!: number;
@@ -201,8 +227,9 @@ export class EngineDriver {
   private fresh = true;
   private recording: Recording | null = null;
 
-  constructor(engine: AnyEngine, params: Partial<Params> = {}, seed = 1) {
+  constructor(engine: AnyEngine, params: Partial<Params> = {}, seed = 1, model?: JsonValue) {
     this.engine = engine;
+    this._model = driverModel(engine, model);
     this._params = clampParams(this.engine.params, {
       ...defaultParams(this.engine.params),
       ...params,
@@ -224,9 +251,33 @@ export class EngineDriver {
     return this._seed;
   }
 
+  /**
+   * The run's structured model (ADR 0027), checked and frozen, or undefined for an engine that
+   * takes none. Fixed while the run goes on: only `restore`, which replaces the run, changes
+   * it.
+   */
+  get model(): JsonValue | undefined {
+    return this._model;
+  }
+
+  /**
+   * The engine's per-element results now (ADR 0027), copied, so they stay as they are while
+   * the run goes on; null for an engine without `results`.
+   */
+  results(): Record<string, Float64Array> | null {
+    const engine = this.engine as AnyEngineV2;
+    if (!isEngineV2(engine) || !engine.results) return null;
+    const out: Record<string, Float64Array> = {};
+    for (const [k, v] of Object.entries(engine.results(this.state))) out[k] = Float64Array.from(v);
+    return out;
+  }
+
   private init(): void {
     this.rng = createRng(this._seed);
-    this.state = this.engine.init(this._params, this.rng);
+    this.state =
+      this._model === undefined
+        ? this.engine.init(this._params, this.rng)
+        : (this.engine as AnyEngineV2).init(this._params, this.rng, this._model);
     this.dt = this.engine.timestep(this._params);
     this.carry = 0;
     this.lastObs = null;
@@ -311,6 +362,7 @@ export class EngineDriver {
       inputs: this._inputs && { ...this._inputs },
       rng: [...this.rng.state()],
       state: engine.save(this.state, this._params),
+      ...(this._model === undefined ? {} : { model: this._model }),
     };
   }
 
@@ -318,7 +370,8 @@ export class EngineDriver {
    * Carry on from a saved run: stepping on gives the same numbers, bit for bit, as the run that
    * was saved. Starts a new epoch and a fresh measurement interval, as a reset does, so the
    * first frame after it has no interval measurements. Throws if the run was saved from another
-   * engine or another version of it, or for an engine without `restore`.
+   * engine or another version of it, or for an engine without `restore`. The run takes on the
+   * saved run's model (ADR 0027), which is checked against the schema first.
    */
   restore(saved: SavedRun): void {
     const engine = this.engine as AnyEngineV2;
@@ -334,12 +387,17 @@ export class EngineDriver {
       throw new Error(
         `Saved run is of ${engine.id} ${saved.version}; this is ${engine.manifest.version}, which may lay out its state differently`,
       );
+    const model = driverModel(engine, saved.model);
     const params = clampParams(engine.params, { ...defaultParams(engine.params), ...saved.params });
     const rng = rngFromState(saved.rng);
-    const state: unknown = engine.restore(saved.state, params);
+    const state: unknown =
+      model === undefined
+        ? engine.restore(saved.state, params)
+        : engine.restore(saved.state, params, model);
     this._params = params;
     this._inputs = saved.inputs && clampInputs(engine.manifest, saved.inputs);
     this._seed = saved.seed >>> 0;
+    this._model = model;
     this.rng = rng;
     this.state = state;
     this.dt = engine.timestep(params);
@@ -416,12 +474,20 @@ export class EngineDriver {
       contract: '2',
       seed: r.seed,
       params: encodeValues(r.params),
+      ...(this.recordedModel() && { model: this._model }),
       ...(r.start && { start: r.start }),
       every: r.every,
       steps: r.steps,
       events: [...r.events],
       checkpoints,
     };
+  }
+
+  /** Whether a run record carries the model: only when it is not the default (ADR 0027). */
+  private recordedModel(): boolean {
+    if (this._model === undefined) return false;
+    const engine = this.engine as AnyEngineV2;
+    return !jsonEquals(this._model, engine.manifest.modelInput?.examples[0]?.model);
   }
 
   /** Log an event at the current step, if recording. */
@@ -520,5 +586,5 @@ export class EngineDriver {
 
 /** A driver for `engine` (concept, "How host programs consume an engine"). */
 export function createDriver(engine: AnyEngine, options: DriverOptions = {}): EngineDriver {
-  return new EngineDriver(engine, options.params ?? {}, options.seed ?? 1);
+  return new EngineDriver(engine, options.params ?? {}, options.seed ?? 1, options.model);
 }

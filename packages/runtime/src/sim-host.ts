@@ -14,9 +14,11 @@
  */
 
 import { clampInputs, clampParams, defaultParams, isEngineV2 } from '@simengr/kernel';
+import type { JsonValue } from '@simengr/kernel';
 import {
   type AnyEngine,
   EngineDriver,
+  driverModel,
   type Frame,
   type Params,
   type RecordOptions,
@@ -53,6 +55,8 @@ export interface SimHostOptions {
   engine: AnyEngine;
   params?: Partial<Params>;
   seed?: number;
+  /** The structured model, for an engine that takes one (ADR 0027). Omitted: the first example. */
+  model?: JsonValue;
   /** 'auto' (default) uses a worker when `createWorker` is given. */
   mode?: SimMode | 'auto';
   /** Requested physics steps per frame (the speed control). */
@@ -130,6 +134,7 @@ export class SimHost {
   private _params: Params;
   private _inputs: Params | null = null;
   private _seed: number;
+  private _model: JsonValue | undefined;
   private requested: number;
   private budgetMs: number;
   private lastFrameAt = 0;
@@ -149,8 +154,9 @@ export class SimHost {
     this.requested = opts.stepsPerFrame ?? 20;
     this.budgetMs = opts.budgetMs ?? 8;
     // The local driver validates the parameters even in worker mode.
-    const local = new EngineDriver(opts.engine, opts.params ?? {}, this._seed);
+    const local = new EngineDriver(opts.engine, opts.params ?? {}, this._seed, opts.model);
     this._params = local.params;
+    this._model = local.model;
     const mode = opts.mode ?? 'auto';
     if (mode === 'worker' && !opts.createWorker)
       throw new Error("SimHost: mode 'worker' needs createWorker");
@@ -177,7 +183,13 @@ export class SimHost {
     const w = create();
     w.onmessage = (e) => this.onWorkerMessage(e.data);
     w.onerror = () => this.fallBackToMain();
-    w.postMessage({ type: 'init', engine: this.engineId, params: this._params, seed: this._seed });
+    w.postMessage({
+      type: 'init',
+      engine: this.engineId,
+      params: this._params,
+      seed: this._seed,
+      ...(this._model === undefined ? {} : { model: this._model }),
+    });
     this.worker = w;
   }
 
@@ -191,7 +203,7 @@ export class SimHost {
     this.worker = null;
     this.inFlight = false;
     this.pending = null;
-    this.driver = new EngineDriver(this.engine, this._params, this._seed);
+    this.driver = new EngineDriver(this.engine, this._params, this._seed, this._model);
     if (this._inputs) this.driver.setInputs(this._inputs);
     // The worker's recording is lost with it; the new run is recorded from here.
     if (this.recordOptions) this.driver.startRecording(this.recordOptions);
@@ -211,7 +223,7 @@ export class SimHost {
       else {
         const { result, driver } = replayRun(this.engine, req.record);
         this.driver = driver;
-        this.replayed(driver.params, driver.inputs, driver.seed, req.record.every);
+        this.replayed(driver.params, driver.inputs, driver.seed, req.record.every, driver.model);
         req.resolve(result);
       }
     } catch (err) {
@@ -220,8 +232,15 @@ export class SimHost {
   }
 
   /** Take on the params, inputs and seed a replay ended with, and show its last frame. */
-  private replayed(params: Params, inputs: Params | null, seed: number, every: number): void {
+  private replayed(
+    params: Params,
+    inputs: Params | null,
+    seed: number,
+    every: number,
+    model: JsonValue | undefined,
+  ): void {
     this._params = params;
+    this._model = model;
     this._inputs = inputs;
     this._seed = seed;
     this.recordOptions = { every };
@@ -247,7 +266,7 @@ export class SimHost {
       if (req?.kind === 'record' && msg.type === 'record') req.resolve(msg.record);
       else if (req?.kind === 'save' && msg.type === 'saved') req.resolve(msg.saved);
       else if (req?.kind === 'replay' && msg.type === 'replayed') {
-        this.replayed(msg.params, msg.inputs, msg.seed, req.record.every);
+        this.replayed(msg.params, msg.inputs, msg.seed, req.record.every, msg.model);
         req.resolve(msg.result);
       }
       return;
@@ -340,6 +359,10 @@ export class SimHost {
   }
   get seed(): number {
     return this._seed;
+  }
+  /** The run's structured model (ADR 0027), or undefined for an engine that takes none. */
+  get model(): JsonValue | undefined {
+    return this._model;
   }
   get stats(): Readonly<SimStats> {
     return this._stats;
@@ -474,11 +497,13 @@ export class SimHost {
         `Saved run is of ${engine.id} ${saved.version}, not ${engine.manifest.version}`,
       );
     if (this.recordOptions) throw new Error('Cannot restore while recording');
+    const model = driverModel(engine, saved.model);
     this.driver?.restore(saved);
     this.worker?.postMessage({ type: 'restore', saved });
     this._params = clampParams(engine.params, { ...defaultParams(engine.params), ...saved.params });
     this._inputs = saved.inputs && clampInputs(engine.manifest, saved.inputs);
     this._seed = saved.seed >>> 0;
+    this._model = model;
     this.refresh();
   }
 

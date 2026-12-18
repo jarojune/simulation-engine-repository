@@ -7,9 +7,11 @@
  * line, so the same server runs behind `simengr serve` or in a test.
  */
 
-import { isEngineV2 } from '@simengr/kernel';
+import { exampleModel, isEngineV2 } from '@simengr/kernel';
+import type { JsonValue } from '@simengr/kernel';
 import {
   EngineDriver,
+  driverModel,
   checkRunRecord,
   decodeNumber,
   replay,
@@ -122,6 +124,18 @@ function values(req: Fields, key: string, required: boolean): Record<string, num
 function numbers(v: unknown, what: string): number[] {
   if (!Array.isArray(v)) throw bad(`${what} must be an array of numbers`);
   return v.map((x, i) => wireNumber(x, `${what}[${i}]`));
+}
+
+/**
+ * A model from a request, checked against the engine's schema (ADR 0027): one that fails is a
+ * bad request, which names each problem.
+ */
+function checkedModel(engine: AnyEngine, model: JsonValue | undefined): JsonValue | undefined {
+  try {
+    return driverModel(engine, model);
+  } catch (e) {
+    throw bad((e as Error).message);
+  }
 }
 
 /** One open run. */
@@ -257,6 +271,7 @@ export class ProtocolServer {
       case 'open': {
         const engine = this.engine(str(req, 'engine'));
         let params: Record<string, number> = {};
+        let example: string | undefined;
         if (req.preset !== undefined) {
           const presetId = str(req, 'preset');
           const preset = isEngineV2(engine)
@@ -264,13 +279,23 @@ export class ProtocolServer {
             : undefined;
           if (!preset) throw bad(`Engine "${engine.id}" has no preset "${presetId}"`);
           params = { ...preset.params };
+          example = preset.model;
+        }
+        if (req.example !== undefined) example = str(req, 'example');
+        if (req.example !== undefined && req.model !== undefined)
+          throw bad('Give "model" or "example", not both');
+        let model = req.model as JsonValue | undefined;
+        if (example !== undefined && model === undefined) {
+          const found = isEngineV2(engine) ? exampleModel(engine.manifest, example) : undefined;
+          if (!found) throw bad(`Engine "${engine.id}" has no example model "${example}"`);
+          model = found.model;
         }
         for (const [k, v] of Object.entries(values(req, 'params', false))) {
           if (!(k in engine.params)) throw bad(`Engine "${engine.id}" has no param "${k}"`);
           params[k] = v;
         }
         const seed = optInt(req, 'seed', 1);
-        const driver = new EngineDriver(engine, params, seed);
+        const driver = new EngineDriver(engine, params, seed, checkedModel(engine, model));
         const id = `r${this.nextRun++}`;
         const run: Run = { driver, steps: 0 };
         this.runs.set(id, run);
@@ -282,6 +307,7 @@ export class ProtocolServer {
           seed: driver.seed,
           params: driver.params,
           inputs: driver.inputs,
+          ...(driver.model !== undefined && { model: driver.model }),
           timestep: driver.timestep,
           timeUnit: (isEngineV2(engine) && engine.manifest.timeUnit) || 's',
           obs: frame.obs,
@@ -372,9 +398,24 @@ export class ProtocolServer {
           inputs,
           rng: numbers(f.rng, '"saved.rng"'),
           state: Float64Array.from(numbers(f.state, '"saved.state"')),
+          ...(f.model !== undefined && {
+            model: checkedModel(driver.engine, f.model as JsonValue),
+          }),
         };
         driver.restore(saved);
         return {};
+      }
+      case 'results': {
+        const run = this.run(req);
+        const results = run.driver.results();
+        if (!results)
+          throw new ProtocolError(
+            'failed',
+            `Engine "${run.driver.engine.id}" has no per-element results`,
+          );
+        const out: Record<string, number[]> = {};
+        for (const [k, v] of Object.entries(results)) out[k] = Array.from(v);
+        return { step: run.steps, results: out };
       }
       case 'record': {
         const { driver } = this.run(req);

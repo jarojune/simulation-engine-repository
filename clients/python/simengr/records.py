@@ -172,7 +172,9 @@ def replay_record(client: Client, record: Mapping[str, Any]) -> ReplayResult:
         raise ValueError("Not a valid run record: " + "; ".join(problems))
     engine, version = record["engine"], record["version"]
 
-    opened = client.open(engine, params=record["params"], seed=record["seed"])
+    opened = client.open(
+        engine, params=record["params"], seed=record["seed"], model=record.get("model")
+    )
     run = opened["run"]
     try:
         if opened["version"] != version:
@@ -191,6 +193,7 @@ def replay_record(client: Client, record: Mapping[str, Any]) -> ReplayResult:
                     "inputs": start["inputs"],
                     "rng": start["rng"],
                     "state": start["state"],
+                    **({"model": record["model"]} if "model" in record else {}),
                 },
             )
 
