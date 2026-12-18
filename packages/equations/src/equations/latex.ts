@@ -6,9 +6,12 @@
 
 import type { Equation } from '@simengr/kernel';
 
-/** LaTeX tokens: control words (\frac), control symbols (\,), or single characters. */
+/**
+ * LaTeX tokens: control words (\frac), control symbols (\,), numbers (3.7, so that the spaces
+ * `rewriteSymbols` joins tokens with cannot split a decimal), or single characters.
+ */
 export function tokenizeLatex(latex: string): string[] {
-  return latex.match(/\\[A-Za-z]+|\\.|\S/g) ?? [];
+  return latex.match(/\\[A-Za-z]+|\\.|\d+(?:\.\d+)?|\S/g) ?? [];
 }
 
 export interface LatexSymbolRef {

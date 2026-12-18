@@ -11,3 +11,4 @@ export * as heatTransfer from './heat-transfer.js';
 // load only on pages that draw a cycle.
 export * as fluctuations from './fluctuations.js';
 export * as information from './information.js';
+export * as headLoss from './head-loss.js';

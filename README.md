@@ -63,7 +63,10 @@ phase 5 has started.**
   structured model input, per-element results and a ledger class for iterative solvers, in the
   kernel, verify, the runtime (driver, saved runs, run records, sweeps), the protocol and the
   Python client, with [ADR 0027](docs/adr/0027-model-input-and-results.md) and
-  [ADR 0028](docs/adr/0028-solver-ledger-class.md) accepted (2026-12-18).
+  [ADR 0028](docs/adr/0028-solver-ledger-class.md) accepted (2026-12-18). Step 4 is under
+  way: the head-loss laws (Hazen–Williams, Darcy–Weisbach with EPANET's friction factor,
+  Chezy–Manning, minor losses) are in `@simengr/equations`, in the registry and as EPANET's
+  own forms, with nine claims; a claim against a printed table is still to come.
 
 Every package is published on npm with provenance, from CI.
 
@@ -123,7 +126,7 @@ npm install --save-dev @simengr/verify
 | Package                    | Contents                                                                                                    | Version | Phase |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------- | ------- | ----- |
 | `@simengr/kernel`          | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG                   | 0.3.0   | 1     |
-| `@simengr/equations`       | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid …)                  | 0.1.1   | 1     |
+| `@simengr/equations`       | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid, pipe head loss …)  | 0.1.1   | 1     |
 | `@simengr/verify`          | Contract checks, the conformance suite, claim and seed helpers (dev dependency)                             | 0.3.0   | 1     |
 | `@simengr/heat-grid`       | 2D finite-volume heat conduction with materials, boundaries and energy ledgers                              | 0.1.2   | 2     |
 | `@simengr/thermal-network` | Lumped thermal bodies joined by conductances                                                                | 0.1.2   | 2     |

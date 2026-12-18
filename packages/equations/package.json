@@ -16,6 +16,7 @@
     "./models/collision": "./src/models/collision.ts",
     "./models/einstein-solid": "./src/models/einstein-solid.ts",
     "./models/fluctuations": "./src/models/fluctuations.ts",
+    "./models/head-loss": "./src/models/head-loss.ts",
     "./models/heat-transfer": "./src/models/heat-transfer.ts",
     "./models/ideal-gas-process": "./src/models/ideal-gas-process.ts",
     "./models/information": "./src/models/information.ts",
@@ -55,6 +56,10 @@
       "./models/fluctuations": {
         "types": "./dist/models/fluctuations.d.ts",
         "import": "./dist/models/fluctuations.js"
+      },
+      "./models/head-loss": {
+        "types": "./dist/models/head-loss.d.ts",
+        "import": "./dist/models/head-loss.js"
       },
       "./models/heat-transfer": {
         "types": "./dist/models/heat-transfer.d.ts",

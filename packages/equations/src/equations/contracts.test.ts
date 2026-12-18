@@ -11,12 +11,15 @@ import { createRng } from '@simengr/kernel';
 import * as unit1 from './unit1-kinetic.js';
 import * as unit2 from './unit2-laws.js';
 import * as unit5 from './unit5-radiation.js';
+import * as hydraulics from './hydraulics.js';
 
 describe('equation registry', () => {
   it('lists every exported equation', () => {
     const isEquation = (x: unknown): x is Equation =>
       typeof x === 'object' && x !== null && 'solveFor' in x;
-    const exported = [unit1, unit2, unit5].flatMap((m) => Object.values(m).filter(isEquation));
+    const exported = [unit1, unit2, unit5, hydraulics].flatMap((m) =>
+      Object.values(m).filter(isEquation),
+    );
     const listed = new Set(allEquations());
     expect(exported.length).toBeGreaterThan(0);
     for (const eq of exported) expect(listed.has(eq), eq.id).toBe(true);
