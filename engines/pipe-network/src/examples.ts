@@ -7,7 +7,7 @@
  * Numbers are SI: m, m³/s; roughness is Hazen–Williams C, Darcy–Weisbach ε in m, or Manning's n.
  */
 
-import type { Network } from './pipe-network.js';
+import type { Network } from './network.js';
 
 /** Two loops of six junctions fed by one reservoir: the default network. */
 const loop: Network = {

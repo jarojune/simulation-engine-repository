@@ -8,7 +8,7 @@
  */
 
 import type { JsonValue, Rng } from '@simengr/kernel';
-import type { HeadLossLaw, Network, Pipe } from './pipe-network.js';
+import type { HeadLossLaw, Network, Pipe } from './network.js';
 
 const LAWS: readonly HeadLossLaw[] = ['hazen-williams', 'darcy-weisbach', 'chezy-manning'];
 

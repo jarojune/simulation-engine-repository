@@ -10,7 +10,7 @@
  * preset's network.
  */
 
-import type { Network } from './pipe-network.js';
+import type { Network } from './network.js';
 
 export const cost = {
   per: 'pipe',
