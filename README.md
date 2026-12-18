@@ -63,7 +63,9 @@ phase 5 has started.**
   structured model input, per-element results and a ledger class for iterative solvers, in the
   kernel, verify, the runtime (driver, saved runs, run records, sweeps), the protocol and the
   Python client, with [ADR 0027](docs/adr/0027-model-input-and-results.md) and
-  [ADR 0028](docs/adr/0028-solver-ledger-class.md) accepted (2026-12-18).
+  [ADR 0028](docs/adr/0028-solver-ledger-class.md) accepted (2026-12-18). Step 3, the sparse
+  Cholesky solver in the kernel's numerics, is done (unreleased;
+  [build notes](docs/spikes/sparse-solver.md)).
 
 Every package is published on npm with provenance, from CI.
 
