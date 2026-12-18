@@ -1,0 +1,186 @@
+{
+  "name": "Net1",
+  "source": "OWA-EPANET example-networks/Net1.inp at 4d8d82ddc260fce216af9321fc3d9a4646ac6827",
+  "converter": "tools/references/pipe-network-inp.ts",
+  "changes": [
+    "Tank 2 is a reservoir at its elevation plus its initial level, 295.656 m.",
+    "Demands are the base demands: patterns are dropped.",
+    "Dropped: controls, quality, reactions, energy.",
+    "Units: GPM and US customary to SI, by EPANET's factors (0.3048 m a foot, 0.028317 m³ a cubic foot).",
+    "Pump 9 is removed; its delivery node 10 is a reservoir at the suction head plus the pump's design head, 320.04 m.",
+    "Reservoir 9 is joined to no pipe: removed."
+  ],
+  "network": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+      {
+        "id": "11",
+        "elevation": 216.40800000000002,
+        "demand": 0.009463584288963997,
+        "x": 30,
+        "y": 70
+      },
+      {
+        "id": "12",
+        "elevation": 213.36,
+        "demand": 0.009463584288963997,
+        "x": 50,
+        "y": 70
+      },
+      {
+        "id": "13",
+        "elevation": 211.836,
+        "demand": 0.006309056192642665,
+        "x": 70,
+        "y": 70
+      },
+      {
+        "id": "21",
+        "elevation": 213.36,
+        "demand": 0.009463584288963997,
+        "x": 30,
+        "y": 40
+      },
+      {
+        "id": "22",
+        "elevation": 211.836,
+        "demand": 0.01261811238528533,
+        "x": 50,
+        "y": 40
+      },
+      {
+        "id": "23",
+        "elevation": 210.312,
+        "demand": 0.009463584288963997,
+        "x": 70,
+        "y": 40
+      },
+      {
+        "id": "31",
+        "elevation": 213.36,
+        "demand": 0.006309056192642665,
+        "x": 30,
+        "y": 10
+      },
+      {
+        "id": "32",
+        "elevation": 216.40800000000002,
+        "demand": 0.006309056192642665,
+        "x": 50,
+        "y": 10
+      }
+    ],
+    "reservoirs": [
+      {
+        "id": "2",
+        "head": 295.656,
+        "x": 50,
+        "y": 90
+      },
+      {
+        "id": "10",
+        "head": 320.04,
+        "x": 20,
+        "y": 70
+      }
+    ],
+    "pipes": [
+      {
+        "id": "10",
+        "from": "10",
+        "to": "11",
+        "length": 3209.5440000000003,
+        "diameter": 0.45720000000000005,
+        "roughness": 100
+      },
+      {
+        "id": "11",
+        "from": "11",
+        "to": "12",
+        "length": 1609.344,
+        "diameter": 0.3556,
+        "roughness": 100
+      },
+      {
+        "id": "12",
+        "from": "12",
+        "to": "13",
+        "length": 1609.344,
+        "diameter": 0.254,
+        "roughness": 100
+      },
+      {
+        "id": "21",
+        "from": "21",
+        "to": "22",
+        "length": 1609.344,
+        "diameter": 0.254,
+        "roughness": 100
+      },
+      {
+        "id": "22",
+        "from": "22",
+        "to": "23",
+        "length": 1609.344,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "31",
+        "from": "31",
+        "to": "32",
+        "length": 1609.344,
+        "diameter": 0.1524,
+        "roughness": 100
+      },
+      {
+        "id": "110",
+        "from": "2",
+        "to": "12",
+        "length": 60.96,
+        "diameter": 0.45720000000000005,
+        "roughness": 100
+      },
+      {
+        "id": "111",
+        "from": "11",
+        "to": "21",
+        "length": 1609.344,
+        "diameter": 0.254,
+        "roughness": 100
+      },
+      {
+        "id": "112",
+        "from": "12",
+        "to": "22",
+        "length": 1609.344,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "113",
+        "from": "13",
+        "to": "23",
+        "length": 1609.344,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "121",
+        "from": "21",
+        "to": "31",
+        "length": 1609.344,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "122",
+        "from": "22",
+        "to": "32",
+        "length": 1609.344,
+        "diameter": 0.1524,
+        "roughness": 100
+      }
+    ]
+  }
+}

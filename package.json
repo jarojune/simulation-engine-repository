@@ -34,6 +34,7 @@
     "cost:phase3": "tsx tools/phase3-cost.ts",
     "cost": "tsx tools/phase2-cost.ts",
     "cost:engine": "tsx tools/cost-engine.ts",
+    "reference:pipe-network": "tsx tools/references/pipe-network-epanet.ts",
     "new-engine": "tsx tools/new-engine.ts",
     "maths-calls": "tsx tools/phase4-maths-calls.ts",
     "simengr": "tsx packages/protocol/src/cli.ts",

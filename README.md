@@ -68,7 +68,10 @@ phase 5 has started.**
   [build notes](docs/spikes/sparse-solver.md)). Step 4 is done (unreleased): the head-loss laws
   (Hazen–Williams, Darcy–Weisbach with EPANET's friction factor, Chezy–Manning, minor losses)
   are in `@simengr/equations`, in the registry and as EPANET 2.2's own forms, with ten claims,
-  one of them against the EPANET manual's printed coefficients.
+  one of them against the EPANET manual's printed coefficients. Step 5 is under way and passed
+  its go/no-go: `pipe-network` is built, private, with seven claims, among them heads and flows
+  against OWA-EPANET 2.2 compiled at a pinned commit on the hand-built networks and Net1 to
+  Net3 ([build notes](docs/spikes/pipe-network.md)); its gallery page and review come next.
 
 Every package is published on npm with provenance, from CI.
 
@@ -140,6 +143,7 @@ npm install --save-dev @simengr/verify
 | `@simengr/runtime` (adds)  | Batch sweeps (`sweep`) and run records (`record()` / `replay()`), built, unreleased                         | planned | 4     |
 | `@simengr/protocol`        | The `simengr` CLI and a JSON protocol over stdio, so other languages can drive an engine, built, unreleased | planned | 4     |
 | `@simengr/vibration-lab`   | A driven mass–spring–damper: free decay, resonance, an energy ledger; built, private until kernel 0.4.0     | planned | 5     |
+| `@simengr/pipe-network`    | Steady flows and heads in water pipe networks, EPANET stage 1; built, private until kernel 0.4.0            | planned | 5     |
 
 ## Principles
 

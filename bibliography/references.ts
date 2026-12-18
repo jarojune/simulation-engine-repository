@@ -192,6 +192,39 @@ export const REFERENCES = {
     needsChecking:
       'written from memory: the DOI, the pages and the author list have not been checked against Crossref or the paper',
   },
+  'todini-pilati-1988': {
+    kind: 'book',
+    authors: ['E. Todini', 'S. Pilati'],
+    year: 1988,
+    title: 'A gradient algorithm for the analysis of pipe networks',
+    publisher: 'Research Studies Press, Letchworth',
+    note: 'In B. Coulbeck and C.-H. Orr (eds), Computer Applications in Water Supply, vol. 1, pp. 1–20.',
+    needsChecking:
+      'written from memory: the editors, the volume and the pages have not been checked against the book',
+  },
+  'rossman-epanet-2-2': {
+    kind: 'book',
+    authors: ['L. A. Rossman', 'H. Woo', 'M. Tryby', 'F. Shang', 'R. Janke', 'T. Haxton'],
+    year: 2020,
+    title: 'EPANET 2.2 User Manual',
+    publisher: 'U.S. Environmental Protection Agency, Cincinnati',
+    note: 'Report EPA/600/R-20/133.',
+    free: true,
+    needsChecking:
+      'Table 3.1 and §13.2 were checked against the copy JRJune supplied (2026-12-18); the author list and §12, which Pipe Network cites for the solver, have not been',
+  },
+  'swamee-jain-1976': {
+    kind: 'article',
+    authors: ['P. K. Swamee', 'A. K. Jain'],
+    year: 1976,
+    title: 'Explicit equations for pipe-flow problems',
+    journal: 'Journal of the Hydraulics Division, ASCE',
+    volume: '102',
+    pages: '657–664',
+    doi: '10.1061/JYCEAJ.0004542',
+    needsChecking:
+      'the DOI, title, year, volume and first page match Crossref (2026-12-18); the paper itself has not been read',
+  },
   // ---- Historical sources (from thermo-explore at d6d551c) ----------------------------------
   'fourier-1822': {
     kind: 'book',

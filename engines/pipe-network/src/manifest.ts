@@ -118,7 +118,16 @@ export const MANIFEST: EngineManifest = {
       dimension: FLOW,
       unit: 'm³/s',
       label: 'Flow scale',
-      description: 'The sum of |Q| over the pipes: the scale the flow balance is held to.',
+      description: 'The sum of |Q| over the pipes.',
+    },
+    {
+      key: 'flowRounding',
+      kind: 'instant',
+      dimension: FLOW,
+      unit: 'm³/s',
+      label: 'Flow rounding scale',
+      description:
+        'Σ|Q| plus 2 max|H| Σ 1/h′, the flow that a rounding of the heads drives through the pipes: the scale the flow balance closes to.',
     },
     {
       key: 'headImbalance',
@@ -145,6 +154,15 @@ export const MANIFEST: EngineManifest = {
       label: 'Iterations',
       description:
         'Newton iterations the last solve took; 0 when the inputs did not change and the balances still held.',
+    },
+    {
+      key: 'maxFlowChange',
+      kind: 'instant',
+      dimension: FLOW,
+      unit: 'm³/s',
+      label: 'Last flow correction',
+      description:
+        'The largest change of any pipe’s flow in the last Newton iteration, as EPANET’s MAXFLOWCHANGE: a bound on the error left in the flows.',
     },
     {
       key: 'minPressure',
@@ -183,8 +201,8 @@ export const MANIFEST: EngineManifest = {
       equation: 'Σ Q_in − Σ Q_out − d = 0 at every junction',
       residual: 'flowImbalance',
       flows: [],
-      tolerance: { class: 'solver', bound: 1, scale: 'flowScale', param: 'tol' },
-      note: 'The global gradient algorithm keeps the flows balanced at every iteration, so this residual is usually rounding; the bound is the stopping test.',
+      tolerance: { class: 'rounding', bound: 1e-13, scale: 'flowRounding' },
+      note: 'The global gradient algorithm balances the flows at every iteration, as exactly as it solves the head system. A pipe with no flow is very conductive under a power law (1/h′ near 10⁶ m²/s), so rounding in the heads moves its flow by up to 10⁻⁸ m³/s, which the scale includes.',
     },
     {
       id: 'head-balance',
@@ -245,12 +263,12 @@ export const MANIFEST: EngineManifest = {
     ],
   },
   cost: {
-    per: 'pipe × iteration',
-    ns: [20, 200],
-    machine: 'to be measured with pnpm cost:engine pipe-network',
+    per: 'pipe',
+    ns: [56, 94],
+    machine: 'Intel(R) Core(TM) i9-14900HX (32 logical CPUs), Windows_NT 10.0.26300, Node v22.23.4',
     measured: '2026-12-18',
     notes:
-      'A step with unchanged inputs does no iteration: it evaluates every pipe’s head loss once to check the balances.',
+      'A step with unchanged inputs does no iteration: it evaluates every pipe’s head loss once to check the balances. A step after an input change re-solves, at 140–184 ns per pipe per iteration in 2–5 iterations: 65 µs for Net3 (116 pipes). init solves from EPANET’s starting flows: 17 µs for the two-loop network, 247 µs for Net3. observe 0.02 µs; no snapshot.',
   },
   references: [
     {

@@ -1,0 +1,591 @@
+{
+  "name": "Net2",
+  "source": "OWA-EPANET example-networks/Net2.inp at 4d8d82ddc260fce216af9321fc3d9a4646ac6827",
+  "converter": "tools/references/pipe-network-inp.ts",
+  "changes": [
+    "Tank 26 is a reservoir at its elevation plus its initial level, 88.9102 m.",
+    "Demands are the base demands: patterns are dropped.",
+    "Dropped: quality, sources, reactions, energy.",
+    "Units: GPM and US customary to SI, by EPANET's factors (0.3048 m a foot, 0.028317 m³ a cubic foot)."
+  ],
+  "network": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+      {
+        "id": "1",
+        "elevation": 15.24,
+        "demand": -0.04381008620171067,
+        "x": 21,
+        "y": 4
+      },
+      {
+        "id": "2",
+        "elevation": 30.48,
+        "demand": 0.0005047244954114132,
+        "x": 19,
+        "y": 20
+      },
+      {
+        "id": "3",
+        "elevation": 18.288,
+        "demand": 0.0008832678669699731,
+        "x": 11,
+        "y": 21
+      },
+      {
+        "id": "4",
+        "elevation": 18.288,
+        "demand": 0.0005047244954114132,
+        "x": 14,
+        "y": 28
+      },
+      {
+        "id": "5",
+        "elevation": 30.48,
+        "demand": 0.0005047244954114132,
+        "x": 19,
+        "y": 25
+      },
+      {
+        "id": "6",
+        "elevation": 38.1,
+        "demand": 0.0003154528096321333,
+        "x": 28,
+        "y": 23
+      },
+      {
+        "id": "7",
+        "elevation": 48.768,
+        "demand": 0.0002523622477057066,
+        "x": 36,
+        "y": 39
+      },
+      {
+        "id": "8",
+        "elevation": 33.528,
+        "demand": 0.0005678150573378399,
+        "x": 38,
+        "y": 30
+      },
+      {
+        "id": "9",
+        "elevation": 54.864000000000004,
+        "demand": 0.0008832678669699731,
+        "x": 36,
+        "y": 42
+      },
+      {
+        "id": "10",
+        "elevation": 39.624,
+        "demand": 0.0003154528096321333,
+        "x": 37,
+        "y": 23
+      },
+      {
+        "id": "11",
+        "elevation": 56.388000000000005,
+        "demand": 0.0021942897438011187,
+        "x": 37,
+        "y": 49
+      },
+      {
+        "id": "12",
+        "elevation": 64.00800000000001,
+        "demand": 0.0010094489908228264,
+        "x": 39,
+        "y": 60
+      },
+      {
+        "id": "13",
+        "elevation": 64.00800000000001,
+        "demand": 0.0001261811238528533,
+        "x": 38,
+        "y": 64
+      },
+      {
+        "id": "14",
+        "elevation": 60.96,
+        "demand": 0.0001261811238528533,
+        "x": 38,
+        "y": 66
+      },
+      {
+        "id": "15",
+        "elevation": 57.912000000000006,
+        "demand": 0.0001261811238528533,
+        "x": 37,
+        "y": 69
+      },
+      {
+        "id": "16",
+        "elevation": 45.72,
+        "demand": 0.0012618112385285331,
+        "x": 27,
+        "y": 65
+      },
+      {
+        "id": "17",
+        "elevation": 54.864000000000004,
+        "demand": 0.0012618112385285331,
+        "x": 27,
+        "y": 69
+      },
+      {
+        "id": "18",
+        "elevation": 30.48,
+        "demand": 0.0012618112385285331,
+        "x": 23,
+        "y": 68
+      },
+      {
+        "id": "19",
+        "elevation": 45.72,
+        "demand": 0.0003154528096321333,
+        "x": 21,
+        "y": 59
+      },
+      {
+        "id": "20",
+        "elevation": 51.816,
+        "demand": 0.0011987206766021065,
+        "x": 45,
+        "y": 68
+      },
+      {
+        "id": "21",
+        "elevation": 45.72,
+        "demand": 0.0010094489908228264,
+        "x": 51,
+        "y": 62
+      },
+      {
+        "id": "22",
+        "elevation": 60.96,
+        "demand": 0.0006309056192642666,
+        "x": 54,
+        "y": 69
+      },
+      {
+        "id": "23",
+        "elevation": 70.104,
+        "demand": 0.0005047244954114132,
+        "x": 35,
+        "y": 74
+      },
+      {
+        "id": "24",
+        "elevation": 57.912000000000006,
+        "demand": 0.0006939961811906931,
+        "x": 37,
+        "y": 71
+      },
+      {
+        "id": "25",
+        "elevation": 70.104,
+        "demand": 0.0003785433715585599,
+        "x": 35,
+        "y": 76
+      },
+      {
+        "id": "27",
+        "elevation": 39.624,
+        "demand": 0.0005047244954114132,
+        "x": 39,
+        "y": 87
+      },
+      {
+        "id": "28",
+        "elevation": 33.528,
+        "demand": 0,
+        "x": 49,
+        "y": 85
+      },
+      {
+        "id": "29",
+        "elevation": 33.528,
+        "demand": 0.00044163393348498655,
+        "x": 42,
+        "y": 86
+      },
+      {
+        "id": "30",
+        "elevation": 39.624,
+        "demand": 0.00018927168577927996,
+        "x": 47,
+        "y": 80
+      },
+      {
+        "id": "31",
+        "elevation": 57.912000000000006,
+        "demand": 0.001072539552749253,
+        "x": 37,
+        "y": 80
+      },
+      {
+        "id": "32",
+        "elevation": 33.528,
+        "demand": 0.001072539552749253,
+        "x": 23,
+        "y": 64
+      },
+      {
+        "id": "33",
+        "elevation": 54.864000000000004,
+        "demand": 0.00009463584288963998,
+        "x": 56,
+        "y": 73
+      },
+      {
+        "id": "34",
+        "elevation": 57.912000000000006,
+        "demand": 0.00009463584288963998,
+        "x": 56,
+        "y": 77
+      },
+      {
+        "id": "35",
+        "elevation": 33.528,
+        "demand": 0,
+        "x": 43,
+        "y": 81
+      },
+      {
+        "id": "36",
+        "elevation": 33.528,
+        "demand": 0.00006309056192642665,
+        "x": 53,
+        "y": 87
+      }
+    ],
+    "reservoirs": [
+      {
+        "id": "26",
+        "head": 88.91016,
+        "x": 33,
+        "y": 76
+      }
+    ],
+    "pipes": [
+      {
+        "id": "1",
+        "from": "1",
+        "to": "2",
+        "length": 731.52,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "2",
+        "from": "2",
+        "to": "5",
+        "length": 243.84,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "3",
+        "from": "2",
+        "to": "3",
+        "length": 396.24,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "4",
+        "from": "3",
+        "to": "4",
+        "length": 365.76,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "5",
+        "from": "4",
+        "to": "5",
+        "length": 304.8,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "6",
+        "from": "5",
+        "to": "6",
+        "length": 365.76,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "7",
+        "from": "6",
+        "to": "7",
+        "length": 822.96,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "8",
+        "from": "7",
+        "to": "8",
+        "length": 365.76,
+        "diameter": 0.3048,
+        "roughness": 140
+      },
+      {
+        "id": "9",
+        "from": "7",
+        "to": "9",
+        "length": 121.92,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "10",
+        "from": "8",
+        "to": "10",
+        "length": 304.8,
+        "diameter": 0.2032,
+        "roughness": 140
+      },
+      {
+        "id": "11",
+        "from": "9",
+        "to": "11",
+        "length": 213.36,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "12",
+        "from": "11",
+        "to": "12",
+        "length": 579.12,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "13",
+        "from": "12",
+        "to": "13",
+        "length": 182.88,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "14",
+        "from": "13",
+        "to": "14",
+        "length": 121.92,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "15",
+        "from": "14",
+        "to": "15",
+        "length": 91.44,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "16",
+        "from": "13",
+        "to": "16",
+        "length": 457.20000000000005,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "17",
+        "from": "15",
+        "to": "17",
+        "length": 457.20000000000005,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "18",
+        "from": "16",
+        "to": "17",
+        "length": 182.88,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "19",
+        "from": "17",
+        "to": "18",
+        "length": 213.36,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "20",
+        "from": "18",
+        "to": "32",
+        "length": 106.68,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "21",
+        "from": "16",
+        "to": "19",
+        "length": 426.72,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "22",
+        "from": "14",
+        "to": "20",
+        "length": 335.28000000000003,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "23",
+        "from": "20",
+        "to": "21",
+        "length": 396.24,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "24",
+        "from": "21",
+        "to": "22",
+        "length": 396.24,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "25",
+        "from": "20",
+        "to": "22",
+        "length": 396.24,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "26",
+        "from": "24",
+        "to": "23",
+        "length": 182.88,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "27",
+        "from": "15",
+        "to": "24",
+        "length": 76.2,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "28",
+        "from": "23",
+        "to": "25",
+        "length": 91.44,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "29",
+        "from": "25",
+        "to": "26",
+        "length": 60.96,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "30",
+        "from": "25",
+        "to": "31",
+        "length": 182.88,
+        "diameter": 0.3048,
+        "roughness": 100
+      },
+      {
+        "id": "31",
+        "from": "31",
+        "to": "27",
+        "length": 121.92,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "32",
+        "from": "27",
+        "to": "29",
+        "length": 121.92,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "34",
+        "from": "29",
+        "to": "28",
+        "length": 213.36,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "35",
+        "from": "22",
+        "to": "33",
+        "length": 304.8,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "36",
+        "from": "33",
+        "to": "34",
+        "length": 121.92,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "37",
+        "from": "32",
+        "to": "19",
+        "length": 152.4,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "38",
+        "from": "29",
+        "to": "35",
+        "length": 152.4,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "39",
+        "from": "35",
+        "to": "30",
+        "length": 304.8,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "40",
+        "from": "28",
+        "to": "35",
+        "length": 213.36,
+        "diameter": 0.2032,
+        "roughness": 100
+      },
+      {
+        "id": "41",
+        "from": "28",
+        "to": "36",
+        "length": 91.44,
+        "diameter": 0.2032,
+        "roughness": 100
+      }
+    ]
+  }
+}

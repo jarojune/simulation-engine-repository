@@ -1,7 +1,7 @@
 # Phase 5 plan: new engines
 
-**Status: accepted (2026-12-17); steps 0 (2026-12-17), 2, 3 and 4 (2026-12-18) done; step
-1 under way (2026-12-18).** JRJune accepted the plan by
+**Status: accepted (2026-12-17); steps 0 (2026-12-17), 2, 3 and 4 (2026-12-18) done; steps
+1 and 5 under way (2026-12-18); step 5 passed its go/no-go.** JRJune accepted the plan by
 merging pull request 69, after answering its six questions on 2026-12-17 (section 7): P5-D2 as
 kernel 1.0 waiting for more engines, and the other five as recommended. Step 0, the
 [contract gap register](spikes/phase5-contract-gaps.md), is done; it corrected three names in
@@ -297,6 +297,31 @@ text, not in `bibliography/`, whose check accepts only entries an engine cites;
 - Gallery page with a network drawn from the snapshot (heads and flows per element), model card,
   review by a named outside specialist in water distribution if the owner finds one (P4-D11),
   release.
+
+**Progress (2026-12-18): go.** `pipe-network` is built, private and unreleased (no changeset),
+with seven claims passing, golden traces and the model card
+([build notes](spikes/pipe-network.md)). The go/no-go passes on all four counts: analytic
+agreement within 2.8×10⁻¹¹ of the head range; every head and flow of 11 cases within its stated
+allowance of OWA-EPANET 2.2 (heads within 3×10⁻¹³ m on seven cases, 1.4×10⁻⁷ m worst, on Net3);
+56–94 ns per pipe for a step, and 65 µs for a re-solve of Net3 after an input change; and a
+`not-converged` diagnostic after 200 iterations or a singular system. The fill of the kernel's
+order is within 10 % of EPANET's (Net2 +9 %, Net3 +4.7 %), which closes the part moved here from
+step 3. Three departures, each the owner's to accept:
+
+1. **The flow balance is a rounding ledger**, not a solver one as P5-D6 says: the gradient
+   method keeps it exact at every iteration, and a pipe with no flow under a power law
+   ($1/h' \approx 10^6$ m²/s on EPANET's `RQTOL` line) keeps its residual at rounding of the
+   head-driven flows, whatever the tolerance. Bound 10⁻¹³ of
+   $\sum|Q| + 2\max|H|\sum 1/h'$; the head balance stays in the solver class.
+2. **EPANET is compiled, not run through epanet-js**: the build the owner agreed to for the
+   fill also gives the heads and flows, at a pinned commit, with EPANET's last corrections.
+   It must be compiled with `_USE_MATH_DEFINES`, or Microsoft's compiler gives EPANET a π
+   rounded to 3.141592654 and moves its Darcy–Weisbach and Chezy–Manning heads by 2.6×10⁻¹⁰.
+3. **The solve stops on residuals** (head balance within `tol` of the head range), not on
+   EPANET's relative flow change, which a pipe with no flow cannot meet.
+
+Left for the next pull request: the gallery page, and the physics review (a specialist in
+water distribution if the owner finds one, P4-D11).
 
 ### Step 6: `driveline`
 

@@ -84,9 +84,9 @@ describe('Pipe Network: contract v2', () => {
 
   it('refuses a network the schema allows but no solve can: an unknown node, an isolated junction', () => {
     const base = EXAMPLES[1]!.model;
-    expect(() =>
-      setup({ ...base, pipes: [{ ...base.pipes[0]!, to: 'nowhere' }] }),
-    ).toThrow('pipe "P" ends at "nowhere", which is not a node');
+    expect(() => setup({ ...base, pipes: [{ ...base.pipes[0]!, to: 'nowhere' }] })).toThrow(
+      'pipe "P" ends at "nowhere", which is not a node',
+    );
     expect(() =>
       setup({
         ...base,
@@ -97,6 +97,7 @@ describe('Pipe Network: contract v2', () => {
 
   it('random networks satisfy the schema', () => {
     const rng = createRng(testSeed(2));
-    for (let i = 0; i < 50; i++) expect(() => prepareModel(pipeNetwork.manifest, randomNetworks(rng))).not.toThrow();
+    for (let i = 0; i < 50; i++)
+      expect(() => prepareModel(pipeNetwork.manifest, randomNetworks(rng))).not.toThrow();
   });
 });
