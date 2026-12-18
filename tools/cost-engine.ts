@@ -21,7 +21,14 @@
  */
 
 import { cpus, release, type as osType } from 'node:os';
-import { clampParams, createRng, defaultParams } from '../packages/kernel/src/index.js';
+import {
+  type JsonValue,
+  clampParams,
+  createRng,
+  defaultParams,
+  exampleModel,
+  prepareModel,
+} from '../packages/kernel/src/index.js';
 import type { AnyEngineV2 } from '../packages/verify/src/conformance/index.js';
 import {
   UsageError,
@@ -84,10 +91,14 @@ export function machine(): string {
 
 const fmt = (x: number, d = 3) => x.toPrecision(d);
 
-function setup(engine: AnyEngineV2, params: Readonly<Record<string, number>>) {
+function setup(
+  engine: AnyEngineV2,
+  params: Readonly<Record<string, number>>,
+  model: JsonValue | undefined,
+) {
   const p = clampParams(engine.params, { ...defaultParams(engine.params), ...params });
   const rng = createRng(1);
-  const s = engine.init(p, rng);
+  const s = model === undefined ? engine.init(p, rng) : engine.init(p, rng, model);
   return { p, rng, s, dt: engine.timestep(p) };
 }
 
@@ -100,8 +111,19 @@ async function main(): Promise<void> {
   const engine = await loadEngine(pkg);
   const unit = await loadCostUnit(pkg);
   const presets = engine.manifest.presets?.length
-    ? engine.manifest.presets.map((p) => ({ id: p.id, params: p.params }))
-    : [{ id: '(defaults)', params: {} }];
+    ? engine.manifest.presets.map((p) => ({ id: p.id, params: p.params, model: p.model }))
+    : [{ id: '(defaults)', params: {}, model: undefined }];
+  // An engine with a structured model (ADR 0027) runs each preset at its example model, and
+  // its `init`, which sets up the model (Pipe Network's sparse order and first solve), is timed
+  // too.
+  const hasModel = !!engine.manifest.modelInput;
+  const modelOf = (id: string | undefined) =>
+    hasModel
+      ? prepareModel(
+          engine.manifest,
+          id === undefined ? undefined : exampleModel(engine.manifest, id)!.model,
+        )
+      : undefined;
 
   console.log(`Machine: ${machine()}`);
   console.log(
@@ -110,28 +132,32 @@ async function main(): Promise<void> {
   );
   console.log();
   console.log(
-    `${'preset'.padEnd(28)} ${'units/step'.padStart(10)} ${'µs/step'.padStart(10)} ${`ns/${unit.per}`.padStart(14)} ${'observe µs'.padStart(11)} ${'snapshot µs'.padStart(12)}`,
+    `${'preset'.padEnd(28)} ${'units/step'.padStart(10)} ${'µs/step'.padStart(10)} ${`ns/${unit.per}`.padStart(14)} ${'observe µs'.padStart(11)} ${'snapshot µs'.padStart(12)}${hasModel ? ` ${'init µs'.padStart(10)}` : ''}`,
   );
+  const inits: number[] = [];
   const perUnit: number[] = [];
   const observe: number[] = [];
   const snapshot: number[] = [];
   for (const preset of presets) {
-    const { p, rng, dt } = setup(engine, preset.params);
-    let { s } = setup(engine, preset.params);
-    const count = unit.count(p);
+    const model = modelOf(preset.model);
+    const { p, rng, dt } = setup(engine, preset.params, model);
+    let { s } = setup(engine, preset.params, model);
+    const count = unit.count(p, model);
     if (!(count > 0)) throw new UsageError(`cost.count gave ${count} for preset ${preset.id}`);
     const sec = time(
       () => engine.step(s, p, dt, rng),
-      () => (s = engine.init(p, rng)),
+      () => (s = model === undefined ? engine.init(p, rng) : engine.init(p, rng, model)),
     );
-    s = setup(engine, preset.params).s;
+    s = setup(engine, preset.params, model).s;
+    const init = hasModel ? time(() => engine.init(p, rng, model)) : NaN;
+    if (hasModel) inits.push(init * 1e6);
     const obs = time(() => engine.observe(s, p));
     const snap = engine.snapshot ? time(() => engine.snapshot!(s)) : NaN;
     perUnit.push((sec * 1e9) / count);
     observe.push(obs * 1e6);
     if (engine.snapshot) snapshot.push(snap * 1e6);
     console.log(
-      `${preset.id.padEnd(28)} ${String(count).padStart(10)} ${fmt(sec * 1e6).padStart(10)} ${fmt((sec * 1e9) / count).padStart(14)} ${fmt(obs * 1e6).padStart(11)} ${(engine.snapshot ? fmt(snap * 1e6) : '—').padStart(12)}`,
+      `${preset.id.padEnd(28)} ${String(count).padStart(10)} ${fmt(sec * 1e6).padStart(10)} ${fmt((sec * 1e9) / count).padStart(14)} ${fmt(obs * 1e6).padStart(11)} ${(engine.snapshot ? fmt(snap * 1e6) : '—').padStart(12)}${hasModel ? ` ${fmt(init * 1e6).padStart(10)}` : ''}`,
     );
   }
   // Widen by 10 % each way: a second run on the same machine differs by a few per cent.
@@ -143,7 +169,7 @@ async function main(): Promise<void> {
     ns: [lo, hi],
     machine: machine(),
     measured: today(),
-    notes: `observe ${range(observe)}, snapshot ${range(snapshot)}, over the presets.`,
+    notes: `observe ${range(observe)}, snapshot ${range(snapshot)}${hasModel ? `, init ${range(inits)}` : ''}, over the presets.`,
   };
   console.log();
   console.log('For the manifest (edit `notes` to say what else costs time):');

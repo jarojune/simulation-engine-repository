@@ -142,6 +142,21 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.8)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
+  engines/pipe-network:
+    devDependencies:
+      '@simengr/equations':
+        specifier: workspace:*
+        version: link:../../packages/equations
+      '@simengr/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel
+      '@simengr/verify':
+        specifier: workspace:*
+        version: link:../../packages/verify
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+
   engines/piston-lab:
     devDependencies:
       '@simengr/equations':

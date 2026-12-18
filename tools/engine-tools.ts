@@ -94,7 +94,8 @@ export async function loadCases(pkg: EnginePackage): Promise<readonly RunCase[] 
 /** The unit of work a step does (`src/cost.ts`, export `cost`): what the manifest's `per` counts. */
 export interface CostUnit {
   readonly per: string;
-  count(params: Readonly<Record<string, number>>): number;
+  /** Units one step does at these params, and at this model for an engine that takes one. */
+  count(params: Readonly<Record<string, number>>, model?: unknown): number;
 }
 
 /** The engine's unit of cost, or one step when it has no `src/cost.ts`. */
@@ -105,7 +106,7 @@ export async function loadCostUnit(pkg: EnginePackage): Promise<CostUnit & { dec
   const c = mod.cost;
   if (!c || typeof c.per !== 'string' || typeof c.count !== 'function')
     throw new UsageError(`${file} must export \`cost\` with \`per\` and \`count(params)\`.`);
-  return { per: c.per, count: (p) => c.count(p), declared: true };
+  return { per: c.per, count: (p, m) => c.count(p, m), declared: true };
 }
 
 /** Today in UTC, as the manifest's `measured` wants it. */
