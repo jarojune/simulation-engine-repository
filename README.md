@@ -62,7 +62,7 @@ phase 5 has started.**
   waits for kernel 0.4.0. Step 2, the contract additions, is under way: structured model input,
   per-element results and a ledger class for iterative solvers are built in the kernel and
   verify, unreleased, with [ADR 0027](docs/adr/0027-model-input-and-results.md) and
-  [ADR 0028](docs/adr/0028-solver-ledger-class.md) proposed; run records, saved runs and the
+  [ADR 0028](docs/adr/0028-solver-ledger-class.md) accepted (2026-12-18); run records, saved runs and the
   protocol follow.
 
 Every package is published on npm with provenance, from CI.

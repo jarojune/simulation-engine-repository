@@ -1,8 +1,9 @@
 # ADR 0027: An engine may take a structured model, checked against a schema, and return per-element results
 
-- **Status:** proposed (2026-12-18). The owner decided the shape with P5-D5 on 2026-12-17; this
-  record settles the details step 0's [gap register](../spikes/phase5-contract-gaps.md) left
-  open (G1, G2, G5, G6, G7), and waits for the owner to accept it.
+- **Status:** accepted by the owner on 2026-12-18, as written, with the field named
+  `modelInput`. The owner decided the shape with P5-D5 on 2026-12-17; this record settles the
+  details step 0's [gap register](../spikes/phase5-contract-gaps.md) left open (G1, G2, G5, G6,
+  G7).
 - **Date:** 2026-12-18
 - **Implements:** [phase 5 plan](../phase-5-plan.md), step 2 (P5-D5)
 - **Amends:** [ADR 0011](0011-engine-contract-v2.md) (contract v2), by addition. Nothing in
@@ -134,8 +135,9 @@ These follow in the second part of step 2, by addition only:
 - Results are float64, so a host that wants exact numbers per element reads them, not the
   snapshot. Run records do not store results: replaying the run reproduces them.
 
-## Open question for the owner
+## Answered question
 
-1. **Accept this record, with the field named `modelInput`?** Recommendation: yes. The step's
+1. **Accept this record, with the field named `modelInput`?** Recommendation: yes.
+   **Answered (2026-12-18): yes, as written.** The step's
    kernel and verify changes are built to it and pass; renaming the field now is cheap, and
    after the kernel's release it would be a breaking change.

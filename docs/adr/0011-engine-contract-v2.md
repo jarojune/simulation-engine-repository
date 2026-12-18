@@ -5,7 +5,10 @@
   the five additions on 2026-12-13 (see the phase 3, step 1 amendment). The owner accepted
   the amendment for step 5's second part (`nanWhen`) on 2026-12-14, the ledger `note`
   on 2026-12-14 (see the amendment after the physics review), and a measure's `unit` on
-  2026-12-14 (see the amendment for the gallery).
+  2026-12-14 (see the amendment for the gallery). Amended by
+  [ADR 0027](0027-model-input-and-results.md) (structured model input, per-element results) and
+  [ADR 0028](0028-solver-ledger-class.md) (the `solver` ledger class), both accepted on
+  2026-12-18.
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 1
 

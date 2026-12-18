@@ -208,8 +208,8 @@ runtime sweep, which reports averages and so cannot give a phase (build notes, s
   protocol specification updated; the Python client passes a model through.
 - The six engines and the template are unchanged; their golden traces prove it.
 
-**Progress (2026-12-18).** Done in a first pull request: the two ADRs, proposed
-([0027](adr/0027-model-input-and-results.md), which names the manifest field `modelInput`, and
+**Progress (2026-12-18).** Done in a first pull request (75): the two ADRs, which JRJune
+accepted as written the same day ([0027](adr/0027-model-input-and-results.md), which names the manifest field `modelInput`, and
 [0028](adr/0028-solver-ledger-class.md), which ties a solver ledger's bound to a tolerance
 param); in the kernel, the manifest fields, `init`'s and `restore`'s optional model, `results`,
 the `solver` class and the `not-converged` diagnostic, `checkManifest`'s rules, the JSON Schema

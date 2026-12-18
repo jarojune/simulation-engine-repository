@@ -1,7 +1,7 @@
 # ADR 0028: A ledger may close to an iterative solver's tolerance
 
-- **Status:** proposed (2026-12-18). The owner decided the class with P5-D6 on 2026-12-17;
-  this record settles how its bound is set, and waits for the owner to accept it.
+- **Status:** accepted by the owner on 2026-12-18, as written. The owner decided the class with
+  P5-D6 on 2026-12-17; this record settles how its bound is set.
 - **Date:** 2026-12-18
 - **Implements:** [phase 5 plan](../phase-5-plan.md), step 2 (P5-D6; gap G3 in the
   [gap register](../spikes/phase5-contract-gaps.md))
@@ -48,8 +48,9 @@ leaves: neither rounding nor a power of dt. The same holds for any implicit solv
   has not seen, so a host written before this record should show an unknown class as its
   bound alone. The gallery is updated with this record.
 
-## Open question for the owner
+## Answered question
 
 1. **Accept this record, with the bound tied to a param through `param`?** Recommendation: yes.
+   **Answered (2026-12-18): yes, as written.**
    The alternative, a fixed bound only, would make a user who loosens the tolerance see a
    ledger that "drifts" when the engine is behaving as asked.
