@@ -24,6 +24,8 @@ const { page } = Astro.props;
                 {p.description && <span class="desc">{p.description}</span>}
               </td>
               <td>
+                {p.model && `Model: ${p.model}`}
+                {p.model && p.settings.length > 0 && '; '}
                 {p.settings.map((s, i) => (
                   <span>
                     {i > 0 && '; '}
@@ -37,6 +39,40 @@ const { page } = Astro.props;
       </tbody>
     </table>
   </div>
+
+  {
+    page.modelInput && (
+      <>
+        <h3 id="model-input">Model</h3>
+        <p>
+          {page.modelInput.description}. It is plain JSON, checked against the schema in the
+          manifest before a run starts, and fixed for the run. These examples come with the
+          engine; the first is the default.
+        </p>
+        <div class="table">
+          <table>
+            <thead>
+              <tr>
+                <th>Example</th>
+                <th>Holds</th>
+              </tr>
+            </thead>
+            <tbody>
+              {page.modelInput.examples.map((e) => (
+                <tr>
+                  <td>
+                    <strong>{e.label}</strong> <code>{e.id}</code>
+                    {e.description && <span class="desc">{e.description}</span>}
+                  </td>
+                  <td>{e.size}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )
+  }
 
   <h3 id="params">Params</h3>
   <p>Chosen when a run starts, and passed to every call.</p>
@@ -140,6 +176,47 @@ const { page } = Astro.props;
       </tbody>
     </table>
   </div>
+
+  {
+    page.results.length > 0 && (
+      <>
+        <h3 id="results">Results per element</h3>
+        <p>
+          What <code>results</code> returns, in SI and in full precision: one number for each
+          element of the model’s list, in its order.
+        </p>
+        <div class="table">
+          <table>
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Result</th>
+                <th>One for each of</th>
+                <th>Unit</th>
+                <th>Quantity</th>
+              </tr>
+            </thead>
+            <tbody>
+              {page.results.map((r) => (
+                <tr>
+                  <td>
+                    <code>{r.key}</code>
+                  </td>
+                  <td>
+                    {r.label}
+                    {r.description && <span class="desc">{r.description}</span>}
+                  </td>
+                  <td>{r.of}</td>
+                  <td>{r.unit}</td>
+                  <td>{r.measure}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )
+  }
 
   <h3 id="ledgers">Ledgers</h3>
   {

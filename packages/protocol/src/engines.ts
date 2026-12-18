@@ -1,7 +1,7 @@
 /**
  * Where the CLI finds engines (docs/phase-4-plan.md, P4-D5). The package depends on the
  * repository's engines and serves them by id: the six published ones, and phase 5's as each is
- * built (Vibration Lab first; docs/phase-5-plan.md). A host that needs another engine installs
+ * built (Vibration Lab, Pipe Network; docs/phase-5-plan.md). A host that needs another engine installs
  * its package and names it with `--engine <package or file>`; every engine that module exports
  * is served beside the built-in ones, and replaces one of them that has the same id.
  */
@@ -13,6 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { heatGrid } from '@simengr/heat-grid';
 import { monteCarlo } from '@simengr/monte-carlo';
 import { particleLab } from '@simengr/particle-lab';
+import { pipeNetwork } from '@simengr/pipe-network';
 import { pistonLab } from '@simengr/piston-lab';
 import { quantaExchange } from '@simengr/quanta-exchange';
 import { thermalNetwork } from '@simengr/thermal-network';
@@ -24,6 +25,7 @@ export const builtInEngines: EngineRegistry = {
   'heat-grid': heatGrid,
   'monte-carlo': monteCarlo,
   'particle-lab': particleLab,
+  'pipe-network': pipeNetwork,
   'piston-lab': pistonLab,
   'quanta-exchange': quantaExchange,
   'thermal-network': thermalNetwork,

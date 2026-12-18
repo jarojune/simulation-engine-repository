@@ -60,10 +60,11 @@ jobs:
         # not failed; step 1 removes --lenient (P4-D8). Monte Carlo is strict already.
         # Vibration Lab is lenient too: its drive's Math.sin already differs in the last bit
         # between Chromium and Node (driven-resonance, 2026-12-18), which is why it waits for
-        # the kernel's exact sin (P5-D3).
+        # the kernel's exact sin (P5-D3). Pipe Network is lenient for the same reason: its
+        # head-loss laws use Math.pow, which differs in the last bit on every preset.
         run: >-
           python3 clients/python/replay.py "$RUNNER_TEMP/run-records"
-          --lenient heat-grid,particle-lab,piston-lab,quanta-exchange,thermal-network,vibration-lab
+          --lenient heat-grid,particle-lab,piston-lab,quanta-exchange,thermal-network,vibration-lab,pipe-network
       - name: Pack check (install the tarballs and import them from plain Node)
         run: pnpm check:pack
 

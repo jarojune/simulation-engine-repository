@@ -31,7 +31,7 @@ test.describe('run records for the Python replay', () => {
       const url = builtWorker();
       for (const [i, preset] of (engine.manifest.presets ?? []).entries()) {
         const seed = testSeed(i + 1, `python replay: ${id}`);
-        const record = await recordIn(page, url, script(id, { ...preset.params }, seed), 'worker');
+        const record = await recordIn(page, url, script(id, preset, seed), 'worker');
         expect(checkRunRecord(record), `${id}, preset "${preset.id}"`).toEqual([]);
         expect(record.steps).toBe(TICKS * STEPS);
         writeFileSync(join(dir!, `${id}--${preset.id}.json`), JSON.stringify(record) + '\n');

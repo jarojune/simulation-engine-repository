@@ -132,10 +132,30 @@ export interface SnapshotView {
   }[];
 }
 
+/** The structured model an engine takes (ADR 0027): what it is, and the examples. */
+export interface ModelInputView {
+  readonly description: string;
+  readonly examples: readonly {
+    readonly id: string;
+    readonly label: string;
+    readonly description?: string;
+    /** What the example holds: '6 junctions, 1 reservoir'. */
+    readonly size: string;
+  }[];
+}
+
+/** One array of per-element results (ADR 0027). */
+export interface ResultRow extends Row {
+  /** The model's list the numbers are of, in its order: 'junctions'. */
+  readonly of?: string;
+}
+
 export interface PresetRow {
   readonly id: string;
   readonly label: string;
   readonly description?: string;
+  /** The label of the example model it runs on, for an engine that takes one. */
+  readonly model?: string;
   readonly settings: readonly {
     readonly key: string;
     readonly label: string;
@@ -193,6 +213,8 @@ export interface EnginePage {
   readonly inputs: readonly InputRow[];
   readonly observables: readonly ObservableRow[];
   readonly ledgers: readonly LedgerRow[];
+  readonly modelInput?: ModelInputView;
+  readonly results: readonly ResultRow[];
   readonly snapshot?: SnapshotView;
   readonly envelope: {
     readonly ranges: readonly {
@@ -276,6 +298,14 @@ const REQUIRED: readonly (readonly [keyof EngineManifest, (v: unknown) => boolea
 
 const repoUrl = (pkg: EngineSources['pkg']) =>
   (pkg.repository?.url ?? '').replace(/^git\+/, '').replace(/\.git$/, '');
+
+/** The lists in a model and their lengths: '6 junctions, 1 reservoir, 8 pipes'. */
+export function modelSize(model: unknown): string {
+  return Object.entries((model ?? {}) as Readonly<Record<string, unknown>>)
+    .filter((e): e is [string, unknown[]] => Array.isArray(e[1]))
+    .map(([name, items]) => `${items.length} ${items.length === 1 ? name.replace(/s$/, '') : name}`)
+    .join(', ');
+}
 
 /** Version sections of a Changesets CHANGELOG.md: '## 0.1.0', then '- change' bullets. */
 export function parseChangelog(md: string): ChangelogEntry[] {
@@ -525,6 +555,25 @@ export function buildEnginePage(src: EngineSources): EnginePage {
       tolerance: toleranceText(l.tolerance, unitOfKey(l.residual)),
       ...(l.note !== undefined && { note: l.note }),
     })),
+    ...(manifest.modelInput && {
+      modelInput: {
+        description: manifest.modelInput.description,
+        examples: manifest.modelInput.examples.map((e) => ({
+          id: e.id,
+          label: e.label,
+          ...(e.description !== undefined && { description: e.description }),
+          size: modelSize(e.model),
+        })),
+      },
+    }),
+    results: (manifest.results ?? []).map((r) => ({
+      key: r.key,
+      label: r.label ?? r.key,
+      measure: measureOf(r),
+      unit: unitOf(r),
+      ...(r.of !== undefined && { of: r.of.replace(/^\//, '') }),
+      ...(r.description !== undefined && { description: r.description }),
+    })),
     ...(manifest.snapshot && {
       snapshot: {
         type: manifest.snapshot.type,
@@ -573,6 +622,12 @@ export function buildEnginePage(src: EngineSources): EnginePage {
       id: p.id,
       label: p.label,
       ...(p.description !== undefined && { description: p.description }),
+      ...(manifest.modelInput && {
+        model: (
+          manifest.modelInput.examples.find((e) => e.id === p.model) ??
+          manifest.modelInput.examples[0]!
+        ).label,
+      }),
       settings: Object.entries(p.params).map(([key, value]) => ({
         key,
         label: params[key]?.label ?? key,

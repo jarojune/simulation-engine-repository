@@ -169,7 +169,10 @@ describe('gallery pages', () => {
       'hairer-norsett-wanner',
       'patankar',
       'rao-vibrations',
+      'rossman-epanet-2-2',
+      'swamee-jain-1976',
       'tasora-chrono',
+      'todini-pilati-1988',
     ]);
   });
 

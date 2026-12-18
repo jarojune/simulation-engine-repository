@@ -36,18 +36,18 @@ const loop: Network = {
 /** One pipe from a reservoir to a junction with a demand: the head at the junction is closed-form. */
 const singlePipe: Network = {
   headLoss: 'hazen-williams',
-  junctions: [{ id: 'J', elevation: 10, demand: 0.05 }],
-  reservoirs: [{ id: 'R', head: 50 }],
+  junctions: [{ id: 'J', elevation: 10, demand: 0.05, x: 1, y: 0 }],
+  reservoirs: [{ id: 'R', head: 50, x: 0, y: 0 }],
   pipes: [{ id: 'P', from: 'R', to: 'J', length: 1000, diameter: 0.3, roughness: 120 }],
 };
 
 /** Two pipes in series between two reservoirs, under Chezy–Manning, with a minor loss. */
 const series: Network = {
   headLoss: 'chezy-manning',
-  junctions: [{ id: 'J', elevation: 5, demand: 0 }],
+  junctions: [{ id: 'J', elevation: 5, demand: 0, x: 1, y: 0 }],
   reservoirs: [
-    { id: 'R1', head: 60 },
-    { id: 'R2', head: 40 },
+    { id: 'R1', head: 60, x: 0, y: 0 },
+    { id: 'R2', head: 40, x: 2, y: 0 },
   ],
   pipes: [
     { id: 'P1', from: 'R1', to: 'J', length: 800, diameter: 0.25, roughness: 0.011 },
@@ -66,8 +66,8 @@ const series: Network = {
 /** Three pipes in parallel from a reservoir to a junction, under Darcy–Weisbach. */
 const parallel: Network = {
   headLoss: 'darcy-weisbach',
-  junctions: [{ id: 'J', elevation: 0, demand: 0.08 }],
-  reservoirs: [{ id: 'R', head: 40 }],
+  junctions: [{ id: 'J', elevation: 0, demand: 0.08, x: 1, y: 0 }],
+  reservoirs: [{ id: 'R', head: 40, x: 0, y: 0 }],
   pipes: [
     { id: 'P1', from: 'R', to: 'J', length: 500, diameter: 0.2, roughness: 0.00026 },
     { id: 'P2', from: 'R', to: 'J', length: 500, diameter: 0.15, roughness: 0.00015 },
@@ -91,12 +91,12 @@ const parallel: Network = {
 const bridge: Network = {
   headLoss: 'hazen-williams',
   junctions: [
-    { id: 'J1', elevation: 10, demand: 0 },
-    { id: 'J2', elevation: 12, demand: 0.01 },
-    { id: 'J3', elevation: 12, demand: 0.01 },
-    { id: 'J4', elevation: 8, demand: 0.04 },
+    { id: 'J1', elevation: 10, demand: 0, x: 1, y: 1 },
+    { id: 'J2', elevation: 12, demand: 0.01, x: 2, y: 1.7 },
+    { id: 'J3', elevation: 12, demand: 0.01, x: 2, y: 0.3 },
+    { id: 'J4', elevation: 8, demand: 0.04, x: 3, y: 1 },
   ],
-  reservoirs: [{ id: 'R', head: 70 }],
+  reservoirs: [{ id: 'R', head: 70, x: 0, y: 1 }],
   pipes: [
     { id: 'P0', from: 'R', to: 'J1', length: 1000, diameter: 0.35, roughness: 130 },
     { id: 'A', from: 'J1', to: 'J2', length: 700, diameter: 0.2, roughness: 120 },
@@ -113,10 +113,10 @@ const bridge: Network = {
  */
 const twoReservoirs: Network = {
   headLoss: 'hazen-williams',
-  junctions: [{ id: 'J', elevation: 15, demand: 0.02 }],
+  junctions: [{ id: 'J', elevation: 15, demand: 0.02, x: 1, y: 0 }],
   reservoirs: [
-    { id: 'R1', head: 50 },
-    { id: 'R2', head: 42 },
+    { id: 'R1', head: 50, x: 0, y: 0 },
+    { id: 'R2', head: 42, x: 2, y: 0 },
   ],
   pipes: [
     { id: 'P1', from: 'R1', to: 'J', length: 1200, diameter: 0.25, roughness: 120 },

@@ -210,7 +210,9 @@ inputs unchanged, which evaluates every head loss once and does no iteration.
 A step after an input change re-solves: 140–184 ns per pipe per iteration, in 2–5 iterations.
 Net3 (116 pipes, 91 junctions) re-solves in 65 µs after a change of demand multiplier.
 `init` solves from EPANET's starting flows: 17 µs for the two-loop network, 247 µs for Net3.
-`observe` takes 0.02 µs. There is no snapshot: per-element values come from `results`.
+`observe` takes 0.02 µs, and `snapshot` 0.6–1.0 µs on the presets' networks. The snapshot is for
+drawing, in float32: where each node is, its head and pressure head, and each pipe's flow. For
+numbers, read `results`, which are float64.
 
 ## Known limitations
 
@@ -225,6 +227,12 @@ Net3 (116 pipes, 91 junctions) re-solves in 65 µs after a change of demand mult
 - A junction cut off from every reservoir is refused by `init`.
 - The minimum-degree order costs the square of the junctions in `init`: networks of tens of
   thousands of junctions would take seconds to set up.
+- **Almost no flow.** With one reservoir and a demand multiplier near zero, the head range is so
+  small that rounding in the heads exceeds the `convergence` claim's 10 `tol` of it. Over
+  150,000 random networks 86 did so, with head errors of at most 4.5×10⁻⁹ m; three of them, at a
+  multiplier below 1.4×10⁻⁴, stopped with `not-converged`. The claim passes at its own seed and
+  failed at 35 of 200 random ones ([build notes](../../docs/spikes/pipe-network.md), section 10);
+  the fix is an open decision.
 - A network with no flow anywhere (no demand, and every reservoir at one head) is outside the
   envelope: its head range is zero, so the head balance cannot be met relative to it, and the
   solve stops at 200 iterations with `not-converged`, its heads right to 10⁻¹⁴ m.
@@ -243,7 +251,8 @@ The solver follows OWA-EPANET 2.2's source at commit `4d8d82d` (`hydcoeffs.c`, `
 
 ## Physics review
 
-**Pending.** No review has been recorded for 0.1.0. Water distribution is outside the owner's
-field, so P4-D11 asks for an independent check: the `epanet` claim against OWA-EPANET is that
-check for the solver, and the plan asks for a named outside specialist in water distribution
-if the owner finds one. The gallery page and the review follow this pull request.
+**Pending.** No review has been recorded for 0.1.0. JRJune, the owner, who has experience in pipe
+flow analysis, will review it (2026-12-18). The `epanet` claim against OWA-EPANET is the
+independent check of the solver (P4-D11). The
+[reviewer's guide](../../docs/pipe-network-physics-review.md) lists what to read, every claim
+with its measured error, and the points that need judgment.

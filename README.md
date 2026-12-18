@@ -71,7 +71,8 @@ phase 5 has started.**
   one of them against the EPANET manual's printed coefficients. Step 5 is under way and passed
   its go/no-go: `pipe-network` is built, private, with seven claims, among them heads and flows
   against OWA-EPANET 2.2 compiled at a pinned commit on the hand-built networks and Net1 to
-  Net3 ([build notes](docs/spikes/pipe-network.md)); its gallery page and review come next.
+  Net3 ([build notes](docs/spikes/pipe-network.md)), a gallery page that draws the network, and a
+  [reviewer's guide](docs/pipe-network-physics-review.md); its physics review comes next.
 
 Every package is published on npm with provenance, from CI.
 
@@ -87,8 +88,9 @@ Every package is published on npm with provenance, from CI.
   from its manifest and verification record, with a live demo of each engine in a Web Worker.
   It is deployed to Cloudflare Pages from CI ([deploy](docs/deploy.md)).
 - Physics review guides for [phase 2](docs/phase2-physics-review.md),
-  [phase 3](docs/phase3-physics-review.md) and
-  [Vibration Lab](docs/vibration-lab-physics-review.md); each engine's model card records its
+  [phase 3](docs/phase3-physics-review.md),
+  [Vibration Lab](docs/vibration-lab-physics-review.md) and
+  [Pipe Network](docs/pipe-network-physics-review.md); each engine's model card records its
   sign-off.
 - Explorations of phase 5 candidates: [EPANET](docs/exploration-epanet.md) (water distribution
   networks, and what they ask of the contract), [Project Chrono](docs/exploration-chrono.md)

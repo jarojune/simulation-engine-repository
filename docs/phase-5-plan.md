@@ -1,7 +1,7 @@
 # Phase 5 plan: new engines
 
 **Status: accepted (2026-12-17); steps 0 (2026-12-17), 2, 3 and 4 (2026-12-18) done; steps
-1 and 5 under way (2026-12-18); step 5 passed its go/no-go.** JRJune accepted the plan by
+1 and 5 under way (2026-12-18); step 5 passed its go/no-go and has its gallery page.** JRJune accepted the plan by
 merging pull request 69, after answering its six questions on 2026-12-17 (section 7): P5-D2 as
 kernel 1.0 waiting for more engines, and the other five as recommended. Step 0, the
 [contract gap register](spikes/phase5-contract-gaps.md), is done; it corrected three names in
@@ -324,8 +324,31 @@ At release, the peer ranges in `engines/pipe-network/package.json` (`@simengr/ke
 `@simengr/equations` from 0.1.1) must be raised to the versions that carry the contract
 additions, the sparse solver and the head-loss laws (accepted with the departures).
 
-Left for the next pull request: the gallery page, and the physics review (a specialist in
-water distribution if the owner finds one, P4-D11).
+**The gallery page and the [reviewer's guide](pipe-network-physics-review.md) are done
+(2026-12-18).** The engine has a snapshot (each node's place, head and pressure head, each
+pipe's flow), and the live demo draws the network from it, as it will any snapshot that holds
+one ([authoring guide](engine-authoring.md), section 11). The example networks now place every
+node, so the golden traces were recorded again; every observable and result in them is
+unchanged, bit for bit. CI replays the engine's browser runs leniently until the kernel's exact
+maths, as for step 1: its laws use `Math.pow`, whose last bit differs between Chromium and Node.
+
+**Open question for the owner: the `convergence` claim fails at some random seeds.** The sweep
+for the guide found it failing at 35 of 200 random seed bases; it passes at its own seed. When
+almost no water flows, the head range is tiny and rounding in heads of about 80 m exceeds
+10 `tol` of it. The errors are at most 4.5×10⁻⁹ m
+([build notes](spikes/pipe-network.md), section 10). The choices:
+
+1. **Solve for heads measured from the first reservoir (recommended).** It removes the cause:
+   all 86 failures found in 150,000 networks then pass, with the claim and its tolerance
+   unchanged. It changes the last bits of the engine's numbers, so the golden traces are
+   recorded again and every claim re-run, before the physics review.
+2. Add a term for rounding in the heads to the claim's tolerance and to the stopping rule.
+3. Narrow the claim and the envelope to networks with a head range above a stated size.
+
+Left: that decision; the physics review, by JRJune, who has experience in pipe flow analysis
+(2026-12-18); then the release, which waits for kernel 0.4.0 (P5-D3). The guide asks the
+reviewer whether EPANET should also be recorded on Net1 to Net3 under Darcy–Weisbach and
+Chezy–Manning, which the comparison covers on five pipes only.
 
 ### Step 6: `driveline`
 

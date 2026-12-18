@@ -12,10 +12,11 @@
  */
 
 import { createWorkerEndpoint, type FromWorker, type ToWorker } from '@simengr/runtime';
+import type { Preset } from '@simengr/kernel';
 import { testSeed } from '@simengr/verify/seeds';
 import { type Page, expect, test } from '@playwright/test';
 import { ENGINES } from '../src/demo/engines.ts';
-import { demoSpec } from '../src/demo/spec.ts';
+import { demoSpec, presetModel } from '../src/demo/spec.ts';
 import { builtWorker } from './built.ts';
 
 /** Frames per preset, and engine steps per frame (the demo's default speed). */
@@ -30,10 +31,14 @@ interface Print {
 }
 
 /** The commands for one run: start a preset, then tick, with an action halfway when there is one. */
-function script(id: string, params: Record<string, number>, seed: number): ToWorker[] {
+function script(id: string, preset: Preset, seed: number): ToWorker[] {
+  const params = { ...preset.params };
+  const model = presetModel(ENGINES[id]!, preset);
   // The first button action, as the demo shows them: one that takes no args.
   const action = demoSpec(ENGINES[id]!).actions[0]?.name;
-  const out: ToWorker[] = [{ type: 'init', engine: id, params, seed }];
+  const out: ToWorker[] = [
+    { type: 'init', engine: id, params, seed, ...(model !== undefined && { model }) },
+  ];
   for (let i = 0; i < FRAMES; i++) {
     if (action && i === FRAMES / 2) out.push({ type: 'action', name: action });
     out.push({ type: 'tick', steps: STEPS, snapshot: true, sentAt: 0 });
@@ -147,7 +152,7 @@ test.describe('the built gallery', () => {
       const fromNode: string[] = [];
       for (const [i, preset] of presets.entries()) {
         const seed = testSeed(i + 1, `browser worker determinism: ${id}`);
-        const commands = script(id, { ...preset.params }, seed);
+        const commands = script(id, preset, seed);
         const worker = await inPage(page, url, commands, 'worker');
         const main = await inPage(page, url, commands, 'main');
         expect(worker.length, `${preset.id}: frames in the worker`).toBe(FRAMES);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ENGINE_PACKAGES } from '../engines.ts';
 import { ENGINES } from './engines.ts';
-import { actionLabel, demoSpec, MAX_CHARTS, short } from './spec.ts';
+import { actionLabel, demoSpec, MAX_CHARTS, presetModel, short } from './spec.ts';
 
 describe('live demo spec', () => {
   it('serves every engine that has a page, and no other', () => {
@@ -49,7 +49,25 @@ describe('live demo spec', () => {
       'particle-lab': [],
       'piston-lab': [],
       'vibration-lab': [],
+      'pipe-network': [],
     });
+  });
+
+  it('draws the networks snapshots hold, and only those', () => {
+    const networks = Object.entries(ENGINES)
+      .filter(([, e]) => demoSpec(e).network)
+      .map(([id]) => id);
+    expect(networks).toEqual(['pipe-network']);
+  });
+
+  it('gives a preset the model it names, the first example without one, or none', () => {
+    const pipes = ENGINES['pipe-network']!;
+    const { examples } = pipes.manifest.modelInput!;
+    expect(presetModel(pipes, undefined)).toBe(examples[0]!.model);
+    for (const p of pipes.manifest.presets!)
+      expect(presetModel(pipes, p)).toBe(examples.find((e) => e.id === p.model)!.model);
+    const heat = ENGINES['heat-grid']!;
+    expect(presetModel(heat, heat.manifest.presets![0])).toBeUndefined();
   });
 
   it('offers buttons for the actions that take no arguments', () => {

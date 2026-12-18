@@ -7,15 +7,18 @@
 
 import {
   type EngineV2,
+  exampleModel,
   isRelevant,
+  type JsonValue,
   type ObservableSpec,
   type ParamSpec,
   type Preset,
 } from '@simengr/kernel';
 import { paramDisplay, unitOf } from '../format.ts';
+import { type Network, networkOf } from './network.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any engine, whatever its type parameters
-export type DemoEngine = EngineV2<any, any, any, any>;
+export type DemoEngine = EngineV2<any, any, any, any, any>;
 
 export type Values = Record<string, number>;
 
@@ -68,6 +71,8 @@ export interface DemoSpec {
   /** Observables the strip charts follow, at most `MAX_CHARTS`. */
   readonly charts: readonly Readout[];
   readonly grids: readonly Grid[];
+  /** The network in the snapshot, if it holds one (network.ts). */
+  readonly network: Network | null;
 }
 
 /** Strip charts per page: one per observable, since their units differ. */
@@ -77,6 +82,16 @@ export const MAX_CHARTS = 4;
 export function actionLabel(name: string): string {
   const words = name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
   return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/**
+ * The model a preset runs on (ADR 0027): the example it names, or the first; undefined for an
+ * engine that takes none.
+ */
+export function presetModel(engine: DemoEngine, preset: Preset | undefined): JsonValue | undefined {
+  const { manifest } = engine;
+  const named = preset?.model === undefined ? undefined : exampleModel(manifest, preset.model);
+  return (named ?? manifest.modelInput?.examples[0])?.model;
 }
 
 function paramControl(key: string, spec: ParamSpec): Control {
@@ -163,6 +178,7 @@ export function demoSpec(engine: DemoEngine): DemoSpec {
     readouts,
     charts,
     grids,
+    network: networkOf(m),
   };
 }
 

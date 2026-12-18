@@ -66,7 +66,7 @@ class ReplayTest(unittest.TestCase):
         return record
 
     def test_every_preset_of_every_engine_replays_bit_for_bit(self) -> None:
-        self.assertEqual(len(self.engines), 7)  # the six of phase 3, and vibration-lab
+        self.assertEqual(len(self.engines), 8)  # phase 3's six, and phase 5's two so far
         for engine in self.engines:
             for i, preset in enumerate(engine["manifest"]["presets"]):
                 seed = test_seed(i + 1, f"python replay: {engine['id']}")

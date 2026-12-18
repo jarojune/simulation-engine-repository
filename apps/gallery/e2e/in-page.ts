@@ -3,26 +3,32 @@
  * page's main thread: shared by run-records.spec.ts and python-records.spec.ts.
  */
 
+import type { Preset } from '@simengr/kernel';
 import type { FromWorker, RunRecord, ToWorker } from '@simengr/runtime';
 import type { Page } from '@playwright/test';
 import { ENGINES } from '../src/demo/engines.ts';
-import { demoSpec } from '../src/demo/spec.ts';
+import { demoSpec, presetModel } from '../src/demo/spec.ts';
 
 export const TICKS = 30;
 export const STEPS = 20;
 export const EVERY = 50;
 
 /**
- * One recorded run: a preset, recording from the start, ticks, the first button action and a
- * change to the first continuous param halfway, then the record.
+ * One recorded run: a preset on its model, recording from the start, ticks, the first button
+ * action and a change to the first continuous param halfway, and for an engine that takes a
+ * model a change to its first input, then the record. (On its model alone, an engine such as
+ * Pipe Network sits at rest.)
  */
-export function script(id: string, params: Record<string, number>, seed: number): ToWorker[] {
+export function script(id: string, preset: Preset | undefined, seed: number): ToWorker[] {
   const engine = ENGINES[id]!;
+  const params = { ...preset?.params };
+  const model = presetModel(engine, preset);
+  const input = model === undefined ? undefined : engine.manifest.inputs?.[0];
   const spec = demoSpec(engine);
   const action = spec.actions[0]?.name;
   const param = spec.params.find((c) => !c.options && c.relevant(params));
   const out: ToWorker[] = [
-    { type: 'init', engine: id, params, seed },
+    { type: 'init', engine: id, params, seed, ...(model !== undefined && { model }) },
     { type: 'record-start', every: EVERY },
   ];
   for (let i = 0; i < TICKS; i++) {
@@ -32,6 +38,7 @@ export function script(id: string, params: Record<string, number>, seed: number)
         const p = engine.params[param.key] as { min: number; max: number };
         out.push({ type: 'params', params: { [param.key]: (p.min + p.max) / 2 } });
       }
+      if (input) out.push({ type: 'inputs', inputs: { [input.key]: (input.min + input.max) / 2 } });
     }
     out.push({ type: 'tick', steps: STEPS, snapshot: false, sentAt: 0 });
   }
