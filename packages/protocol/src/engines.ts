@@ -1,8 +1,9 @@
 /**
- * Where the CLI finds engines (docs/phase-4-plan.md, P4-D5). The package depends on the six
- * published engines and serves them by id. A host that needs another engine installs its
- * package and names it with `--engine <package or file>`; every engine that module exports is
- * served beside the six, and replaces one of them that has the same id.
+ * Where the CLI finds engines (docs/phase-4-plan.md, P4-D5). The package depends on the
+ * repository's engines and serves them by id: the six published ones, and phase 5's as each is
+ * built (Vibration Lab first; docs/phase-5-plan.md). A host that needs another engine installs
+ * its package and names it with `--engine <package or file>`; every engine that module exports
+ * is served beside the built-in ones, and replaces one of them that has the same id.
  */
 
 import { readFileSync } from 'node:fs';
@@ -15,9 +16,10 @@ import { particleLab } from '@simengr/particle-lab';
 import { pistonLab } from '@simengr/piston-lab';
 import { quantaExchange } from '@simengr/quanta-exchange';
 import { thermalNetwork } from '@simengr/thermal-network';
+import { vibrationLab } from '@simengr/vibration-lab';
 import type { AnyEngine, EngineRegistry } from '@simengr/runtime';
 
-/** The six engines this package depends on, by id. */
+/** The engines this package depends on, by id. */
 export const builtInEngines: EngineRegistry = {
   'heat-grid': heatGrid,
   'monte-carlo': monteCarlo,
@@ -25,6 +27,7 @@ export const builtInEngines: EngineRegistry = {
   'piston-lab': pistonLab,
   'quanta-exchange': quantaExchange,
   'thermal-network': thermalNetwork,
+  'vibration-lab': vibrationLab,
 };
 
 /** Whether a module's export looks like an engine: an id, a title, params and the hot path. */
@@ -92,7 +95,7 @@ export async function loadEngineModule(url: string): Promise<Record<string, AnyE
 }
 
 /**
- * The six built-in engines plus every engine exported by the modules at `urls` (from
+ * The built-in engines plus every engine exported by the modules at `urls` (from
  * `resolveEngineModule`), later ones replacing earlier ones with the same id.
  */
 export async function loadEngines(urls: readonly string[] = []): Promise<EngineRegistry> {

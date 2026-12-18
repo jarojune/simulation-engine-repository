@@ -345,10 +345,14 @@ against Crossref; cloud sessions cannot reach it, so say so in the pull request.
 ## 11. Gallery
 
 The page is built from the manifest and the verification record
-([ADR 0014](adr/0014-gallery.md)). An engine needs one line in each of two lists:
-`ENGINE_PACKAGES` in [`apps/gallery/src/engines.ts`](../apps/gallery/src/engines.ts), and
-`ENGINES` in [`apps/gallery/src/demo/engines.ts`](../apps/gallery/src/demo/engines.ts). A
-private engine may wait for its page; a public one must be listed, and a test checks it.
+([ADR 0014](adr/0014-gallery.md)). An engine needs one line in each of three lists:
+`ENGINE_PACKAGES` in [`apps/gallery/src/engines.ts`](../apps/gallery/src/engines.ts),
+`ENGINES` in [`apps/gallery/src/demo/engines.ts`](../apps/gallery/src/demo/engines.ts), and
+`LOAD` in [`apps/gallery/src/demo/demo.ts`](../apps/gallery/src/demo/demo.ts), which loads the
+page's demo (without it the page says "No live demo", and the browser tests time out); plus the
+package in the gallery's `dependencies`. A private engine may wait for its page; a public one
+must be listed, and a test checks it. The browser tests record a run of every preset, and CI
+replays them in Python through `simengr serve`, so add the engine to `builtInEngines` in [`packages/protocol/src/engines.ts`](../packages/protocol/src/engines.ts) and to the protocol's dependencies too, or the gallery's "Use it" snippets fail their tests.
 
 The live demo is generated too: controls from the params and inputs, readouts and charts from
 the observables, buttons from the actions, and grids from the snapshot. Build the gallery and
@@ -435,3 +439,8 @@ The first engine generated from the template found these; the
 5. The kernel's units have no `rad` or `Hz`; declare an angular frequency by its quantity.
 6. Reference traces had no layout (section 12 now gives Vibration Lab's).
 7. The template's ledger bound did not carry over (section 5).
+8. The gallery needs a third list, `LOAD` in `demo/demo.ts`, which the guide did not name
+   (section 11 now does).
+9. `Math.sin` already differs in the last bit between Chromium's V8 and Node's: a driven run
+   recorded in the browser did not replay bit for bit in Python, so the engine is lenient in
+   CI's replay until the kernel's exact `sin` (P5-D3).

@@ -187,5 +187,7 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 
 ## Physics review
 
-Pending. The owner records the review here (ADR 0019). A reviewer's guide is still to be
-written (step 1's next part).
+Pending. The reviewer's guide is
+[`docs/vibration-lab-physics-review.md`](../../docs/vibration-lab-physics-review.md). The owner
+records the review here (ADR 0019); since vibration is outside the owner's field, it names the
+outside reviewer, their expertise and the date where there is one (P4-D11).

@@ -2,7 +2,7 @@
 
 The `simengr` command: run any `@simengr` engine from another program, in any language, over
 newline-delimited JSON on stdio; replay run records; and run batch sweeps in parallel. It
-serves the six published engines, and any other engine package you name. Node only.
+serves the repository's engines, and any other engine package you name. Node only.
 
 > Unreleased: this package is built in phase 4, step 5, and is published at the phase's
 > release step.

@@ -81,7 +81,7 @@ describe('simengr serve', () => {
 });
 
 describe('simengr list', () => {
-  it('prints the six engines, and their descriptions as JSON', () => {
+  it('prints the built-in engines, and their descriptions as JSON', () => {
     const text = simengr(['list']);
     expect(text.status).toBe(0);
     expect(
@@ -96,7 +96,7 @@ describe('simengr list', () => {
     expect(parsed.engines.every((e) => e.manifest !== null)).toBe(true);
   });
 
-  it('serves the engines of a module named with --engine, beside the six', () => {
+  it('serves the engines of a module named with --engine, beside the built-in ones', () => {
     const out = simengr(['list', '--engine', fixture]);
     expect(out.status).toBe(0);
     expect(out.stdout).toContain('counter\t-\tCounter');

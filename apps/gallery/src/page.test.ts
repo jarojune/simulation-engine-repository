@@ -164,7 +164,13 @@ describe('gallery pages', () => {
       .flatMap((src) => buildEnginePage(src).references)
       .filter((r) => r.needsChecking)
       .map((r) => r.key);
-    expect(marked.sort()).toEqual(['hairer-norsett-wanner', 'patankar']);
+    expect(marked.sort()).toEqual([
+      'hairer-norsett-wanner',
+      'hairer-norsett-wanner',
+      'patankar',
+      'rao-vibrations',
+      'tasora-chrono',
+    ]);
   });
 
   it('fails for a module that exports no contract v2 engine', () => {

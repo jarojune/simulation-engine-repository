@@ -53,8 +53,9 @@ phase 5 has started.**
   2026-12-17). Step 0, the [contract gap register](docs/spikes/phase5-contract-gaps.md), is
   done. Step 1 is under way: `vibration-lab` is built, private, with its claims, golden traces
   and an independent-routes claim against PyChrono traces
-  ([build notes](docs/spikes/vibration-lab.md)); its gallery page and physics review come next,
-  and its release waits for kernel 0.4.0.
+  ([build notes](docs/spikes/vibration-lab.md)), a gallery page, and a
+  [reviewer's guide](docs/vibration-lab-physics-review.md) for its physics review; its release
+  waits for kernel 0.4.0.
 
 Every package is published on npm with provenance, from CI.
 
@@ -69,8 +70,10 @@ Every package is published on npm with provenance, from CI.
 - [Engine gallery](apps/gallery/README.md): a static site with one page per engine, generated
   from its manifest and verification record, with a live demo of each engine in a Web Worker.
   It is deployed to Cloudflare Pages from CI ([deploy](docs/deploy.md)).
-- Physics review guides for [phase 2](docs/phase2-physics-review.md) and
-  [phase 3](docs/phase3-physics-review.md); each engine's model card records its sign-off.
+- Physics review guides for [phase 2](docs/phase2-physics-review.md),
+  [phase 3](docs/phase3-physics-review.md) and
+  [Vibration Lab](docs/vibration-lab-physics-review.md); each engine's model card records its
+  sign-off.
 - Explorations of phase 5 candidates: [EPANET](docs/exploration-epanet.md) (water distribution
   networks, and what they ask of the contract), [Project Chrono](docs/exploration-chrono.md)
   (mechanical engines), [utility candidates](docs/exploration-utility-candidates.md) (engines
