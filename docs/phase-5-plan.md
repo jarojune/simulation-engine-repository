@@ -271,7 +271,7 @@ value and slope) and reference data (the coefficients printed in the EPANET 2.2 
 Table 3.1 and §13.2, from the copy JRJune supplied on 2026-12-18, each within half its last
 printed digit). The manual and EPANET's code disagree on Chezy–Manning (4.66 printed, 1.486;
 4.634 in the code, 1.49); the functions follow the code, as JRJune decided on 2026-12-18,
-when he also chose to keep the nine entries in the main registry as toolkit equations (unit 0). See the package's
+with the nine entries kept in the main registry as toolkit equations (unit 0), the same day. See the package's
 [README](../packages/equations/README.md#head-loss-laws). Sources are cited in each entry as
 text, not in `bibliography/`, whose check accepts only entries an engine cites;
 `pipe-network` adds them there. Step 4 is done.
