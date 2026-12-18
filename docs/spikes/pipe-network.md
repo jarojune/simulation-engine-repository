@@ -24,8 +24,8 @@ OWA-EPANET 2.2 (commit `4d8d82d`) is compiled on this laptop with Microsoft C/C+
 `pnpm reference:pipe-network`. The owner decided on 2026-12-18 that a dev-only script builds
 EPANET at a pinned commit to read its fill (step 3). The heads and flows come from the same
 build, not from epanet-js as the step's text says: one build gives both, at a commit the file
-names, and the C driver can set EPANET's stopping criteria and read its last corrections. This
-departure is the owner's to accept. Cloud sessions cannot fetch or compile EPANET, so the
+names, and the C driver can set EPANET's stopping criteria and read its last corrections. JRJune
+accepted this departure on 2026-12-18 (pull request 81). Cloud sessions cannot fetch or compile EPANET, so the
 recording ran on the laptop. The
 [reference README](../../engines/pipe-network/reference/README.md) gives the method.
 
@@ -66,8 +66,8 @@ head solve), so its residual is rounding, of the flows and of the head-driven fl
 large $P$. The ledger is now in the **rounding** class, bound 10⁻¹³, scaled by
 $\texttt{flowRounding} = \sum|Q| + 2\max|H|\sum P$. Over 6000 random solves the worst residual
 was 1.05 units of rounding of that scale; 10⁻¹³ is about 450. The head balance stays in the
-solver class, and it alone decides when the solve stops. This needs the owner's agreement and a
-note in the physics review.
+solver class, and it alone decides when the solve stops. JRJune accepted
+this on 2026-12-18 (pull request 81); the physics review should still note it.
 
 ## 5. Convergence
 
