@@ -1,0 +1,49 @@
+{
+  "name": "@simengr/vibration-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vibration Lab: a contract v2 engine. Generated from the template engine, a damped harmonic oscillator; describe the new engine here.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jarojune/simulation-engine-repository.git",
+    "directory": "engines/vibration-lab"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/vibration-lab.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "verification",
+    "MODEL.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/vibration-lab.d.ts",
+        "import": "./dist/vibration-lab.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run && tsx ../../tools/verification.ts",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@simengr/kernel": "workspace:>=0.3.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@simengr/kernel": "workspace:*",
+    "@simengr/verify": "workspace:*",
+    "vitest": "^5.1.2"
+  }
+}
