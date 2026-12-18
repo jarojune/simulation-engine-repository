@@ -19,7 +19,7 @@ uses them.
 ## Status
 
 **Phases 1 and 2 are done; phase 3 waits only for its nightly runs; phase 4 is under way;
-phase 5 is being planned.**
+phase 5 has started.**
 
 - **Phase 1, the foundation (done 2026-12-11).** `@simengr/kernel`, `@simengr/equations` and
   `@simengr/verify` moved out of thermo-explore with their git history.
@@ -47,10 +47,11 @@ phase 5 is being planned.**
   in CI for Monte Carlo; and the tools for new engines (step 7b): `pnpm new-engine`,
   `pnpm golden:record`, `pnpm cost:engine` and `pnpm seed-sweep:engine`. Every decision of the
   plan is accepted; exact maths (step 1) waits for phase 3's gate.
-- **Phase 5, new engines (planning).** The [plan](docs/phase-5-plan.md) is proposed, with the
-  owner's questions answered: `vibration-lab` as the admission pilot, `pipe-network` (EPANET
-  stage 1) alongside it, then `driveline`, with the contract additions they need. Kernel 1.0
-  waits for more engines (owner, 2026-12-17).
+- **Phase 5, new engines (under way).** The [plan](docs/phase-5-plan.md) is accepted:
+  `vibration-lab` as the admission pilot, `pipe-network` (EPANET stage 1) alongside it, then
+  `driveline`, with the contract additions they need. Kernel 1.0 waits for more engines (owner,
+  2026-12-17). Step 0, the [contract gap register](docs/spikes/phase5-contract-gaps.md), is
+  done.
 
 Every package is published on npm with provenance, from CI.
 
@@ -61,7 +62,7 @@ Every package is published on npm with provenance, from CI.
   - [phase 2 plan](docs/phase-2-plan.md) and [results](docs/spikes/phase2.md);
   - [phase 3 plan](docs/phase-3-plan.md) and [gate write-up](docs/spikes/phase3.md);
   - [phase 4 plan](docs/phase-4-plan.md), accepted;
-  - [phase 5 plan](docs/phase-5-plan.md), proposed: new engines.
+  - [phase 5 plan](docs/phase-5-plan.md), accepted: new engines.
 - [Engine gallery](apps/gallery/README.md): a static site with one page per engine, generated
   from its manifest and verification record, with a live demo of each engine in a Web Worker.
   It is deployed to Cloudflare Pages from CI ([deploy](docs/deploy.md)).
