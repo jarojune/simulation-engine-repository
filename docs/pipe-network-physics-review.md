@@ -13,14 +13,10 @@ will say so on the pull request and in this guide.
 
 ## Who reviews
 
-Water distribution is outside the thermal physics the owner reviewed in phases 2 and 3. P4-D11
-(an amendment to ADR 0019) therefore asks for a named outside specialist where one is available,
-chosen by the owner, with the owner accepting the outcome. The plan asks for one in water
-distribution, if the owner finds one. Whoever reviews, the engine already carries the
-independent-routes claim P4-D11 requires, against OWA-EPANET 2.2.
-
-**Open: the owner has not yet said who reviews.** The model card records the review, the
-reviewer and the date once it is done.
+**JRJune, the owner, who has experience in pipe flow analysis** (named on 2026-12-18, pull
+request 84). The plan had asked for an outside specialist in water distribution if the owner
+found one (P4-D11, an amendment to ADR 0019). The engine also carries an independent-routes
+claim, against OWA-EPANET 2.2. The model card records the review and its date once it is done.
 
 ## What the sign-off covers
 

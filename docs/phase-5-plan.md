@@ -345,10 +345,10 @@ almost no water flows, the head range is tiny and rounding in heads of about 80 
 2. Add a term for rounding in the heads to the claim's tolerance and to the stopping rule.
 3. Narrow the claim and the envelope to networks with a head range above a stated size.
 
-Left: that decision; the physics review (a specialist in water distribution if the owner finds one, P4-D11),
-then the release, which waits for kernel 0.4.0 (P5-D3). The guide asks the reviewer whether
-EPANET should also be recorded on Net1 to Net3 under Darcy–Weisbach and Chezy–Manning, which the
-comparison covers on five pipes only.
+Left: that decision; the physics review, by JRJune, who has experience in pipe flow analysis
+(2026-12-18); then the release, which waits for kernel 0.4.0 (P5-D3). The guide asks the
+reviewer whether EPANET should also be recorded on Net1 to Net3 under Darcy–Weisbach and
+Chezy–Manning, which the comparison covers on five pipes only.
 
 ### Step 6: `driveline`
 

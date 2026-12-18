@@ -251,8 +251,8 @@ The solver follows OWA-EPANET 2.2's source at commit `4d8d82d` (`hydcoeffs.c`, `
 
 ## Physics review
 
-**Pending.** No review has been recorded for 0.1.0. Water distribution is outside the owner's
-field, so P4-D11 asks for an independent check: the `epanet` claim against OWA-EPANET is that
-check for the solver, and the plan asks for a named outside specialist in water distribution
-if the owner finds one. The [reviewer's guide](../../docs/pipe-network-physics-review.md) lists
-what to read, every claim with its measured error, and the points that need judgment.
+**Pending.** No review has been recorded for 0.1.0. JRJune, the owner, who has experience in pipe
+flow analysis, will review it (2026-12-18). The `epanet` claim against OWA-EPANET is the
+independent check of the solver (P4-D11). The
+[reviewer's guide](../../docs/pipe-network-physics-review.md) lists what to read, every claim
+with its measured error, and the points that need judgment.
