@@ -227,6 +227,12 @@ numbers, read `results`, which are float64.
 - A junction cut off from every reservoir is refused by `init`.
 - The minimum-degree order costs the square of the junctions in `init`: networks of tens of
   thousands of junctions would take seconds to set up.
+- **Almost no flow.** With one reservoir and a demand multiplier near zero, the head range is so
+  small that rounding in the heads exceeds the `convergence` claim's 10 `tol` of it. Over
+  150,000 random networks 86 did so, with head errors of at most 4.5×10⁻⁹ m; three of them, at a
+  multiplier below 1.4×10⁻⁴, stopped with `not-converged`. The claim passes at its own seed and
+  failed at 35 of 200 random ones ([build notes](../../docs/spikes/pipe-network.md), section 10);
+  the fix is an open decision.
 - A network with no flow anywhere (no demand, and every reservoir at one head) is outside the
   envelope: its head range is zero, so the head balance cannot be met relative to it, and the
   solve stops at 200 iterations with `not-converged`, its heads right to 10⁻¹⁴ m.
@@ -248,4 +254,5 @@ The solver follows OWA-EPANET 2.2's source at commit `4d8d82d` (`hydcoeffs.c`, `
 **Pending.** No review has been recorded for 0.1.0. Water distribution is outside the owner's
 field, so P4-D11 asks for an independent check: the `epanet` claim against OWA-EPANET is that
 check for the solver, and the plan asks for a named outside specialist in water distribution
-if the owner finds one. The gallery page and the review follow this pull request.
+if the owner finds one. The [reviewer's guide](../../docs/pipe-network-physics-review.md) lists
+what to read, every claim with its measured error, and the points that need judgment.

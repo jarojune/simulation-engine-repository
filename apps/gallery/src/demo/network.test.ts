@@ -60,8 +60,8 @@ describe('a network to draw', () => {
 
   it('fits the nodes to the drawing at one scale, y upwards', () => {
     const at = fit([0, 10, 10], [0, 0, 2]);
-    expect(at[0]!.x).toBeCloseTo(MARGIN, 9);
-    expect(at[1]!.x).toBeCloseTo(WIDTH - MARGIN, 9);
+    expect(at[0]!.x).toBeCloseTo(MARGIN.x, 9);
+    expect(at[1]!.x).toBeCloseTo(WIDTH - MARGIN.x, 9);
     expect(at[2]!.y).toBeLessThan(at[1]!.y);
     expect((at[1]!.y - at[2]!.y) / (at[1]!.x - at[0]!.x)).toBeCloseTo(0.2, 9);
     // One node, or several in one place: the middle.

@@ -72,8 +72,12 @@ function runBase(engine: string, base: number, out: string): Promise<BaseReport>
   });
   if (existsSync(report)) return Promise.resolve(read());
   const run = engineTestRun(engine, base, report);
+  // On Windows pnpm is a .cmd script, which only a shell can run; the shell needs spaces quoted.
+  const windows = process.platform === 'win32';
+  const args = windows ? run.args.map((x) => (x.includes(' ') ? `"${x}"` : x)) : run.args;
   return new Promise((done) => {
-    const child = spawn(run.command, run.args, {
+    const child = spawn(run.command, args, {
+      shell: windows,
       cwd: run.cwd,
       env: run.env,
       stdio: ['ignore', 'ignore', 'pipe'],

@@ -181,7 +181,7 @@ languages can read it.
 | `observables` | Every key `observe` and `measure` return. Each has a `quantity` id or a `dimension`; `keyIsQuantity: false` where the key only shares an id; `se: true` where hosts average it; `nanWhen` if it can be NaN.                                                                                                                                                                                                                        |
 | `inputs`      | Numbers a host changes between steps. An input that is also a param names it in `param`, with the same range, and must give the same bits as `reconfigure` to that value.                                                                                                                                                                                                                                                          |
 | `ledgers`     | Each conserved total: a residual observable, the cumulative observables for its flows, and a tolerance of class `rounding` or `order`, with a bound in SI or relative to a `scale` observable. The scale must bound every term of the ledger in every run: the starting energy is zero for a run from rest, so Vibration Lab scales by its turnover. Measure the bound again over random runs; the template's does not carry over. |
-| `snapshot`    | The layout of the `float32` buffer: header fields, then arrays. The gallery draws an array as a grid when its `count` is two header fields and each record is one number.                                                                                                                                                                                                                                                          |
+| `snapshot`    | The layout of the `float32` buffer: header fields, then arrays. The gallery draws an array as a grid when its `count` is two header fields and each record is one number, and a network from a pair of arrays (section 11).                                                                                                                                                                                                        |
 | `envelope`    | Where the claims were verified. Often narrower than the param ranges. `diagnostics` flags runs outside it.                                                                                                                                                                                                                                                                                                                         |
 | `cost`        | Measured nanoseconds per unit of work, the machine and the date. From the spike, then from `pnpm cost:engine <id>`, which prints the block (section 5, below).                                                                                                                                                                                                                                                                     |
 | `references`  | At least two keys from `bibliography/references.ts`, each with a `locator` and what it `supports`.                                                                                                                                                                                                                                                                                                                                 |
@@ -355,8 +355,21 @@ must be listed, and a test checks it. The browser tests record a run of every pr
 replays them in Python through `simengr serve`, so add the engine to `builtInEngines` in [`packages/protocol/src/engines.ts`](../packages/protocol/src/engines.ts) and to the protocol's dependencies too, or the gallery's "Use it" snippets fail their tests.
 
 The live demo is generated too: controls from the params and inputs, readouts and charts from
-the observables, buttons from the actions, and grids from the snapshot. Build the gallery and
-run its browser tests (`pnpm test:browser`) before asking for review.
+the observables (the charts follow the first four that are not cumulative, so list those worth
+watching first), buttons from the actions, and grids and networks from the snapshot. Build the
+gallery and run its browser tests (`pnpm test:browser`) before asking for review.
+
+**A network** is drawn from two snapshot arrays: one whose `fields` include `x` and `y` (the
+nodes, y upwards), and one whose `fields` include `from` and `to` (the links, as positions among
+the nodes). A node field `kind` draws 0 as a circle and anything else as a square. The other
+node fields colour the nodes, and the first other link field sets the width of the link and the
+way its arrow points. Give these fields the keys of the engine's `results` where they match, and
+they take their labels and units. Names come from the model: its list of items with `id`, `from`
+and `to`, in the links' order. Pipe Network is the example.
+
+**An engine with a model input** gets its presets' example models in the demo, a table of the
+examples on its datasheet, and a "Use it" snippet that starts from the first example, so the
+first preset must run on the first example.
 
 ---
 
@@ -461,3 +474,10 @@ The first engine with a model input and an iterative solver found these; the
    script `pnpm reference:<engine>`, and a test that checks the scripts' SHA-256.
 5. A ledger a solver keeps exact at every iteration closes to rounding, not to the solver's
    tolerance: check which class a balance is in before choosing `solver`.
+6. The gallery had no way to show a model input, results per element or a network. It now does
+   (section 11), for any engine.
+7. A batch sweep varies params only, not inputs or the model (ADR 0027). Pipe Network has no
+   param worth sweeping, so its "In batches" snippet only repeats one run over three seeds.
+8. `Math.pow` differs in the last bit between Chromium and Node, so the engine is lenient in
+   CI's replay until the kernel's exact maths, like Vibration Lab.
+9. `pnpm seed-sweep:engine` could not start its runs on Windows, for the reason in item 1. Fixed.

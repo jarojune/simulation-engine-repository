@@ -119,7 +119,7 @@ export function networkNames(
 /** The drawing's size, in its own units, and the room kept round the network for labels. */
 export const WIDTH = 640;
 export const HEIGHT = 360;
-export const MARGIN = 56;
+export const MARGIN = { x: 84, y: 48 };
 /** How far apart parallel links bow out. */
 const BOW = 52;
 
@@ -152,8 +152,8 @@ export function fit(xs: readonly number[], ys: readonly number[]): Point[] {
   const [x0, x1] = range(xs);
   const [y0, y1] = range(ys);
   const scale = Math.min(
-    x1 > x0 ? (WIDTH - 2 * MARGIN) / (x1 - x0) : Infinity,
-    y1 > y0 ? (HEIGHT - 2 * MARGIN) / (y1 - y0) : Infinity,
+    x1 > x0 ? (WIDTH - 2 * MARGIN.x) / (x1 - x0) : Infinity,
+    y1 > y0 ? (HEIGHT - 2 * MARGIN.y) / (y1 - y0) : Infinity,
   );
   const s = Number.isFinite(scale) ? scale : 0;
   return xs.map((x, k) => ({

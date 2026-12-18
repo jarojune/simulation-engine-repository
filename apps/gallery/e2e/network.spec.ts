@@ -30,8 +30,10 @@ function expected(id: string, inputs: Record<string, number>): Record<string, st
   driver.setInputs(inputs);
   driver.tick(1);
   const r = driver.results()!;
-  const m = model as unknown as Record<'junctions' | 'reservoirs' | 'pipes', { id: string }[]> & {
-    reservoirs: { head: number }[];
+  const m = model as unknown as {
+    junctions: { id: string }[];
+    reservoirs: { id: string; head: number }[];
+    pipes: { id: string }[];
   };
   return Object.fromEntries([
     ...m.junctions.map((j, k) => [j.id, [short(r.heads![k]), short(r.pressures![k])]]),

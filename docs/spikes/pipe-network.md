@@ -118,3 +118,42 @@ demand multiplier between 1 and 1.5 for 0.5 s:
 4. Section 12 of the guide gives a layout for a reference recorded by a Python script; a
    compiled reference with a converter is laid out the same way, in `tools/references/` and the
    engine's `reference/`, with a root script `pnpm reference:<engine>`.
+5. The gallery could not show a model input, per-element results or a network; it now draws any
+   network a snapshot holds (authoring guide, section 11).
+6. `pnpm seed-sweep:engine` could not start its runs on Windows, for the reason in item 1. Fixed
+   in `tools/seed-sweep-engine.ts`.
+7. A sweep varies params only, so it cannot sweep the demand or the network.
+
+## 9. Runs from the browser
+
+Chromium's `Math.pow` differs from Node's in the last bit, so the browser's run records do not
+replay bit for bit in Python (through Node): all three presets differ from the first checkpoint
+on. `supply` differs by 10⁻¹⁵ m³/s or less on `two-loops` and `two-reservoirs`, and by
+7.5×10⁻¹¹ m³/s on `balanced-bridge`, where the cross pipe turns rounding in the heads into flow
+(section 3). In one browser the records replay exactly, in a Web Worker and on the main thread.
+
+## 10. Random seeds
+
+`pnpm seed-sweep:engine pipe-network --runs 200` on 2026-12-18 ran the 57 tests at 200 random
+seed bases. Every test passed at every base except **`convergence`, which failed at 35 of the
+200** (2 at `tol` = 10⁻⁶, 3 at 10⁻⁸ and 31 at 10⁻¹⁰). It passes at its own seed. The claim is
+not statistical, so it should never fail.
+
+The cause is rounding in the heads when almost no water flows. A search of 150,000 random
+networks found 86 that break the claim (1 in 1700). All 86 have one reservoir and a demand
+multiplier of at most 0.22 (drawn from 0 to 3), so the whole head range is 0.9 m or less,
+often well under 1 mm, on heads of about 80 m. The head solve leaves an error of some units of
+rounding of the heads themselves, multiplied by the spread of the pipes' $P$, and that is more
+than 10 `tol` of so small a range.
+
+- **The errors are tiny:** at most 4.5×10⁻⁹ m in those 86 cases.
+- **Three of the 86 did not converge** in 200 iterations, all with a multiplier below
+  1.4×10⁻⁴, and the engine said so (`not-converged`). The "no solve failed" of section 1 was
+  over 3000 networks, too few to see it.
+- **Heads measured from the reservoir cure it.** Subtracting the reservoir's head from every
+  head and elevation leaves the physics unchanged and the rounding much smaller: all 86 then
+  meet the claim and converge.
+
+Nothing is changed for it yet: the claim, its tolerance and the solver are as they were, and
+what to do is the owner's decision (phase 5 plan, step 5). Until then the nightly random-seed
+run can be expected to report this claim on about one night in six.
