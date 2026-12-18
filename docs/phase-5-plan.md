@@ -1,7 +1,7 @@
 # Phase 5 plan: new engines
 
-**Status: accepted (2026-12-17); steps 0 (2026-12-17), 2 and 3 (2026-12-18) done; step 1
-under way (2026-12-18).** JRJune accepted the plan by
+**Status: accepted (2026-12-17); steps 0 (2026-12-17), 2, 3 and 4 (2026-12-18) done; step
+1 under way (2026-12-18).** JRJune accepted the plan by
 merging pull request 69, after answering its six questions on 2026-12-17 (section 7): P5-D2 as
 kernel 1.0 waiting for more engines, and the other five as recommended. Step 0, the
 [contract gap register](spikes/phase5-contract-gaps.md), is done; it corrected three names in
@@ -254,6 +254,27 @@ the test then holds the sparse solver's fill to EPANET's within a stated margin.
 - Hazen–Williams, Darcy–Weisbach (Swamee–Jain and the laminar and transitional forms EPANET
   uses) and Chezy–Manning, and minor losses, as registry entries with their units, citing
   EPANET's manual and the original sources. Claims against tabulated values.
+
+**Progress (2026-12-18).** Built in one pull request, unreleased (no changeset, P5-D14): nine
+registry entries in their textbook SI forms (`reynolds-pipe`, `darcy-weisbach`,
+`laminar-friction-factor`, `hagen-poiseuille`, `colebrook-white`, `swamee-jain`,
+`hazen-williams`, `chezy-manning`, `minor-loss`), as toolkit equations (unit 0); EPANET's own
+forms as plain functions in `@simengr/equations/models/head-loss` (resistances, head losses
+and their gradients, EPANET's friction factor with Dunlop's transition), which apply EPANET
+2.2's coefficients through its unit conversions so that `pipe-network` can agree with
+OWA-EPANET to rounding; ten quantities and the constant `k_HW` in the kernel. Ten claims
+pass, in three classes: independent routes (EPANET's forms against the textbook ones, which
+they miss by up to 0.7 % for Chezy–Manning; Swamee–Jain within 3.1 % of Colebrook–White for
+4000 ≤ Re ≤ 10⁸ and ε/D ≤ 0.01; a line-by-line port of EPANET's `frictionFactor`; gradients
+against finite differences), exact limits (64/Re; Dunlop's cubic meeting its neighbours in
+value and slope) and reference data (the coefficients printed in the EPANET 2.2 manual's
+Table 3.1 and §13.2, from the copy JRJune supplied on 2026-12-18, each within half its last
+printed digit). The manual and EPANET's code disagree on Chezy–Manning (4.66 printed, 1.486;
+4.634 in the code, 1.49); the functions follow the code, as JRJune decided on 2026-12-18,
+with the nine entries kept in the main registry as toolkit equations (unit 0), the same day. See the package's
+[README](../packages/equations/README.md#head-loss-laws). Sources are cited in each entry as
+text, not in `bibliography/`, whose check accepts only entries an engine cites;
+`pipe-network` adds them there. Step 4 is done.
 
 ### Step 5: `pipe-network`, EPANET stage 1
 

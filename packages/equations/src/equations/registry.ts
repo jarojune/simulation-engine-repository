@@ -15,8 +15,9 @@ import { UNIT3_EQUATIONS } from './unit3-statmech.js';
 import { UNIT4_EQUATIONS } from './unit4-potentials.js';
 import { UNIT5_EQUATIONS } from './unit5-radiation.js';
 import { UNIT6_EQUATIONS } from './unit6-frontiers.js';
+import { HYDRAULICS_EQUATIONS } from './hydraulics.js';
 
-/** Every equation, in curriculum order. */
+/** Every equation, in curriculum order, then the pipe hydraulics of phase 5 (toolkit, unit 0). */
 const ALL: readonly Equation[] = [
   ...UNIT0_EQUATIONS,
   ...UNIT1_EQUATIONS,
@@ -25,6 +26,7 @@ const ALL: readonly Equation[] = [
   ...UNIT4_EQUATIONS,
   ...UNIT5_EQUATIONS,
   ...UNIT6_EQUATIONS,
+  ...HYDRAULICS_EQUATIONS,
 ];
 
 const byId = new Map<string, Equation>();

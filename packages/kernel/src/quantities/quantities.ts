@@ -416,6 +416,139 @@ export const ctors = defineQuantity({
   typical: [1e-6, 1e4],
 });
 
+// Pipe hydraulics (phase 5, step 4): the head-loss laws of full pipes that `pipe-network`
+// solves with. Head and head loss are lengths, as in hydraulics; the registry gives them their
+// own id so that a manifest can say which length it means.
+
+export const qflow = defineQuantity({
+  id: 'qflow',
+  symbol: 'Q',
+  name: 'Volumetric flow rate',
+  dimension: dim({ m: 3, s: -1 }),
+  siUnit: 'm³/s',
+  displayUnits: ['m³/s', 'L/s', 'm³/h'],
+  kind: 'extensive',
+  description:
+    'Volume of fluid passing a section per unit time. In a pipe its sign says which way the fluid flows.',
+  typical: [1e-5, 10],
+});
+
+export const head = defineQuantity({
+  id: 'head',
+  symbol: 'H',
+  name: 'Hydraulic head',
+  dimension: DIM.length,
+  siUnit: 'm',
+  displayUnits: ['m', 'mm', 'km'],
+  kind: 'intensive',
+  description:
+    'Energy of a fluid per unit weight, as a height: elevation plus p/(ρg). Head loss h is the head a pipe uses up.',
+  typical: [1e-3, 1e3],
+});
+
+export const dpipe = defineQuantity({
+  id: 'dpipe',
+  symbol: 'D',
+  name: 'Pipe diameter',
+  dimension: DIM.length,
+  siUnit: 'm',
+  displayUnits: ['m', 'mm'],
+  kind: 'intensive',
+  description: 'Inside diameter of a pipe that flows full.',
+  typical: [0.01, 2],
+});
+
+export const nuKin = defineQuantity({
+  id: 'nuKin',
+  symbol: '\\nu',
+  name: 'Kinematic viscosity',
+  dimension: DIM.diffusivity,
+  siUnit: 'm²/s',
+  displayUnits: ['m²/s', 'mm²/s'],
+  kind: 'intensive',
+  description:
+    'Viscosity divided by density, ν = η/ρ: about 1.0 mm²/s for water at 20 °C, 15 mm²/s for air.',
+  typical: [1e-7, 1e-4],
+});
+
+export const rough = defineQuantity({
+  id: 'rough',
+  symbol: '\\varepsilon',
+  name: 'Roughness height',
+  dimension: DIM.length,
+  siUnit: 'm',
+  displayUnits: ['mm', 'm', 'µm'],
+  kind: 'intensive',
+  description:
+    'Equivalent sand-grain roughness of a pipe wall: about 0.0015 mm for plastic, 0.26 mm for cast iron.',
+  typical: [1e-6, 1e-2],
+});
+
+export const fDarcy = defineQuantity({
+  id: 'fDarcy',
+  symbol: 'f',
+  name: 'Darcy friction factor',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'dimensionless',
+  description:
+    'Wall shear in a full pipe made dimensionless, the f of Darcy–Weisbach: 64/Re in laminar flow, about 0.01 to 0.05 in turbulent flow.',
+  typical: [0.008, 0.08],
+});
+
+export const Re = defineQuantity({
+  id: 'Re',
+  symbol: '\\mathrm{Re}',
+  name: 'Reynolds number',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'dimensionless',
+  description:
+    'Inertial over viscous forces, v D/ν for a pipe: laminar below about 2000, turbulent above about 4000.',
+  typical: [1, 1e8],
+});
+
+export const cHW = defineQuantity({
+  id: 'cHW',
+  symbol: 'C',
+  name: 'Hazen–Williams coefficient',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'dimensionless',
+  description:
+    'Smoothness of a pipe in the Hazen–Williams formula: about 150 for plastic, 100 to 140 for cast iron. Quoted as a pure number; the formula’s coefficient k carries the units.',
+  typical: [40, 160],
+});
+
+export const nManning = defineQuantity({
+  id: 'nManning',
+  symbol: 'n',
+  name: 'Manning coefficient',
+  dimension: dim({ m: -1 / 3, s: 1 }),
+  siUnit: 's/m^(1/3)',
+  displayUnits: [],
+  kind: 'intensive',
+  description:
+    'Roughness in the Chezy–Manning formula, quoted in SI as a number of s/m^(1/3): about 0.011 for smooth concrete, 0.013 to 0.015 for cast iron.',
+  typical: [0.008, 0.03],
+});
+
+export const Kloss = defineQuantity({
+  id: 'Kloss',
+  symbol: 'K',
+  name: 'Minor-loss coefficient',
+  dimension: DIM.none,
+  siUnit: '1',
+  displayUnits: ['1'],
+  kind: 'dimensionless',
+  description:
+    'Head lost at a fitting, bend or valve in velocity heads, h = K v²/(2g): about 0.3 for a long-radius elbow, 1 for an exit into a tank.',
+  typical: [0.05, 20],
+});
+
 // --- Energy ---------------------------------------------------------------------------
 
 export const E = defineQuantity({

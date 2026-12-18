@@ -65,7 +65,10 @@ phase 5 has started.**
   Python client, with [ADR 0027](docs/adr/0027-model-input-and-results.md) and
   [ADR 0028](docs/adr/0028-solver-ledger-class.md) accepted (2026-12-18). Step 3, the sparse
   Cholesky solver in the kernel's numerics, is done (unreleased;
-  [build notes](docs/spikes/sparse-solver.md)).
+  [build notes](docs/spikes/sparse-solver.md)). Step 4 is done (unreleased): the head-loss laws
+  (Hazen–Williams, Darcy–Weisbach with EPANET's friction factor, Chezy–Manning, minor losses)
+  are in `@simengr/equations`, in the registry and as EPANET 2.2's own forms, with ten claims,
+  one of them against the EPANET manual's printed coefficients.
 
 Every package is published on npm with provenance, from CI.
 
@@ -125,7 +128,7 @@ npm install --save-dev @simengr/verify
 | Package                    | Contents                                                                                                    | Version | Phase |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------- | ------- | ----- |
 | `@simengr/kernel`          | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG                   | 0.3.0   | 1     |
-| `@simengr/equations`       | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid …)                  | 0.1.1   | 1     |
+| `@simengr/equations`       | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid, pipe head loss …)  | 0.1.1   | 1     |
 | `@simengr/verify`          | Contract checks, the conformance suite, claim and seed helpers (dev dependency)                             | 0.3.0   | 1     |
 | `@simengr/heat-grid`       | 2D finite-volume heat conduction with materials, boundaries and energy ledgers                              | 0.1.2   | 2     |
 | `@simengr/thermal-network` | Lumped thermal bodies joined by conductances                                                                | 0.1.2   | 2     |

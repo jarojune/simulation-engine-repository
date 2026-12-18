@@ -181,6 +181,22 @@ export const atm = defineConstant({
   source: 'CGPM 1954 conventional value',
 });
 
+/**
+ * The unit coefficient of the Hazen–Williams formula v = k C R^0.63 S^0.54 in SI (phase 5,
+ * step 4). C is quoted as a pure number in every unit system, so k carries the units: 1.318
+ * ft^0.37/s in US units, 1.318 × 0.3048^0.37 = 0.849 m^0.37/s in SI.
+ */
+export const k_HW = defineConstant({
+  id: 'k_HW',
+  symbol: 'k_\\text{HW}',
+  name: 'Hazen–Williams unit coefficient',
+  value: 0.849,
+  dimension: dim({ m: 0.37, s: -1 }),
+  siUnit: 'm^0.37/s',
+  status: 'conventional',
+  source: 'Williams and Hazen, Hydraulic Tables (1905), in SI as usually quoted (0.849)',
+});
+
 export const CONSTANTS = {
   k_B,
   N_A,
@@ -195,6 +211,7 @@ export const CONSTANTS = {
   mu_B,
   g_n,
   atm,
+  k_HW,
 } as const;
 
 export type ConstantId = keyof typeof CONSTANTS;

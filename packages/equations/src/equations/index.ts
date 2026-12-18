@@ -6,4 +6,5 @@ export * from './unit3-statmech.js';
 export * from './unit4-potentials.js';
 export * from './unit5-radiation.js';
 export * from './unit6-frontiers.js';
+export * from './hydraulics.js';
 export * from './latex.js';
