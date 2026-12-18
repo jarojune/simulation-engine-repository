@@ -4,8 +4,15 @@
  * observable checks all go through this one driver.
  */
 
-import { clampInputs, clampParams, createRng, defaultParams, isEngineV2 } from '@simengr/kernel';
-import type { Engine, EngineV2, Observables, Rng } from '@simengr/kernel';
+import {
+  clampInputs,
+  clampParams,
+  createRng,
+  defaultParams,
+  isEngineV2,
+  prepareModel,
+} from '@simengr/kernel';
+import type { Engine, EngineV2, JsonValue, Observables, Rng } from '@simengr/kernel';
 
 export type Values = Readonly<Record<string, number>>;
 
@@ -15,7 +22,7 @@ export type AnyEngine = Engine<any, any, any>;
 
 /** Any v2 engine. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- as above
-export type AnyEngineV2 = EngineV2<any, any, any, any>;
+export type AnyEngineV2 = EngineV2<any, any, any, any, any>;
 
 /** Something a host does just before step `at` (at 0: before the first step). */
 export interface RunEvent {
@@ -36,6 +43,11 @@ export interface RunCase {
   /** Checkpoint every this many steps, and after the last step. */
   readonly every: number;
   readonly events?: readonly RunEvent[];
+  /**
+   * The structured model, for an engine that takes one (ADR 0027). Omitted: the manifest's
+   * first example. A model that does not match the schema is refused: `simulate` throws.
+   */
+  readonly model?: JsonValue;
 }
 
 /** Where a run is at a checkpoint. */
@@ -46,6 +58,8 @@ export interface RunPoint {
   readonly epoch: number;
   readonly state: unknown;
   readonly params: Values;
+  /** The run's model, checked and frozen; undefined for an engine that takes none. */
+  readonly model: JsonValue | undefined;
 }
 
 /**
@@ -55,7 +69,40 @@ export interface RunPoint {
  */
 export interface RunInterrupt {
   readonly at: number;
-  replace(state: unknown, params: Values, rng: Rng): { state: unknown; rng: Rng };
+  replace(
+    state: unknown,
+    params: Values,
+    rng: Rng,
+    model: JsonValue | undefined,
+  ): { state: unknown; rng: Rng };
+}
+
+/**
+ * The model a run of this engine uses: `model` (or the first example) checked against the
+ * schema and frozen, as a host does before `init`. Undefined for an engine that takes none.
+ * Throws for a model that does not match the schema.
+ */
+export function runModel(engine: AnyEngine, model?: JsonValue): JsonValue | undefined {
+  if (!isEngineV2(engine)) {
+    if (model !== undefined) throw new Error(`${engine.id} is a v1 engine: it takes no model`);
+    return undefined;
+  }
+  return prepareModel(engine.manifest, model);
+}
+
+/**
+ * `init`, with the model when there is one. An engine that takes no model is called with two
+ * arguments, exactly as before ADR 0027.
+ */
+export function initRun(
+  engine: AnyEngine,
+  params: Values,
+  rng: Rng,
+  model: JsonValue | undefined,
+): unknown {
+  return model === undefined
+    ? engine.init(params, rng)
+    : (engine as AnyEngineV2).init(params, rng, model);
 }
 
 /**
@@ -74,8 +121,9 @@ export function simulate(
   interrupt?: RunInterrupt,
 ): RunPoint {
   let params = clampParams(engine.params, { ...defaultParams(engine.params), ...c.params });
+  const model = runModel(engine, c.model);
   let rng: Rng = createRng(seed >>> 0);
-  let state: unknown = engine.init(params, rng);
+  let state: unknown = initRun(engine, params, rng, model);
   let dt = engine.timestep(params);
   let epoch = 1;
   let inputs: Record<string, number> | undefined;
@@ -90,7 +138,7 @@ export function simulate(
         params = next;
         if (!(engine.reconfigure?.(state, prev, next, rng) ?? false)) {
           rng = createRng(seed >>> 0);
-          state = engine.init(params, rng);
+          state = initRun(engine, params, rng, model);
           epoch++;
         }
         dt = engine.timestep(params);
@@ -111,15 +159,15 @@ export function simulate(
     }
   };
 
-  let point: RunPoint = { step: 0, epoch, state, params };
+  let point: RunPoint = { step: 0, epoch, state, params, model };
   for (let step = 0; step < c.steps; step++) {
-    if (interrupt?.at === step) ({ state, rng } = interrupt.replace(state, params, rng));
+    if (interrupt?.at === step) ({ state, rng } = interrupt.replace(state, params, rng, model));
     for (const e of events) if (e.at === step) apply(e);
     if (inputs) applyInputs!.call(engine, state, inputs, params);
     engine.step(state, params, dt, rng);
     const done = step + 1;
     if (done % c.every === 0 || done === c.steps) {
-      point = { step: done, epoch, state, params };
+      point = { step: done, epoch, state, params, model };
       onCheckpoint(point);
     }
   }
@@ -133,6 +181,20 @@ export function startInputs(engine: AnyEngine, params: Values): Record<string, n
   for (const spec of engine.manifest.inputs ?? [])
     out[spec.key] = spec.param !== undefined ? (params[spec.param] ?? spec.default) : spec.default;
   return clampInputs(engine.manifest, out);
+}
+
+/**
+ * Per-element results, copied (an engine returns the same arrays every call), or undefined for
+ * an engine without `results`.
+ */
+export function results(
+  engine: AnyEngine,
+  state: unknown,
+): Record<string, Float64Array> | undefined {
+  if (!isEngineV2(engine) || !engine.results) return undefined;
+  const out: Record<string, Float64Array> = {};
+  for (const [k, v] of Object.entries(engine.results(state))) out[k] = Float64Array.from(v);
+  return out;
 }
 
 /** Observables, as a plain object (some engines reuse one). */

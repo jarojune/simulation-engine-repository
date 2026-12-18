@@ -14,9 +14,11 @@
 
 import { createHash } from 'node:crypto';
 import { clampParams, defaultParams } from '@simengr/kernel';
-import type { Observables } from '@simengr/kernel';
+import { isEngineV2 } from '@simengr/kernel';
+import type { JsonValue, Observables } from '@simengr/kernel';
 import {
   type AnyEngine,
+  type AnyEngineV2,
   type RunCase,
   type RunEvent,
   type Values,
@@ -29,6 +31,8 @@ export interface Checkpoint {
   readonly epoch: number;
   readonly obs: string;
   readonly snapshot: string;
+  /** The per-element results' hash, for an engine with `results` (ADR 0027). */
+  readonly results?: string;
 }
 
 export interface CaseTrace {
@@ -39,6 +43,8 @@ export interface CaseTrace {
   readonly steps: number;
   readonly every: number;
   readonly events: readonly RunEvent[];
+  /** The case's model, when it named one (ADR 0027); otherwise the engine's first example. */
+  readonly model?: JsonValue;
   readonly checkpoints: readonly Checkpoint[];
   /** The last observables, as numbers, to help find what changed. */
   readonly final: Values;
@@ -75,6 +81,26 @@ export function hashSnapshot(buf: Float32Array | undefined): string {
 }
 
 /**
+ * Hash per-element results: keys sorted, each as key, NUL, its length as a little-endian
+ * uint32, then its elements as binary64 little-endian.
+ */
+export function hashResults(results: Readonly<Record<string, Float64Array>>): string {
+  const h = createHash('sha256');
+  const len = new DataView(new ArrayBuffer(4));
+  for (const key of Object.keys(results).toSorted()) {
+    const a = results[key]!;
+    h.update(key, 'utf8');
+    h.update(new Uint8Array(1));
+    len.setUint32(0, a.length, true);
+    h.update(new Uint8Array(len.buffer));
+    const bytes = new DataView(new ArrayBuffer(8 * a.length));
+    for (let i = 0; i < a.length; i++) bytes.setFloat64(8 * i, a[i]!, true);
+    h.update(new Uint8Array(bytes.buffer));
+  }
+  return h.digest('hex');
+}
+
+/**
  * Run a case and hash it at each checkpoint: every observable, or only those in `keys`. `final`
  * has every observable either way.
  */
@@ -85,13 +111,19 @@ export function traceCase(
   keys?: readonly string[],
 ): CaseTrace {
   const checkpoints: Checkpoint[] = [];
+  const withResults = isEngineV2(engine) && !!engine.results;
   const last = simulate(engine, c, seed, ({ step, epoch, state, params }) => {
-    checkpoints.push({
+    const point: Checkpoint = {
       step,
       epoch,
       obs: hashObservables(engine.observe(state, params) as Observables, keys),
       snapshot: hashSnapshot(engine.snapshot?.(state)),
-    });
+    };
+    checkpoints.push(
+      withResults
+        ? { ...point, results: hashResults((engine as AnyEngineV2).results!(state)) }
+        : point,
+    );
   });
   const start = traceStart(engine, c);
   return {
@@ -101,6 +133,7 @@ export function traceCase(
     steps: c.steps,
     every: c.every,
     events: c.events ?? [],
+    ...(c.model === undefined ? {} : { model: c.model }),
     checkpoints,
     final: observe(engine, last.state, last.params),
   };
@@ -133,7 +166,14 @@ export function firstDifference(expected: CaseTrace, actual: CaseTrace): number 
   for (let i = 0; i < n; i++) {
     const e = expected.checkpoints[i];
     const a = actual.checkpoints[i];
-    if (!e || !a || e.obs !== a.obs || e.snapshot !== a.snapshot || e.epoch !== a.epoch)
+    if (
+      !e ||
+      !a ||
+      e.obs !== a.obs ||
+      e.snapshot !== a.snapshot ||
+      e.epoch !== a.epoch ||
+      e.results !== a.results
+    )
       return (e ?? a)!.step;
   }
   return undefined;
@@ -172,7 +212,14 @@ export function checkGolden(engine: AnyEngine, expected: GoldenFile): string[] {
   const traces = expected.traces.map((t) =>
     traceCase(
       engine,
-      { name: t.name, params: t.params, steps: t.steps, every: t.every, events: t.events },
+      {
+        name: t.name,
+        params: t.params,
+        steps: t.steps,
+        every: t.every,
+        events: t.events,
+        ...(t.model === undefined ? {} : { model: t.model }),
+      },
       t.seed,
       Object.keys(t.final),
     ),

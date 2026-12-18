@@ -10,9 +10,17 @@ import {
   createRng,
   decodeSnapshot,
   defaultParams,
+  resultLengths,
   rngFromState,
 } from '@simengr/kernel';
-import type { ObservableSpec, Observables, ParamSpec, Rng } from '@simengr/kernel';
+import type {
+  JsonValue,
+  LedgerSpec,
+  ObservableSpec,
+  Observables,
+  ParamSpec,
+  Rng,
+} from '@simengr/kernel';
 import { firstDifference, traceCase } from './golden.js';
 import {
   type AnyEngine,
@@ -21,11 +29,20 @@ import {
   type RunEvent,
   type RunInterrupt,
   type Values,
+  initRun,
   observe,
+  results,
+  runModel,
   simulate,
   startInputs,
 } from './run.js';
-import { sampleInputs, sampleParamChange, sampleParams } from './sample.js';
+import {
+  type ModelGenerator,
+  sampleInputs,
+  sampleModel,
+  sampleParamChange,
+  sampleParams,
+} from './sample.js';
 
 export interface RandomRuns {
   /** Seed of the generator that draws params, and the base of each run's seed. */
@@ -34,6 +51,11 @@ export interface RandomRuns {
   readonly runs: number;
   /** Steps per run (per phase, where a check has phases). */
   readonly steps: number;
+  /**
+   * Valid random models, for an engine that takes one (ADR 0027): each run draws from these
+   * half the time, and from the example models otherwise. Omitted: the examples only.
+   */
+  readonly models?: ModelGenerator;
 }
 
 /** One problem per message, with where it first happened. */
@@ -48,6 +70,15 @@ class Problems {
 }
 
 const fmt = (v: Values) => JSON.stringify(v);
+
+/** Where a random run was, for messages: its model too, when it has one. */
+const fmtModel = (model: JsonValue | undefined) =>
+  model === undefined ? '' : `, model ${JSON.stringify(model).slice(0, 200)}`;
+
+/** A random run's model, checked and frozen, as a host would give it to `init`. */
+function drawModel(engine: AnyEngine, rng: Rng, opts: RandomRuns): JsonValue | undefined {
+  return runModel(engine, sampleModel(engine, rng, opts.models));
+}
 
 /** How far apart two values may be, relative to max(1, |a|, |b|); 0 means bit for bit. */
 function close(a: number | undefined, b: number | undefined, rel: number): boolean {
@@ -85,6 +116,24 @@ function difference(
       if (!close(sa[i], sb[i], relSnap))
         return `snapshot element ${i} is ${sa[i]} against ${sb[i]}`;
   }
+  return resultsDifference(results(engine, a.state), results(engine, b.state), rel);
+}
+
+/** The first element where two sets of per-element results differ (ADR 0027), or undefined. */
+function resultsDifference(
+  ra: Readonly<Record<string, Float64Array>> | undefined,
+  rb: Readonly<Record<string, Float64Array>> | undefined,
+  rel = 0,
+): string | undefined {
+  if (!ra || !rb) return undefined;
+  for (const k of new Set([...Object.keys(ra), ...Object.keys(rb)])) {
+    const xa = ra[k];
+    const xb = rb[k];
+    if (!xa || !xb || xa.length !== xb.length)
+      return `result "${k}" has ${xa?.length ?? 'no'} elements against ${xb?.length ?? 'no'}`;
+    for (let i = 0; i < xa.length; i++)
+      if (!close(xa[i], xb[i], rel)) return `result "${k}"[${i}] is ${xa[i]} against ${xb[i]}`;
+  }
   return undefined;
 }
 
@@ -112,9 +161,14 @@ interface Live {
   readonly rng: Rng;
 }
 
-function start(engine: AnyEngine, params: Values, seed: number): Live {
+function start(
+  engine: AnyEngine,
+  params: Values,
+  seed: number,
+  model: JsonValue | undefined = runModel(engine),
+): Live {
   const rng = createRng(seed >>> 0);
-  return { state: engine.init(params, rng), rng };
+  return { state: initRun(engine, params, rng, model), rng };
 }
 
 function advance(engine: AnyEngine, run: Live, params: Values, dt: number, n: number): void {
@@ -329,9 +383,10 @@ export function checkParams(
     const p = sampleParams(engine, rng);
     const q = sampleParamChange(engine, rng, p, key);
     if (q === p) continue;
+    const model = drawModel(engine, rng, opts);
     const seed = opts.seed + r;
-    const a = start(engine, p, seed);
-    const b = start(engine, p, seed);
+    const a = start(engine, p, seed, model);
+    const b = start(engine, p, seed, model);
     const dt = engine.timestep(p);
     advance(engine, a, p, dt, opts.steps);
     advance(engine, b, p, dt, opts.steps);
@@ -356,7 +411,7 @@ export function checkParams(
     if (diff)
       problems.add(
         `changing "${key}" in place and back changes the run${rel ? `, beyond ${rel} relative` : ''}: ${diff}`,
-        `${p[key]} → ${q[key]} → ${p[key]}, seed ${seed}, params ${fmt(p)}`,
+        `${p[key]} → ${q[key]} → ${p[key]}, seed ${seed}, params ${fmt(p)}${fmtModel(model)}`,
       );
   }
   return problems.list();
@@ -384,8 +439,9 @@ export function checkInputs(engine: AnyEngineV2, opts: RandomRuns): string[] {
       const inputs0 = startInputs(engine, p);
       const inputs1 = clampInputs(engine.manifest, { ...inputs0, [spec.key]: v });
       if (inputs1[spec.key] !== v) continue; // the param allows values the input does not
+      const model = drawModel(engine, rng, opts);
       const seed = opts.seed + r;
-      const [a, b, c, d] = [0, 1, 2, 3].map(() => start(engine, p, seed)) as [
+      const [a, b, c, d] = [0, 1, 2, 3].map(() => start(engine, p, seed, model)) as [
         Live,
         Live,
         Live,
@@ -393,7 +449,7 @@ export function checkInputs(engine: AnyEngineV2, opts: RandomRuns): string[] {
       ];
       const dtP = engine.timestep(p);
       for (const run of [a, b, c, d]) advance(engine, run, p, dtP, opts.steps);
-      const where = `${param} ${p[param]} → ${v}, seed ${seed}, params ${fmt(p)}`;
+      const where = `${param} ${p[param]} → ${v}, seed ${seed}, params ${fmt(p)}${fmtModel(model)}`;
       if (!(engine.reconfigure?.(b.state, p, q, b.rng) ?? false)) {
         problems.add(
           `input "${spec.key}" mirrors param "${param}", but reconfigure re-initialises when it changes`,
@@ -448,8 +504,9 @@ export function checkIdempotentInputs(engine: AnyEngineV2, opts: RandomRuns): st
     const p = sampleParams(engine, rng);
     const x = sampleInputs(engine, rng);
     const y = sampleInputs(engine, rng);
-    const a = start(engine, p, seed);
-    const b = start(engine, p, seed);
+    const model = drawModel(engine, rng, opts);
+    const a = start(engine, p, seed, model);
+    const b = start(engine, p, seed, model);
     const dt = engine.timestep(p);
     for (let i = 0; i < 2 * opts.steps; i++) {
       const inputs = i < opts.steps ? x : y;
@@ -462,7 +519,7 @@ export function checkIdempotentInputs(engine: AnyEngineV2, opts: RandomRuns): st
     if (diff)
       problems.add(
         `applying the inputs in effect again before each step changes the run: ${diff}`,
-        `seed ${seed}, params ${fmt(p)}, inputs ${fmt(x)} then ${fmt(y)}`,
+        `seed ${seed}, params ${fmt(p)}, inputs ${fmt(x)} then ${fmt(y)}${fmtModel(model)}`,
       );
   }
   return problems.list();
@@ -475,6 +532,21 @@ interface LedgerRun {
   readonly last: Map<string, { residual: number; allowed: number }>;
 }
 
+/**
+ * How large a ledger's residual may be: its bound, relative to the `scale` observable if it
+ * names one, and for class `solver`, times the convergence tolerance param if it names one.
+ */
+export function allowedResidual(
+  tolerance: LedgerSpec['tolerance'],
+  observables: Observables,
+  params: Values,
+): number {
+  let allowed = tolerance.bound;
+  if (tolerance.scale) allowed *= Math.abs(observables[tolerance.scale]!);
+  if (tolerance.class === 'solver' && tolerance.param) allowed *= params[tolerance.param]!;
+  return allowed;
+}
+
 function runLedgers(
   engine: AnyEngineV2,
   params: Values,
@@ -482,9 +554,10 @@ function runLedgers(
   seed: number,
   dt: number,
   steps: number,
+  model: JsonValue | undefined,
 ): LedgerRun {
   const ledgers = engine.manifest.ledgers ?? [];
-  const run = start(engine, params, seed);
+  const run = start(engine, params, seed, model);
   const worst = new Map<string, { ratio: number; residual: number; step: number }>();
   const last = new Map<string, { residual: number; allowed: number }>();
   const every = Math.max(1, Math.floor(steps / 10));
@@ -495,7 +568,7 @@ function runLedgers(
     const o = observe(engine, run.state, params);
     for (const l of ledgers) {
       const residual = Math.abs(o[l.residual]!);
-      const allowed = l.tolerance.bound * (l.tolerance.scale ? Math.abs(o[l.tolerance.scale]!) : 1);
+      const allowed = allowedResidual(l.tolerance, o, params);
       const ratio = residual === 0 ? 0 : residual / allowed;
       if (!(ratio <= (worst.get(l.id)?.ratio ?? -1)) || Number.isNaN(ratio))
         worst.set(l.id, { ratio: Number.isNaN(ratio) ? Infinity : ratio, residual, step: i });
@@ -520,9 +593,10 @@ export function checkLedgers(engine: AnyEngineV2, opts: RandomRuns): string[] {
     const seed = opts.seed + r;
     const p = sampleParams(engine, rng);
     const inputs = hasInputs ? sampleInputs(engine, rng) : undefined;
-    const where = `seed ${seed}, params ${fmt(p)}${inputs ? `, inputs ${fmt(inputs)}` : ''}`;
+    const model = drawModel(engine, rng, opts);
+    const where = `seed ${seed}, params ${fmt(p)}${inputs ? `, inputs ${fmt(inputs)}` : ''}${fmtModel(model)}`;
     const dt = engine.timestep(p);
-    const full = runLedgers(engine, p, inputs, seed, dt, opts.steps);
+    const full = runLedgers(engine, p, inputs, seed, dt, opts.steps, model);
     for (const l of ledgers) {
       const w = full.worst.get(l.id)!;
       if (w.ratio > 1)
@@ -534,7 +608,7 @@ export function checkLedgers(engine: AnyEngineV2, opts: RandomRuns): string[] {
     if (r >= 3) continue;
     const orderLedgers = ledgers.filter((l) => l.tolerance.class === 'order');
     if (!orderLedgers.length) continue;
-    const half = runLedgers(engine, p, inputs, seed, dt / 2, 2 * opts.steps);
+    const half = runLedgers(engine, p, inputs, seed, dt / 2, 2 * opts.steps, model);
     for (const l of orderLedgers) {
       const t = l.tolerance as { order: number; bound: number };
       const { residual: r1, allowed } = full.last.get(l.id)!;
@@ -596,12 +670,14 @@ export function checkSaveRestore(
       const q = sampleParamChange(engine, rng, p, key);
       events.push({ at: rng.int(opts.steps), params: { [key]: q[key]! } });
     }
+    const model = sampleModel(engine, rng, opts.models);
     const c: RunCase = {
-      name: `random run ${r}, params ${fmt(p)}`,
+      name: `random run ${r}, params ${fmt(p)}${fmtModel(model)}`,
       params: p,
       steps: opts.steps,
       every: Math.max(1, Math.floor(opts.steps / 4)),
       events,
+      ...(model === undefined ? {} : { model }),
     };
     runs.push({ c, seed: opts.seed + r });
   }
@@ -619,7 +695,7 @@ export function checkSaveRestore(
         interrupt,
       );
       // Taken once: a snapshot may hand over render buffers and forget them.
-      return { obs, snapshot: engine.snapshot?.(end.state) };
+      return { obs, snapshot: engine.snapshot?.(end.state), results: results(engine, end.state) };
     };
     const compare = (
       a: ReturnType<typeof trace>,
@@ -654,6 +730,11 @@ export function checkSaveRestore(
           return false;
         }
       }
+      const rd = resultsDifference(b.results, a.results);
+      if (rd) {
+        problems.add(`${what}: ${rd} without at the end`, where);
+        return false;
+      }
       return true;
     };
 
@@ -661,14 +742,18 @@ export function checkSaveRestore(
     const straight = trace();
     const restored = trace({
       at,
-      replace(state, params, liveRng) {
+      replace(state, params, liveRng, model) {
         swapped = params;
         const data = save.call(engine, state, params);
         const copy = Float64Array.from(data);
+        const back = (d: Float64Array) =>
+          model === undefined
+            ? restore.call(engine, d, params)
+            : restore.call(engine, d, params, model);
         let probe: unknown, fresh: unknown;
         try {
-          probe = restore.call(engine, data, params);
-          fresh = restore.call(engine, Float64Array.from(copy), params);
+          probe = back(data);
+          fresh = back(Float64Array.from(copy));
         } catch (err) {
           problems.add(`restore throws on what save returned: ${(err as Error).message}`, where);
           return { state, rng: liveRng };
@@ -695,6 +780,117 @@ export function checkSaveRestore(
       },
     });
     compare(straight, saved, 'saving changes the run');
+  }
+  return problems.list();
+}
+
+/**
+ * Per-element results against their declarations (ADR 0027), at every checkpoint of every
+ * case: `results` returns exactly the declared keys, each a Float64Array with one finite number
+ * per element of the model array its `of` names, and the same record and arrays every call
+ * while the run keeps its state (so it does not allocate). Calling it changes nothing:
+ * observables, snapshots and the results themselves match, bit for bit, a run that never
+ * called it until the checkpoint.
+ */
+export function checkResults(
+  engine: AnyEngineV2,
+  cases: readonly RunCase[],
+  seed: number,
+): string[] {
+  const fn = engine.results;
+  if (!fn) return [];
+  const problems = new Problems();
+  const specs = engine.manifest.results ?? [];
+  for (const c of cases) {
+    let held: { epoch: number; record: object; arrays: Map<string, Float64Array> } | undefined;
+    const plain: { o: Observables; r: Record<string, Float64Array> | undefined }[] = [];
+    simulate(engine, c, seed, ({ state, params }) =>
+      plain.push({ o: observe(engine, state, params), r: results(engine, state) }),
+    );
+    let i = 0;
+    simulate(engine, c, seed, ({ step, epoch, state, params, model }) => {
+      const where = `"${c.name}", step ${step}`;
+      const got = fn.call(engine, state);
+      const again = fn.call(engine, state);
+      const lengths = resultLengths(engine.manifest, model);
+      for (const spec of specs) {
+        const a = got[spec.key];
+        if (!(a instanceof Float64Array)) {
+          problems.add(
+            `results() lacks the declared result "${spec.key}" as a Float64Array`,
+            where,
+          );
+          continue;
+        }
+        const want = lengths[spec.key];
+        if (want !== undefined && a.length !== want)
+          problems.add(
+            `result "${spec.key}" has ${a.length} numbers, but the model's ${spec.of} has ${want} elements`,
+            where,
+          );
+        const bad = a.findIndex((v) => !Number.isFinite(v));
+        if (bad >= 0) problems.add(`result "${spec.key}"[${bad}] is ${a[bad]}`, where);
+      }
+      for (const k of Object.keys(got))
+        if (!specs.some((r) => r.key === k))
+          problems.add(`results() returns "${k}", which is not declared`, where);
+      if (again !== got || Object.keys(got).some((k) => again[k] !== got[k]))
+        problems.add(
+          'results() returns a new record or new arrays on each call: it allocates',
+          where,
+        );
+      if (held && held.epoch === epoch) {
+        if (held.record !== got || [...held.arrays].some(([k, a]) => got[k] !== a))
+          problems.add(
+            'results() returns other arrays as the run goes on: they should be sized in init and kept',
+            where,
+          );
+      } else held = { epoch, record: got, arrays: new Map(Object.entries(got)) };
+      const p = plain[i++]!;
+      const o = observe(engine, state, params);
+      for (const k of new Set([...Object.keys(p.o), ...Object.keys(o)]))
+        if (!Object.is(p.o[k], o[k])) {
+          problems.add(
+            `calling results() changes the run: observable "${k}" is ${o[k]} against ${p.o[k]} without`,
+            where,
+          );
+          break;
+        }
+      const rd = resultsDifference(results(engine, state), p.r);
+      if (rd) problems.add(`calling results() changes the run: ${rd} without`, where);
+    });
+  }
+  return problems.list();
+}
+
+/**
+ * Each example model starts a run (ADR 0027): `init` takes it, and the run steps with finite
+ * observables. (A model that breaks the schema never reaches `init`: `simulate` refuses it, as
+ * a host does.)
+ */
+export function checkModels(engine: AnyEngineV2, steps: number, seed: number): string[] {
+  const spec = engine.manifest.modelInput;
+  if (!spec) return [];
+  const problems = new Problems();
+  for (const ex of spec.examples) {
+    const where = `example model "${ex.id}"`;
+    try {
+      simulate(
+        engine,
+        { name: ex.id, params: {}, steps, every: steps, model: ex.model },
+        seed,
+        ({ state, params }) => {
+          for (const [k, v] of Object.entries(observe(engine, state, params)))
+            if (
+              !Number.isFinite(v) &&
+              !engine.manifest.observables.find((o) => o.key === k)?.nanWhen
+            )
+              problems.add(`observable "${k}" is ${v} after ${steps} steps`, where);
+        },
+      );
+    } catch (err) {
+      problems.add(`a run fails: ${(err as Error).message}`, where);
+    }
   }
   return problems.list();
 }

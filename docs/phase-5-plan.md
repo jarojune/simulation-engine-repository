@@ -1,6 +1,7 @@
 # Phase 5 plan: new engines
 
-**Status: accepted (2026-12-17); step 0 done (2026-12-17); step 1 under way (2026-12-18).** JRJune accepted the plan by
+**Status: accepted (2026-12-17); step 0 done (2026-12-17); steps 1 and 2 under way
+(2026-12-18).** JRJune accepted the plan by
 merging pull request 69, after answering its six questions on 2026-12-17 (section 7): P5-D2 as
 kernel 1.0 waiting for more engines, and the other five as recommended. Step 0, the
 [contract gap register](spikes/phase5-contract-gaps.md), is done; it corrected three names in
@@ -206,6 +207,19 @@ runtime sweep, which reports averages and so cannot give a phase (build notes, s
 - Runtime and protocol: the model in `EngineDriver`, `SavedRun`, run records and `open`; the
   protocol specification updated; the Python client passes a model through.
 - The six engines and the template are unchanged; their golden traces prove it.
+
+**Progress (2026-12-18).** Done in a first pull request: the two ADRs, proposed
+([0027](adr/0027-model-input-and-results.md), which names the manifest field `modelInput`, and
+[0028](adr/0028-solver-ledger-class.md), which ties a solver ledger's bound to a tolerance
+param); in the kernel, the manifest fields, `init`'s and `restore`'s optional model, `results`,
+the `solver` class and the `not-converged` diagnostic, `checkManifest`'s rules, the JSON Schema
+checker with JSON pointers (`prepareModel` checks, copies and freezes a model), and P5-D4's six
+rotation quantities for `driveline`; in verify, the model and results checks, models in random
+runs (from the examples, or a generator the engine supplies), results in golden traces, and a
+test engine (`fixtures/line.ts`) that uses all three additions; the gallery's wording for the
+new class. No changeset, so that nothing opens a kernel release before phase 4's step 8
+(P5-D14). Left for a second pull request: the runtime (`EngineDriver`, `SavedRun`, run records),
+the protocol and its specification, and the Python client.
 
 ### Step 3: the sparse solver (P5-D8)
 

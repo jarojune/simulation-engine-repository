@@ -59,7 +59,11 @@ phase 5 has started.**
   and an independent-routes claim against PyChrono traces
   ([build notes](docs/spikes/vibration-lab.md)), a gallery page, and a
   [reviewer's guide](docs/vibration-lab-physics-review.md) for its physics review; its release
-  waits for kernel 0.4.0.
+  waits for kernel 0.4.0. Step 2, the contract additions, is under way: structured model input,
+  per-element results and a ledger class for iterative solvers are built in the kernel and
+  verify, unreleased, with [ADR 0027](docs/adr/0027-model-input-and-results.md) and
+  [ADR 0028](docs/adr/0028-solver-ledger-class.md) proposed; run records, saved runs and the
+  protocol follow.
 
 Every package is published on npm with provenance, from CI.
 

@@ -1,7 +1,7 @@
-/** Random params and inputs inside an engine's envelope, from a seeded generator. */
+/** Random params, inputs and models inside an engine's envelope, from a seeded generator. */
 
 import { clampInputs, clampParams, isEngineV2 } from '@simengr/kernel';
-import type { EnvelopeRange, ParamSpec, Rng } from '@simengr/kernel';
+import type { EnvelopeRange, JsonValue, ParamSpec, Rng } from '@simengr/kernel';
 import type { AnyEngine, Values } from './run.js';
 
 function draw(rng: Rng, lo: number, hi: number, log: boolean): number {
@@ -71,4 +71,25 @@ export function sampleInputs(engine: AnyEngine, rng: Rng): Values {
   for (const spec of engine.manifest.inputs ?? [])
     out[spec.key] = drawIn(rng, spec, env?.[spec.key]);
   return clampInputs(engine.manifest, out);
+}
+
+/**
+ * Makes valid random models for an engine that takes one (ADR 0027), from a seeded generator.
+ * An engine may supply one in a dev-only file, as it does its golden cases; the checks then
+ * draw from it as well as from the example models.
+ */
+export type ModelGenerator = (rng: Rng) => JsonValue;
+
+/**
+ * A model for a random run: undefined for an engine that takes none; otherwise one of the
+ * example models, or, with a generator, the generator's model half the time.
+ */
+export function sampleModel(
+  engine: AnyEngine,
+  rng: Rng,
+  generator?: ModelGenerator,
+): JsonValue | undefined {
+  if (!isEngineV2(engine) || !engine.manifest.modelInput) return undefined;
+  if (generator && rng.next() < 0.5) return generator(rng);
+  return pick(rng, engine.manifest.modelInput.examples).model;
 }

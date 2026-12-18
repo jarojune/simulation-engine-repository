@@ -10,6 +10,7 @@ import { parseUnit, type Unit } from '../units/units.js';
 import { clampParams, defaultParams } from './engine.js';
 import type { ParamSpec } from './engine.js';
 import type { EngineV2, EnvelopeRange } from './engine-v2.js';
+import { checkJsonSchema, parsePointer, resolvePointer, validateJson } from './json-schema.js';
 import type { Measures } from './measures.js';
 import { checkSnapshotLayout } from './snapshot-layout.js';
 
@@ -22,7 +23,7 @@ const PRESET_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
  * consistent.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any engine, whatever its type parameters
-export function checkManifest(engine: EngineV2<any, any, any, any>): string[] {
+export function checkManifest(engine: EngineV2<any, any, any, any, any>): string[] {
   const out: string[] = [];
   const m = engine.manifest;
   const params = engine.params as Readonly<Record<string, ParamSpec>>;
@@ -176,6 +177,14 @@ export function checkManifest(engine: EngineV2<any, any, any, any>): string[] {
     if (!(t.bound > 0)) out.push(`${where}: bound ${t.bound} is not positive`);
     if (t.class === 'order' && !(t.order > 0))
       out.push(`${where}: order ${t.order} is not positive`);
+    if (t.class === 'solver' && t.param !== undefined) {
+      const spec = params[t.param];
+      if (!spec) out.push(`${where}: tolerance param "${t.param}" does not exist`);
+      else if (!(spec.min > 0))
+        out.push(
+          `${where}: tolerance param "${t.param}" can be ${spec.min}, but a convergence tolerance is positive`,
+        );
+    }
     if (t.scale !== undefined && !obs.has(t.scale))
       out.push(`${where}: scale "${t.scale}" is not a declared observable`);
     if (l.note !== undefined && !l.note.trim()) out.push(`${where}: note is empty`);
@@ -210,6 +219,70 @@ export function checkManifest(engine: EngineV2<any, any, any, any>): string[] {
     else range(`envelope input "${k}"`, r, spec.min, spec.max);
   }
 
+  // Structured model (ADR 0027).
+  const mi = m.modelInput;
+  const examples = mi?.examples ?? [];
+  if (mi) {
+    if (!mi.description.trim()) out.push('modelInput: description is empty');
+    const schemaProblems = checkJsonSchema(mi.schema);
+    for (const p of schemaProblems) out.push(`modelInput schema: ${p}`);
+    if (!examples.length) out.push('modelInput: no example models (the first is the default)');
+    const seenEx = new Set<string>();
+    for (const ex of examples) {
+      const where = `example model "${ex.id}"`;
+      if (seenEx.has(ex.id)) out.push(`${where} is declared twice`);
+      seenEx.add(ex.id);
+      if (!PRESET_ID.test(ex.id))
+        out.push(`${where}: id is not lower-case words joined by hyphens`);
+      if (!ex.label.trim()) out.push(`${where}: label is empty`);
+      if (!schemaProblems.length)
+        for (const p of validateJson(mi.schema, ex.model).slice(0, 5))
+          out.push(`${where} does not match the schema: ${p}`);
+    }
+  }
+  for (const [pointer, r] of Object.entries(m.envelope.model ?? {})) {
+    const where = `envelope model "${pointer}"`;
+    if (!mi) {
+      out.push(`${where}: the engine takes no model`);
+      continue;
+    }
+    if (!parsePointer(pointer)) {
+      out.push(`${where}: not a JSON pointer`);
+      continue;
+    }
+    range(where, r, -Infinity, Infinity);
+    if (
+      !examples.some((ex) =>
+        resolvePointer(ex.model, pointer).some((h) => typeof h.value === 'number'),
+      )
+    )
+      out.push(`${where} reaches no number in any example model`);
+  }
+
+  // Per-element results (ADR 0027).
+  const results = m.results ?? [];
+  const seenResult = new Set<string>();
+  for (const r of results) {
+    const where = `result "${r.key}"`;
+    if (seenResult.has(r.key)) out.push(`${where} is declared twice`);
+    seenResult.add(r.key);
+    measures(where, r);
+    if (r.label !== undefined && !r.label.trim()) out.push(`${where}: label is empty`);
+    if (r.of === undefined) continue;
+    if (!mi) out.push(`${where} is sized by the model at "${r.of}", but the engine takes no model`);
+    else if (!parsePointer(r.of) || r.of.split('/').includes('*'))
+      out.push(`${where}: of "${r.of}" is not a JSON pointer to one array`);
+    else
+      for (const ex of examples) {
+        const hit = resolvePointer(ex.model, r.of);
+        if (hit.length !== 1 || !Array.isArray(hit[0]!.value))
+          out.push(`${where}: of "${r.of}" is not an array in example model "${ex.id}"`);
+      }
+  }
+  if (results.length && !engine.results)
+    out.push('results are declared, but there is no results()');
+  if (!results.length && engine.results) out.push('results() exists, but no results are declared');
+
   // Cost and references.
   const [lo, hi] = m.cost.ns;
   if (!(lo > 0 && lo <= hi))
@@ -231,6 +304,11 @@ export function checkManifest(engine: EngineV2<any, any, any, any>): string[] {
     seenPreset.add(pr.id);
     if (!PRESET_ID.test(pr.id)) out.push(`${where}: id is not lower-case words joined by hyphens`);
     if (!pr.label.trim()) out.push(`${where}: label is empty`);
+    if (pr.model !== undefined) {
+      if (!mi) out.push(`${where} names model "${pr.model}", but the engine takes no model`);
+      else if (!examples.some((ex) => ex.id === pr.model))
+        out.push(`${where}: model "${pr.model}" is not an example model`);
+    }
     for (const [k, v] of Object.entries(pr.params)) {
       if (!params[k]) {
         out.push(`${where}: param "${k}" does not exist`);

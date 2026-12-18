@@ -39,5 +39,23 @@ export * from './engines/engine-v2.js';
 export * from './engines/snapshot-layout.js';
 export { checkManifest } from './engines/check-manifest.js';
 
+/** Structured model input and per-element results (P5-D5, ADR 0027). */
+export {
+  checkJsonSchema,
+  validateJson,
+  jsonEquals,
+  escapePointer,
+  parsePointer,
+  resolvePointer,
+  type JsonTypeName,
+} from './engines/json-schema.js';
+export {
+  checkModel,
+  defaultModel,
+  exampleModel,
+  prepareModel,
+  resultLengths,
+} from './engines/model.js';
+
 /** Restorable state (P4-D3): helpers for an engine's `save` and `restore`. */
 export { packState, StateReader, expectSize, type StatePart } from './engines/saved-state.js';

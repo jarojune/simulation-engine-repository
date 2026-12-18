@@ -7,11 +7,14 @@
  * be serialised to JSON, rendered by the gallery and read by hosts in other languages.
  */
 
+import type { Rng } from '../numerics/rng.js';
 import type { Engine, Observables } from './engine.js';
+import { type JsonSchema, type JsonValue, resolvePointer } from './json-schema.js';
 import type { Measures } from './measures.js';
 import type { SnapshotLayout } from './snapshot-layout.js';
 
 export type { Measures } from './measures.js';
+export type { JsonSchema, JsonValue } from './json-schema.js';
 
 /**
  * - `instant`: a value of the current state, from `observe`.
@@ -80,9 +83,13 @@ export type InputSpec = Measures & {
  *
  * - `rounding`: the residual is zero up to floating-point rounding.
  * - `order`: the residual comes from the time integration and shrinks as dtᵒʳᵈᵉʳ.
+ * - `solver`: the residual is what an iterative solve leaves when it stops at its convergence
+ *   tolerance (P5-D6, ADR 0028): neither rounding nor a power of dt.
  *
  * `bound` holds at the engine's own timestep, anywhere in the envelope. It is in the
- * residual's SI unit, or, with `scale`, relative to the magnitude of that observable.
+ * residual's SI unit, or, with `scale`, relative to the magnitude of that observable. For
+ * class `solver` with `param`, `bound` is also multiplied by that param's value: the param is
+ * the solver's convergence tolerance, so the residual allowed follows it.
  */
 export type LedgerTolerance =
   | { readonly class: 'rounding'; readonly bound: number; readonly scale?: string }
@@ -91,6 +98,13 @@ export type LedgerTolerance =
       readonly order: number;
       readonly bound: number;
       readonly scale?: string;
+    }
+  | {
+      readonly class: 'solver';
+      readonly bound: number;
+      readonly scale?: string;
+      /** The param that sets the solver's convergence tolerance, when the host may change it. */
+      readonly param?: string;
     };
 
 /**
@@ -129,6 +143,13 @@ export interface Envelope {
   readonly params?: Readonly<Record<string, EnvelopeRange>>;
   /** Inputs missing here are verified over their whole `InputSpec` range. */
   readonly inputs?: Readonly<Record<string, EnvelopeRange>>;
+  /**
+   * Ranges over numbers in the structured model (P5-D5, ADR 0027), keyed by JSON pointer, with
+   * a segment `*` for every element (the diameter of every pipe: `/pipes`, `*`, `diameter`
+   * joined by slashes). Numbers not named here are verified over what
+   * the schema allows; what ranges cannot say (network size, no closed loops) goes in `notes`.
+   */
+  readonly model?: Readonly<Record<string, EnvelopeRange>>;
   /** Conditions that are not ranges, e.g. 'at most 50 substeps per step'. */
   readonly notes?: readonly string[];
 }
@@ -167,7 +188,50 @@ export interface Preset {
   readonly description?: string;
   /** Overrides of the default params; each value must be one the param accepts as it is. */
   readonly params: Readonly<Record<string, number>>;
+  /** The id of the example model to start from, for an engine with `modelInput`. Omitted: the first. */
+  readonly model?: string;
 }
+
+/** A named model a host can start from (ADR 0027). */
+export interface ModelExample {
+  /** Lower-case words joined by hyphens, unique within the engine: 'two-reservoirs'. */
+  readonly id: string;
+  readonly label: string;
+  readonly description?: string;
+  /** The model itself, valid against the schema. */
+  readonly model: JsonValue;
+}
+
+/**
+ * A structured model an engine takes beside its params (P5-D5, ADR 0027): a network, a
+ * mechanism, a circuit. Plain JSON, checked against `schema` before `init`, and fixed for the
+ * run: a different model is a new run.
+ */
+export interface ModelInputSpec {
+  /** What a model is, in one line: 'A water network: junctions, reservoirs and pipes'. */
+  readonly description: string;
+  /** The JSON Schema the model must satisfy, in the subset `checkJsonSchema` accepts. */
+  readonly schema: JsonSchema;
+  /** Named example models; the first is the default, used when a host gives none. */
+  readonly examples: readonly ModelExample[];
+}
+
+/**
+ * One array of per-element results (P5-D5, ADR 0027): a number per element of the model, in
+ * SI and in float64, such as the head at each junction.
+ */
+export type ResultSpec = Measures & {
+  /** The key in `results` output: 'heads', 'flows'. */
+  readonly key: string;
+  /**
+   * A JSON pointer to the array in the model whose elements these are, in the same order:
+   * '/junctions'. Then the result has one number per element. Omitted: the engine sizes it
+   * (by a param, say), and the length is the engine's to document.
+   */
+  readonly of?: string;
+  readonly label?: string;
+  readonly description?: string;
+};
 
 export interface EngineManifest {
   /** Same as `Engine.id`, e.g. 'heat-grid'. */
@@ -187,6 +251,13 @@ export interface EngineManifest {
   /** Named starting points (the gallery needs at least two). */
   readonly presets?: readonly Preset[];
   /**
+   * The structured model the engine takes, if it takes one (P5-D5, ADR 0027). Not `model`,
+   * which is the one-line description above.
+   */
+  readonly modelInput?: ModelInputSpec;
+  /** Per-element results, if the engine has `results()` (P5-D5, ADR 0027). */
+  readonly results?: readonly ResultSpec[];
+  /**
    * What the timestep and the time observable `t` count, when that is not seconds of physical
    * time: 'sweep' for a Monte Carlo sweep of the lattice, 'hop attempt' for one exchange. A
    * host's `advance(n)` then means n of these. Omitted: seconds.
@@ -198,17 +269,21 @@ export interface EngineManifest {
  * - `out-of-envelope`: a param or input is outside the verified envelope.
  * - `ledger-drift`: a ledger residual is past its tolerance.
  * - `heavy-substepping`: a step takes many internal substeps, so it is slow.
+ * - `not-converged`: an iterative solve stopped before reaching its tolerance (ADR 0028).
  * Engines may add their own codes.
  */
 export type DiagnosticCode =
-  'out-of-envelope' | 'ledger-drift' | 'heavy-substepping' | (string & {});
+  'out-of-envelope' | 'ledger-drift' | 'heavy-substepping' | 'not-converged' | (string & {});
 
 /** Something a host should know about the current run. */
 export interface Diagnostic {
   readonly code: DiagnosticCode;
   readonly severity: 'info' | 'warning' | 'error';
   readonly message: string;
-  /** The param, input or observable concerned, if one is. */
+  /**
+   * The param, input or observable concerned, if one is; for a number in the model, its JSON
+   * pointer.
+   */
   readonly key?: string;
 }
 
@@ -225,8 +300,21 @@ export interface EngineV2<
   I extends Record<string, number>,
   S,
   O extends Observables = Observables,
+  M = JsonValue,
 > extends Engine<P, S, O> {
   readonly manifest: EngineManifest;
+  /**
+   * As v1, plus the structured model for an engine that declares `modelInput` (ADR 0027): the
+   * host has checked it against the schema, and it is frozen, so the engine may keep it. An
+   * engine without `modelInput` is never given one.
+   */
+  init(params: P, rng: Rng, model?: M): S;
+  /**
+   * Per-element results, keyed as `manifest.results` declares them, in SI (ADR 0027). Must
+   * not allocate or change the state: it returns the same record and arrays every call, kept
+   * in the state and brought up to date by `step` (or by this call, in place).
+   */
+  results?(state: S): Readonly<Record<string, Float64Array>>;
   /**
    * Apply live inputs to a running state, before a step. Never forces a fresh `init`, and
    * must not allocate. `params` are the run's current params; where an input has the same
@@ -250,9 +338,11 @@ export interface EngineV2<
    * it with the generator restored beside it gives the same numbers, bit for bit, as the run
    * that was saved: the conformance suite checks this at random steps. Throws if the data does
    * not match these params or this version's layout. The state does not share memory with
-   * `data`. An engine has both `save` and `restore`, or neither.
+   * `data`. An engine has both `save` and `restore`, or neither. An engine with `modelInput`
+   * is given the run's model too, which a host keeps beside the data (ADR 0027), and throws
+   * if the data's sizes do not match it.
    */
-  restore?(data: Float64Array, params: P): S;
+  restore?(data: Float64Array, params: P, model?: M): S;
 }
 
 /** Whether an engine declares contract v2. */
@@ -293,13 +383,15 @@ function describeRange(r: EnvelopeRange): string {
 }
 
 /**
- * The params and inputs outside the manifest's envelope, as `out-of-envelope` warnings. An
- * engine's `diagnostics` can start from this.
+ * The params, inputs and model numbers outside the manifest's envelope, as `out-of-envelope`
+ * warnings. An engine's `diagnostics` can start from this. Allocates: call it from
+ * `diagnostics`, not from `step`.
  */
 export function envelopeDiagnostics(
   manifest: EngineManifest,
   params: Readonly<Record<string, number>>,
   inputs: Readonly<Record<string, number>> = {},
+  model?: unknown,
 ): Diagnostic[] {
   const out: Diagnostic[] = [];
   const check = (
@@ -320,5 +412,17 @@ export function envelopeDiagnostics(
   };
   check('param', manifest.envelope.params, params);
   check('input', manifest.envelope.inputs, inputs);
+  if (model !== undefined)
+    for (const [pointer, r] of Object.entries(manifest.envelope.model ?? {}))
+      for (const hit of resolvePointer(model, pointer)) {
+        const v = hit.value;
+        if (typeof v !== 'number' || inRange(r, v)) continue;
+        out.push({
+          code: 'out-of-envelope',
+          severity: 'warning',
+          key: hit.pointer,
+          message: `model ${hit.pointer} = ${v} is outside the verified envelope (${describeRange(r)}): results are unverified`,
+        });
+      }
   return out;
 }
