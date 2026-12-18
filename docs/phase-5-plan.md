@@ -1,7 +1,7 @@
 # Phase 5 plan: new engines
 
-**Status: accepted (2026-12-17); steps 0 (2026-12-17) and 2 (2026-12-18) done; steps 1 and 4
-under way (2026-12-18).** JRJune accepted the plan by
+**Status: accepted (2026-12-17); steps 0 (2026-12-17), 2 and 3 (2026-12-18) done; steps 1
+and 4 under way (2026-12-18).** JRJune accepted the plan by
 merging pull request 69, after answering its six questions on 2026-12-17 (section 7): P5-D2 as
 kernel 1.0 waiting for more engines, and the other five as recommended. Step 0, the
 [contract gap register](spikes/phase5-contract-gaps.md), is done; it corrected three names in
@@ -237,6 +237,18 @@ replay, `SimHost` and its worker, and sweeps over one model), the protocol (`ope
   dense Cholesky over random symmetric positive-definite matrices (seeded through `testSeed`)
   and against EPANET's own ordering on the benchmark networks' matrices.
 
+Done (2026-12-18), with one part moved to step 5 ([build notes](spikes/sparse-solver.md)):
+`createSparseCholesky` (minimum-degree order and symbolic factorisation at set-up, then
+`factor` and `solve` with no allocation), `minimumDegreeOrder`, and `denseCholesky` as the
+oracle, in `@simengr/kernel`'s numerics. 200 random network-shaped and 200 mixed-sign matrices
+agree with the dense oracle; the fill matches elimination by hand. Two departures: the random
+cases are drawn by fast-check, not `testSeed`, because the kernel's tests may not import
+`@simengr/verify`; and the comparison with EPANET's own order waits for step 5, which brings
+the benchmark networks, and for a way to read EPANET's order. JRJune decided that way on
+2026-12-18: a dev-only script in `tools/references/` builds OWA-EPANET from a pinned commit,
+opens each benchmark network and records its fill, checked in like the PyChrono traces (P5-D9);
+the test then holds the sparse solver's fill to EPANET's within a stated margin.
+
 ### Step 4: head-loss laws in `@simengr/equations`
 
 - Hazen–Williams, Darcy–Weisbach (Swamee–Jain and the laminar and transitional forms EPANET
@@ -266,7 +278,9 @@ only entries an engine cites; `pipe-network` adds them there.
 
 - The JSON network shape and its schema (P5-D5), with hand-built cases: one pipe between two
   reservoirs, pipes in series and in parallel, a loop, a near-zero flow and a flow reversal.
-  The benchmark networks converted by the tools script (P5-D10).
+  The benchmark networks converted by the tools script (P5-D10), and, moved here from step 3,
+  the sparse solver's fill on their matrices compared with EPANET's own order, read by a
+  dev-only script that builds OWA-EPANET (owner, 2026-12-18).
 - The solver: EPANET's global gradient algorithm (Todini and Pilati), with the sparse solver of
   step 3 and the laws of step 4. Steps as P5-D7.
 - Claims: the closed-form flow for a single pipe under each head-loss law; series and parallel

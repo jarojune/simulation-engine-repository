@@ -6,3 +6,4 @@ export * from './stats.js';
 export * from './special.js';
 export * from './diff.js';
 export * from './interp.js';
+export * from './linalg.js';

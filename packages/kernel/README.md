@@ -3,7 +3,7 @@
 Engine contracts (v1, and v2 with manifests, inputs, ledgers and snapshot layouts), the
 equation format, units and dimensions, the quantity registry, physical constants and numerics
 (seeded RNG, roots, ODEs, quadrature, statistics, special functions, differentiation,
-interpolation). Pure TypeScript with no runtime dependencies: it runs
+interpolation, and a sparse Cholesky solver with a dense one as its oracle). Pure TypeScript with no runtime dependencies: it runs
 unchanged in Node, a Web Worker or a browser.
 
 ```ts
