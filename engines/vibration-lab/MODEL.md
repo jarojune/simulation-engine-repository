@@ -26,9 +26,9 @@ amplitude $F_0$ and angular frequency $\Omega$, and the starting state $x_0$, $v
 $u$ is a force the host sets between steps. With $\omega_0 = \sqrt{k/m}$ and
 $\zeta = c/(2\sqrt{km})$, the free motion ($F_0 = u = 0$) is
 
-- underdamped, $\zeta < 1$: $x = e^{-\zeta\omega_0 t}(A\cos\omega_d t + B\sin\omega_d t)$, $\omega_d = \omega_0\sqrt{1-\zeta^2}$;
+- underdamped, $\zeta < 1$: $`x = e^{-\zeta\omega_0 t}(A\cos\omega_d t + B\sin\omega_d t)`$, $`\omega_d = \omega_0\sqrt{1-\zeta^2}`$;
 - critically damped, $\zeta = 1$: $x = (A + Bt)\,e^{-\omega_0 t}$;
-- overdamped, $\zeta > 1$: $x = A e^{\lambda_1 t} + B e^{\lambda_2 t}$, $\lambda_{1,2} = -\zeta\omega_0 \pm \omega_0\sqrt{\zeta^2-1}$,
+- overdamped, $\zeta > 1$: $`x = A e^{\lambda_1 t} + B e^{\lambda_2 t}`$, $`\lambda_{1,2} = -\zeta\omega_0 \pm \omega_0\sqrt{\zeta^2-1}`$,
 
 with $A$ and $B$ fixed by $x_0$ and $v_0$. The drive's steady response is
 $x = X\sin(\Omega t - \varphi)$, with
@@ -52,14 +52,16 @@ dissipates.
   opens the ledger.
 - **Second order.** Each step applies $R(Ah) = (1 + Ah/2)/(1 - Ah/2) = \exp(Ah + (Ah)^3/12 + O(h^5))$
   to the state $(x, v)$, so the free motion's error after time $t$ is
-  $t\,h^2\,\dddot y(t)/12$ to leading order, in every regime.
-- **Exact steady state.** Putting $x_n = \operatorname{Im}(\hat X e^{i\Omega t_n})$ into the
+  $`t\,h^2\,y^{(3)}(t)/12`$ to leading order, in every regime.
+- **Exact steady state.** Putting $`x_n = \mathrm{Im}(\hat{X} e^{i \Omega t_n})`$ into the
   update gives exactly the analytic response at the warped frequency
-  $\hat\Omega = (2/h)\tan(\Omega h/2)$, multiplied by $\sec(\Omega h/2)$. The amplitude and phase
-  errors are therefore $O((\Omega h)^2)$ and known in closed form.
+  $`\hat{\Omega} = (2/h)\tan(\Omega h/2)`$, multiplied by $\sec(\Omega h/2)$. The
+  amplitude and phase errors are therefore $O((\Omega h)^2)$ and known in closed form.
 - **The timestep** divides the drive period into a whole number of steps: at least
   `stepsPerPeriod` steps per period of the fastest of $\omega_0$, $c/m$ and $\Omega$,
-  $h = 2\pi / (\Omega N)$ with $N = $ `stepsPerPeriod` $\times \max(1, \lceil \max(\omega_0, c/m)/\Omega \rceil)$.
+  $`h = 2\pi / (\Omega N)`$, where
+  $`N = n \cdot \max(1, \lceil \max(\omega_0, c/m)/\Omega \rceil)`$ and $`n`$ is
+  `stepsPerPeriod`.
   A steady state then repeats exactly from one drive period to the next. The damping rate
   $c/m$ is in the list because the midpoint rule is A-stable but not L-stable: a step much
   longer than $m/c$ would make an overdamped mode ring.
