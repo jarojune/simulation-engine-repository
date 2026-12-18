@@ -306,7 +306,7 @@ allowance of OWA-EPANET 2.2 (heads within 3×10⁻¹³ m on seven cases, 1.4×10
 56–94 ns per pipe for a step, and 65 µs for a re-solve of Net3 after an input change; and a
 `not-converged` diagnostic after 200 iterations or a singular system. The fill of the kernel's
 order is within 10 % of EPANET's (Net2 +9 %, Net3 +4.7 %), which closes the part moved here from
-step 3. Three departures, each the owner's to accept:
+step 3. Three departures from the plan, all accepted by JRJune on 2026-12-18 (pull request 81):
 
 1. **The flow balance is a rounding ledger**, not a solver one as P5-D6 says: the gradient
    method keeps it exact at every iteration, and a pipe with no flow under a power law
@@ -319,6 +319,10 @@ step 3. Three departures, each the owner's to accept:
    rounded to 3.141592654 and moves its Darcy–Weisbach and Chezy–Manning heads by 2.6×10⁻¹⁰.
 3. **The solve stops on residuals** (head balance within `tol` of the head range), not on
    EPANET's relative flow change, which a pipe with no flow cannot meet.
+
+At release, the peer ranges in `engines/pipe-network/package.json` (`@simengr/kernel` from 0.3.0,
+`@simengr/equations` from 0.1.1) must be raised to the versions that carry the contract
+additions, the sparse solver and the head-loss laws (accepted with the departures).
 
 Left for the next pull request: the gallery page, and the physics review (a specialist in
 water distribution if the owner finds one, P4-D11).
