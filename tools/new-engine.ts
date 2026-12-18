@@ -98,10 +98,13 @@ function main(): void {
   const target = join(ROOT, 'engines', id);
   const written = scaffold(id, title, target);
   // Prettier, so the names that replaced the placeholders are wrapped as the checks expect.
-  execFileSync('pnpm', ['exec', 'prettier', '--log-level', 'warn', '--write', target], {
-    cwd: ROOT,
-    stdio: 'inherit',
-  });
+  // On Windows pnpm is a .cmd script, which only a shell can run; the shell needs the path quoted.
+  const windows = process.platform === 'win32';
+  execFileSync(
+    'pnpm',
+    ['exec', 'prettier', '--log-level', 'warn', '--write', windows ? `"${target}"` : target],
+    { cwd: ROOT, stdio: 'inherit', shell: windows },
+  );
   console.log(`Wrote engines/${id}/ (${written.length} files): ${written.join(', ')}.`);
   console.log(`
 Next:

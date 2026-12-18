@@ -1,0 +1,676 @@
+/**
+ * Pipe Network: steady-state hydraulics of a water network of junctions, fixed-head reservoirs
+ * and full pipes, as EPANET computes it. Stage 1 of the EPANET port (docs/phase-5-plan.md,
+ * step 5; docs/exploration-epanet.md).
+ *
+ * The network is the structured model (ADR 0027): junctions with an elevation and a demand,
+ * reservoirs with a fixed head, and pipes with a length, a diameter, a roughness and an
+ * optional minor-loss coefficient, all under one head-loss law (Hazen–Williams, Darcy–Weisbach
+ * or Chezy–Manning). The unknowns are the head at every junction and the flow in every pipe:
+ *
+ *   H_from − H_to = h(Q)              for every pipe (energy),
+ *   Σ Q_in − Σ Q_out = d              at every junction (continuity).
+ *
+ * **The solve** is EPANET's global gradient algorithm (Todini and Pilati 1988), as OWA-EPANET
+ * 2.2 implements it (`hydsolver.c`, `hydcoeffs.c`): Newton's method on the two sets of
+ * equations, with the flows eliminated, so each iteration solves one symmetric positive
+ * definite system for the junction heads, A H = F, with A_ii = Σ 1/h′ over the pipes at junction
+ * i and A_ij = −1/h′ for each pipe joining i and j. The system is factored by the kernel's sparse
+ * Cholesky (step 3), ordered by minimum degree once, in `init`. The head-loss laws and their
+ * gradients are `@simengr/equations/models/head-loss` (step 4), with EPANET's coefficients and
+ * unit conversions, and EPANET's two departures from them: below a gradient of RQTOL a power
+ * law is replaced by a straight line through zero (so a pipe with no flow still has a finite
+ * resistance), and flows start at 1 ft/s in every pipe. With the same equations, the same start
+ * and the same iteration, this engine and OWA-EPANET agree to rounding (the claim
+ * `pipe-network/epanet`).
+ *
+ * **Stopping.** The solve stops when the largest head imbalance of any pipe,
+ * |H_from − H_to − h(Q)|, is at most `tol` times the network's head range (the highest head less
+ * the lowest): the ledger `head-balance`, of class `solver` (ADR 0028). The flows balance at
+ * every junction to rounding after any iteration, as the algorithm guarantees: the ledger
+ * `flow-balance`, of class `rounding`, relative to the flows plus the flow a rounding of the
+ * heads drives through the pipes. (In a pipe with no flow, a power law's gradient vanishes and
+ * EPANET's straight line makes 1/h′ about 10⁶ m²/s, so that flow is not small.) The solve also
+ * iterates until the flow balance holds, which matters after an input change. After 200
+ * iterations it stops and reports `not-converged`.
+ *
+ * **A step** (P5-D7) solves the equilibrium for the current inputs, starting from the last
+ * solution, and advances time by a nominal hour that only labels the step. The inputs are a
+ * demand multiplier applied to every junction and a shift of the first reservoir's head. With
+ * the inputs unchanged a step finds the balances already closed and changes nothing.
+ */
+
+import {
+  type Diagnostic,
+  type EngineV2,
+  type ParamSchema,
+  type SparseCholesky,
+  StateReader,
+  createSparseCholesky,
+  envelopeDiagnostics,
+  packState,
+} from '@simengr/kernel';
+import {
+  EPANET_M3_PER_FT3,
+  EPANET_M_PER_FT,
+  EPANET_VISCOSITY,
+  HAZEN_WILLIAMS_EXPONENT,
+  chezyManningResistance,
+  darcyWeisbachHeadLoss,
+  darcyWeisbachHeadLossGradient,
+  darcyWeisbachResistance,
+  hazenWilliamsResistance,
+  minorLossResistance,
+  powerLawHeadLossGradient,
+} from '@simengr/equations/models/head-loss';
+import { MANIFEST } from './manifest.js';
+import type { HeadLossLaw, Network } from './network.js';
+
+export { MANIFEST } from './manifest.js';
+export type { HeadLossLaw, Junction, Network, Pipe, Reservoir } from './network.js';
+
+// --- Params, inputs, state --------------------------------------------------------------------
+
+export interface PipeNetworkParams extends Record<string, number> {
+  /** Convergence tolerance: the largest balance residual allowed, relative to its scale. */
+  tol: number;
+}
+
+export interface PipeNetworkInputs extends Record<string, number> {
+  /** Multiplies every junction's demand. */
+  demandMultiplier: number;
+  /** Added to the head of the first reservoir in the model, m. */
+  headShift: number;
+}
+
+export interface PipeNetworkObservables extends Record<string, number> {
+  t: number;
+  /** Total demand, the multiplier times the sum of the junctions' demands, m³/s. */
+  demand: number;
+  /** Total net outflow of the reservoirs, m³/s: the demand, once the flows balance. */
+  supply: number;
+  /** Largest flow imbalance at any junction, m³/s. */
+  flowImbalance: number;
+  /** Sum of |Q| over the pipes, m³/s. */
+  flowScale: number;
+  /**
+   * The flow ledger's scale, m³/s: Σ|Q| plus 2 max|H| Σ 1/h′, the flow that a rounding of the
+   * heads drives through the pipes.
+   */
+  flowRounding: number;
+  /** Largest |H_from − H_to − h(Q)| over the pipes, m. */
+  headImbalance: number;
+  /** Highest head less the lowest, over every node, m: the head ledger's scale. */
+  headRange: number;
+  /** Newton iterations the last solve took (0 when the balances already held). */
+  iterations: number;
+  /** The largest flow correction of the last iteration, m³/s (EPANET's MAXFLOWCHANGE). */
+  maxFlowChange: number;
+  /** Lowest pressure head at any junction, m. */
+  minPressure: number;
+}
+
+/** EPANET's limit on Newton iterations (`MAXITER`, input1.c). */
+export const MAX_ITERATIONS = 200;
+/**
+ * EPANET's low-flow resistance tolerance, `RQTOL` = 10⁻⁷ ft/(ft³/s), in s/m²: below this head-loss
+ * gradient a power law becomes the line h = RQTOL × Q.
+ */
+export const RQTOL = (1e-7 * EPANET_M_PER_FT) / EPANET_M3_PER_FT3;
+/** The nominal timestep that labels a step (P5-D7): EPANET's default hydraulic step, s. */
+export const NOMINAL_STEP = 3600;
+
+const LAW_HW = 0;
+const LAW_DW = 1;
+const LAW_CM = 2;
+
+export interface PipeNetworkState {
+  readonly model: Network;
+  /** Junctions, reservoirs and pipes. Node k < nj is a junction, k ≥ nj reservoir k − nj. */
+  readonly nj: number;
+  readonly nr: number;
+  readonly np: number;
+  readonly law: number;
+  /** The head-loss law's flow exponent: 1.852 (Hazen–Williams) or 2. */
+  readonly exponent: number;
+  readonly viscosity: number;
+  // Pipes
+  readonly from: Int32Array;
+  readonly to: Int32Array;
+  /** Index into the solver's `offDiag` for a pipe joining two junctions, else −1. */
+  readonly offIndex: Int32Array;
+  readonly resistance: Float64Array;
+  readonly minor: Float64Array;
+  readonly diameter: Float64Array;
+  readonly roughness: Float64Array;
+  /** Head loss h(Q) at the current flow, m, signed with Q. */
+  readonly headLoss: Float64Array;
+  /** 1/h′(Q), the GGA's P. */
+  readonly p: Float64Array;
+  /** h(Q)/h′(Q), the GGA's Y. */
+  readonly y: Float64Array;
+  readonly flows: Float64Array;
+  /** |ΔQ| of each pipe in the last iteration, m³/s: Newton's last correction. */
+  readonly flowChange: Float64Array;
+  // Junctions
+  readonly elevation: Float64Array;
+  readonly baseDemand: Float64Array;
+  readonly heads: Float64Array;
+  readonly pressures: Float64Array;
+  /** Inflow less outflow less demand at each junction, m³/s. */
+  readonly excess: Float64Array;
+  readonly rhs: Float64Array;
+  /** |ΔH| of each junction in the last iteration, m. */
+  readonly headChange: Float64Array;
+  // Reservoirs
+  readonly baseHead: Float64Array;
+  readonly reservoirHead: Float64Array;
+  readonly outflows: Float64Array;
+  /** The sparse factorisation of the head system; null for a network with no junction. */
+  readonly solver: SparseCholesky | null;
+  readonly out: Readonly<Record<string, Float64Array>>;
+  // Inputs in effect
+  demandMultiplier: number;
+  headShift: number;
+  // The last solve
+  t: number;
+  iterations: number;
+  /** 1 when the last solve met the tolerance, 0 when it stopped at the limit, −1 when singular. */
+  status: number;
+  flowImbalance: number;
+  flowScale: number;
+  flowRounding: number;
+  headImbalance: number;
+  headRange: number;
+  supply: number;
+  minPressure: number;
+}
+
+export const params: ParamSchema<PipeNetworkParams> = {
+  tol: {
+    key: 'tol',
+    min: 1e-12,
+    max: 1e-6,
+    default: 1e-10,
+    scale: 'log',
+    label: 'Convergence tolerance',
+  },
+};
+
+// --- Building the state -----------------------------------------------------------------------
+
+function lawOf(name: HeadLossLaw): number {
+  return name === 'hazen-williams' ? LAW_HW : name === 'darcy-weisbach' ? LAW_DW : LAW_CM;
+}
+
+/**
+ * Indexes a network and checks what its schema cannot: ids unique among nodes and among pipes,
+ * pipes joining two different nodes that exist, and every junction connected to a reservoir
+ * (otherwise the head system is singular). Throws with the element at fault.
+ */
+export function indexNetwork(model: Network): {
+  readonly from: Int32Array;
+  readonly to: Int32Array;
+} {
+  const nj = model.junctions.length;
+  const nodes = new Map<string, number>();
+  const add = (id: string, k: number) => {
+    if (nodes.has(id)) throw new Error(`pipe-network: node id "${id}" is used twice`);
+    nodes.set(id, k);
+  };
+  model.junctions.forEach((j, k) => add(j.id, k));
+  model.reservoirs.forEach((r, k) => add(r.id, nj + k));
+  const pipeIds = new Set<string>();
+  const from = new Int32Array(model.pipes.length);
+  const to = new Int32Array(model.pipes.length);
+  model.pipes.forEach((p, k) => {
+    if (pipeIds.has(p.id)) throw new Error(`pipe-network: pipe id "${p.id}" is used twice`);
+    pipeIds.add(p.id);
+    const a = nodes.get(p.from);
+    const b = nodes.get(p.to);
+    if (a === undefined)
+      throw new Error(`pipe-network: pipe "${p.id}" starts at "${p.from}", which is not a node`);
+    if (b === undefined)
+      throw new Error(`pipe-network: pipe "${p.id}" ends at "${p.to}", which is not a node`);
+    if (a === b) throw new Error(`pipe-network: pipe "${p.id}" starts and ends at "${p.from}"`);
+    from[k] = a;
+    to[k] = b;
+  });
+  // Every junction must reach a reservoir through pipes.
+  const n = nj + model.reservoirs.length;
+  const adjacency: number[][] = Array.from({ length: n }, () => []);
+  for (let k = 0; k < from.length; k++) {
+    adjacency[from[k]!]!.push(to[k]!);
+    adjacency[to[k]!]!.push(from[k]!);
+  }
+  const reached = new Uint8Array(n);
+  const queue: number[] = [];
+  for (let r = nj; r < n; r++) {
+    reached[r] = 1;
+    queue.push(r);
+  }
+  while (queue.length) {
+    const a = queue.pop()!;
+    for (const b of adjacency[a]!)
+      if (!reached[b]) {
+        reached[b] = 1;
+        queue.push(b);
+      }
+  }
+  for (let k = 0; k < nj; k++)
+    if (!reached[k])
+      throw new Error(
+        `pipe-network: junction "${model.junctions[k]!.id}" is not connected to any reservoir`,
+      );
+  return { from, to };
+}
+
+function build(model: Network): PipeNetworkState {
+  const { from, to } = indexNetwork(model);
+  const nj = model.junctions.length;
+  const nr = model.reservoirs.length;
+  const np = model.pipes.length;
+  const law = lawOf(model.headLoss);
+
+  // The off-diagonal pattern: one pair per pipe joining two junctions (parallel pipes repeat it).
+  const offIndex = new Int32Array(np).fill(-1);
+  const pi: number[] = [];
+  const pj: number[] = [];
+  for (let k = 0; k < np; k++)
+    if (from[k]! < nj && to[k]! < nj) {
+      offIndex[k] = pi.length;
+      pi.push(from[k]!);
+      pj.push(to[k]!);
+    }
+  const solver = nj > 0 ? createSparseCholesky(nj, pi, pj) : null;
+
+  const resistance = new Float64Array(np);
+  const minor = new Float64Array(np);
+  const diameter = new Float64Array(np);
+  const roughness = new Float64Array(np);
+  const flows = new Float64Array(np);
+  model.pipes.forEach((p, k) => {
+    diameter[k] = p.diameter;
+    roughness[k] = p.roughness;
+    resistance[k] =
+      law === LAW_HW
+        ? hazenWilliamsResistance(p.length, p.diameter, p.roughness)
+        : law === LAW_DW
+          ? darcyWeisbachResistance(p.length, p.diameter)
+          : chezyManningResistance(p.length, p.diameter, p.roughness);
+    minor[k] = p.minorLoss ? minorLossResistance(p.minorLoss, p.diameter) : 0;
+    // EPANET starts every open pipe at 1 ft/s (`initlinkflow`, hydraul.c), in its units.
+    const dFt = p.diameter / EPANET_M_PER_FT;
+    flows[k] = ((Math.PI * dFt * dFt) / 4) * EPANET_M3_PER_FT3;
+  });
+
+  const heads = new Float64Array(nj);
+  const pressures = new Float64Array(nj);
+  const outflows = new Float64Array(nr);
+  const baseHead = Float64Array.from(model.reservoirs, (r) => r.head);
+  return {
+    model,
+    nj,
+    nr,
+    np,
+    law,
+    exponent: law === LAW_HW ? HAZEN_WILLIAMS_EXPONENT : 2,
+    viscosity: model.viscosity ?? EPANET_VISCOSITY,
+    from,
+    to,
+    offIndex,
+    resistance,
+    minor,
+    diameter,
+    roughness,
+    headLoss: new Float64Array(np),
+    p: new Float64Array(np),
+    y: new Float64Array(np),
+    flows,
+    flowChange: new Float64Array(np),
+    elevation: Float64Array.from(model.junctions, (j) => j.elevation),
+    baseDemand: Float64Array.from(model.junctions, (j) => j.demand),
+    heads,
+    pressures,
+    excess: new Float64Array(nj),
+    rhs: new Float64Array(nj),
+    headChange: new Float64Array(nj),
+    baseHead,
+    reservoirHead: Float64Array.from(baseHead),
+    outflows,
+    solver,
+    out: { heads, pressures, flows, outflows },
+    demandMultiplier: 1,
+    headShift: 0,
+    t: 0,
+    iterations: 0,
+    status: 1,
+    flowImbalance: 0,
+    flowScale: 0,
+    flowRounding: 0,
+    headImbalance: 0,
+    headRange: 0,
+    supply: 0,
+    minPressure: 0,
+  };
+}
+
+// --- The solve --------------------------------------------------------------------------------
+
+function nodeHead(s: PipeNetworkState, k: number): number {
+  return k < s.nj ? s.heads[k]! : s.reservoirHead[k - s.nj]!;
+}
+
+/**
+ * Head loss and the GGA's coefficients P = 1/h′ and Y = h/h′ for every pipe at its current flow,
+ * as EPANET's `pipecoeff` and `DWpipecoeff` (hydcoeffs.c).
+ */
+function coefficients(s: PipeNetworkState): void {
+  const { np, flows, resistance, minor, exponent } = s;
+  for (let k = 0; k < np; k++) {
+    const flow = flows[k]!;
+    const q = Math.abs(flow);
+    const ml = minor[k]!;
+    let hloss: number;
+    let hgrad: number;
+    if (s.law === LAW_DW) {
+      const d = s.diameter[k]!;
+      const e = s.roughness[k]!;
+      hloss = darcyWeisbachHeadLoss(flow, resistance[k]!, d, e, s.viscosity) + ml * flow * q;
+      hgrad = darcyWeisbachHeadLossGradient(flow, resistance[k]!, d, e, s.viscosity) + 2 * ml * q;
+    } else {
+      hgrad = powerLawHeadLossGradient(flow, resistance[k]!, exponent);
+      // Below RQTOL the power law becomes a straight line through zero (EPANET's `RQtol`).
+      if (hgrad < RQTOL) {
+        hgrad = RQTOL;
+        hloss = hgrad * q;
+      } else hloss = (hgrad * q) / exponent;
+      hloss += ml * q * q;
+      hgrad += 2 * ml * q;
+      if (flow < 0) hloss = -hloss;
+    }
+    s.headLoss[k] = hloss;
+    s.p[k] = 1 / hgrad;
+    s.y[k] = hloss / hgrad;
+  }
+}
+
+/**
+ * The flow balance's rounding bound, relative to `flowRounding`: the global gradient algorithm
+ * keeps every junction balanced to rounding at every iteration, as exactly as the head system is
+ * solved (P5-D6 expected a solver-class ledger here; it closes to rounding instead).
+ */
+export const FLOW_ROUNDING_BOUND = 1e-13;
+
+/**
+ * The two balances at the current heads and flows. True when the head balance meets `tol` and
+ * the flow balance its rounding bound.
+ */
+function balances(s: PipeNetworkState, tol: number): boolean {
+  const { nj, np, flows, from, to, excess } = s;
+  for (let i = 0; i < nj; i++) excess[i] = -s.demandMultiplier * s.baseDemand[i]!;
+  let flowScale = 0;
+  let conductance = 0;
+  let headImbalance = 0;
+  for (let k = 0; k < np; k++) {
+    const q = flows[k]!;
+    const a = from[k]!;
+    const b = to[k]!;
+    if (a < nj) excess[a] = excess[a]! - q;
+    if (b < nj) excess[b] = excess[b]! + q;
+    flowScale += Math.abs(q);
+    conductance += s.p[k]!;
+    const r = Math.abs(nodeHead(s, a) - nodeHead(s, b) - s.headLoss[k]!);
+    if (r > headImbalance || Number.isNaN(r)) headImbalance = r;
+  }
+  let flowImbalance = 0;
+  for (let i = 0; i < nj; i++) {
+    const r = Math.abs(excess[i]!);
+    if (r > flowImbalance || Number.isNaN(r)) flowImbalance = r;
+  }
+  let hi = -Infinity;
+  let lo = Infinity;
+  for (let k = 0; k < nj + s.nr; k++) {
+    const h = nodeHead(s, k);
+    if (h > hi) hi = h;
+    if (h < lo) lo = h;
+  }
+  s.flowImbalance = flowImbalance;
+  s.flowScale = flowScale;
+  // The flow a rounding of the heads drives through the pipes: the head system is solved to
+  // within rounding of |A| |H|, and each pipe turns a head error into a flow error times 1/h′.
+  s.flowRounding = flowScale + 2 * Math.max(Math.abs(hi), Math.abs(lo)) * conductance;
+  s.headImbalance = headImbalance;
+  s.headRange = hi - lo;
+  return (
+    flowImbalance <= FLOW_ROUNDING_BOUND * s.flowRounding && headImbalance <= tol * s.headRange
+  );
+}
+
+/**
+ * One Newton iteration of the global gradient algorithm, as EPANET's `matrixcoeffs`, `linsolve`
+ * and `newflows`: assemble A H = F from the current coefficients, solve for the junction heads,
+ * then correct each flow by dQ = Y − P (H_from − H_to). Returns false if A is singular.
+ */
+function iterate(s: PipeNetworkState): boolean {
+  const { nj, np, from, to, p, y, flows, rhs, solver } = s;
+  if (solver) {
+    const { diag, offDiag } = solver;
+    for (let i = 0; i < nj; i++) {
+      diag[i] = 0;
+      rhs[i] = s.excess[i]!; // inflow − outflow − demand, as EPANET's Xflow
+    }
+    for (let k = 0; k < np; k++) {
+      const a = from[k]!;
+      const b = to[k]!;
+      const pk = p[k]!;
+      if (s.offIndex[k]! >= 0) offDiag[s.offIndex[k]!] = -pk;
+      if (a < nj) {
+        diag[a] = diag[a]! + pk;
+        rhs[a] = rhs[a]! + y[k]!;
+      } else if (b < nj) rhs[b] = rhs[b]! + pk * s.reservoirHead[a - nj]!;
+      if (b < nj) {
+        diag[b] = diag[b]! + pk;
+        rhs[b] = rhs[b]! - y[k]!;
+      } else if (a < nj) rhs[a] = rhs[a]! + pk * s.reservoirHead[b - nj]!;
+    }
+    if (solver.factor() >= 0) return false;
+    const { heads, headChange } = s;
+    for (let i = 0; i < nj; i++) headChange[i] = heads[i]!;
+    solver.solve(rhs, heads);
+    for (let i = 0; i < nj; i++) headChange[i] = Math.abs(heads[i]! - headChange[i]!);
+  }
+  for (let k = 0; k < np; k++) {
+    const dh = nodeHead(s, from[k]!) - nodeHead(s, to[k]!);
+    const dq = y[k]! - p[k]! * dh;
+    flows[k] = flows[k]! - dq;
+    s.flowChange[k] = Math.abs(dq);
+  }
+  return true;
+}
+
+/** Pressures, reservoir outflows, supply and the lowest pressure, from heads and flows. */
+function finish(s: PipeNetworkState): void {
+  const { nj, nr, np, flows, from, to } = s;
+  let minPressure = Infinity;
+  for (let i = 0; i < nj; i++) {
+    const ph = s.heads[i]! - s.elevation[i]!;
+    s.pressures[i] = ph;
+    if (ph < minPressure) minPressure = ph;
+  }
+  for (let r = 0; r < nr; r++) s.outflows[r] = 0;
+  for (let k = 0; k < np; k++) {
+    if (from[k]! >= nj) s.outflows[from[k]! - nj] = s.outflows[from[k]! - nj]! + flows[k]!;
+    if (to[k]! >= nj) s.outflows[to[k]! - nj] = s.outflows[to[k]! - nj]! - flows[k]!;
+  }
+  let supply = 0;
+  for (let r = 0; r < nr; r++) supply += s.outflows[r]!;
+  s.supply = supply;
+  s.minPressure = nj > 0 ? minPressure : Number.NaN;
+}
+
+/** Solves the network for the current inputs, from the current flows (P5-D7). */
+function solve(s: PipeNetworkState, tol: number): void {
+  coefficients(s);
+  let converged = balances(s, tol);
+  let it = 0;
+  let status = 1;
+  while (!converged && it < MAX_ITERATIONS) {
+    if (!iterate(s)) {
+      status = -1;
+      break;
+    }
+    it++;
+    coefficients(s);
+    converged = balances(s, tol);
+  }
+  if (status === 1 && !converged) status = 0;
+  s.iterations = it;
+  s.status = status;
+  finish(s);
+}
+
+// --- The engine -------------------------------------------------------------------------------
+
+function applyHeadShift(s: PipeNetworkState): void {
+  if (s.nr > 0) s.reservoirHead[0] = s.baseHead[0]! + s.headShift;
+}
+
+function observe(s: PipeNetworkState): PipeNetworkObservables {
+  let demand = 0;
+  for (let i = 0; i < s.nj; i++) demand += s.baseDemand[i]!;
+  let maxFlowChange = 0;
+  for (let k = 0; k < s.np; k++)
+    if (s.flowChange[k]! > maxFlowChange) maxFlowChange = s.flowChange[k]!;
+  return {
+    t: s.t,
+    demand: s.demandMultiplier * demand,
+    supply: s.supply,
+    flowImbalance: s.flowImbalance,
+    flowScale: s.flowScale,
+    flowRounding: s.flowRounding,
+    headImbalance: s.headImbalance,
+    headRange: s.headRange,
+    iterations: s.iterations,
+    maxFlowChange,
+    minPressure: s.minPressure,
+  };
+}
+
+function diagnostics(s: PipeNetworkState, p: PipeNetworkParams): Diagnostic[] {
+  const out: Diagnostic[] = envelopeDiagnostics(
+    MANIFEST,
+    p,
+    { demandMultiplier: s.demandMultiplier, headShift: s.headShift },
+    s.model,
+  );
+  if (s.status === -1)
+    out.push({
+      code: 'not-converged',
+      severity: 'error',
+      message:
+        'the head system became singular (a pipe’s head-loss gradient vanished or overflowed); heads and flows are not a solution',
+    });
+  else if (s.status === 0)
+    out.push({
+      code: 'not-converged',
+      severity: 'error',
+      message: `the solve stopped after ${MAX_ITERATIONS} iterations with flow imbalance ${s.flowImbalance.toPrecision(3)} m³/s and head imbalance ${s.headImbalance.toPrecision(3)} m, above tol × their scales; heads and flows are not a solution`,
+    });
+  if (s.nj > 0 && s.minPressure < 0) {
+    let worst = 0;
+    for (let i = 1; i < s.nj; i++) if (s.pressures[i]! < s.pressures[worst]!) worst = i;
+    out.push({
+      code: 'negative-pressure',
+      severity: 'warning',
+      message: `junction "${s.model.junctions[worst]!.id}" has a pressure head of ${s.minPressure.toPrecision(3)} m: below zero, a demand-driven solve draws water the network could not deliver`,
+    });
+  }
+  return out;
+}
+
+/** The layout `save` writes. Give a changed layout a new number, so old data is refused. */
+const LAYOUT = 1;
+
+export const pipeNetwork: EngineV2<
+  PipeNetworkParams,
+  PipeNetworkInputs,
+  PipeNetworkState,
+  PipeNetworkObservables,
+  Network
+> = {
+  id: 'pipe-network',
+  title: 'Pipe Network',
+  params,
+  manifest: MANIFEST,
+  init(p, _rng, model) {
+    if (!model) throw new Error('pipe-network: init needs a network');
+    const s = build(model);
+    solve(s, p.tol);
+    return s;
+  },
+  timestep: () => NOMINAL_STEP,
+  step(s, p, dt) {
+    solve(s, p.tol);
+    s.t += dt;
+  },
+  observe,
+  results: (s) => s.out,
+  reconfigure: () => true,
+  applyInputs(s, inputs) {
+    s.demandMultiplier = inputs.demandMultiplier;
+    s.headShift = inputs.headShift;
+    applyHeadShift(s);
+  },
+  diagnostics,
+  // Restorable state (P4-D3): the flows and heads the next solve starts from, the inputs in
+  // effect, and the last solve's figures. Coefficients, pressures and outflows follow from them.
+  save: (s) =>
+    packState(LAYOUT, [
+      s.nj,
+      s.np,
+      s.flows,
+      s.heads,
+      s.flowChange,
+      s.headChange,
+      s.demandMultiplier,
+      s.headShift,
+      s.t,
+      s.iterations,
+      s.status,
+      s.flowImbalance,
+      s.flowScale,
+      s.flowRounding,
+      s.headImbalance,
+      s.headRange,
+    ]),
+  restore(data, _p, model) {
+    if (!model) throw new Error('pipe-network: restore needs the run’s network');
+    const r = new StateReader(data, LAYOUT, 'pipe-network');
+    const s = build(model);
+    const nj = r.integer(0);
+    const np = r.integer(0);
+    if (nj !== s.nj || np !== s.np)
+      throw new Error(
+        `pipe-network: saved state has ${nj} junctions and ${np} pipes, but the network has ${s.nj} and ${s.np}`,
+      );
+    r.into(s.flows);
+    r.into(s.heads);
+    r.into(s.flowChange);
+    r.into(s.headChange);
+    s.demandMultiplier = r.number();
+    s.headShift = r.number();
+    applyHeadShift(s);
+    s.t = r.number();
+    s.iterations = r.integer(0);
+    s.status = r.number();
+    s.flowImbalance = r.number();
+    s.flowScale = r.number();
+    s.flowRounding = r.number();
+    s.headImbalance = r.number();
+    s.headRange = r.number();
+    r.end();
+    finish(s);
+    return s;
+  },
+};

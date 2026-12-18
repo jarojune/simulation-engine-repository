@@ -1,0 +1,2984 @@
+{
+ "engine": "pipe-network",
+ "source": "jarojune/simulation-engine-repository@57f9d25902c7d4e71cfcd3927777d93a86282512",
+ "node": "v22.23.4",
+ "hash": "sha256",
+ "traces": [
+  {
+   "name": "preset two-loops",
+   "seed": 1,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J1",
+      "elevation": 20,
+      "demand": 0.01,
+      "x": 1,
+      "y": 2
+     },
+     {
+      "id": "J2",
+      "elevation": 22,
+      "demand": 0.015,
+      "x": 2,
+      "y": 2
+     },
+     {
+      "id": "J3",
+      "elevation": 25,
+      "demand": 0.01,
+      "x": 3,
+      "y": 2
+     },
+     {
+      "id": "J4",
+      "elevation": 18,
+      "demand": 0.02,
+      "x": 1,
+      "y": 1
+     },
+     {
+      "id": "J5",
+      "elevation": 20,
+      "demand": 0.025,
+      "x": 2,
+      "y": 1
+     },
+     {
+      "id": "J6",
+      "elevation": 24,
+      "demand": 0.015,
+      "x": 3,
+      "y": 1
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 80,
+      "x": 0,
+      "y": 2
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P0",
+      "from": "R",
+      "to": "J1",
+      "length": 1500,
+      "diameter": 0.4,
+      "roughness": 120
+     },
+     {
+      "id": "P12",
+      "from": "J1",
+      "to": "J2",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 110
+     },
+     {
+      "id": "P23",
+      "from": "J2",
+      "to": "J3",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 110
+     },
+     {
+      "id": "P14",
+      "from": "J1",
+      "to": "J4",
+      "length": 500,
+      "diameter": 0.3,
+      "roughness": 120
+     },
+     {
+      "id": "P25",
+      "from": "J2",
+      "to": "J5",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 100
+     },
+     {
+      "id": "P36",
+      "from": "J3",
+      "to": "J6",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 100
+     },
+     {
+      "id": "P45",
+      "from": "J4",
+      "to": "J5",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 110
+     },
+     {
+      "id": "P56",
+      "from": "J5",
+      "to": "J6",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 110
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "67cc6cb76dc91fa0470a81dabd887e34603acc954fc06044e88c9e1cf396aa89",
+     "snapshot": "",
+     "results": "b45546c41609bf387104d47c0f38488843273a1e88ed9c9de14465c5c96b8335"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "665ad042f63546403ab5a88c20a9bc80efd8bb0173a17731efa44ddbaf68cf67",
+     "snapshot": "",
+     "results": "b45546c41609bf387104d47c0f38488843273a1e88ed9c9de14465c5c96b8335"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "90a651883a7642d6626a022ac46417d93ed8d4f5c8d49583655f4a1d6ab01ad6",
+     "snapshot": "",
+     "results": "b45546c41609bf387104d47c0f38488843273a1e88ed9c9de14465c5c96b8335"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "3582dd60ae7288468828a374dccd2d6cca114ac21a3d5170ead078467dad1299",
+     "snapshot": "",
+     "results": "b45546c41609bf387104d47c0f38488843273a1e88ed9c9de14465c5c96b8335"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0.09500000000000001,
+    "supply": 0.09499999999999971,
+    "flowImbalance": 2.8102520310824275e-16,
+    "flowScale": 0.2449999999999998,
+    "flowRounding": 15.476584395466357,
+    "headImbalance": 1.1712852909795402e-13,
+    "headRange": 5.629281793709538,
+    "iterations": 0,
+    "maxFlowChange": 2.5117668713166286e-9,
+    "minPressure": 49.7467517392334
+   }
+  },
+  {
+   "name": "preset two-loops",
+   "seed": 2,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J1",
+      "elevation": 20,
+      "demand": 0.01,
+      "x": 1,
+      "y": 2
+     },
+     {
+      "id": "J2",
+      "elevation": 22,
+      "demand": 0.015,
+      "x": 2,
+      "y": 2
+     },
+     {
+      "id": "J3",
+      "elevation": 25,
+      "demand": 0.01,
+      "x": 3,
+      "y": 2
+     },
+     {
+      "id": "J4",
+      "elevation": 18,
+      "demand": 0.02,
+      "x": 1,
+      "y": 1
+     },
+     {
+      "id": "J5",
+      "elevation": 20,
+      "demand": 0.025,
+      "x": 2,
+      "y": 1
+     },
+     {
+      "id": "J6",
+      "elevation": 24,
+      "demand": 0.015,
+      "x": 3,
+      "y": 1
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 80,
+      "x": 0,
+      "y": 2
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P0",
+      "from": "R",
+      "to": "J1",
+      "length": 1500,
+      "diameter": 0.4,
+      "roughness": 120
+     },
+     {
+      "id": "P12",
+      "from": "J1",
+      "to": "J2",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 110
+     },
+     {
+      "id": "P23",
+      "from": "J2",
+      "to": "J3",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 110
+     },
+     {
+      "id": "P14",
+      "from": "J1",
+      "to": "J4",
+      "length": 500,
+      "diameter": 0.3,
+      "roughness": 120
+     },
+     {
+      "id": "P25",
+      "from": "J2",
+      "to": "J5",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 100
+     },
+     {
+      "id": "P36",
+      "from": "J3",
+      "to": "J6",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 100
+     },
+     {
+      "id": "P45",
+      "from": "J4",
+      "to": "J5",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 110
+     },
+     {
+      "id": "P56",
+      "from": "J5",
+      "to": "J6",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 110
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "67cc6cb76dc91fa0470a81dabd887e34603acc954fc06044e88c9e1cf396aa89",
+     "snapshot": "",
+     "results": "b45546c41609bf387104d47c0f38488843273a1e88ed9c9de14465c5c96b8335"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "665ad042f63546403ab5a88c20a9bc80efd8bb0173a17731efa44ddbaf68cf67",
+     "snapshot": "",
+     "results": "b45546c41609bf387104d47c0f38488843273a1e88ed9c9de14465c5c96b8335"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "90a651883a7642d6626a022ac46417d93ed8d4f5c8d49583655f4a1d6ab01ad6",
+     "snapshot": "",
+     "results": "b45546c41609bf387104d47c0f38488843273a1e88ed9c9de14465c5c96b8335"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "3582dd60ae7288468828a374dccd2d6cca114ac21a3d5170ead078467dad1299",
+     "snapshot": "",
+     "results": "b45546c41609bf387104d47c0f38488843273a1e88ed9c9de14465c5c96b8335"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0.09500000000000001,
+    "supply": 0.09499999999999971,
+    "flowImbalance": 2.8102520310824275e-16,
+    "flowScale": 0.2449999999999998,
+    "flowRounding": 15.476584395466357,
+    "headImbalance": 1.1712852909795402e-13,
+    "headRange": 5.629281793709538,
+    "iterations": 0,
+    "maxFlowChange": 2.5117668713166286e-9,
+    "minPressure": 49.7467517392334
+   }
+  },
+  {
+   "name": "preset two-loops",
+   "seed": 3,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J1",
+      "elevation": 20,
+      "demand": 0.01,
+      "x": 1,
+      "y": 2
+     },
+     {
+      "id": "J2",
+      "elevation": 22,
+      "demand": 0.015,
+      "x": 2,
+      "y": 2
+     },
+     {
+      "id": "J3",
+      "elevation": 25,
+      "demand": 0.01,
+      "x": 3,
+      "y": 2
+     },
+     {
+      "id": "J4",
+      "elevation": 18,
+      "demand": 0.02,
+      "x": 1,
+      "y": 1
+     },
+     {
+      "id": "J5",
+      "elevation": 20,
+      "demand": 0.025,
+      "x": 2,
+      "y": 1
+     },
+     {
+      "id": "J6",
+      "elevation": 24,
+      "demand": 0.015,
+      "x": 3,
+      "y": 1
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 80,
+      "x": 0,
+      "y": 2
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P0",
+      "from": "R",
+      "to": "J1",
+      "length": 1500,
+      "diameter": 0.4,
+      "roughness": 120
+     },
+     {
+      "id": "P12",
+      "from": "J1",
+      "to": "J2",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 110
+     },
+     {
+      "id": "P23",
+      "from": "J2",
+      "to": "J3",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 110
+     },
+     {
+      "id": "P14",
+      "from": "J1",
+      "to": "J4",
+      "length": 500,
+      "diameter": 0.3,
+      "roughness": 120
+     },
+     {
+      "id": "P25",
+      "from": "J2",
+      "to": "J5",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 100
+     },
+     {
+      "id": "P36",
+      "from": "J3",
+      "to": "J6",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 100
+     },
+     {
+      "id": "P45",
+      "from": "J4",
+      "to": "J5",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 110
+     },
+     {
+      "id": "P56",
+      "from": "J5",
+      "to": "J6",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 110
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "67cc6cb76dc91fa0470a81dabd887e34603acc954fc06044e88c9e1cf396aa89",
+     "snapshot": "",
+     "results": "b45546c41609bf387104d47c0f38488843273a1e88ed9c9de14465c5c96b8335"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "665ad042f63546403ab5a88c20a9bc80efd8bb0173a17731efa44ddbaf68cf67",
+     "snapshot": "",
+     "results": "b45546c41609bf387104d47c0f38488843273a1e88ed9c9de14465c5c96b8335"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "90a651883a7642d6626a022ac46417d93ed8d4f5c8d49583655f4a1d6ab01ad6",
+     "snapshot": "",
+     "results": "b45546c41609bf387104d47c0f38488843273a1e88ed9c9de14465c5c96b8335"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "3582dd60ae7288468828a374dccd2d6cca114ac21a3d5170ead078467dad1299",
+     "snapshot": "",
+     "results": "b45546c41609bf387104d47c0f38488843273a1e88ed9c9de14465c5c96b8335"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0.09500000000000001,
+    "supply": 0.09499999999999971,
+    "flowImbalance": 2.8102520310824275e-16,
+    "flowScale": 0.2449999999999998,
+    "flowRounding": 15.476584395466357,
+    "headImbalance": 1.1712852909795402e-13,
+    "headRange": 5.629281793709538,
+    "iterations": 0,
+    "maxFlowChange": 2.5117668713166286e-9,
+    "minPressure": 49.7467517392334
+   }
+  },
+  {
+   "name": "preset balanced-bridge",
+   "seed": 1,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J1",
+      "elevation": 10,
+      "demand": 0
+     },
+     {
+      "id": "J2",
+      "elevation": 12,
+      "demand": 0.01
+     },
+     {
+      "id": "J3",
+      "elevation": 12,
+      "demand": 0.01
+     },
+     {
+      "id": "J4",
+      "elevation": 8,
+      "demand": 0.04
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 70
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P0",
+      "from": "R",
+      "to": "J1",
+      "length": 1000,
+      "diameter": 0.35,
+      "roughness": 130
+     },
+     {
+      "id": "A",
+      "from": "J1",
+      "to": "J2",
+      "length": 700,
+      "diameter": 0.2,
+      "roughness": 120
+     },
+     {
+      "id": "B",
+      "from": "J1",
+      "to": "J3",
+      "length": 700,
+      "diameter": 0.2,
+      "roughness": 120
+     },
+     {
+      "id": "C",
+      "from": "J2",
+      "to": "J3",
+      "length": 400,
+      "diameter": 0.15,
+      "roughness": 110
+     },
+     {
+      "id": "D",
+      "from": "J2",
+      "to": "J4",
+      "length": 900,
+      "diameter": 0.2,
+      "roughness": 120
+     },
+     {
+      "id": "E",
+      "from": "J3",
+      "to": "J4",
+      "length": 900,
+      "diameter": 0.2,
+      "roughness": 120
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "a47368ed257e5fbe2f47d28dbca3133a1dd075dfbaa82adb8a15a7459bc9db87",
+     "snapshot": "",
+     "results": "f8065843e95cb2bf73433292bb7fcec7f0f8c1e4f98aca1748c7b4704147f3b3"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "fd6e7f4a134ae041982050e4d04372f09c853b1433ea3607672b83cf18d7c731",
+     "snapshot": "",
+     "results": "f8065843e95cb2bf73433292bb7fcec7f0f8c1e4f98aca1748c7b4704147f3b3"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "20127159d230d5ddbfc13c9c291658dcb432e980b817e3d0b239c47c88549cc5",
+     "snapshot": "",
+     "results": "f8065843e95cb2bf73433292bb7fcec7f0f8c1e4f98aca1748c7b4704147f3b3"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "6913457bd8b476bd35d829224a52b098649255b761edeb0e4d2135c4b5eb2350",
+     "snapshot": "",
+     "results": "f8065843e95cb2bf73433292bb7fcec7f0f8c1e4f98aca1748c7b4704147f3b3"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0.06,
+    "supply": 0.060000000017898986,
+    "flowImbalance": 3.4582336994049e-11,
+    "flowScale": 0.16000000006143128,
+    "flowRounding": 10952353.115383403,
+    "headImbalance": 2.8244792509546403e-14,
+    "headRange": 7.675134945849436,
+    "iterations": 0,
+    "maxFlowChange": 4.303809558451684e-10,
+    "minPressure": 52.77855837273724
+   }
+  },
+  {
+   "name": "preset balanced-bridge",
+   "seed": 2,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J1",
+      "elevation": 10,
+      "demand": 0
+     },
+     {
+      "id": "J2",
+      "elevation": 12,
+      "demand": 0.01
+     },
+     {
+      "id": "J3",
+      "elevation": 12,
+      "demand": 0.01
+     },
+     {
+      "id": "J4",
+      "elevation": 8,
+      "demand": 0.04
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 70
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P0",
+      "from": "R",
+      "to": "J1",
+      "length": 1000,
+      "diameter": 0.35,
+      "roughness": 130
+     },
+     {
+      "id": "A",
+      "from": "J1",
+      "to": "J2",
+      "length": 700,
+      "diameter": 0.2,
+      "roughness": 120
+     },
+     {
+      "id": "B",
+      "from": "J1",
+      "to": "J3",
+      "length": 700,
+      "diameter": 0.2,
+      "roughness": 120
+     },
+     {
+      "id": "C",
+      "from": "J2",
+      "to": "J3",
+      "length": 400,
+      "diameter": 0.15,
+      "roughness": 110
+     },
+     {
+      "id": "D",
+      "from": "J2",
+      "to": "J4",
+      "length": 900,
+      "diameter": 0.2,
+      "roughness": 120
+     },
+     {
+      "id": "E",
+      "from": "J3",
+      "to": "J4",
+      "length": 900,
+      "diameter": 0.2,
+      "roughness": 120
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "a47368ed257e5fbe2f47d28dbca3133a1dd075dfbaa82adb8a15a7459bc9db87",
+     "snapshot": "",
+     "results": "f8065843e95cb2bf73433292bb7fcec7f0f8c1e4f98aca1748c7b4704147f3b3"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "fd6e7f4a134ae041982050e4d04372f09c853b1433ea3607672b83cf18d7c731",
+     "snapshot": "",
+     "results": "f8065843e95cb2bf73433292bb7fcec7f0f8c1e4f98aca1748c7b4704147f3b3"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "20127159d230d5ddbfc13c9c291658dcb432e980b817e3d0b239c47c88549cc5",
+     "snapshot": "",
+     "results": "f8065843e95cb2bf73433292bb7fcec7f0f8c1e4f98aca1748c7b4704147f3b3"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "6913457bd8b476bd35d829224a52b098649255b761edeb0e4d2135c4b5eb2350",
+     "snapshot": "",
+     "results": "f8065843e95cb2bf73433292bb7fcec7f0f8c1e4f98aca1748c7b4704147f3b3"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0.06,
+    "supply": 0.060000000017898986,
+    "flowImbalance": 3.4582336994049e-11,
+    "flowScale": 0.16000000006143128,
+    "flowRounding": 10952353.115383403,
+    "headImbalance": 2.8244792509546403e-14,
+    "headRange": 7.675134945849436,
+    "iterations": 0,
+    "maxFlowChange": 4.303809558451684e-10,
+    "minPressure": 52.77855837273724
+   }
+  },
+  {
+   "name": "preset balanced-bridge",
+   "seed": 3,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J1",
+      "elevation": 10,
+      "demand": 0
+     },
+     {
+      "id": "J2",
+      "elevation": 12,
+      "demand": 0.01
+     },
+     {
+      "id": "J3",
+      "elevation": 12,
+      "demand": 0.01
+     },
+     {
+      "id": "J4",
+      "elevation": 8,
+      "demand": 0.04
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 70
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P0",
+      "from": "R",
+      "to": "J1",
+      "length": 1000,
+      "diameter": 0.35,
+      "roughness": 130
+     },
+     {
+      "id": "A",
+      "from": "J1",
+      "to": "J2",
+      "length": 700,
+      "diameter": 0.2,
+      "roughness": 120
+     },
+     {
+      "id": "B",
+      "from": "J1",
+      "to": "J3",
+      "length": 700,
+      "diameter": 0.2,
+      "roughness": 120
+     },
+     {
+      "id": "C",
+      "from": "J2",
+      "to": "J3",
+      "length": 400,
+      "diameter": 0.15,
+      "roughness": 110
+     },
+     {
+      "id": "D",
+      "from": "J2",
+      "to": "J4",
+      "length": 900,
+      "diameter": 0.2,
+      "roughness": 120
+     },
+     {
+      "id": "E",
+      "from": "J3",
+      "to": "J4",
+      "length": 900,
+      "diameter": 0.2,
+      "roughness": 120
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "a47368ed257e5fbe2f47d28dbca3133a1dd075dfbaa82adb8a15a7459bc9db87",
+     "snapshot": "",
+     "results": "f8065843e95cb2bf73433292bb7fcec7f0f8c1e4f98aca1748c7b4704147f3b3"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "fd6e7f4a134ae041982050e4d04372f09c853b1433ea3607672b83cf18d7c731",
+     "snapshot": "",
+     "results": "f8065843e95cb2bf73433292bb7fcec7f0f8c1e4f98aca1748c7b4704147f3b3"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "20127159d230d5ddbfc13c9c291658dcb432e980b817e3d0b239c47c88549cc5",
+     "snapshot": "",
+     "results": "f8065843e95cb2bf73433292bb7fcec7f0f8c1e4f98aca1748c7b4704147f3b3"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "6913457bd8b476bd35d829224a52b098649255b761edeb0e4d2135c4b5eb2350",
+     "snapshot": "",
+     "results": "f8065843e95cb2bf73433292bb7fcec7f0f8c1e4f98aca1748c7b4704147f3b3"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0.06,
+    "supply": 0.060000000017898986,
+    "flowImbalance": 3.4582336994049e-11,
+    "flowScale": 0.16000000006143128,
+    "flowRounding": 10952353.115383403,
+    "headImbalance": 2.8244792509546403e-14,
+    "headRange": 7.675134945849436,
+    "iterations": 0,
+    "maxFlowChange": 4.303809558451684e-10,
+    "minPressure": 52.77855837273724
+   }
+  },
+  {
+   "name": "preset two-reservoirs",
+   "seed": 1,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J",
+      "elevation": 15,
+      "demand": 0.02
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R1",
+      "head": 50
+     },
+     {
+      "id": "R2",
+      "head": 42
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P1",
+      "from": "R1",
+      "to": "J",
+      "length": 1200,
+      "diameter": 0.25,
+      "roughness": 120
+     },
+     {
+      "id": "P2",
+      "from": "J",
+      "to": "R2",
+      "length": 900,
+      "diameter": 0.2,
+      "roughness": 110
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "a94a126c248c18f97bd2950e2173783bc642df2f21c16f58bef6cd91c3deefb1",
+     "snapshot": "",
+     "results": "8a4e2699a4eae4791420e8cc1062a6c956125da6232ce906f515673f82eb225c"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "c91cc073845433039e8974b2ec2342355d750aac52aec79b025f35b8e1e9734b",
+     "snapshot": "",
+     "results": "8a4e2699a4eae4791420e8cc1062a6c956125da6232ce906f515673f82eb225c"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "bbe44331f6632d646365fa9e41d366ea10607346806d77da1afda1f5ad0cc203",
+     "snapshot": "",
+     "results": "8a4e2699a4eae4791420e8cc1062a6c956125da6232ce906f515673f82eb225c"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "0fd964e161b7694dd57e5e32d80de1a652d830b0bf7dd6fc912a02eeb20a395c",
+     "snapshot": "",
+     "results": "8a4e2699a4eae4791420e8cc1062a6c956125da6232ce906f515673f82eb225c"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0.02,
+    "supply": 0.019999999999999907,
+    "flowImbalance": 9.367506770274758e-17,
+    "flowScale": 0.06482908314483055,
+    "flowRounding": 0.9206138334204208,
+    "headImbalance": 1.6089352072867769e-12,
+    "headRange": 8,
+    "iterations": 0,
+    "maxFlowChange": 1.6967652585048176e-8,
+    "minPressure": 30.56023319936454
+   }
+  },
+  {
+   "name": "preset two-reservoirs",
+   "seed": 2,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J",
+      "elevation": 15,
+      "demand": 0.02
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R1",
+      "head": 50
+     },
+     {
+      "id": "R2",
+      "head": 42
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P1",
+      "from": "R1",
+      "to": "J",
+      "length": 1200,
+      "diameter": 0.25,
+      "roughness": 120
+     },
+     {
+      "id": "P2",
+      "from": "J",
+      "to": "R2",
+      "length": 900,
+      "diameter": 0.2,
+      "roughness": 110
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "a94a126c248c18f97bd2950e2173783bc642df2f21c16f58bef6cd91c3deefb1",
+     "snapshot": "",
+     "results": "8a4e2699a4eae4791420e8cc1062a6c956125da6232ce906f515673f82eb225c"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "c91cc073845433039e8974b2ec2342355d750aac52aec79b025f35b8e1e9734b",
+     "snapshot": "",
+     "results": "8a4e2699a4eae4791420e8cc1062a6c956125da6232ce906f515673f82eb225c"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "bbe44331f6632d646365fa9e41d366ea10607346806d77da1afda1f5ad0cc203",
+     "snapshot": "",
+     "results": "8a4e2699a4eae4791420e8cc1062a6c956125da6232ce906f515673f82eb225c"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "0fd964e161b7694dd57e5e32d80de1a652d830b0bf7dd6fc912a02eeb20a395c",
+     "snapshot": "",
+     "results": "8a4e2699a4eae4791420e8cc1062a6c956125da6232ce906f515673f82eb225c"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0.02,
+    "supply": 0.019999999999999907,
+    "flowImbalance": 9.367506770274758e-17,
+    "flowScale": 0.06482908314483055,
+    "flowRounding": 0.9206138334204208,
+    "headImbalance": 1.6089352072867769e-12,
+    "headRange": 8,
+    "iterations": 0,
+    "maxFlowChange": 1.6967652585048176e-8,
+    "minPressure": 30.56023319936454
+   }
+  },
+  {
+   "name": "preset two-reservoirs",
+   "seed": 3,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J",
+      "elevation": 15,
+      "demand": 0.02
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R1",
+      "head": 50
+     },
+     {
+      "id": "R2",
+      "head": 42
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P1",
+      "from": "R1",
+      "to": "J",
+      "length": 1200,
+      "diameter": 0.25,
+      "roughness": 120
+     },
+     {
+      "id": "P2",
+      "from": "J",
+      "to": "R2",
+      "length": 900,
+      "diameter": 0.2,
+      "roughness": 110
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "a94a126c248c18f97bd2950e2173783bc642df2f21c16f58bef6cd91c3deefb1",
+     "snapshot": "",
+     "results": "8a4e2699a4eae4791420e8cc1062a6c956125da6232ce906f515673f82eb225c"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "c91cc073845433039e8974b2ec2342355d750aac52aec79b025f35b8e1e9734b",
+     "snapshot": "",
+     "results": "8a4e2699a4eae4791420e8cc1062a6c956125da6232ce906f515673f82eb225c"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "bbe44331f6632d646365fa9e41d366ea10607346806d77da1afda1f5ad0cc203",
+     "snapshot": "",
+     "results": "8a4e2699a4eae4791420e8cc1062a6c956125da6232ce906f515673f82eb225c"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "0fd964e161b7694dd57e5e32d80de1a652d830b0bf7dd6fc912a02eeb20a395c",
+     "snapshot": "",
+     "results": "8a4e2699a4eae4791420e8cc1062a6c956125da6232ce906f515673f82eb225c"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0.02,
+    "supply": 0.019999999999999907,
+    "flowImbalance": 9.367506770274758e-17,
+    "flowScale": 0.06482908314483055,
+    "flowRounding": 0.9206138334204208,
+    "headImbalance": 1.6089352072867769e-12,
+    "headRange": 8,
+    "iterations": 0,
+    "maxFlowChange": 1.6967652585048176e-8,
+    "minPressure": 30.56023319936454
+   }
+  },
+  {
+   "name": "network single-pipe",
+   "seed": 1,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J",
+      "elevation": 10,
+      "demand": 0.05
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 50
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P",
+      "from": "R",
+      "to": "J",
+      "length": 1000,
+      "diameter": 0.3,
+      "roughness": 120
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "7936cd2889ef9e61d282b2857dda2ee9907029ab684d7c0b1218a1a8b65be333",
+     "snapshot": "",
+     "results": "8eccf83e1a429bc81c6182701392b575c64609beb3ebadc5d8aff166ad2db1fb"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "d7d5499de91182d3c6a0db03474e82cb9b7ff8ca67ee96bc442f08a166d2ca93",
+     "snapshot": "",
+     "results": "8eccf83e1a429bc81c6182701392b575c64609beb3ebadc5d8aff166ad2db1fb"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "b90ca017e68f542ea8b1d4b86a0c9f5845657c6dd4cc8e928f4c3339147de45e",
+     "snapshot": "",
+     "results": "8eccf83e1a429bc81c6182701392b575c64609beb3ebadc5d8aff166ad2db1fb"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "87f9606ccfe57de2b7af6855844c181f4c338bf9f9bafb7baa7487c73c2382e4",
+     "snapshot": "",
+     "results": "8eccf83e1a429bc81c6182701392b575c64609beb3ebadc5d8aff166ad2db1fb"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0.05,
+    "supply": 0.05000000000000003,
+    "flowImbalance": 2.7755575615628914e-17,
+    "flowScale": 0.05000000000000003,
+    "flowRounding": 1.3576962486821165,
+    "headImbalance": 0,
+    "headRange": 2.0645344972117456,
+    "iterations": 0,
+    "maxFlowChange": 4.718447854656915e-16,
+    "minPressure": 37.935465502788254
+   }
+  },
+  {
+   "name": "network single-pipe",
+   "seed": 2,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J",
+      "elevation": 10,
+      "demand": 0.05
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 50
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P",
+      "from": "R",
+      "to": "J",
+      "length": 1000,
+      "diameter": 0.3,
+      "roughness": 120
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "7936cd2889ef9e61d282b2857dda2ee9907029ab684d7c0b1218a1a8b65be333",
+     "snapshot": "",
+     "results": "8eccf83e1a429bc81c6182701392b575c64609beb3ebadc5d8aff166ad2db1fb"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "d7d5499de91182d3c6a0db03474e82cb9b7ff8ca67ee96bc442f08a166d2ca93",
+     "snapshot": "",
+     "results": "8eccf83e1a429bc81c6182701392b575c64609beb3ebadc5d8aff166ad2db1fb"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "b90ca017e68f542ea8b1d4b86a0c9f5845657c6dd4cc8e928f4c3339147de45e",
+     "snapshot": "",
+     "results": "8eccf83e1a429bc81c6182701392b575c64609beb3ebadc5d8aff166ad2db1fb"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "87f9606ccfe57de2b7af6855844c181f4c338bf9f9bafb7baa7487c73c2382e4",
+     "snapshot": "",
+     "results": "8eccf83e1a429bc81c6182701392b575c64609beb3ebadc5d8aff166ad2db1fb"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0.05,
+    "supply": 0.05000000000000003,
+    "flowImbalance": 2.7755575615628914e-17,
+    "flowScale": 0.05000000000000003,
+    "flowRounding": 1.3576962486821165,
+    "headImbalance": 0,
+    "headRange": 2.0645344972117456,
+    "iterations": 0,
+    "maxFlowChange": 4.718447854656915e-16,
+    "minPressure": 37.935465502788254
+   }
+  },
+  {
+   "name": "network single-pipe",
+   "seed": 3,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J",
+      "elevation": 10,
+      "demand": 0.05
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 50
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P",
+      "from": "R",
+      "to": "J",
+      "length": 1000,
+      "diameter": 0.3,
+      "roughness": 120
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "7936cd2889ef9e61d282b2857dda2ee9907029ab684d7c0b1218a1a8b65be333",
+     "snapshot": "",
+     "results": "8eccf83e1a429bc81c6182701392b575c64609beb3ebadc5d8aff166ad2db1fb"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "d7d5499de91182d3c6a0db03474e82cb9b7ff8ca67ee96bc442f08a166d2ca93",
+     "snapshot": "",
+     "results": "8eccf83e1a429bc81c6182701392b575c64609beb3ebadc5d8aff166ad2db1fb"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "b90ca017e68f542ea8b1d4b86a0c9f5845657c6dd4cc8e928f4c3339147de45e",
+     "snapshot": "",
+     "results": "8eccf83e1a429bc81c6182701392b575c64609beb3ebadc5d8aff166ad2db1fb"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "87f9606ccfe57de2b7af6855844c181f4c338bf9f9bafb7baa7487c73c2382e4",
+     "snapshot": "",
+     "results": "8eccf83e1a429bc81c6182701392b575c64609beb3ebadc5d8aff166ad2db1fb"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0.05,
+    "supply": 0.05000000000000003,
+    "flowImbalance": 2.7755575615628914e-17,
+    "flowScale": 0.05000000000000003,
+    "flowRounding": 1.3576962486821165,
+    "headImbalance": 0,
+    "headRange": 2.0645344972117456,
+    "iterations": 0,
+    "maxFlowChange": 4.718447854656915e-16,
+    "minPressure": 37.935465502788254
+   }
+  },
+  {
+   "name": "network series",
+   "seed": 1,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "chezy-manning",
+    "junctions": [
+     {
+      "id": "J",
+      "elevation": 5,
+      "demand": 0
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R1",
+      "head": 60
+     },
+     {
+      "id": "R2",
+      "head": 40
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P1",
+      "from": "R1",
+      "to": "J",
+      "length": 800,
+      "diameter": 0.25,
+      "roughness": 0.011
+     },
+     {
+      "id": "P2",
+      "from": "J",
+      "to": "R2",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 0.012,
+      "minorLoss": 2.5
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "8d0df320d52ab2ab3e71a8565ece6a6dd94124ea10bd5fe98823b48179e37899",
+     "snapshot": "",
+     "results": "e54aa3f42b5e894d64daf7ecbadf6046ab725b1ca3b337e760b769c74f4edf12"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "c92b3f4b9eda15c6caf71e156ebd5dca21eb532a2dae14fd02e4f35dc9d6a117",
+     "snapshot": "",
+     "results": "e54aa3f42b5e894d64daf7ecbadf6046ab725b1ca3b337e760b769c74f4edf12"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "57d27e498b90429645b1a981cc09ce6d9a861377f7fdffacdfc5196c9e4104a6",
+     "snapshot": "",
+     "results": "e54aa3f42b5e894d64daf7ecbadf6046ab725b1ca3b337e760b769c74f4edf12"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "220097c9c1203795c939824793bccff700482a85fd91c587deeab265ebdca85c",
+     "snapshot": "",
+     "results": "e54aa3f42b5e894d64daf7ecbadf6046ab725b1ca3b337e760b769c74f4edf12"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0,
+    "supply": 4.163336342344337e-17,
+    "flowImbalance": 4.163336342344337e-17,
+    "flowScale": 0.11126091006936843,
+    "flowRounding": 1.0034470344899504,
+    "headImbalance": 5.57795587496912e-10,
+    "headRange": 20,
+    "iterations": 0,
+    "maxFlowChange": 3.390389745235034e-7,
+    "minPressure": 50.01761252847706
+   }
+  },
+  {
+   "name": "network series",
+   "seed": 2,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "chezy-manning",
+    "junctions": [
+     {
+      "id": "J",
+      "elevation": 5,
+      "demand": 0
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R1",
+      "head": 60
+     },
+     {
+      "id": "R2",
+      "head": 40
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P1",
+      "from": "R1",
+      "to": "J",
+      "length": 800,
+      "diameter": 0.25,
+      "roughness": 0.011
+     },
+     {
+      "id": "P2",
+      "from": "J",
+      "to": "R2",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 0.012,
+      "minorLoss": 2.5
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "8d0df320d52ab2ab3e71a8565ece6a6dd94124ea10bd5fe98823b48179e37899",
+     "snapshot": "",
+     "results": "e54aa3f42b5e894d64daf7ecbadf6046ab725b1ca3b337e760b769c74f4edf12"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "c92b3f4b9eda15c6caf71e156ebd5dca21eb532a2dae14fd02e4f35dc9d6a117",
+     "snapshot": "",
+     "results": "e54aa3f42b5e894d64daf7ecbadf6046ab725b1ca3b337e760b769c74f4edf12"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "57d27e498b90429645b1a981cc09ce6d9a861377f7fdffacdfc5196c9e4104a6",
+     "snapshot": "",
+     "results": "e54aa3f42b5e894d64daf7ecbadf6046ab725b1ca3b337e760b769c74f4edf12"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "220097c9c1203795c939824793bccff700482a85fd91c587deeab265ebdca85c",
+     "snapshot": "",
+     "results": "e54aa3f42b5e894d64daf7ecbadf6046ab725b1ca3b337e760b769c74f4edf12"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0,
+    "supply": 4.163336342344337e-17,
+    "flowImbalance": 4.163336342344337e-17,
+    "flowScale": 0.11126091006936843,
+    "flowRounding": 1.0034470344899504,
+    "headImbalance": 5.57795587496912e-10,
+    "headRange": 20,
+    "iterations": 0,
+    "maxFlowChange": 3.390389745235034e-7,
+    "minPressure": 50.01761252847706
+   }
+  },
+  {
+   "name": "network series",
+   "seed": 3,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "chezy-manning",
+    "junctions": [
+     {
+      "id": "J",
+      "elevation": 5,
+      "demand": 0
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R1",
+      "head": 60
+     },
+     {
+      "id": "R2",
+      "head": 40
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P1",
+      "from": "R1",
+      "to": "J",
+      "length": 800,
+      "diameter": 0.25,
+      "roughness": 0.011
+     },
+     {
+      "id": "P2",
+      "from": "J",
+      "to": "R2",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 0.012,
+      "minorLoss": 2.5
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "8d0df320d52ab2ab3e71a8565ece6a6dd94124ea10bd5fe98823b48179e37899",
+     "snapshot": "",
+     "results": "e54aa3f42b5e894d64daf7ecbadf6046ab725b1ca3b337e760b769c74f4edf12"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "c92b3f4b9eda15c6caf71e156ebd5dca21eb532a2dae14fd02e4f35dc9d6a117",
+     "snapshot": "",
+     "results": "e54aa3f42b5e894d64daf7ecbadf6046ab725b1ca3b337e760b769c74f4edf12"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "57d27e498b90429645b1a981cc09ce6d9a861377f7fdffacdfc5196c9e4104a6",
+     "snapshot": "",
+     "results": "e54aa3f42b5e894d64daf7ecbadf6046ab725b1ca3b337e760b769c74f4edf12"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "220097c9c1203795c939824793bccff700482a85fd91c587deeab265ebdca85c",
+     "snapshot": "",
+     "results": "e54aa3f42b5e894d64daf7ecbadf6046ab725b1ca3b337e760b769c74f4edf12"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0,
+    "supply": 4.163336342344337e-17,
+    "flowImbalance": 4.163336342344337e-17,
+    "flowScale": 0.11126091006936843,
+    "flowRounding": 1.0034470344899504,
+    "headImbalance": 5.57795587496912e-10,
+    "headRange": 20,
+    "iterations": 0,
+    "maxFlowChange": 3.390389745235034e-7,
+    "minPressure": 50.01761252847706
+   }
+  },
+  {
+   "name": "network parallel",
+   "seed": 1,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "darcy-weisbach",
+    "junctions": [
+     {
+      "id": "J",
+      "elevation": 0,
+      "demand": 0.08
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 40
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P1",
+      "from": "R",
+      "to": "J",
+      "length": 500,
+      "diameter": 0.2,
+      "roughness": 0.00026
+     },
+     {
+      "id": "P2",
+      "from": "R",
+      "to": "J",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 0.00015
+     },
+     {
+      "id": "P3",
+      "from": "R",
+      "to": "J",
+      "length": 700,
+      "diameter": 0.25,
+      "roughness": 0.0005,
+      "minorLoss": 1.2
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "bd00bf29fcd889572950e7dcb3a02050b437aed389ffc40a3b5d96e28a2310e9",
+     "snapshot": "",
+     "results": "97b9bf26b275ff9da0d5c397afb936a765b561bae0d45d03c1fbcc5a2fb662ef"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "e0d347c05c0ec1da004ee387108f0eb8829d5de46ef51596140ad41c4265798f",
+     "snapshot": "",
+     "results": "97b9bf26b275ff9da0d5c397afb936a765b561bae0d45d03c1fbcc5a2fb662ef"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "3a166f09bb58c500926745a60100311c14ec08e105ecb281b921cf308c4e05e1",
+     "snapshot": "",
+     "results": "97b9bf26b275ff9da0d5c397afb936a765b561bae0d45d03c1fbcc5a2fb662ef"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "988001e758aafc8b096c722e7f4d52114d688e73d36d4bc1bb4290798d4cfc33",
+     "snapshot": "",
+     "results": "97b9bf26b275ff9da0d5c397afb936a765b561bae0d45d03c1fbcc5a2fb662ef"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0.08,
+    "supply": 0.07999999999999985,
+    "flowImbalance": 1.5265566588595902e-16,
+    "flowScale": 0.07999999999999985,
+    "flowRounding": 1.5614854989948725,
+    "headImbalance": 2.0872192862952943e-14,
+    "headRange": 2.218503218988566,
+    "iterations": 0,
+    "maxFlowChange": 1.4665251235612686e-9,
+    "minPressure": 37.781496781011434
+   }
+  },
+  {
+   "name": "network parallel",
+   "seed": 2,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "darcy-weisbach",
+    "junctions": [
+     {
+      "id": "J",
+      "elevation": 0,
+      "demand": 0.08
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 40
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P1",
+      "from": "R",
+      "to": "J",
+      "length": 500,
+      "diameter": 0.2,
+      "roughness": 0.00026
+     },
+     {
+      "id": "P2",
+      "from": "R",
+      "to": "J",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 0.00015
+     },
+     {
+      "id": "P3",
+      "from": "R",
+      "to": "J",
+      "length": 700,
+      "diameter": 0.25,
+      "roughness": 0.0005,
+      "minorLoss": 1.2
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "bd00bf29fcd889572950e7dcb3a02050b437aed389ffc40a3b5d96e28a2310e9",
+     "snapshot": "",
+     "results": "97b9bf26b275ff9da0d5c397afb936a765b561bae0d45d03c1fbcc5a2fb662ef"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "e0d347c05c0ec1da004ee387108f0eb8829d5de46ef51596140ad41c4265798f",
+     "snapshot": "",
+     "results": "97b9bf26b275ff9da0d5c397afb936a765b561bae0d45d03c1fbcc5a2fb662ef"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "3a166f09bb58c500926745a60100311c14ec08e105ecb281b921cf308c4e05e1",
+     "snapshot": "",
+     "results": "97b9bf26b275ff9da0d5c397afb936a765b561bae0d45d03c1fbcc5a2fb662ef"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "988001e758aafc8b096c722e7f4d52114d688e73d36d4bc1bb4290798d4cfc33",
+     "snapshot": "",
+     "results": "97b9bf26b275ff9da0d5c397afb936a765b561bae0d45d03c1fbcc5a2fb662ef"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0.08,
+    "supply": 0.07999999999999985,
+    "flowImbalance": 1.5265566588595902e-16,
+    "flowScale": 0.07999999999999985,
+    "flowRounding": 1.5614854989948725,
+    "headImbalance": 2.0872192862952943e-14,
+    "headRange": 2.218503218988566,
+    "iterations": 0,
+    "maxFlowChange": 1.4665251235612686e-9,
+    "minPressure": 37.781496781011434
+   }
+  },
+  {
+   "name": "network parallel",
+   "seed": 3,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 20,
+   "every": 5,
+   "events": [],
+   "model": {
+    "headLoss": "darcy-weisbach",
+    "junctions": [
+     {
+      "id": "J",
+      "elevation": 0,
+      "demand": 0.08
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 40
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P1",
+      "from": "R",
+      "to": "J",
+      "length": 500,
+      "diameter": 0.2,
+      "roughness": 0.00026
+     },
+     {
+      "id": "P2",
+      "from": "R",
+      "to": "J",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 0.00015
+     },
+     {
+      "id": "P3",
+      "from": "R",
+      "to": "J",
+      "length": 700,
+      "diameter": 0.25,
+      "roughness": 0.0005,
+      "minorLoss": 1.2
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "bd00bf29fcd889572950e7dcb3a02050b437aed389ffc40a3b5d96e28a2310e9",
+     "snapshot": "",
+     "results": "97b9bf26b275ff9da0d5c397afb936a765b561bae0d45d03c1fbcc5a2fb662ef"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "e0d347c05c0ec1da004ee387108f0eb8829d5de46ef51596140ad41c4265798f",
+     "snapshot": "",
+     "results": "97b9bf26b275ff9da0d5c397afb936a765b561bae0d45d03c1fbcc5a2fb662ef"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "3a166f09bb58c500926745a60100311c14ec08e105ecb281b921cf308c4e05e1",
+     "snapshot": "",
+     "results": "97b9bf26b275ff9da0d5c397afb936a765b561bae0d45d03c1fbcc5a2fb662ef"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "988001e758aafc8b096c722e7f4d52114d688e73d36d4bc1bb4290798d4cfc33",
+     "snapshot": "",
+     "results": "97b9bf26b275ff9da0d5c397afb936a765b561bae0d45d03c1fbcc5a2fb662ef"
+    }
+   ],
+   "final": {
+    "t": 72000,
+    "demand": 0.08,
+    "supply": 0.07999999999999985,
+    "flowImbalance": 1.5265566588595902e-16,
+    "flowScale": 0.07999999999999985,
+    "flowRounding": 1.5614854989948725,
+    "headImbalance": 2.0872192862952943e-14,
+    "headRange": 2.218503218988566,
+    "iterations": 0,
+    "maxFlowChange": 1.4665251235612686e-9,
+    "minPressure": 37.781496781011434
+   }
+  },
+  {
+   "name": "flow reversed by the head shift, then restored",
+   "seed": 1,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 30,
+   "every": 5,
+   "events": [
+    {
+     "at": 5,
+     "inputs": {
+      "headShift": -15
+     }
+    },
+    {
+     "at": 15,
+     "inputs": {
+      "headShift": 0
+     }
+    }
+   ],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J",
+      "elevation": 15,
+      "demand": 0.02
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R1",
+      "head": 50
+     },
+     {
+      "id": "R2",
+      "head": 42
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P1",
+      "from": "R1",
+      "to": "J",
+      "length": 1200,
+      "diameter": 0.25,
+      "roughness": 120
+     },
+     {
+      "id": "P2",
+      "from": "J",
+      "to": "R2",
+      "length": 900,
+      "diameter": 0.2,
+      "roughness": 110
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "a94a126c248c18f97bd2950e2173783bc642df2f21c16f58bef6cd91c3deefb1",
+     "snapshot": "",
+     "results": "8a4e2699a4eae4791420e8cc1062a6c956125da6232ce906f515673f82eb225c"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "a976de0b9896ab64f5096a07158fc903ab2d6916b1b23c7ceca98f81ccf8607c",
+     "snapshot": "",
+     "results": "6e98d157c40ed12200dcffb8fb7b861b3e2f35518c40610b10f09b7630cf5f92"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "1db2f8cf454f22438bf065f6cf17e7fac35ed2fe903d81a9997df3c174955344",
+     "snapshot": "",
+     "results": "6e98d157c40ed12200dcffb8fb7b861b3e2f35518c40610b10f09b7630cf5f92"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "d334850853fe8f9851050eb2cf90cad07b9541222fecfd0f0486750fbd3724a7",
+     "snapshot": "",
+     "results": "366c23963289d0daec2859ddc4c2ebba11c6197334a2a284c527fb1b61a6b330"
+    },
+    {
+     "step": 25,
+     "epoch": 1,
+     "obs": "afa54326db02b82015a84e9036e32a03dae3ab8340dc02202bc5117ab3cbba11",
+     "snapshot": "",
+     "results": "366c23963289d0daec2859ddc4c2ebba11c6197334a2a284c527fb1b61a6b330"
+    },
+    {
+     "step": 30,
+     "epoch": 1,
+     "obs": "5ad33bbe570e96d9e4f605a0dd895772a40a37f7a7ae5c45627db59ed01f131a",
+     "snapshot": "",
+     "results": "366c23963289d0daec2859ddc4c2ebba11c6197334a2a284c527fb1b61a6b330"
+    }
+   ],
+   "final": {
+    "t": 108000,
+    "demand": 0.02,
+    "supply": 0.019999999999999924,
+    "flowImbalance": 7.632783294297951e-17,
+    "flowScale": 0.06482908314482165,
+    "flowRounding": 0.9206138334205153,
+    "headImbalance": 8.881784197001252e-16,
+    "headRange": 8,
+    "iterations": 0,
+    "maxFlowChange": 9.517720292451237e-11,
+    "minPressure": 30.560233199364838
+   }
+  },
+  {
+   "name": "flow reversed by the head shift, then restored",
+   "seed": 2,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 30,
+   "every": 5,
+   "events": [
+    {
+     "at": 5,
+     "inputs": {
+      "headShift": -15
+     }
+    },
+    {
+     "at": 15,
+     "inputs": {
+      "headShift": 0
+     }
+    }
+   ],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J",
+      "elevation": 15,
+      "demand": 0.02
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R1",
+      "head": 50
+     },
+     {
+      "id": "R2",
+      "head": 42
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P1",
+      "from": "R1",
+      "to": "J",
+      "length": 1200,
+      "diameter": 0.25,
+      "roughness": 120
+     },
+     {
+      "id": "P2",
+      "from": "J",
+      "to": "R2",
+      "length": 900,
+      "diameter": 0.2,
+      "roughness": 110
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "a94a126c248c18f97bd2950e2173783bc642df2f21c16f58bef6cd91c3deefb1",
+     "snapshot": "",
+     "results": "8a4e2699a4eae4791420e8cc1062a6c956125da6232ce906f515673f82eb225c"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "a976de0b9896ab64f5096a07158fc903ab2d6916b1b23c7ceca98f81ccf8607c",
+     "snapshot": "",
+     "results": "6e98d157c40ed12200dcffb8fb7b861b3e2f35518c40610b10f09b7630cf5f92"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "1db2f8cf454f22438bf065f6cf17e7fac35ed2fe903d81a9997df3c174955344",
+     "snapshot": "",
+     "results": "6e98d157c40ed12200dcffb8fb7b861b3e2f35518c40610b10f09b7630cf5f92"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "d334850853fe8f9851050eb2cf90cad07b9541222fecfd0f0486750fbd3724a7",
+     "snapshot": "",
+     "results": "366c23963289d0daec2859ddc4c2ebba11c6197334a2a284c527fb1b61a6b330"
+    },
+    {
+     "step": 25,
+     "epoch": 1,
+     "obs": "afa54326db02b82015a84e9036e32a03dae3ab8340dc02202bc5117ab3cbba11",
+     "snapshot": "",
+     "results": "366c23963289d0daec2859ddc4c2ebba11c6197334a2a284c527fb1b61a6b330"
+    },
+    {
+     "step": 30,
+     "epoch": 1,
+     "obs": "5ad33bbe570e96d9e4f605a0dd895772a40a37f7a7ae5c45627db59ed01f131a",
+     "snapshot": "",
+     "results": "366c23963289d0daec2859ddc4c2ebba11c6197334a2a284c527fb1b61a6b330"
+    }
+   ],
+   "final": {
+    "t": 108000,
+    "demand": 0.02,
+    "supply": 0.019999999999999924,
+    "flowImbalance": 7.632783294297951e-17,
+    "flowScale": 0.06482908314482165,
+    "flowRounding": 0.9206138334205153,
+    "headImbalance": 8.881784197001252e-16,
+    "headRange": 8,
+    "iterations": 0,
+    "maxFlowChange": 9.517720292451237e-11,
+    "minPressure": 30.560233199364838
+   }
+  },
+  {
+   "name": "flow reversed by the head shift, then restored",
+   "seed": 3,
+   "params": {
+    "tol": 1e-10
+   },
+   "steps": 30,
+   "every": 5,
+   "events": [
+    {
+     "at": 5,
+     "inputs": {
+      "headShift": -15
+     }
+    },
+    {
+     "at": 15,
+     "inputs": {
+      "headShift": 0
+     }
+    }
+   ],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J",
+      "elevation": 15,
+      "demand": 0.02
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R1",
+      "head": 50
+     },
+     {
+      "id": "R2",
+      "head": 42
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P1",
+      "from": "R1",
+      "to": "J",
+      "length": 1200,
+      "diameter": 0.25,
+      "roughness": 120
+     },
+     {
+      "id": "P2",
+      "from": "J",
+      "to": "R2",
+      "length": 900,
+      "diameter": 0.2,
+      "roughness": 110
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "a94a126c248c18f97bd2950e2173783bc642df2f21c16f58bef6cd91c3deefb1",
+     "snapshot": "",
+     "results": "8a4e2699a4eae4791420e8cc1062a6c956125da6232ce906f515673f82eb225c"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "a976de0b9896ab64f5096a07158fc903ab2d6916b1b23c7ceca98f81ccf8607c",
+     "snapshot": "",
+     "results": "6e98d157c40ed12200dcffb8fb7b861b3e2f35518c40610b10f09b7630cf5f92"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "1db2f8cf454f22438bf065f6cf17e7fac35ed2fe903d81a9997df3c174955344",
+     "snapshot": "",
+     "results": "6e98d157c40ed12200dcffb8fb7b861b3e2f35518c40610b10f09b7630cf5f92"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "d334850853fe8f9851050eb2cf90cad07b9541222fecfd0f0486750fbd3724a7",
+     "snapshot": "",
+     "results": "366c23963289d0daec2859ddc4c2ebba11c6197334a2a284c527fb1b61a6b330"
+    },
+    {
+     "step": 25,
+     "epoch": 1,
+     "obs": "afa54326db02b82015a84e9036e32a03dae3ab8340dc02202bc5117ab3cbba11",
+     "snapshot": "",
+     "results": "366c23963289d0daec2859ddc4c2ebba11c6197334a2a284c527fb1b61a6b330"
+    },
+    {
+     "step": 30,
+     "epoch": 1,
+     "obs": "5ad33bbe570e96d9e4f605a0dd895772a40a37f7a7ae5c45627db59ed01f131a",
+     "snapshot": "",
+     "results": "366c23963289d0daec2859ddc4c2ebba11c6197334a2a284c527fb1b61a6b330"
+    }
+   ],
+   "final": {
+    "t": 108000,
+    "demand": 0.02,
+    "supply": 0.019999999999999924,
+    "flowImbalance": 7.632783294297951e-17,
+    "flowScale": 0.06482908314482165,
+    "flowRounding": 0.9206138334205153,
+    "headImbalance": 8.881784197001252e-16,
+    "headRange": 8,
+    "iterations": 0,
+    "maxFlowChange": 9.517720292451237e-11,
+    "minPressure": 30.560233199364838
+   }
+  },
+  {
+   "name": "demand multiplied, tolerance tightened",
+   "seed": 1,
+   "params": {
+    "tol": 0.000001
+   },
+   "steps": 30,
+   "every": 5,
+   "events": [
+    {
+     "at": 5,
+     "inputs": {
+      "demandMultiplier": 2.5
+     }
+    },
+    {
+     "at": 10,
+     "params": {
+      "tol": 1e-12
+     }
+    },
+    {
+     "at": 20,
+     "inputs": {
+      "demandMultiplier": 0.2,
+      "headShift": 10
+     }
+    }
+   ],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J1",
+      "elevation": 20,
+      "demand": 0.01,
+      "x": 1,
+      "y": 2
+     },
+     {
+      "id": "J2",
+      "elevation": 22,
+      "demand": 0.015,
+      "x": 2,
+      "y": 2
+     },
+     {
+      "id": "J3",
+      "elevation": 25,
+      "demand": 0.01,
+      "x": 3,
+      "y": 2
+     },
+     {
+      "id": "J4",
+      "elevation": 18,
+      "demand": 0.02,
+      "x": 1,
+      "y": 1
+     },
+     {
+      "id": "J5",
+      "elevation": 20,
+      "demand": 0.025,
+      "x": 2,
+      "y": 1
+     },
+     {
+      "id": "J6",
+      "elevation": 24,
+      "demand": 0.015,
+      "x": 3,
+      "y": 1
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 80,
+      "x": 0,
+      "y": 2
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P0",
+      "from": "R",
+      "to": "J1",
+      "length": 1500,
+      "diameter": 0.4,
+      "roughness": 120
+     },
+     {
+      "id": "P12",
+      "from": "J1",
+      "to": "J2",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 110
+     },
+     {
+      "id": "P23",
+      "from": "J2",
+      "to": "J3",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 110
+     },
+     {
+      "id": "P14",
+      "from": "J1",
+      "to": "J4",
+      "length": 500,
+      "diameter": 0.3,
+      "roughness": 120
+     },
+     {
+      "id": "P25",
+      "from": "J2",
+      "to": "J5",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 100
+     },
+     {
+      "id": "P36",
+      "from": "J3",
+      "to": "J6",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 100
+     },
+     {
+      "id": "P45",
+      "from": "J4",
+      "to": "J5",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 110
+     },
+     {
+      "id": "P56",
+      "from": "J5",
+      "to": "J6",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 110
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "1e2f2128bf2ebbecd5be3172fba84ca6f7b4914338edd92965d32d4554a41437",
+     "snapshot": "",
+     "results": "a666ab9d5b32eaa0f79caafd7144d4d4dd375b4ffd02aee2156d3a8508190cd5"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "cf68f384c0e3cf9da37f255a8293f0e791c20b8142687f3cfd771656ff1096d7",
+     "snapshot": "",
+     "results": "776c62a53b0909477859f818470c00bdf07329127eb817b7cc2c769dafd4d81f"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "412e34023590bce5d5dd1a32b05e8774b6ac9c2bd19a11b31a5589a8354f6824",
+     "snapshot": "",
+     "results": "776c62a53b0909477859f818470c00bdf07329127eb817b7cc2c769dafd4d81f"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "5507e8810a22541a3778feaefdd560b5c4faf8d5ccb1837f39fee33ef9e3a9f0",
+     "snapshot": "",
+     "results": "776c62a53b0909477859f818470c00bdf07329127eb817b7cc2c769dafd4d81f"
+    },
+    {
+     "step": 25,
+     "epoch": 1,
+     "obs": "af469fa0492287be1d0eaf279fdeb76668671af970d7dbb19416d38905bb8d91",
+     "snapshot": "",
+     "results": "2bac04a57f5859dae15cfca73a3c506e62a40fb53ac12dd38978264ff8590132"
+    },
+    {
+     "step": 30,
+     "epoch": 1,
+     "obs": "0554a83d646cbe22a8d8bb35ebdedca8ec4cf04906eef3a27367a922fc608e9f",
+     "snapshot": "",
+     "results": "2bac04a57f5859dae15cfca73a3c506e62a40fb53ac12dd38978264ff8590132"
+    }
+   ],
+   "final": {
+    "t": 108000,
+    "demand": 0.019000000000000003,
+    "supply": 0.019000000000001967,
+    "flowImbalance": 3.8979236505198855e-15,
+    "flowScale": 0.04899999999999821,
+    "flowRounding": 67.56707432180785,
+    "headImbalance": 2.7755575615628914e-17,
+    "headRange": 0.28573309232085364,
+    "iterations": 0,
+    "maxFlowChange": 1.6427831317500363e-15,
+    "minPressure": 64.73335375181335
+   }
+  },
+  {
+   "name": "demand multiplied, tolerance tightened",
+   "seed": 2,
+   "params": {
+    "tol": 0.000001
+   },
+   "steps": 30,
+   "every": 5,
+   "events": [
+    {
+     "at": 5,
+     "inputs": {
+      "demandMultiplier": 2.5
+     }
+    },
+    {
+     "at": 10,
+     "params": {
+      "tol": 1e-12
+     }
+    },
+    {
+     "at": 20,
+     "inputs": {
+      "demandMultiplier": 0.2,
+      "headShift": 10
+     }
+    }
+   ],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J1",
+      "elevation": 20,
+      "demand": 0.01,
+      "x": 1,
+      "y": 2
+     },
+     {
+      "id": "J2",
+      "elevation": 22,
+      "demand": 0.015,
+      "x": 2,
+      "y": 2
+     },
+     {
+      "id": "J3",
+      "elevation": 25,
+      "demand": 0.01,
+      "x": 3,
+      "y": 2
+     },
+     {
+      "id": "J4",
+      "elevation": 18,
+      "demand": 0.02,
+      "x": 1,
+      "y": 1
+     },
+     {
+      "id": "J5",
+      "elevation": 20,
+      "demand": 0.025,
+      "x": 2,
+      "y": 1
+     },
+     {
+      "id": "J6",
+      "elevation": 24,
+      "demand": 0.015,
+      "x": 3,
+      "y": 1
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 80,
+      "x": 0,
+      "y": 2
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P0",
+      "from": "R",
+      "to": "J1",
+      "length": 1500,
+      "diameter": 0.4,
+      "roughness": 120
+     },
+     {
+      "id": "P12",
+      "from": "J1",
+      "to": "J2",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 110
+     },
+     {
+      "id": "P23",
+      "from": "J2",
+      "to": "J3",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 110
+     },
+     {
+      "id": "P14",
+      "from": "J1",
+      "to": "J4",
+      "length": 500,
+      "diameter": 0.3,
+      "roughness": 120
+     },
+     {
+      "id": "P25",
+      "from": "J2",
+      "to": "J5",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 100
+     },
+     {
+      "id": "P36",
+      "from": "J3",
+      "to": "J6",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 100
+     },
+     {
+      "id": "P45",
+      "from": "J4",
+      "to": "J5",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 110
+     },
+     {
+      "id": "P56",
+      "from": "J5",
+      "to": "J6",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 110
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "1e2f2128bf2ebbecd5be3172fba84ca6f7b4914338edd92965d32d4554a41437",
+     "snapshot": "",
+     "results": "a666ab9d5b32eaa0f79caafd7144d4d4dd375b4ffd02aee2156d3a8508190cd5"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "cf68f384c0e3cf9da37f255a8293f0e791c20b8142687f3cfd771656ff1096d7",
+     "snapshot": "",
+     "results": "776c62a53b0909477859f818470c00bdf07329127eb817b7cc2c769dafd4d81f"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "412e34023590bce5d5dd1a32b05e8774b6ac9c2bd19a11b31a5589a8354f6824",
+     "snapshot": "",
+     "results": "776c62a53b0909477859f818470c00bdf07329127eb817b7cc2c769dafd4d81f"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "5507e8810a22541a3778feaefdd560b5c4faf8d5ccb1837f39fee33ef9e3a9f0",
+     "snapshot": "",
+     "results": "776c62a53b0909477859f818470c00bdf07329127eb817b7cc2c769dafd4d81f"
+    },
+    {
+     "step": 25,
+     "epoch": 1,
+     "obs": "af469fa0492287be1d0eaf279fdeb76668671af970d7dbb19416d38905bb8d91",
+     "snapshot": "",
+     "results": "2bac04a57f5859dae15cfca73a3c506e62a40fb53ac12dd38978264ff8590132"
+    },
+    {
+     "step": 30,
+     "epoch": 1,
+     "obs": "0554a83d646cbe22a8d8bb35ebdedca8ec4cf04906eef3a27367a922fc608e9f",
+     "snapshot": "",
+     "results": "2bac04a57f5859dae15cfca73a3c506e62a40fb53ac12dd38978264ff8590132"
+    }
+   ],
+   "final": {
+    "t": 108000,
+    "demand": 0.019000000000000003,
+    "supply": 0.019000000000001967,
+    "flowImbalance": 3.8979236505198855e-15,
+    "flowScale": 0.04899999999999821,
+    "flowRounding": 67.56707432180785,
+    "headImbalance": 2.7755575615628914e-17,
+    "headRange": 0.28573309232085364,
+    "iterations": 0,
+    "maxFlowChange": 1.6427831317500363e-15,
+    "minPressure": 64.73335375181335
+   }
+  },
+  {
+   "name": "demand multiplied, tolerance tightened",
+   "seed": 3,
+   "params": {
+    "tol": 0.000001
+   },
+   "steps": 30,
+   "every": 5,
+   "events": [
+    {
+     "at": 5,
+     "inputs": {
+      "demandMultiplier": 2.5
+     }
+    },
+    {
+     "at": 10,
+     "params": {
+      "tol": 1e-12
+     }
+    },
+    {
+     "at": 20,
+     "inputs": {
+      "demandMultiplier": 0.2,
+      "headShift": 10
+     }
+    }
+   ],
+   "model": {
+    "headLoss": "hazen-williams",
+    "junctions": [
+     {
+      "id": "J1",
+      "elevation": 20,
+      "demand": 0.01,
+      "x": 1,
+      "y": 2
+     },
+     {
+      "id": "J2",
+      "elevation": 22,
+      "demand": 0.015,
+      "x": 2,
+      "y": 2
+     },
+     {
+      "id": "J3",
+      "elevation": 25,
+      "demand": 0.01,
+      "x": 3,
+      "y": 2
+     },
+     {
+      "id": "J4",
+      "elevation": 18,
+      "demand": 0.02,
+      "x": 1,
+      "y": 1
+     },
+     {
+      "id": "J5",
+      "elevation": 20,
+      "demand": 0.025,
+      "x": 2,
+      "y": 1
+     },
+     {
+      "id": "J6",
+      "elevation": 24,
+      "demand": 0.015,
+      "x": 3,
+      "y": 1
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 80,
+      "x": 0,
+      "y": 2
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P0",
+      "from": "R",
+      "to": "J1",
+      "length": 1500,
+      "diameter": 0.4,
+      "roughness": 120
+     },
+     {
+      "id": "P12",
+      "from": "J1",
+      "to": "J2",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 110
+     },
+     {
+      "id": "P23",
+      "from": "J2",
+      "to": "J3",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 110
+     },
+     {
+      "id": "P14",
+      "from": "J1",
+      "to": "J4",
+      "length": 500,
+      "diameter": 0.3,
+      "roughness": 120
+     },
+     {
+      "id": "P25",
+      "from": "J2",
+      "to": "J5",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 100
+     },
+     {
+      "id": "P36",
+      "from": "J3",
+      "to": "J6",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 100
+     },
+     {
+      "id": "P45",
+      "from": "J4",
+      "to": "J5",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 110
+     },
+     {
+      "id": "P56",
+      "from": "J5",
+      "to": "J6",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 110
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "1e2f2128bf2ebbecd5be3172fba84ca6f7b4914338edd92965d32d4554a41437",
+     "snapshot": "",
+     "results": "a666ab9d5b32eaa0f79caafd7144d4d4dd375b4ffd02aee2156d3a8508190cd5"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "cf68f384c0e3cf9da37f255a8293f0e791c20b8142687f3cfd771656ff1096d7",
+     "snapshot": "",
+     "results": "776c62a53b0909477859f818470c00bdf07329127eb817b7cc2c769dafd4d81f"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "412e34023590bce5d5dd1a32b05e8774b6ac9c2bd19a11b31a5589a8354f6824",
+     "snapshot": "",
+     "results": "776c62a53b0909477859f818470c00bdf07329127eb817b7cc2c769dafd4d81f"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "5507e8810a22541a3778feaefdd560b5c4faf8d5ccb1837f39fee33ef9e3a9f0",
+     "snapshot": "",
+     "results": "776c62a53b0909477859f818470c00bdf07329127eb817b7cc2c769dafd4d81f"
+    },
+    {
+     "step": 25,
+     "epoch": 1,
+     "obs": "af469fa0492287be1d0eaf279fdeb76668671af970d7dbb19416d38905bb8d91",
+     "snapshot": "",
+     "results": "2bac04a57f5859dae15cfca73a3c506e62a40fb53ac12dd38978264ff8590132"
+    },
+    {
+     "step": 30,
+     "epoch": 1,
+     "obs": "0554a83d646cbe22a8d8bb35ebdedca8ec4cf04906eef3a27367a922fc608e9f",
+     "snapshot": "",
+     "results": "2bac04a57f5859dae15cfca73a3c506e62a40fb53ac12dd38978264ff8590132"
+    }
+   ],
+   "final": {
+    "t": 108000,
+    "demand": 0.019000000000000003,
+    "supply": 0.019000000000001967,
+    "flowImbalance": 3.8979236505198855e-15,
+    "flowScale": 0.04899999999999821,
+    "flowRounding": 67.56707432180785,
+    "headImbalance": 2.7755575615628914e-17,
+    "headRange": 0.28573309232085364,
+    "iterations": 0,
+    "maxFlowChange": 1.6427831317500363e-15,
+    "minPressure": 64.73335375181335
+   }
+  }
+ ]
+}

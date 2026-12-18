@@ -444,3 +444,20 @@ The first engine generated from the template found these; the
 9. `Math.sin` already differs in the last bit between Chromium's V8 and Node's: a driven run
    recorded in the browser did not replay bit for bit in Python, so the engine is lenient in
    CI's replay until the kernel's exact `sin` (P5-D3).
+
+### Found by Pipe Network (phase 5, step 5)
+
+The first engine with a model input and an iterative solver found these; the
+[build notes](spikes/pipe-network.md), section 8, give each in full.
+
+1. `pnpm new-engine` failed at its Prettier step on Windows, where pnpm is a `.cmd` script that
+   needs a shell. Fixed.
+2. `pnpm cost:engine` passed no model to `init` or to the cost unit. It now runs each preset at
+   its example model, passes the model to `count(params, model)` and times `init`.
+3. For a steady-state engine a step with unchanged inputs is the cheapest one; measure a
+   re-solve after an input change as well, and give both in the cost block's notes.
+4. A reference built from C source follows section 12's layout: the scripts in
+   `tools/references/`, the recorded figures and a README in the engine's `reference/`, a root
+   script `pnpm reference:<engine>`, and a test that checks the scripts' SHA-256.
+5. A ledger a solver keeps exact at every iteration closes to rounding, not to the solver's
+   tolerance: check which class a balance is in before choosing `solver`.
