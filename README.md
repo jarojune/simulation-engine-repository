@@ -9,6 +9,10 @@ the same numbers. Each release also publishes the record of checks it passed:
 conservation laws, convergence orders, exact solutions, statistical tests and
 reference data.
 
+The repository is also meant as a verification and trust layer for software that AI
+writes. An AI-built program can call an engine whose physics has already been checked,
+instead of relying on physics code that nobody has verified.
+
 The engines and the methodology come from
 [thermo-explore](https://github.com/jarojune/thermo-explore), an interactive
 thermodynamics course. Its engines were built to be pure, seeded and tested against
