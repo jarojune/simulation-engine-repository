@@ -144,7 +144,7 @@ export const MANIFEST: EngineManifest = {
       unit: 'm³/s',
       label: 'Flow rounding scale',
       description:
-        'Σ|Q| plus 2 max|H| Σ 1/h′, the flow that a rounding of the heads drives through the pipes: the scale the flow balance closes to.',
+        'Σ|Q| plus 2 max|H| Σ 1/h′, with H measured from the first reservoir: the flow that a rounding of the heads drives through the pipes, and the scale the flow balance closes to.',
     },
     {
       key: 'headImbalance',
@@ -281,7 +281,7 @@ export const MANIFEST: EngineManifest = {
     },
     notes: [
       'Stage 1 of EPANET: junctions, fixed-head reservoirs and open pipes only. Tanks, pumps, valves, check valves, closed pipes, patterns, controls and pressure-driven demand wait for later stages.',
-      'Water must flow: some junction has a demand, or two reservoirs differ in head. With no flow at all the head range is zero and the balances cannot be met relative to it.',
+      'With no flow at all (no demand, and every reservoir at one head) the solve returns that head at every junction and no flow. The claims cover networks in which some water flows.',
       'Hazen–Williams C from 40 to 150, Darcy–Weisbach ε from 0.01 mm to 5 mm, Manning’s n from 0.009 to 0.02: the ranges of the hand-built networks, the random networks of the conformance suite and EPANET’s Net1 to Net3, which are checked against OWA-EPANET 2.2.',
       'Networks of up to a few thousand junctions: the minimum-degree order, found once in init, grows as the square of the junctions (docs/spikes/sparse-solver.md).',
     ],

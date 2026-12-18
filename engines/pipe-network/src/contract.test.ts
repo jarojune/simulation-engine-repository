@@ -80,6 +80,20 @@ describe('Pipe Network: contract v2', () => {
     }
   });
 
+  it('a network with little or no demand converges, with its heads at the reservoir’s', () => {
+    for (const id of ['loop', 'single-pipe', 'parallel', 'bridge']) {
+      const { p, rng, s } = setup(EXAMPLES.find((e) => e.id === id)!.model);
+      for (const demandMultiplier of [1e-5, 1e-7, 0]) {
+        pipeNetwork.applyInputs!(s, { demandMultiplier, headShift: 0 }, p);
+        pipeNetwork.step(s, p, pipeNetwork.timestep(p), rng);
+        expect(pipeNetwork.diagnostics!(s, p), `${id} × ${demandMultiplier}`).toEqual([]);
+      }
+      expect(s.headRange, id).toBe(0);
+      for (const h of pipeNetwork.results!(s).heads!) expect(h, id).toBe(s.reservoirHead[0]);
+      for (const q of pipeNetwork.results!(s).flows!) expect(Math.abs(q), id).toBe(0);
+    }
+  });
+
   it('diagnostics: a solve that cannot converge says so', () => {
     const { p, rng, s } = setup(EXAMPLES[0]!.model);
     s.flows[0] = Number.NaN; // as if the solve had blown up

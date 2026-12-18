@@ -150,6 +150,13 @@ function underLaw(net: Network, law: Network['headLoss'], roughness: number): Ne
 const nodeHead = (s: PipeNetworkState, k: number) =>
   k < s.nj ? s.heads[k]! : s.reservoirHead[k - s.nj]!;
 
+/**
+ * A node's head less the solve's datum, the first reservoir's head. Heads of 80 m carry rounding
+ * of 1.4e-14 m, which is more than 1e-10 of the head range when almost no water flows.
+ */
+const relHead = (s: PipeNetworkState, k: number) =>
+  k < s.nj ? s.relHeads[k]! : s.relReservoirHead[k - s.nj]!;
+
 describe('Pipe Network: exact solutions', () => {
   const singlePipe = example('single-pipe');
   const oneJunctionCases: [string, Network, Partial<PipeNetworkInputs>][] = [
@@ -275,14 +282,14 @@ describe('Pipe Network: conservation', () => {
       const s = solve(net, inputs);
       const { from, to } = indexNetwork(net);
       net.pipes.forEach((p, k) => {
-        const drop = nodeHead(s, from[k]!) - nodeHead(s, to[k]!);
+        const drop = relHead(s, from[k]!) - relHead(s, to[k]!);
         worst = Math.max(worst, Math.abs(drop - headLossOf(net, p, s.flows[k]!)) / s.headRange);
       });
     }
     claim(ctx, {
       measured: worst,
       tolerance: DEFAULT_TOL,
-      note: 'largest |H_from − H_to − h(Q)| over the head range, at tol = 1e-10',
+      note: 'largest |H_from − H_to − h(Q)| over the head range, heads from the datum, at tol = 1e-10',
     });
   });
 });
@@ -367,18 +374,23 @@ describe('Pipe Network: EPANET', () => {
       const s = solve(net, c.inputs, 1e-12);
       // Each solver's error is about its last Newton correction (EPANET's from a run one
       // iteration shorter); twice their sum allows Newton's linear rate where a power law's flow
-      // tends to zero. A pipe with no flow also takes rounding in its end heads × 1/h′.
+      // tends to zero. Rounding in the heads moves a pipe's flow by 8u (1/h′)(|H_a| + |H_b|), and
+      // every junction stays balanced, so the pipes round it carry that error too: each flow is
+      // allowed the network's largest. It matters only where a pipe has no flow (the bridge and
+      // the benchmarks), since 1/h′ is then about 10⁶ m²/s.
       let worst = 0;
       c.heads.forEach((h, i) => {
         const allowed = 2 * (c.headCorrections[i]! + s.headChange[i]!) + 1e-12 * s.headRange;
         worst = Math.max(worst, Math.abs(s.heads[i]! - h) / allowed);
       });
-      c.flows.forEach((q, k) => {
+      let rounding = 0;
+      c.flows.forEach((_, k) => {
         const ends = Math.abs(nodeHead(s, s.from[k]!)) + Math.abs(nodeHead(s, s.to[k]!));
+        rounding = Math.max(rounding, 8 * U * s.p[k]! * ends);
+      });
+      c.flows.forEach((q, k) => {
         const allowed =
-          2 * (c.flowCorrections[k]! + s.flowChange[k]!) +
-          8 * U * s.p[k]! * ends +
-          1e-12 * s.flowScale;
+          2 * (c.flowCorrections[k]! + s.flowChange[k]!) + rounding + 1e-12 * s.flowScale;
         worst = Math.max(worst, Math.abs(s.flows[k]! - q) / allowed);
       });
       claim(ctx, {
