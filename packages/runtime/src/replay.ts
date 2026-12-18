@@ -71,7 +71,7 @@ export function replayRun(engine: AnyEngine, record: RunRecord): ReplayedRun {
     );
 
   const params = decodeValues(record.params);
-  const driver = new EngineDriver(engine, params, record.seed);
+  const driver = new EngineDriver(engine, params, record.seed, record.model);
   if (record.start)
     driver.restore({
       engine: record.engine,
@@ -81,6 +81,7 @@ export function replayRun(engine: AnyEngine, record: RunRecord): ReplayedRun {
       inputs: record.start.inputs && decodeValues(record.start.inputs),
       rng: record.start.rng.map(decodeNumber),
       state: Float64Array.from(record.start.state, decodeNumber),
+      ...(driver.model === undefined ? {} : { model: driver.model }),
     });
   driver.startRecording({ every: record.every });
 

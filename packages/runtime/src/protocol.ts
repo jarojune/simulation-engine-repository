@@ -1,5 +1,6 @@
 /** Messages between SimHost and the engine worker, and the worker's side of them. */
 
+import type { JsonValue } from '@simengr/kernel';
 import { type AnyEngine, EngineDriver, type Frame, type Params, type SavedRun } from './driver.js';
 import { type ReplayResult, replayRun } from './replay.js';
 import type { RunRecord } from './run-record.js';
@@ -8,7 +9,7 @@ import type { RunRecord } from './run-record.js';
 export type EngineRegistry = Readonly<Record<string, AnyEngine>>;
 
 export type ToWorker =
-  | { type: 'init'; engine: string; params: Partial<Params>; seed: number }
+  | { type: 'init'; engine: string; params: Partial<Params>; seed: number; model?: JsonValue }
   | { type: 'params'; params: Partial<Params> }
   | { type: 'inputs'; inputs: Partial<Params> }
   | { type: 'reset'; seed?: number }
@@ -40,6 +41,8 @@ export type FromWorker =
       params: Params;
       inputs: Params | null;
       seed: number;
+      /** The run's model after the replay (ADR 0027), if the engine takes one. */
+      model?: JsonValue;
     }
   /**
    * `fatal`: the worker cannot run the engine at all (it does not serve that id). `id`: the
@@ -64,7 +67,7 @@ export function createWorkerEndpoint(
           throw new Error(
             `This worker does not serve the engine "${msg.engine}"; it serves ${Object.keys(engines).join(', ') || 'none'}`,
           );
-        driver = new EngineDriver(engine, msg.params, msg.seed);
+        driver = new EngineDriver(engine, msg.params, msg.seed, msg.model);
       } catch (err) {
         driver = null;
         post({ type: 'error', message: messageOf(err), fatal: true }, []);
@@ -122,6 +125,7 @@ export function createWorkerEndpoint(
                 params: next.params,
                 inputs: next.inputs,
                 seed: next.seed,
+                ...(next.model === undefined ? {} : { model: next.model }),
               },
               [],
             );

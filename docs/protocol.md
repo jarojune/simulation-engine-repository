@@ -1,6 +1,8 @@
 # The simengr protocol, version 1
 
-**Status: built in phase 4, step 5 (2026-12-17); `@simengr/protocol` is unreleased until step 8.**
+**Status: built in phase 4, step 5 (2026-12-17); structured models and `results` added in
+phase 5, step 2 (2026-12-18, [ADR 0027](adr/0027-model-input-and-results.md)), within version
+1; `@simengr/protocol` is unreleased until phase 4's step 8.**
 This is the contract for programs in other languages (P4-D4). `simengr serve`, in
 [`@simengr/protocol`](../packages/protocol/README.md), implements it; its tests drive it as a
 child process. A change in meaning makes version 2; additions (a new operation, a new field in
@@ -108,9 +110,17 @@ Request:
 defaults; values are clamped to each param's range. `seed` is a whole number from 0 to
 2³² − 1, default 1.
 
+For an engine that takes a structured model (its manifest has `modelInput`, ADR 0027),
+`model` (optional) is the model as JSON, and `example` (optional) names one of the manifest's
+example models instead; give one or neither. With neither, the run uses the preset's example
+model, or the first example. The server checks the model against the manifest's schema; one
+that fails is a `bad-request` whose message names each problem by JSON pointer. A model for an
+engine that takes none is a `bad-request` too. The model is fixed for the run.
+
 Result: `run` (the id), `engine`, `version`, `seed`, `params` (every param, as clamped),
-`inputs` (null until set), `timestep` (in the time unit), `timeUnit` (`"s"` unless the engine
-names another), and `obs` and `diagnostics` of the starting state.
+`inputs` (null until set), `model` (the model in use, only for an engine that takes one),
+`timestep` (in the time unit), `timeUnit` (`"s"` unless the engine names another), and `obs`
+and `diagnostics` of the starting state.
 
 ### `setParams`, `setInputs`, `action`, `reset`
 
@@ -141,15 +151,25 @@ end), `measured` (interval measurements over these steps, `{}` when there are no
 the numbers are. A snapshot may clear buffers kept only for drawing (Particle Lab's recent wall
 hits), as in the browser; it never changes the physics.
 
+### `results`
+
+`{ "op": "results", "run" }` gives `{ "step", "results" }`: the engine's per-element results
+(ADR 0027), an array of numbers for each key the manifest's `results` declares, in SI and in
+full precision. A result with `of` has one number per element of that model array, in the
+model's order. An engine without results fails with `failed`.
+
 ### `save` and `restore`
 
 `{ "op": "save", "run" }` gives `{ "saved": { "engine", "version", "seed", "params", "inputs",
-"rng", "state" } }`: everything needed to carry on later (P4-D3). `rng` is the generator's
-state and `state` the engine's own numbers, both arrays of numbers.
+"rng", "state", "model" } }`: everything needed to carry on later (P4-D3). `rng` is the
+generator's state and `state` the engine's own numbers, both arrays of numbers. `model` is
+there only for an engine that takes one.
 
 `{ "op": "restore", "run", "saved": { … } }` puts a saved run into an open run of the same
 engine and version; stepping on gives the same numbers, bit for bit, as the run that was saved.
-It fails for another engine or version, and while the run is recording.
+The run takes on the saved run's model, checked against the schema (without one, the first
+example). It fails for another engine or version, for a state whose sizes do not match the
+model, and while the run is recording.
 
 ### `record`
 
@@ -169,7 +189,8 @@ needs an engine with `save`, as every built-in engine has.
 
 `{ "op": "replay", "record": { … } }` replays a run record on the engine and version it names,
 in a run of its own, and compares every checkpoint as doubles (−0 differs from 0; NaN matches
-NaN). Add `"includeRecord": true` for the replay's own record.
+NaN). A record with a `model` (ADR 0027) replays on that model; without one, on the engine's
+first example. Add `"includeRecord": true` for the replay's own record.
 
 Result: `{ "matched", "compared", "difference" }`. `difference` is null, or the first
 difference: `{ "step", "key", "recorded", "replayed" }`, with `key` null when one side has no
@@ -205,8 +226,9 @@ checkpoint at that step.
   }
   ```
 
-  Other fields: `sampleEvery` (steps between samples, default 1) and `blocks` (for the standard
-  errors, default 10). A file of `-` reads stdin.
+  Other fields: `sampleEvery` (steps between samples, default 1), `blocks` (for the standard
+  errors, default 10) and `model` (the structured model every row runs on, for an engine that
+  takes one; default its first example). A file of `-` reads stdin.
 
 ## Engines
 

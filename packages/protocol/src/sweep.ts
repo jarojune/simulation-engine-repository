@@ -8,6 +8,7 @@
 import { availableParallelism } from 'node:os';
 import { Worker } from 'node:worker_threads';
 import { isEngineV2 } from '@simengr/kernel';
+import type { JsonValue } from '@simengr/kernel';
 import {
   sweepPoints,
   sweepRow,
@@ -33,6 +34,8 @@ export interface SweepFile {
   readonly observables?: readonly string[];
   readonly sampleEvery?: number;
   readonly blocks?: number;
+  /** The structured model every row runs on (ADR 0027). Omitted: the engine's first example. */
+  readonly model?: JsonValue;
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -63,10 +66,12 @@ export function readSweepFile(value: unknown): { engine: string; spec: SweepSpec
     'observables',
     'sampleEvery',
     'blocks',
+    'model',
   ]);
   for (const key of Object.keys(value))
     if (!known.has(key)) throw new Error(`A sweep file has no field "${key}"`);
-  const { engine, grid, params, seeds, until, warmup, observables, sampleEvery, blocks } = value;
+  const { engine, grid, params, seeds, until, warmup, observables, sampleEvery, blocks, model } =
+    value;
   if (typeof engine !== 'string') throw new Error('"engine" must be an engine id');
   if (!isNumbers(seeds) || seeds.length === 0)
     throw new Error('"seeds" must be an array of at least one number');
@@ -94,6 +99,7 @@ export function readSweepFile(value: unknown): { engine: string; spec: SweepSpec
     ...(observables !== undefined && { observables: observables as string[] }),
     ...(sampleEvery !== undefined && { sampleEvery: sampleEvery as number }),
     ...(blocks !== undefined && { blocks: blocks as number }),
+    ...(model !== undefined && { model: model as JsonValue }),
   };
   return { engine, spec };
 }

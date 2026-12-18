@@ -40,9 +40,11 @@ with Client() as sim:
 ```
 
 `Client` has a method for each operation (`hello`, `list`, `open`, `set_params`,
-`set_inputs`, `action`, `reset`, `step`, `advance`, `observe`, `snapshot`, `save`, `restore`,
-`record_start`, `record_take`, `record_stop`, `replay`, `close_run`) and `request(op, **fields)`
-for any other. A refused request raises `ProtocolError`, with the protocol's error `code`.
+`set_inputs`, `action`, `reset`, `step`, `advance`, `observe`, `snapshot`, `results`, `save`,
+`restore`, `record_start`, `record_take`, `record_stop`, `replay`, `close_run`) and
+`request(op, **fields)` for any other. For an engine that takes a structured model (ADR 0027),
+`open` takes `model=` (plain JSON data, such as a dict) or `example=` (an example model's id),
+and `results(run)` gives its per-element results; `replay.py` passes a record's model through. A refused request raises `ProtocolError`, with the protocol's error `code`.
 Replies come as the server wrote them, with −0, NaN and the infinities as strings;
 `decode_number` and `decode_values` turn them into floats, and requests may hold any float.
 

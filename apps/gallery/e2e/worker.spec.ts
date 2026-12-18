@@ -124,7 +124,14 @@ async function inPage(
       await done;
       return out;
     },
-    { url, commands, where, printSource: print.toString() },
+    // Typed only as far as the page reads them: a model's recursive JSON type (ADR 0027) is too
+    // deep for Playwright's check of what it can serialise.
+    {
+      url,
+      commands: commands as readonly { readonly type: string }[],
+      where,
+      printSource: print.toString(),
+    },
   );
 }
 

@@ -15,7 +15,7 @@ never edited to change a decision: a later record supersedes them.
 | [0008](0008-facade-in-thermo-explore.md)       | `@thermo/core` stays as a facade over the packages                                              | accepted                                             |
 | [0009](0009-git-history.md)                    | Moved files keep their git history                                                              | accepted                                             |
 | [0010](0010-kernel-peer-range.md)              | Equations and verify accept any 0.x kernel from 0.1.0                                           | accepted                                             |
-| [0011](0011-engine-contract-v2.md)             | Engine contract v2 extends v1 with a manifest of plain data                                     | accepted                                             |
+| [0011](0011-engine-contract-v2.md)             | Engine contract v2 extends v1 with a manifest of plain data                                     | accepted; amended by 0027 and 0028 (2026-12-18)      |
 | [0012](0012-snapshot-layouts.md)               | Snapshot layouts are declared as data, and one decoder reads them all                           | accepted                                             |
 | [0013](0013-conformance-suite.md)              | The conformance suite is a Node-only entry point of @simengr/verify                             | accepted                                             |
 | [0014](0014-gallery.md)                        | The gallery is a static site built from manifests, on Cloudflare Pages                          | accepted; amended 2026-12-15                         |
@@ -31,5 +31,5 @@ never edited to change a decision: a later record supersedes them.
 | [0024](0024-tolerances-tuned-to-a-seed.md)     | A test tuned to its seed may change, with the evidence and a physics review                     | accepted                                             |
 | [0025](0025-scope-beyond-physics.md)           | Engines may model mechanistic systems beyond physics, one domain at a time                      | accepted                                             |
 | [0026](0026-protocol-package.md)               | `@simengr/protocol` is a Node-only package, the `simengr` CLI, and nothing depends on it        | accepted                                             |
-| [0027](0027-model-input-and-results.md)        | An engine may take a structured model, checked against a schema, and return per-element results | proposed; amends 0011                                |
-| [0028](0028-solver-ledger-class.md)            | A ledger may close to an iterative solver's tolerance                                           | proposed; amends 0011                                |
+| [0027](0027-model-input-and-results.md)        | An engine may take a structured model, checked against a schema, and return per-element results | accepted 2026-12-18; amends 0011                     |
+| [0028](0028-solver-ledger-class.md)            | A ledger may close to an iterative solver's tolerance                                           | accepted 2026-12-18; amends 0011                     |
