@@ -194,6 +194,36 @@ export function curves(
 }
 
 /**
+ * Where each node's label goes, as a unit direction from the node: below, above, right or left,
+ * whichever is turned furthest from the node's links, and the first of those that tie.
+ */
+export function labelSides(
+  at: readonly Point[],
+  ends: readonly (readonly [number, number])[],
+): Point[] {
+  const sides: readonly Point[] = [
+    { x: 0, y: 1 },
+    { x: 0, y: -1 },
+    { x: 1, y: 0 },
+    { x: -1, y: 0 },
+  ];
+  const links = at.map((): Point[] => []);
+  for (const [a, b] of ends) {
+    const dx = at[b]!.x - at[a]!.x;
+    const dy = at[b]!.y - at[a]!.y;
+    const length = Math.hypot(dx, dy) || 1;
+    links[a]!.push({ x: dx / length, y: dy / length });
+    links[b]!.push({ x: -dx / length, y: -dy / length });
+  }
+  // The cosine of the angle to the nearest link: least is furthest, with ties to rounding.
+  const nearest = (side: Point, k: number) =>
+    Math.max(-1, ...links[k]!.map((l) => l.x * side.x + l.y * side.y));
+  return at.map((_, k) =>
+    sides.reduce((best, side) => (nearest(side, k) < nearest(best, k) - 1e-9 ? side : best)),
+  );
+}
+
+/**
  * Flows this far below the largest are drawn as none: thin and dashed, with no arrow. A
  * balanced pipe carries only rounding, and its direction means nothing.
  */

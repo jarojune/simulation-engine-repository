@@ -1,7 +1,16 @@
 import { createRng, decodeSnapshot, defaultParams, prepareModel } from '@simengr/kernel';
 import { describe, expect, it } from 'vitest';
 import { ENGINES } from './engines.ts';
-import { curves, fit, HEIGHT, MARGIN, networkNames, networkOf, WIDTH } from './network.ts';
+import {
+  curves,
+  fit,
+  HEIGHT,
+  labelSides,
+  MARGIN,
+  networkNames,
+  networkOf,
+  WIDTH,
+} from './network.ts';
 
 const engine = ENGINES['pipe-network']!;
 const net = networkOf(engine.manifest)!;
@@ -57,6 +66,20 @@ describe('a network to draw', () => {
     expect((at[1]!.y - at[2]!.y) / (at[1]!.x - at[0]!.x)).toBeCloseTo(0.2, 9);
     // One node, or several in one place: the middle.
     expect(fit([3], [4])).toEqual([{ x: WIDTH / 2, y: HEIGHT / 2 }]);
+  });
+
+  it('puts a node’s label clear of its links, below when there is a choice', () => {
+    // A corner with links right and down; the node to its right; the one below it.
+    const at = fit([0, 1, 0], [1, 1, 0]);
+    const sides = labelSides(at, [
+      [0, 1],
+      [0, 2],
+    ]);
+    expect(sides).toEqual([
+      { x: 0, y: -1 },
+      { x: 1, y: 0 },
+      { x: 0, y: 1 },
+    ]);
   });
 
   it('keeps parallel links apart, whichever way each is drawn, and a single link straight', () => {

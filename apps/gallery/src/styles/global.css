@@ -400,6 +400,12 @@ dl.cost dd {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+@media (max-width: 40rem) {
+  /* The drawing shrinks with the page: keep its labels readable. */
+  .demo-network-labels text {
+    font-size: 20px;
+  }
+}
 .demo-network-hits > * {
   fill: transparent;
   pointer-events: all;

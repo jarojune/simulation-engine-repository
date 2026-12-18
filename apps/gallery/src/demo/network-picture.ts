@@ -9,6 +9,7 @@ import {
   curves,
   fit,
   HEIGHT,
+  labelSides,
   type Network,
   type NetworkField,
   type NetworkNames,
@@ -201,12 +202,13 @@ export class NetworkPicture {
       hit(svg('path', { d, class: 'demo-network-hit' }), 'link', k);
       let label: SVGTextElement | null = null;
       if (labelled) {
-        // Above a level link, to the right of an upright one, clear of the arrow.
+        // Above a level link, beside an upright one (towards the middle), clear of the arrow.
         const upright = Math.abs(Math.sin((angle * Math.PI) / 180)) > 0.9;
+        const left = middle.x > 0.75 * WIDTH;
         label = svg('text', {
-          x: middle.x + (upright ? 14 : 0),
+          x: middle.x + (upright ? (left ? -14 : 14) : 0),
           y: middle.y + (upright ? 4 : -14),
-          'text-anchor': upright ? 'start' : 'middle',
+          'text-anchor': upright ? (left ? 'end' : 'start') : 'middle',
         });
         texts.append(label);
       }
@@ -217,6 +219,7 @@ export class NetworkPicture {
     });
 
     const nodeRows: HTMLElement[] = [];
+    const sides = labelSides(at, ends);
     this.nodes = at.map((p, k) => {
       const shape = isSquare(k)
         ? svg('rect', { x: p.x - radius, y: p.y - radius, width: 2 * radius, height: 2 * radius })
@@ -225,7 +228,12 @@ export class NetworkPicture {
       hit(svg('circle', { cx: p.x, cy: p.y, r: Math.max(12, 1.6 * radius) }), 'node', k);
       let label: SVGTextElement | null = null;
       if (labelled) {
-        label = svg('text', { x: p.x, y: p.y + radius + 16, 'text-anchor': 'middle' });
+        const side = sides[k]!;
+        label = svg('text', {
+          x: p.x + side.x * (radius + 8),
+          y: p.y + (side.y > 0 ? radius + 18 : side.y < 0 ? -radius - 8 : 4),
+          'text-anchor': side.x > 0 ? 'start' : side.x < 0 ? 'end' : 'middle',
+        });
         texts.append(label);
       }
       const r = row(names.nodes[k]!, nodeFields.length);
