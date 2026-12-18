@@ -1,6 +1,7 @@
 # Vibration Lab: model card
 
-`@simengr/vibration-lab` 0.1.0 · engine contract 2 · physics review: **pending**
+`@simengr/vibration-lab` 0.1.0 · engine contract 2 · physics review: **approved** (JRJune,
+2026-12-18, version 0.1.0)
 
 Vibration Lab computes one mass on a linear spring with a viscous damper, pushed by a
 sinusoidal drive and by a force a host sets between steps. It shows free decay in each damping
@@ -257,7 +258,15 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 
 ## Physics review
 
-Pending. The reviewer's guide is
-[`docs/vibration-lab-physics-review.md`](../../docs/vibration-lab-physics-review.md). The owner
-records the review here (ADR 0019); since vibration is outside the owner's field, it names the
-outside reviewer, their expertise and the date where there is one (P4-D11).
+**Reviewed:** 2026-12-18 · `@simengr/vibration-lab` 0.1.0 (contract 2) · JRJune
+
+**Status: Approved.** The first review ([issue #76](https://github.com/jarojune/simulation-engine-repository/issues/76))
+asked for changes: a narrower advertised accuracy range, near-resonance tests with explicit
+limits, ledger runs of 10⁶ steps, clearer model wording, the step response in displacement and
+velocity, a static-deflection tolerance from the actual slow mode, and a velocity comparison
+and stricter recorder check for PyChrono. JRJune reviewed the changes in pull request 78 as
+resolving them ([comment](https://github.com/jarojune/simulation-engine-repository/pull/78#issuecomment-7844601935)): "Physics review is complete for this iteration."
+
+The independent check P4-D11 asks for, since vibration is outside the owner's field, is the
+`pychrono` claim against Project Chrono. The reviewer's guide is
+[`docs/vibration-lab-physics-review.md`](../../docs/vibration-lab-physics-review.md).

@@ -188,6 +188,10 @@ asked for changes before sign-off. Each point, and what changed:
 
 The golden traces are unchanged: no number the engine computes moved.
 
+**Outcome (2026-12-18).** JRJune reviewed these changes as resolving the points raised and
+approved the physics review for this iteration ([comment on pull request 78](https://github.com/jarojune/simulation-engine-repository/pull/78#issuecomment-7844601935)). The model
+card's "Physics review" section records it.
+
 ## Running the claims yourself (optional)
 
 From a checkout of this repository, with Node 22 and pnpm 10:
