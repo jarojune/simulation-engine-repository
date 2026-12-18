@@ -58,7 +58,8 @@ no ledger) and convergence (nothing is discretised). `epanet-manual` measures ea
 coefficient's error in units of half the manual's last printed digit, so 1 is the edge. The
 manual and EPANET's code disagree on one number: for Chezy–Manning the manual prints 4.66,
 the value of 1.486 m^(1/3) in feet, while the code uses 1.49, which gives 4.634. These
-functions follow the code, since `pipe-network` is compared with the program.
+functions follow the code, since `pipe-network` is compared with the program (owner's
+decision, 2026-12-18).
 
 ## Fluid property data
 
