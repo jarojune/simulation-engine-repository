@@ -1,7 +1,8 @@
 # ADR 0013: The conformance suite is a Node-only entry point of @simengr/verify
 
 - **Status:** accepted by the owner on 2026-12-11. The owner accepted the amendment for
-  phase 3, step 5's second part (`sets` and `resets`) on 2026-12-14.
+  phase 3, step 5's second part (`sets` and `resets`) on 2026-12-14. The owner
+  accepted the amendment on repeated allocation readings on 2026-12-18.
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 2
 
@@ -118,3 +119,18 @@ reason, as it does `recounts`:
   reported.
 
 Piston Lab needs neither: its params round-trip bit for bit.
+
+## Amendment: repeated allocation readings (2026-12-18)
+
+**Accepted by the owner on 2026-12-18.** The allocation check failed twice in CI on 2026-12-18
+(42.9 and 68.7 bytes per step) on the suite's own cooling fixture, which allocates nothing. V8
+compiles hot code on another thread, and until it arrives every intermediate number is boxed,
+240 bytes a step for this fixture. The 5 000 warm-up steps take under a millisecond, so on a
+busy machine the measured steps can start before the compiled code does.
+
+The budget, the warm-up and the 10 000 steps of a reading stay. A step whose first reading is
+within the budget passes, as before. Otherwise readings repeat for up to a second, and it passes
+only once three in a row are within the budget of zero, on either side. One low reading is not
+enough: V8 sweeps some memory outside the collections its profiler reports, so a step that does
+allocate reads far too low now and then. What the check gives up: after a high first reading, an
+allocation that skips three readings in a row (30 000 steps) passes.
