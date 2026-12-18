@@ -9,8 +9,11 @@ export {
   checkIdempotentInputs,
   checkInputs,
   checkLedgers,
+  checkModels,
   checkObservables,
   checkParams,
+  checkResults,
+  allowedResidual,
   RECOUNT_TOLERANCE,
   checkSnapshotNeutrality,
   checkSnapshots,
@@ -25,6 +28,7 @@ export {
   compareGolden,
   firstDifference,
   hashObservables,
+  hashResults,
   hashSnapshot,
   recordGolden,
   traceCase,
@@ -34,6 +38,9 @@ export {
 } from './golden.js';
 export {
   simulate,
+  initRun,
+  results,
+  runModel,
   startInputs,
   type AnyEngine,
   type AnyEngineV2,
@@ -43,7 +50,13 @@ export {
   type RunPoint,
   type Values,
 } from './run.js';
-export { sampleInputs, sampleParamChange, sampleParams } from './sample.js';
+export {
+  sampleInputs,
+  sampleModel,
+  sampleParamChange,
+  sampleParams,
+  type ModelGenerator,
+} from './sample.js';
 export {
   claim,
   CLAIM_TAG,

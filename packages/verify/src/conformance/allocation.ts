@@ -1,12 +1,13 @@
 /**
- * The no-allocation budget for `step` (v1 contract: "hot loop: must not allocate"). Measured
+ * The no-allocation budget for `step` (v1 contract: "hot loop: must not allocate"), and for
+ * `results` (ADR 0027). Measured
  * with V8's GC profiler: bytes allocated = heap growth + bytes freed by the collections that
  * ran meanwhile.
  */
 
 import { GCProfiler } from 'node:v8';
-import { clampParams, createRng, defaultParams } from '@simengr/kernel';
-import type { AnyEngine, Values } from './run.js';
+import { clampParams, createRng, defaultParams, isEngineV2 } from '@simengr/kernel';
+import { type AnyEngine, type Values, initRun, runModel } from './run.js';
 
 export interface AllocationOptions {
   /** Params to measure at (overrides of the defaults). */
@@ -39,13 +40,27 @@ export function bytesPerCall(fn: () => void, n: number): number {
 export function checkAllocation(engine: AnyEngine, opts: AllocationOptions = {}): string[] {
   const params = clampParams(engine.params, { ...defaultParams(engine.params), ...opts.params });
   const rng = createRng((opts.seed ?? 1) >>> 0);
-  const state: unknown = engine.init(params, rng);
+  const state: unknown = initRun(engine, params, rng, runModel(engine));
   const dt = engine.timestep(params);
   const step = () => engine.step(state, params, dt, rng);
   for (let i = 0; i < (opts.warmup ?? 5000); i++) step();
   const budget = opts.budget ?? 32;
+  const out: string[] = [];
   const bytes = bytesPerCall(step, opts.steps ?? 10_000);
-  return bytes > budget
-    ? [`step allocates ${bytes.toFixed(1)} bytes per call on average; the budget is ${budget}`]
-    : [];
+  if (bytes > budget)
+    out.push(
+      `step allocates ${bytes.toFixed(1)} bytes per call on average; the budget is ${budget}`,
+    );
+  // Per-element results (ADR 0027): read as often as a host draws, so held to the same budget.
+  const results = isEngineV2(engine) ? engine.results : undefined;
+  if (results) {
+    const read = () => void results.call(engine, state);
+    for (let i = 0; i < (opts.warmup ?? 5000); i++) read();
+    const perRead = bytesPerCall(read, opts.steps ?? 10_000);
+    if (perRead > budget)
+      out.push(
+        `results allocates ${perRead.toFixed(1)} bytes per call on average; the budget is ${budget}`,
+      );
+  }
+  return out;
 }

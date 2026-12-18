@@ -146,6 +146,13 @@ export function paramDisplay(spec: ParamSpec | undefined): {
 
 /** A ledger tolerance in words, with the residual's unit. */
 export function toleranceText(t: LedgerTolerance, residualUnit: string): string {
+  if (t.class === 'solver') {
+    const factors = [...(t.param ? [t.param] : []), ...(t.scale ? [`|${t.scale}|`] : [])];
+    const limit = factors.length
+      ? `${num(t.bound)} × ${factors.join(' × ')}`
+      : withUnit(t.bound, residualUnit);
+    return `solver tolerance: |residual| ≤ ${limit} when the solve stops`;
+  }
   const bound = t.scale ? `${num(t.bound)} × |${t.scale}|` : withUnit(t.bound, residualUnit);
   if (t.class === 'rounding') return `rounding error: |residual| ≤ ${bound}`;
   return `order ${t.order} in the timestep: |residual| ≤ ${bound} at the engine’s own timestep`;

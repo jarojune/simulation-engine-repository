@@ -3,7 +3,7 @@
  * (docs/concept.md, "Conformance suite"). Call it at the top level of a test file.
  */
 
-import { checkManifest } from '@simengr/kernel';
+import { checkManifest, exampleModel } from '@simengr/kernel';
 import { describe, expect, it } from 'vitest';
 import { type AllocationOptions, checkAllocation } from './allocation.js';
 import {
@@ -11,8 +11,10 @@ import {
   checkIdempotentInputs,
   checkInputs,
   checkLedgers,
+  checkModels,
   checkObservables,
   checkParams,
+  checkResults,
   checkSaveRestore,
   checkSnapshotNeutrality,
   checkSnapshots,
@@ -20,6 +22,7 @@ import {
 import { type GoldenFile, checkGolden } from './golden.js';
 import { suiteName } from './names.js';
 import type { AnyEngineV2, RunCase } from './run.js';
+import type { ModelGenerator } from './sample.js';
 import { type EngineModule, checkWorkerDeterminism } from './worker-check.js';
 
 export interface ConformanceOptions {
@@ -28,7 +31,8 @@ export interface ConformanceOptions {
   /**
    * Runs for the determinism, observable and snapshot checks: they should cover the presets
    * and the actions. Default: each of the manifest's presets (or, with none, the default
-   * params) for 500 steps, with a checkpoint every 50.
+   * params) for 500 steps, with a checkpoint every 50; for an engine that takes a model, also
+   * each example model no preset names (ADR 0027).
    */
   readonly cases?: readonly RunCase[];
   /** Golden traces to reproduce (P2-D5). */
@@ -51,6 +55,12 @@ export interface ConformanceOptions {
    * params check's round trips compare every other observable.
    */
   readonly resets?: Readonly<Record<string, string>>;
+  /**
+   * Valid random models, for an engine that takes one (ADR 0027), kept in a dev-only file like
+   * `src/cases.ts`. The random runs draw from it half the time; without it, they use the example
+   * models only.
+   */
+  readonly models?: ModelGenerator;
   /** Seed for the cases and for drawing random runs. Default 1. */
   readonly seed?: number;
   /** Random runs for the params, inputs and ledger checks. Default 20. */
@@ -66,15 +76,35 @@ export const DEFAULT_CASE: RunCase = { name: 'defaults', params: {}, steps: 500,
 
 /** The default cases: one per preset, run like `DEFAULT_CASE`; with no presets, `DEFAULT_CASE`. */
 export function defaultCases(engine: AnyEngineV2): RunCase[] {
-  const presets = engine.manifest.presets ?? [];
-  if (!presets.length) return [DEFAULT_CASE];
-  return presets.map((p) => ({ ...DEFAULT_CASE, name: `preset ${p.id}`, params: p.params }));
+  const m = engine.manifest;
+  const presets = m.presets ?? [];
+  const examples = m.modelInput?.examples ?? [];
+  const firstExample = examples[0]?.id;
+  const cases: RunCase[] = presets.map((p) => {
+    const model = p.model ?? firstExample;
+    return {
+      ...DEFAULT_CASE,
+      name: `preset ${p.id}`,
+      params: p.params,
+      ...(model === undefined ? {} : { model: exampleModel(m, model)?.model }),
+    };
+  });
+  const named = new Set(presets.map((p) => p.model ?? firstExample));
+  for (const ex of examples)
+    if (!named.has(ex.id))
+      cases.push({ ...DEFAULT_CASE, name: `example model ${ex.id}`, params: {}, model: ex.model });
+  return cases.length ? cases : [DEFAULT_CASE];
 }
 
 export function conformance(engine: AnyEngineV2, options: ConformanceOptions): void {
   const cases = options.cases ?? defaultCases(engine);
   const seed = options.seed ?? 1;
-  const random = { seed, runs: options.runs ?? 20, steps: options.steps ?? 200 };
+  const random = {
+    seed,
+    runs: options.runs ?? 20,
+    steps: options.steps ?? 200,
+    ...(options.models ? { models: options.models } : {}),
+  };
   const opts = { timeout: options.timeout ?? 120_000 };
   const m = engine.manifest;
 
@@ -100,6 +130,16 @@ export function conformance(engine: AnyEngineV2, options: ConformanceOptions): v
     it.skipIf(!m.snapshot)('snapshots: taking one changes no observable', opts, () => {
       expect(checkSnapshotNeutrality(engine, cases, seed)).toEqual([]);
     });
+    it.skipIf(!m.modelInput)('models: every example model runs (ADR 0027)', opts, () => {
+      expect(checkModels(engine, 50, seed)).toEqual([]);
+    });
+    it.skipIf(!engine.results)(
+      'results: declared arrays, sized by the model, kept and side-effect free (ADR 0027)',
+      opts,
+      () => {
+        expect(checkResults(engine, cases, seed)).toEqual([]);
+      },
+    );
     it('params: valid defaults, idempotent clamping, in-place changes undone exactly', opts, () => {
       expect(
         checkParams(engine, random, Object.keys(options.recounts ?? {}), {

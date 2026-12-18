@@ -340,6 +340,82 @@ export const omega = defineQuantity({
   typical: [1e-3, 1e6],
 });
 
+// Rotation (phase 5, P5-D4): the shafts, gears and clutches of a driveline. Torque has the
+// dimension of energy and an angle has none; the registry tells them apart by id.
+
+export const torque = defineQuantity({
+  id: 'torque',
+  symbol: '\\tau',
+  name: 'Torque',
+  dimension: dim({ kg: 1, m: 2, s: -2 }),
+  siUnit: 'N·m',
+  displayUnits: ['N·m', 'kN·m'],
+  kind: 'intensive',
+  description: 'Turning effect of a force about an axis: τ = r × F. It changes angular momentum.',
+  typical: [1e-6, 1e6],
+});
+
+export const inertia = defineQuantity({
+  id: 'inertia',
+  symbol: 'J',
+  name: 'Moment of inertia',
+  dimension: dim({ kg: 1, m: 2 }),
+  siUnit: 'kg·m²',
+  displayUnits: ['kg·m²'],
+  kind: 'extensive',
+  description: 'Resistance of a body to angular acceleration about an axis: τ = J α.',
+  typical: [1e-8, 1e4],
+});
+
+export const theta = defineQuantity({
+  id: 'theta',
+  symbol: '\\theta',
+  name: 'Angle',
+  dimension: DIMENSIONLESS,
+  siUnit: 'rad',
+  displayUnits: ['rad'],
+  kind: 'dimensionless',
+  description: 'Angle turned by a shaft or body, in radians.',
+  typical: [1e-6, 1e4],
+});
+
+export const angvel = defineQuantity({
+  id: 'angvel',
+  symbol: '\\dot\\theta',
+  name: 'Angular velocity',
+  dimension: dim({ s: -1 }),
+  siUnit: 'rad/s',
+  displayUnits: ['rad/s'],
+  kind: 'intensive',
+  description:
+    'Rate at which a shaft turns, dθ/dt. Same dimension as angular frequency, which is a rate of phase.',
+  typical: [1e-3, 1e4],
+});
+
+export const ktors = defineQuantity({
+  id: 'ktors',
+  symbol: 'k_\\theta',
+  name: 'Torsional stiffness',
+  dimension: dim({ kg: 1, m: 2, s: -2 }),
+  siUnit: 'N·m/rad',
+  displayUnits: ['N·m/rad'],
+  kind: 'intensive',
+  description: 'Torque a shaft or torsion spring exerts per unit of twist: τ = −k_θ θ.',
+  typical: [1e-3, 1e7],
+});
+
+export const ctors = defineQuantity({
+  id: 'ctors',
+  symbol: 'c_\\theta',
+  name: 'Torsional damping',
+  dimension: dim({ kg: 1, m: 2, s: -1 }),
+  siUnit: 'N·m·s/rad',
+  displayUnits: ['N·m·s/rad'],
+  kind: 'intensive',
+  description: 'Torque a rotary damper exerts per unit of relative angular velocity: τ = −c_θ ω.',
+  typical: [1e-6, 1e4],
+});
+
 // --- Energy ---------------------------------------------------------------------------
 
 export const E = defineQuantity({
