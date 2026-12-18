@@ -16,8 +16,10 @@ pull request and in this guide.
 Vibration is mechanics, outside the thermal physics the owner reviewed in phases 2 and 3. P4-D11
 (an amendment to ADR 0019) therefore asks for a named outside specialist where one is available,
 chosen by the owner, with the owner accepting the outcome. Whoever reviews, the engine already
-carries the independent-routes claim P4-D11 requires, against Project Chrono. The model card
-records the reviewer's name, expertise and the date.
+carries the independent-routes claim P4-D11 requires, against Project Chrono.
+
+**JRJune decided (2026-12-18) to review it himself**, with the Chrono claim as the independent
+check: the model is textbook linear vibration. The model card records the review and the date.
 
 ## What the sign-off covers
 
