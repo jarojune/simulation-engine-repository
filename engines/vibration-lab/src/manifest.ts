@@ -147,9 +147,12 @@ export const MANIFEST: EngineManifest = {
     ],
   },
   envelope: {
+    params: { stepsPerPeriod: { min: 200, max: 10_000 } },
     notes: [
-      'Verified over the whole range of every param and input.',
-      'The energy ledger’s bound holds for runs of up to 10⁶ steps: its residual grows by up to 16 × 2⁻⁵³ of the turnover a step (see the model card).',
+      'Verified at 200 steps a period or more, the default. Below that the engine runs, but its steady response near a sharp resonance detunes (the physics review, 2026-12-18: 48 % low in amplitude at 20 steps a period and ζ = 0.005).',
+      'Free decay is checked against the exact solution at ζ = 0.05, 1 and 2.5 (m = 1 kg, k = 100 N/m, 1,000 steps a period); a step-held input force against the exact step response, displacement and velocity, at ζ = 0.05 (1,000 steps a period); the steady amplitude and phase at 0.3 to 3 × ω₀ for ζ = 0.05 (200 steps a period) and at resonance for ζ = 0.005 (200 steps a period); agreement with Project Chrono at the four presets, displacement and velocity (2,000 steps a period). Other params are not checked point by point.',
+      'With the drive on, `diagnostics` reports `resonance-detuning` when the steady amplitude is off by more than 0.1 % or the phase by more than 0.02 rad at the params’ timestep, from the closed-form discrete response; and when an undamped drive sits at exact resonance, which has no bounded steady response.',
+      'The energy ledger is checked over random runs across every param’s and input’s whole range (20,000 steps), and directly over 10⁶ steps at three corners: strong overdamping with small steps, a long lightly damped drive at resonance, and an undamped drive with a changing input force.',
     ],
   },
   cost: {

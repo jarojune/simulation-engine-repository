@@ -3,7 +3,7 @@
  "reference": "PyChrono",
  "chronoVersion": "11.0.0.dev20363",
  "script": "tools/references/vibration-lab-pychrono.py",
- "scriptSha256": "f52cbbe10204862aafd61d6a46dcf2b33e655c2bb92eb10a4be262347520f677",
+ "scriptSha256": "466ba1514bf8688fb0ad23186b1795e727197007891db8141a959e865f26d189",
  "model": "ChBody joined to a fixed ground by ChLinkTSDA (k, c, rest 1 m) along x, driven by ChForce \u00d7 ChFunctionSine; no gravity, no joint",
  "integrator": "ChTimestepperTrapezoidal with ChSolverSparseQR, Newton tolerances 1e-14 relative and 1e-16 absolute",
  "cases": [

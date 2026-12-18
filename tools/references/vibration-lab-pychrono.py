@@ -14,8 +14,9 @@ estimate at every sample (Richardson: the trapezoidal rule is second order, so t
 finer run is about a third of the difference between the two). The traces are of the finer run.
 
 Writes engines/vibration-lab/reference/pychrono.json, with the Chrono version, this script's
-SHA-256 and the case list. With --check, records again and fails if any sample moves by more
-than its error estimate, which is what CI's re-recording job would run (P5-D9).
+SHA-256 and the case list. With --check, records again and fails if the cases differ (names,
+params, timestep, sampling, sample counts) or if any sample of x or v moves by more than its
+error estimate; this is what CI's re-recording job would run (P5-D9).
 
 The engine itself is never imported: the cases are written out here, and the claim in
 engines/vibration-lab/src/reference.test.ts checks that they match the manifest's presets.
@@ -155,19 +156,42 @@ def chrono_version():
     return "unknown"
 
 
+def compare(old, new):
+    """What differs between a checked-in recording and a new one, as messages; empty if none.
+
+    The cases must match one for one, by name, params, timestep, sampling and Chrono's step,
+    and every channel must have the same number of samples, before any sample is compared:
+    zip would stop at the shorter list and skip what it could not pair. Then each sample of x
+    and of v must agree within the new run's own error estimate (at least 10⁻¹² in m or m/s,
+    for rounding)."""
+    bad = []
+    names = [c["name"] for c in old["cases"]]
+    if names != [c["name"] for c in new["cases"]]:
+        return [f"cases differ: {names} → {[c['name'] for c in new['cases']]}"]
+    for a, b in zip(old["cases"], new["cases"]):
+        for key in ("params", "dt", "every", "chronoStep"):
+            if a[key] != b[key]:
+                bad.append(f"{a['name']}: {key} {a[key]} → {b[key]}")
+        lengths = {f"{w} {ch}": len(c[ch]) for w, c in (("old", a), ("new", b))
+                   for ch in ("x", "v", "xError", "vError")}
+        if len(set(lengths.values())) != 1:
+            bad.append(f"{a['name']}: sample counts differ: {lengths}")
+            continue
+        for ch in ("x", "v"):
+            for i, (y0, y1, e) in enumerate(zip(a[ch], b[ch], b[ch + "Error"])):
+                if abs(y0 - y1) > max(e, 1e-12):
+                    bad.append(f"{a['name']} {ch} sample {i}: {y0} → {y1}")
+    return bad
+
+
 def main():
     data = record()
     if "--check" in sys.argv:
-        old = json.loads(OUT.read_text())
-        bad = []
-        for a, b in zip(old["cases"], data["cases"]):
-            for i, (x0, x1, e) in enumerate(zip(a["x"], b["x"], b["xError"])):
-                if abs(x0 - x1) > max(e, 1e-12):
-                    bad.append(f"{a['name']} sample {i}: {x0} → {x1}")
+        bad = compare(json.loads(OUT.read_text()), data)
         if bad:
             print("\n".join(bad[:20]), file=sys.stderr)
             sys.exit(1)
-        print("The reference traces reproduce.", file=sys.stderr)
+        print("The reference traces reproduce, x and v, sample for sample.", file=sys.stderr)
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, indent=1) + "\n")

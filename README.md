@@ -58,8 +58,8 @@ phase 5 has started.**
   done. Step 1 is under way: `vibration-lab` is built, private, with its claims, golden traces
   and an independent-routes claim against PyChrono traces
   ([build notes](docs/spikes/vibration-lab.md)), a gallery page, and a
-  [reviewer's guide](docs/vibration-lab-physics-review.md) for its physics review; its release
-  waits for kernel 0.4.0. Step 2, the contract additions, is done (unreleased):
+  [reviewer's guide](docs/vibration-lab-physics-review.md); its physics review is approved
+  (owner, 2026-12-18) and its release waits for kernel 0.4.0. Step 2, the contract additions, is done (unreleased):
   structured model input, per-element results and a ledger class for iterative solvers, in the
   kernel, verify, the runtime (driver, saved runs, run records, sweeps), the protocol and the
   Python client, with [ADR 0027](docs/adr/0027-model-input-and-results.md) and

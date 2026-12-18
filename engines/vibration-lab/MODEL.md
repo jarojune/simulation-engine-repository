@@ -1,6 +1,7 @@
 # Vibration Lab: model card
 
-`@simengr/vibration-lab` 0.1.0 · engine contract 2 · physics review: **pending**
+`@simengr/vibration-lab` 0.1.0 · engine contract 2 · physics review: **approved** (JRJune,
+2026-12-18, version 0.1.0)
 
 Vibration Lab computes one mass on a linear spring with a viscous damper, pushed by a
 sinusoidal drive and by a force a host sets between steps. It shows free decay in each damping
@@ -30,10 +31,24 @@ $\zeta = c/(2\sqrt{km})$, the free motion ($F_0 = u = 0$) is
 - critically damped, $\zeta = 1$: $x = (A + Bt)\,e^{-\omega_0 t}$;
 - overdamped, $\zeta > 1$: $`x = A e^{\lambda_1 t} + B e^{\lambda_2 t}`$, $`\lambda_{1,2} = -\zeta\omega_0 \pm \omega_0\sqrt{\zeta^2-1}`$,
 
-with $A$ and $B$ fixed by $x_0$ and $v_0$. The drive's steady response is
+with $A$ and $B$ fixed by $x_0$ and $v_0$. With $c > 0$, the drive's steady response is
 $x = X\sin(\Omega t - \varphi)$, with
 
-$$X = \frac{F_0}{\sqrt{(k - m\Omega^2)^2 + (c\Omega)^2}}, \qquad \tan\varphi = \frac{c\,\Omega}{k - m\Omega^2}.$$
+$$X = \frac{F_0}{\sqrt{(k - m\Omega^2)^2 + (c\Omega)^2}}, \qquad \varphi = \operatorname{atan2}(c\,\Omega,\; k - m\Omega^2) \in [0, \pi].$$
+
+The two-argument arctangent puts the lag in the right quadrant: below $\omega_0$ it is under
+$\pi/2$, at $\omega_0$ exactly $\pi/2$, above it between $\pi/2$ and $\pi$. When a host
+changes $\Omega$ during a run, the drive is $F_0\sin\theta(t)$ with the phase
+$\theta(t) = \int_0^t \Omega(s)\,ds$, the accumulated integral of the frequency, not
+$\Omega t$ with the latest $\Omega$.
+
+- **Settling to a static deflection.** Under a constant input $u = F$ with no drive
+  ($F_0 = 0$) and positive damping ($c > 0$), every free mode decays and the mass comes to rest
+  at $x = F/k$. Without damping it oscillates about $F/k$ for ever; with the drive on it
+  settles to the drive's steady response about $F/k$.
+- **Undamped resonance.** With $c = 0$ and $\Omega = \omega_0$ the continuous oscillator has no
+  bounded steady response: the amplitude grows as $F_0 t/(2m\omega_0)$ without limit. The
+  formula for $X$ above divides by zero there, and `diagnostics` says so (see below).
 
 The mechanical energy $E = \tfrac12 m v^2 + \tfrac12 k x^2$ changes at the rate
 $(F_0\sin\Omega t + u)\,v - c\,v^2$: the power of the forces, less the power the damper
@@ -65,8 +80,16 @@ dissipates.
   A steady state then repeats exactly from one drive period to the next. The damping rate
   $c/m$ is in the list because the midpoint rule is A-stable but not L-stable: a step much
   longer than $m/c$ would make an overdamped mode ring.
-- **The drive's phase** is kept as $\Omega t$ wrapped to $[0, 2\pi)$, so a change of $\Omega$
-  mid-run keeps the drive continuous, and `sin` never sees a large argument.
+- **The drive's phase** is accumulated step by step, $\theta_{n+1} = \theta_n + \Omega h$, and
+  wrapped to $[0, 2\pi)$: the discrete form of $\int \Omega\,dt$. A change of $\Omega$ mid-run
+  therefore keeps the drive continuous, and `sin` never sees a large argument. While $\Omega$
+  stays fixed, $\theta = \Omega t$ (mod $2\pi$).
+- **Detuning near resonance.** Because the steady response is the analytic one at
+  $\hat\Omega$, a lightly damped system driven near $\omega_0$ is detuned by
+  $\varepsilon \approx (\Omega h)^2/12$ relative to the resonance's width $\zeta$: the phase
+  errs by about $\arctan(\varepsilon/\zeta)$ and the amplitude falls by a factor near
+  $1/\sqrt{1 + (\varepsilon/\zeta)^2}$. At 200 steps a period and $\zeta = 0.005$ that is
+  0.016 rad and 10⁻⁴; at 20 steps a period, 1.0 rad and 48 % (the physics review's case).
 
 ## Units
 
@@ -97,8 +120,28 @@ Applying the same value twice changes nothing; the conformance suite checks it. 
 the drive's amplitude and frequency also change in place through `reconfigure`, and the ledger
 holds through the change; the mass, stiffness and starting state start a new run.
 
-The claims hold over the whole range of every param and input, so the envelope restricts
-nothing. The energy ledger's bound holds for runs of up to 10⁶ steps.
+The engine runs at any params within their ranges, but its accuracy is checked only where
+the claims check it. The envelope therefore sets `stepsPerPeriod` to 200 or more (its default
+is 200), and its notes list what was checked:
+
+- **Free motion:** against the exact solution at ζ = 0.05, 1 and 2.5 (m = 1 kg, k = 100 N/m,
+  1,000 steps a period), displacement over 10 natural periods.
+- **Step-held input:** displacement and velocity against the exact step response at ζ = 0.05
+  (1,000 steps a period).
+- **Steady response:** amplitude and phase at seven drive frequencies from 0.3 to 3 × ω₀ at
+  ζ = 0.05, and at resonance at ζ = 0.005, both at 200 steps a period: there the amplitude is
+  within 10⁻³ and the phase within 0.02 rad.
+- **Chrono:** displacement and velocity at the four presets, at 2,000 steps a period.
+- **Energy ledger:** random runs of 20,000 steps across every param's and input's range, and
+  10⁶-step runs at three corners (below).
+
+Other params are not checked point by point. The steady-response error is known in closed
+form, so `diagnostics` checks it for the params in use: with the drive on, it reports
+`resonance-detuning` (key `stepsPerPeriod`) when the amplitude would be off by more than 0.1 %
+or the phase by more than 0.02 rad, the accuracy promised at the envelope's floor; and
+(key `driveFrequency`) when an undamped drive sits at exact resonance. A resonance sharper
+than ζ = 0.005 needs more than 200 steps a period, and the diagnostic says so. Below 200 steps
+a period `diagnostics` also reports `out-of-envelope`.
 
 ## Ledgers
 
@@ -119,6 +162,13 @@ grows linearly. Over 2,400 random runs of 2,000 and 20,000 steps it grew by at m
 step. At $16u$ a step, 10⁶ steps stay below 1.8 × 10⁻⁹ of the turnover, inside the bound.
 `diagnostics` reports `ledger-drift` past it.
 
+**Tested at 10⁶ steps, not only extrapolated.** The `energy-ledger` claim also runs 10⁶ steps
+at three deterministic corners: strong overdamping with small steps (m = 0.1 kg, k = 1 N/m,
+c = 100 N·s/m, 10,000 steps a period), a long lightly damped drive at resonance (ζ = 0.005,
+10,000 steps a period) and an undamped drive with an input force that changes every step. The
+residuals were 1.7 × 10⁻¹¹, 1.8 × 10⁻¹² and 1.7 × 10⁻¹⁴ of the turnover, against the bound
+of 2 × 10⁻⁹.
+
 ## Presets
 
 | Preset              | What it shows                                                                    |
@@ -138,21 +188,36 @@ to `verification/verification.json`, which ships in the package. Every tolerance
 the error analysis written beside its test; [the spike](../../docs/spikes/vibration-lab.md)
 lists the margins.
 
-| Class              | Claim                | Statement                                                                                        | Tolerance                                                  |
-| ------------------ | -------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| Analytic           | `free-decay`         | Follows the exact free motion for 10 natural periods, underdamped, critically damped, overdamped | 1.01 × max t h² \|x‴\|/12, + n · 4u for rounding           |
-| Analytic           | `frequency-response` | Steady amplitude and phase match the analytic response, driven at 0.3 to 3 × ω₀ (7 frequencies)  | 1.01 × the gap the warped frequency predicts, + 10⁻⁹       |
-| Exact limit        | `static-deflection`  | Under a constant input force F, comes to rest at x = F/k                                         | 4u / (ζω₀h) relative                                       |
-| Convergence        | `second-order`       | Driven, the error at a fixed time falls as Δt² (100 → 200 → 400 steps a period)                  | order 2 ± 0.01                                             |
-| Conservation       | `energy-ledger`      | E − E₀ = driveWork + inputWork − dissipated over 50 random runs of 20,000 steps, inputs changing | 16u of the turnover a step                                 |
-| Independent routes | `pychrono`           | Agrees with Project Chrono's traces of every preset over 10 s                                    | 1.1 × (engine's + Chrono's Richardson estimates) + 10⁻¹² m |
+| Class              | Claim                | Statement                                                                                                 | Tolerance                                                                                 |
+| ------------------ | -------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Analytic           | `free-decay`         | Follows the exact free motion for 10 natural periods, underdamped, critically damped, overdamped          | 1.01 × max t h² \|x‴\|/12, + n · 4u for rounding                                          |
+| Analytic           | `step-response`      | Under a step-held input force, x and v follow the exact step response for 10 natural periods              | 1.01 × max t h² \|x‴\|/12 in m and t h² \|x⁗\|/12 in m/s, + n · 4u for rounding           |
+| Analytic           | `frequency-response` | Steady amplitude and phase match the analytic response, driven at 0.3 to 3 × ω₀ (7 frequencies)           | 1.01 × the gap the warped frequency predicts, + 10⁻⁹                                      |
+| Analytic           | `resonance-accuracy` | At ζ = 0.005, driven at ω₀ with 200 steps a period, amplitude and phase match the analytic response       | 10⁻³ relative in amplitude, 0.02 rad in phase                                             |
+| Exact limit        | `static-deflection`  | With c > 0, a constant input force F and no drive, comes to rest at x = F/k                               | 4u/(1 − ρ) + κρⁿ relative, ρ the slow mode's contraction a step                           |
+| Convergence        | `second-order`       | Driven, the error at a fixed time falls as Δt² (100 → 200 → 400 steps a period)                           | order 2 ± 0.01                                                                            |
+| Conservation       | `energy-ledger`      | E − E₀ = driveWork + inputWork − dissipated over 50 random runs of 20,000 steps, and 10⁶ steps at corners | 16u of the turnover a step; 2 × 10⁻⁹ of it at 10⁶ steps                                   |
+| Independent routes | `pychrono`           | Agrees with Project Chrono's traces of every preset over 10 s, displacement and velocity                  | Largest gap over the trace ≤ 1.1 × (largest engine + Chrono Richardson estimates) + 10⁻¹² |
+
+The analytic claims run below the floor too, as regression tests without a claim: at 20 steps
+a period and ζ = 0.005 the engine's steady amplitude is 0.52 of the analytic one, exactly as
+the closed-form discrete response predicts, and `diagnostics` reports `resonance-detuning`.
 
 **Statistical claims do not apply:** the engine is deterministic and draws no random numbers.
 **Reference-data claims do not apply:** the engine claims no real-world property; the mass,
 stiffness, damping and drive are whatever the host sets.
 
 The independent-routes claim compares with traces that PyChrono recorded once and that are
-checked in with the script and Chrono's version ([`reference/`](reference/README.md)). For the
+checked in with the script and Chrono's version ([`reference/`](reference/README.md)). It
+compares maxima over each trace, displacement in m and velocity in m/s, each with its own
+tolerance: the largest gap between the engine and Chrono against the sum of the largest of
+each method's Richardson error estimates. A two-resolution Richardson estimate is not a bound
+at every sample: where a trace decays into rounding it can be smaller than the noise (Chrono's
+critically damped trace levels off near 1.8 × 10⁻¹² m while the exact solution goes on to
+zero), so the claim does not test sample by sample. On the four presets the largest gaps are
+6.0 × 10⁻⁷, 9.5 × 10⁻⁹, 1.2 × 10⁻⁹ and 1.6 × 10⁻⁶ m and 6.0 × 10⁻⁶, 1.6 × 10⁻⁷,
+5.6 × 10⁻⁸ and 1.6 × 10⁻⁵ m/s, each 0.91 of its tolerance. This is numerical verification
+against another code, not physical validation. For the
 free presets the engine's midpoint rule and Chrono's trapezoidal rule are the same map on a
 linear system, so there the claim checks two implementations of one method; with the drive
 they differ, and both converge to the same motion.
@@ -170,6 +235,10 @@ Each step evaluates one sine for the drive, even at zero amplitude. `observe` ta
   an ulp between JavaScript engines, so golden traces and run records are reproducible on one
   engine but not yet guaranteed across them. The traces are recorded again when the kernel's
   exact `sin` lands (P5-D3).
+- **Detuning near a sharp resonance.** The steady response is the analytic one at a warped
+  frequency, so near a resonance narrower than the warp it is off in amplitude and phase (see
+  Discretisation). The envelope's floor of 200 steps a period keeps it within 10⁻³ and
+  0.02 rad down to ζ = 0.005; `diagnostics` reports `resonance-detuning` beyond that.
 - **Linear only.** No nonlinear spring, friction, stops or base excitation.
 - **One drive.** A single sinusoid; other forcing comes through the input, one value a step.
 - **Slow once rung down.** A damped run left going for a long time decays into subnormal
@@ -184,12 +253,20 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 - **allen-tildesley** (ch. 3): checking an integrator by the energy it conserves.
 - **rao-vibrations** (ch. 2 and 3): the free vibration of a damped single-degree-of-freedom
   system in its three regimes, and its steady response to a harmonic force.
-- **tasora-chrono** (the paper as a whole): Project Chrono, whose traces the independent-routes claim compares
-  against.
+- **tasora-chrono** (the paper as a whole): Project Chrono, whose traces the
+  independent-routes claim compares against.
 
 ## Physics review
 
-Pending. The reviewer's guide is
-[`docs/vibration-lab-physics-review.md`](../../docs/vibration-lab-physics-review.md). The owner
-records the review here (ADR 0019); since vibration is outside the owner's field, it names the
-outside reviewer, their expertise and the date where there is one (P4-D11).
+**Reviewed:** 2026-12-18 · `@simengr/vibration-lab` 0.1.0 (contract 2) · JRJune
+
+**Status: Approved.** The first review ([issue #76](https://github.com/jarojune/simulation-engine-repository/issues/76))
+asked for changes: a narrower advertised accuracy range, near-resonance tests with explicit
+limits, ledger runs of 10⁶ steps, clearer model wording, the step response in displacement and
+velocity, a static-deflection tolerance from the actual slow mode, and a velocity comparison
+and stricter recorder check for PyChrono. JRJune reviewed the changes in pull request 78 as
+resolving them ([comment](https://github.com/jarojune/simulation-engine-repository/pull/78#issuecomment-7844601935)): "Physics review is complete for this iteration."
+
+The independent check P4-D11 asks for, since vibration is outside the owner's field, is the
+`pychrono` claim against Project Chrono. The reviewer's guide is
+[`docs/vibration-lab-physics-review.md`](../../docs/vibration-lab-physics-review.md).

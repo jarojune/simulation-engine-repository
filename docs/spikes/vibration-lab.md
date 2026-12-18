@@ -33,14 +33,19 @@ Two choices the template did not have to make:
 
 Measured over one run of the tests at the default seeds. "Ratio" is measured ÷ tolerance.
 
-| Claim                | Cases                                  | Measured                    | Ratio       | Where the tolerance comes from                      |
-| -------------------- | -------------------------------------- | --------------------------- | ----------- | --------------------------------------------------- |
-| `free-decay`         | ζ = 0.05, 1, 2.5                       | 8.9 × 10⁻⁶ to 6.4 × 10⁻⁸ m  | 0.990       | t h² x‴(t)/12, the leading error, + 1 %             |
-| `frequency-response` | Ω/ω₀ = 0.3, 0.9, 0.98, 1, 1.02, 1.1, 3 | 3.9 × 10⁻⁶ to 1.6 × 10⁻³    | 0.985–0.990 | the exact discrete response (below), + 1 % and 10⁻⁹ |
-| `static-deflection`  | F = 7 N, ζ = 0.5                       | 4.0 × 10⁻¹⁵ relative        | 0.14        | 4u / (ζω₀h): rounding over the contraction rate     |
-| `second-order`       | driven, 100 → 200 → 400 steps          | order 2.0003, 2.00008       | 0.03, 0.008 | ± 0.01, from the next term's size                   |
-| `energy-ledger`      | 50 random runs × 20,000 steps          | 2.2 × 10⁻¹² of the turnover | 0.12        | 16u a step (section 3)                              |
-| `pychrono`           | the four presets, 10 s each            | 1.2 × 10⁻⁹ to 1.6 × 10⁻⁶ m  | 0.907       | the two methods' Richardson estimates, + 10 %       |
+| Claim                | Cases                                          | Measured                                      | Ratio         | Where the tolerance comes from                      |
+| -------------------- | ---------------------------------------------- | --------------------------------------------- | ------------- | --------------------------------------------------- |
+| `free-decay`         | ζ = 0.05, 1, 2.5                               | 8.9 × 10⁻⁶ to 6.4 × 10⁻⁸ m                    | 0.990         | t h² x‴(t)/12, the leading error, + 1 %             |
+| `frequency-response` | Ω/ω₀ = 0.3, 0.9, 0.98, 1, 1.02, 1.1, 3         | 3.9 × 10⁻⁶ to 1.6 × 10⁻³                      | 0.985–0.990   | the exact discrete response (below), + 1 % and 10⁻⁹ |
+| `step-response`      | F = 5 N, ζ = 0.05, x and v                     | 1.2 × 10⁻⁶ m, 1.2 × 10⁻⁵ m/s                  | 0.990         | t h² x‴/12 and t h² x⁗/12, + 1 %                    |
+| `resonance-accuracy` | ζ = 0.005 at ω₀, 200 steps a period            | 9.4 × 10⁻⁵, 0.0165 rad                        | 0.09, 0.82    | 10⁻³ and 0.02 rad: the envelope's promise           |
+| `static-deflection`  | F = 7 N, ζ = 0.5                               | 4.0 × 10⁻¹⁵ relative                          | 0.14          | 4u/(1 − ρ) + κρⁿ: the slow mode's contraction       |
+| `second-order`       | driven, 100 → 200 → 400 steps                  | order 2.0003, 2.00008                         | 0.03, 0.008   | ± 0.01, from the next term's size                   |
+| `energy-ledger`      | 50 random runs × 20,000 steps; 3 corners × 10⁶ | 2.2 × 10⁻¹²; ≤ 1.7 × 10⁻¹¹ of the turnover    | 0.06; ≤ 0.009 | 16u a step (section 3); 2 × 10⁻⁹ at 10⁶             |
+| `pychrono`           | the four presets, 10 s each, x and v           | 1.2 × 10⁻⁹ to 1.6 × 10⁻⁶ m; to 1.6 × 10⁻⁵ m/s | 0.907         | the two methods' Richardson estimates, + 10 %       |
+
+`step-response`, `resonance-accuracy`, the ledger's corners and the velocity half of `pychrono`
+were added after the physics review (issue #76); the reviewer's guide lists every change.
 
 The analytic claims sit at 0.99 because the analysis is exact to leading order: the measured
 error _is_ the predicted error, and the 1 % is room for the next term. Each test also checks

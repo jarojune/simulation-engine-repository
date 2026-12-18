@@ -37,17 +37,46 @@ const reference = JSON.parse(
   readFileSync(new URL('../reference/pychrono.json', import.meta.url), 'utf8'),
 ) as ReferenceFile;
 
-/** The engine's displacement every `every` steps, starting with t = 0. */
-function trace(p: VibrationParams, every: number, samples: number): number[] {
+/** The engine's displacement and velocity every `every` steps, starting with t = 0. */
+function trace(p: VibrationParams, every: number, samples: number): { x: number[]; v: number[] } {
   const rng = createRng(testSeed(1));
   const s = engine.init(p, rng);
   const dt = engine.timestep(p);
-  const xs = [s.x];
+  const x = [s.x];
+  const v = [s.v];
   for (let i = 0; i < samples; i++) {
     for (let j = 0; j < every; j++) engine.step(s, p, dt, rng);
-    xs.push(s.x);
+    x.push(s.x);
+    v.push(s.v);
   }
-  return xs;
+  return { x, v };
+}
+
+/**
+ * The largest gap between the engine and Chrono over one channel of a trace, and the bound it
+ * is held to: the largest of each method's error estimates over the same trace, summed. The
+ * comparison is of maxima over the trace, not sample by sample: a two-resolution Richardson
+ * estimate is not a bound at every sample, and where a trace decays into rounding (the
+ * critically damped reference levels off near 2 × 10⁻¹² m while the exact solution goes on
+ * to zero) a pointwise estimate can be smaller than the noise it sits in.
+ */
+function compare(
+  fine: readonly number[],
+  coarse: readonly number[],
+  chrono: readonly number[],
+  chronoError: readonly number[],
+): { gap: number; engineError: number; chronoError: number } {
+  expect(fine.length).toBe(chrono.length);
+  expect(chronoError.length).toBe(chrono.length);
+  let gap = 0;
+  let engineError = 0;
+  let chronoMax = 0;
+  for (let i = 0; i < chrono.length; i++) {
+    gap = Math.max(gap, Math.abs(fine[i]! - chrono[i]!));
+    engineError = Math.max(engineError, Math.abs(coarse[i]! - fine[i]!) / 3);
+    chronoMax = Math.max(chronoMax, chronoError[i]!);
+  }
+  return { gap, engineError, chronoError: chronoMax };
 }
 
 describe('Vibration Lab: PyChrono reference', () => {
@@ -66,28 +95,30 @@ describe('Vibration Lab: PyChrono reference', () => {
   });
 
   it.for(reference.cases.map((c) => [c.name, c] as const))(
-    'agrees with PyChrono on preset %s, within both methods’ error estimates @claim:vibration-lab/pychrono',
+    'agrees with PyChrono on preset %s, displacement and velocity, within both methods’ error estimates @claim:vibration-lab/pychrono',
     ([, c], ctx) => {
+      expect(c.v.length).toBe(c.x.length);
       const samples = c.x.length - 1;
       const fine = trace(c.params, c.every, samples);
       const coarse = trace({ ...c.params, stepsPerPeriod: 1000 }, c.every / 2, samples);
       // Error analysis: both methods are second order, so each one's error is estimated by
       // Richardson extrapolation, a third of the difference between a run and one at half the
       // resolution: the engine's from its run at 1000 steps a period, Chrono's from the
-      // script's second run. Their sum bounds the gap between the two, with 10 % for the
-      // estimates' own higher-order error and 10⁻¹² m for rounding.
-      let gap = 0;
-      let engineError = 0;
-      let chronoError = 0;
-      for (let i = 0; i <= samples; i++) {
-        gap = Math.max(gap, Math.abs(fine[i]! - c.x[i]!));
-        engineError = Math.max(engineError, Math.abs(coarse[i]! - fine[i]!) / 3);
-        chronoError = Math.max(chronoError, c.xError[i]!);
-      }
+      // script's second run. Over a whole trace, the largest of the two estimates, summed,
+      // bounds the largest gap between the two methods, with 10 % for the estimates' own
+      // higher-order error and 10⁻¹² (m, or m/s) for rounding. Displacement and velocity are
+      // checked separately, each in its own unit.
+      const x = compare(fine.x, coarse.x, c.x, c.xError);
       claim(ctx, {
-        measured: gap,
-        tolerance: 1.1 * (engineError + chronoError) + 1e-12,
-        note: `largest |x − x_Chrono| over ${samples} samples in 10 s, m`,
+        measured: x.gap,
+        tolerance: 1.1 * (x.engineError + x.chronoError) + 1e-12,
+        note: `largest |x − x_Chrono| over ${c.x.length} samples in 10 s, m`,
+      });
+      const v = compare(fine.v, coarse.v, c.v, c.vError);
+      claim(ctx, {
+        measured: v.gap,
+        tolerance: 1.1 * (v.engineError + v.chronoError) + 1e-12,
+        note: `largest |v − v_Chrono| over ${c.v.length} samples in 10 s, m/s`,
       });
     },
   );
