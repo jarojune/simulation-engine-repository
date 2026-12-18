@@ -98,6 +98,13 @@ export function snippets(
 ): Snippets {
   const m = engine.manifest;
   const e = exportName;
+  // Every host starts from the first example when it is given no model (ADR 0027), so the
+  // snippets need not write one out, as long as the preset they show runs on it.
+  const example = m.modelInput?.examples[0];
+  if (example && preset.model !== undefined && preset.model !== example.id)
+    throw new Error(
+      `${engine.id}: the first preset must run on the first example model, "${example.id}", for the "Use it" snippets`,
+    );
   const defaults = defaultParams(engine.params) as Record<string, number>;
   const overrides = Object.entries(preset.params).filter(([k, v]) => defaults[k] !== v);
   const paramsExpr = overrides.length
@@ -108,9 +115,12 @@ export function snippets(
         `})`,
       ].join('\n')
     : `defaultParams(${e}.params)`;
-  const kernelImports = overrides.length
-    ? 'clampParams, createRng, defaultParams'
-    : 'createRng, defaultParams';
+  const kernelImports = [
+    ...(overrides.length ? ['clampParams'] : []),
+    'createRng',
+    'defaultParams',
+    ...(example ? ['prepareModel'] : []),
+  ].join(', ');
 
   const inputs = m.inputs ?? [];
   const hasInputs = inputs.length > 0 && typeof engine.applyInputs === 'function';
@@ -141,7 +151,13 @@ export function snippets(
     `// The "${preset.id}" preset: ${preset.label}`,
     `const params = ${paramsExpr};`,
     `const rng = createRng(1);`,
-    `const state = ${e}.init(params, rng);`,
+    ...(example
+      ? [
+          `// The model: your own JSON as a second argument, or else the first example ("${example.id}").`,
+          `const model = prepareModel(${e}.manifest) as unknown as Parameters<typeof ${e}.init>[2];`,
+          `const state = ${e}.init(params, rng, model);`,
+        ]
+      : [`const state = ${e}.init(params, rng);`]),
     `const dt = ${e}.timestep(params); // ${m.timeUnit ? `1 ${m.timeUnit}` : 's'}`,
     ...loop,
     ``,

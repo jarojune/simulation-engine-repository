@@ -2,7 +2,8 @@
  * The live demo on an engine page (P3-D11): the engine runs in the gallery's Web Worker through
  * SimHost, with controls from its params and inputs, its presets and button actions, readouts
  * with error bars from the runtime's `Averages`, strip charts, and a picture of any snapshot
- * array that is a grid. Everything comes from the engine (spec.ts); nothing here names one.
+ * array that is a grid, or of the network a snapshot holds. Everything comes from the engine
+ * (spec.ts); nothing here names one.
  *
  * The run is recorded (P4-D2) from the last preset or reset: the page's URL holds the run
  * record after `#run=` (run-link.ts), so the link reproduces the run; "Download run record"
@@ -12,7 +13,13 @@
  * Browser-only: the page's script calls `mountDemos` once the page has loaded.
  */
 
-import { clampParams, decodeSnapshot, defaultParams } from '@simengr/kernel';
+import {
+  clampParams,
+  decodeSnapshot,
+  defaultParams,
+  jsonEquals,
+  type JsonValue,
+} from '@simengr/kernel';
 import {
   Averages,
   type Frame,
@@ -21,12 +28,14 @@ import {
   type SimStats,
   decodeValues,
 } from '@simengr/runtime';
+import { NetworkPicture } from './network-picture.ts';
 import { LINK_KEY, MAX_LINK_CHARS, encodeRunLink, linkPayload, readRunRecord } from './run-link.ts';
 import {
   type Control,
   type DemoEngine,
   type DemoSpec,
   demoSpec,
+  presetModel,
   short,
   type Values,
 } from './spec.ts';
@@ -40,6 +49,7 @@ const LOAD: Readonly<Record<string, () => Promise<DemoEngine>>> = {
   'particle-lab': () => import('@simengr/particle-lab').then((m) => m.particleLab),
   'piston-lab': () => import('@simengr/piston-lab').then((m) => m.pistonLab),
   'vibration-lab': () => import('@simengr/vibration-lab').then((m) => m.vibrationLab),
+  'pipe-network': () => import('@simengr/pipe-network').then((m) => m.pipeNetwork),
 };
 
 export const DEMO_ENGINES: readonly string[] = Object.keys(LOAD);
@@ -91,14 +101,21 @@ export function mountDemos(root: ParentNode = document): void {
   }
 }
 
+const modelOption = (model: JsonValue | undefined) => (model === undefined ? {} : { model });
+
+const sameModel = (a: JsonValue | undefined, b: JsonValue | undefined) =>
+  a === undefined || b === undefined ? a === b : jsonEquals(a, b);
+
 class Demo {
   private readonly spec: DemoSpec;
-  private readonly sim: SimHost;
+  /** The run's host: a new one when a preset changes the model, which a run cannot (ADR 0027). */
+  private sim: SimHost;
   private readonly averages: Averages;
   private readonly fields = new Map<string, HTMLInputElement | HTMLSelectElement>();
   private readonly rows = new Map<string, HTMLTableRowElement>();
   private readonly charts: StripChart[];
   private readonly grid: GridPicture | null;
+  private readonly network: NetworkPicture | null;
   private readonly playButton: HTMLButtonElement;
   private readonly status: HTMLElement;
   private readonly diagnostics: HTMLElement;
@@ -121,7 +138,13 @@ class Demo {
   ) {
     this.spec = demoSpec(engine);
     this.averages = new Averages(engine);
-    this.sim = new SimHost({ engine, seed: 1, stepsPerFrame: 20, createWorker });
+    this.sim = new SimHost({
+      engine,
+      seed: 1,
+      stepsPerFrame: 20,
+      createWorker,
+      ...modelOption(presetModel(engine, this.spec.presets[0])),
+    });
 
     this.playButton = el('button', { type: 'button', class: 'demo-play' }, 'Play');
     this.playButton.addEventListener('click', () => this.togglePlay());
@@ -183,6 +206,7 @@ class Demo {
     );
 
     this.grid = this.spec.grids.length ? new GridPicture(this.spec) : null;
+    this.network = this.spec.network ? new NetworkPicture(this.spec.network, rampColour) : null;
     this.charts = this.spec.charts.map(
       (r) => new StripChart(r.label, r.unit, (t) => this.timeText(t)),
     );
@@ -199,7 +223,12 @@ class Demo {
       el(
         'div',
         { class: 'demo-body' },
-        el('div', { class: 'demo-view' }, ...(this.grid ? [this.grid.root] : []), charts),
+        el(
+          'div',
+          { class: 'demo-view' },
+          ...[this.grid, this.network].flatMap((p) => (p ? [p.root] : [])),
+          charts,
+        ),
         controls,
       ),
       this.diagnostics,
@@ -407,13 +436,17 @@ class Demo {
     this.linkSoon();
   }
 
-  /** Show the preset the record started from, if its params are a preset's. */
+  /** Show the preset the record started from, if its params and model are a preset's. */
   private showPreset(record: RunRecord): void {
     const params = decodeValues(record.params);
     const defaults = defaultParams(this.engine.params) as Values;
     const preset = this.spec.presets.find((p) => {
       const full = clampParams(this.engine.params, { ...defaults, ...p.params }) as Values;
-      return Object.keys(full).every((k) => Object.is(full[k], params[k]));
+      return (
+        Object.keys(full).every((k) => Object.is(full[k], params[k])) &&
+        // A record without a model ran on the first example.
+        sameModel(record.model ?? presetModel(this.engine, undefined), presetModel(this.engine, p))
+      );
     });
     this.fromRecord.hidden = preset !== undefined;
     this.presetSelect.value = preset?.id ?? '';
@@ -467,11 +500,31 @@ class Demo {
   private applyPreset(id: string): void {
     const preset = this.spec.presets.find((p) => p.id === id);
     const params: Values = { ...defaultParams(this.engine.params), ...(preset?.params ?? {}) };
+    this.useModel(presetModel(this.engine, preset));
     this.restart(() => {
       this.sim.setParams(clampParams(this.engine.params, params));
       this.sim.reset();
     });
     this.syncFields();
+  }
+
+  /** Run on `model`: on a new host if the run is on another one, at the same speed and seed. */
+  private useModel(model: JsonValue | undefined): void {
+    const old = this.sim;
+    if (sameModel(old.model, model)) return;
+    const { running } = old;
+    old.destroy();
+    this.sim = new SimHost({
+      engine: this.engine,
+      seed: old.seed,
+      stepsPerFrame: old.stepsPerFrame,
+      createWorker,
+      ...modelOption(model),
+    });
+    this.epoch = -1;
+    this.averages.clear();
+    this.sim.subscribe((frame, stats) => this.onFrame(frame, stats));
+    if (running) this.sim.play();
   }
 
   /** Show the host's params and inputs in the controls, and hide irrelevant params. */
@@ -549,9 +602,11 @@ class Demo {
     const values: Values = { ...frame.obs, ...frame.measured };
     const t = frame.obs.t ?? frame.seq;
     this.spec.charts.forEach((r, i) => this.charts[i]!.push(t, values[r.key]));
-    if (frame.snapshot && this.grid) {
+    if (frame.snapshot && (this.grid || this.network)) {
       try {
-        this.grid.draw(decodeSnapshot(this.engine.manifest.snapshot!, frame.snapshot));
+        const snap = decodeSnapshot(this.engine.manifest.snapshot!, frame.snapshot);
+        this.grid?.draw(snap);
+        this.network?.draw(snap.arrays, this.sim.model);
       } catch {
         // A snapshot that does not decode leaves the last picture.
       }

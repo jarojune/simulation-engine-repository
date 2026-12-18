@@ -17,6 +17,7 @@
     "@simengr/kernel": "workspace:*",
     "@simengr/monte-carlo": "workspace:*",
     "@simengr/particle-lab": "workspace:*",
+    "@simengr/pipe-network": "workspace:*",
     "@simengr/piston-lab": "workspace:*",
     "@simengr/quanta-exchange": "workspace:*",
     "@simengr/runtime": "workspace:*",

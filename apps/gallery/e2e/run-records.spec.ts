@@ -30,7 +30,7 @@ test.describe('run records in the built gallery', () => {
       const fromNode: string[] = [];
       for (const [i, preset] of presets.entries()) {
         const seed = testSeed(i + 1, `browser run records: ${id}`);
-        const commands = script(id, { ...preset.params }, seed);
+        const commands = script(id, preset, seed);
         const inWorker = await recordIn(page, url, commands, 'worker');
         const onMain = await recordIn(page, url, commands, 'main');
         const where = `${id}, preset "${preset.id}", seed ${seed}`;
@@ -104,7 +104,7 @@ test.describe('run records in the built gallery', () => {
   test('a record of another engine points to its own page', async ({ page }) => {
     const ids = Object.keys(ENGINES);
     await page.goto('/');
-    const record = await recordIn(page, builtWorker(), script(ids[1]!, {}, 1), 'worker');
+    const record = await recordIn(page, builtWorker(), script(ids[1]!, undefined, 1), 'worker');
     await page.goto(`/${ids[0]}/`);
     await page.locator('.demo-replay summary').click();
     await page.locator('.demo-replay-input').fill(JSON.stringify(record));

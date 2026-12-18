@@ -6,6 +6,7 @@
 import { heatGrid } from '@simengr/heat-grid';
 import { monteCarlo } from '@simengr/monte-carlo';
 import { particleLab } from '@simengr/particle-lab';
+import { pipeNetwork } from '@simengr/pipe-network';
 import { pistonLab } from '@simengr/piston-lab';
 import { quantaExchange } from '@simengr/quanta-exchange';
 import { thermalNetwork } from '@simengr/thermal-network';
@@ -20,4 +21,5 @@ export const ENGINES: Readonly<Record<string, DemoEngine>> = {
   [particleLab.id]: particleLab,
   [pistonLab.id]: pistonLab,
   [vibrationLab.id]: vibrationLab,
+  [pipeNetwork.id]: pipeNetwork,
 };

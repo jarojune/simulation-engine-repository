@@ -369,6 +369,68 @@ dl.cost dd {
   image-rendering: pixelated;
   border: 1px solid var(--line);
 }
+.demo-network {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
+.demo-network-link {
+  fill: none;
+  stroke: var(--muted);
+}
+.demo-network-link.demo-network-still {
+  stroke-dasharray: 5 4;
+}
+.demo-network-arrow {
+  fill: var(--muted);
+  stroke: var(--bg);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+.demo-network-nodes > * {
+  stroke: var(--fg);
+  stroke-width: 1.5;
+}
+.demo-network-labels text {
+  fill: var(--fg);
+  stroke: var(--bg);
+  stroke-width: 4;
+  paint-order: stroke;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.demo-network-hits > * {
+  fill: transparent;
+  pointer-events: all;
+}
+.demo-network-hits .demo-network-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 18;
+  pointer-events: stroke;
+}
+.demo-network-hover {
+  margin: 0.25rem 0;
+  font-size: 0.85rem;
+}
+.demo-network-key {
+  color: var(--muted);
+}
+.demo-network-values {
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+.demo-network-tables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+  align-items: start;
+  overflow-x: auto;
+}
+.demo-network-tables td.num {
+  font-variant-numeric: tabular-nums;
+}
 .demo-legend {
   display: flex;
   align-items: center;

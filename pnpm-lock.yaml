@@ -50,6 +50,9 @@ importers:
       '@simengr/particle-lab':
         specifier: workspace:*
         version: link:../../engines/particle-lab
+      '@simengr/pipe-network':
+        specifier: workspace:*
+        version: link:../../engines/pipe-network
       '@simengr/piston-lab':
         specifier: workspace:*
         version: link:../../engines/piston-lab
@@ -258,6 +261,9 @@ importers:
       '@simengr/particle-lab':
         specifier: workspace:^
         version: link:../../engines/particle-lab
+      '@simengr/pipe-network':
+        specifier: workspace:^
+        version: link:../../engines/pipe-network
       '@simengr/piston-lab':
         specifier: workspace:^
         version: link:../../engines/piston-lab
