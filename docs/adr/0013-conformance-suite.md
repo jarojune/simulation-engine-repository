@@ -128,7 +128,9 @@ another thread, and until it arrives every intermediate number is boxed, 240 byt
 this fixture. The 5 000 warm-up steps take under a millisecond, so on a busy machine the
 measured steps can start before the compiled code does.
 
-The budget, the warm-up and the 10 000 steps of a reading stay. A reading over the budget is now
-taken again, for up to a second and at least twice, and the check fails only if none is within
-it. A step that allocates does so in every reading, so it still fails. What the check gives up:
-a rare allocation, less often than once in 10 000 steps, passes if any reading misses it.
+The budget, the warm-up and the 10 000 steps of a reading stay. A step whose first reading is
+within the budget passes, as before. Otherwise readings repeat for up to a second, and it passes
+only once three in a row are within the budget of zero, on either side. One low reading is not
+enough: V8 sweeps some memory outside the collections its profiler reports, so a step that does
+allocate reads far too low now and then. What the check gives up: after a high first reading, an
+allocation that skips three readings in a row (30 000 steps) passes.

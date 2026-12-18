@@ -1,6 +1,6 @@
 import { createRng } from '@simengr/kernel';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { checkAllocation } from './allocation.js';
+import { checkAllocation, settledReading } from './allocation.js';
 import {
   checkDeterminism,
   checkIdempotentInputs,
@@ -111,6 +111,21 @@ describe('each check fails an engine that breaks its rule', () => {
     expect(checkAllocation(allocating)[0]).toMatch(
       /^step allocates \d+\.\d bytes per call on average; the budget is 32$/,
     );
+  });
+
+  describe('allocation: repeated readings', () => {
+    /** The readings in turn, then the last one for ever. */
+    const readings = (...bytes: number[]) => {
+      let i = 0;
+      return () => bytes[Math.min(i++, bytes.length - 1)]!;
+    };
+    it('wait for the compiled code', () => {
+      expect(settledReading(readings(240, 240, 119, 0.1, 0, 0), 32, 20)).toBe(0);
+    });
+    it('are not cleared by stray low ones', () => {
+      expect(settledReading(readings(231, 0, 231, -400, 0, 0, 231), 32, 20)).toBe(231);
+      expect(settledReading(readings(231, -400, -400, -400, 231), 32, 20)).toBe(231);
+    });
   });
 
   it('observables: missing, undeclared, not finite, and from measure', () => {
