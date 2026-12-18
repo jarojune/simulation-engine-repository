@@ -65,10 +65,10 @@ phase 5 has started.**
   Python client, with [ADR 0027](docs/adr/0027-model-input-and-results.md) and
   [ADR 0028](docs/adr/0028-solver-ledger-class.md) accepted (2026-12-18). Step 3, the sparse
   Cholesky solver in the kernel's numerics, is done (unreleased;
-  [build notes](docs/spikes/sparse-solver.md)). Step 4 is under way: the head-loss laws
+  [build notes](docs/spikes/sparse-solver.md)). Step 4 is done (unreleased): the head-loss laws
   (Hazen–Williams, Darcy–Weisbach with EPANET's friction factor, Chezy–Manning, minor losses)
-  are in `@simengr/equations`, in the registry and as EPANET's own forms, with nine claims; a
-  claim against a printed table is still to come.
+  are in `@simengr/equations`, in the registry and as EPANET 2.2's own forms, with ten claims,
+  one of them against the EPANET manual's printed coefficients.
 
 Every package is published on npm with provenance, from CI.
 

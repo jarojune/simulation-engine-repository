@@ -7,8 +7,8 @@
  * laminar flow; Dunlop's cubic meeting its neighbours in value and slope). Conservation and
  * statistical claims do not apply: these are deterministic pointwise laws with no ledger.
  * Convergence does not apply either: nothing is discretised (Colebrook–White's numerical
- * solve is the registry's, checked by its round-trip contract). Reference data waits for a
- * printed table checked by hand (README, "Head-loss laws").
+ * solve is the registry's, checked by its round-trip contract). Reference data: the
+ * coefficients printed in the EPANET 2.2 User Manual (Table 3.1 and chapter 13).
  *
  * The grids are fixed, so no test draws a seed.
  */
@@ -222,6 +222,62 @@ describe('gradients', () => {
         );
       }
     claim(ctx, { measured: worst, tolerance: 1e-7 });
+  });
+});
+
+describe('the EPANET 2.2 User Manual', () => {
+  // EPA/600/R-20/133 (2020), Table 3.1 (head loss in ft, flow in cfs) and §13.2, step 4.
+  // The functions are converted back to EPANET's units: r_US = r_SI × (ft³)^B / ft for a pipe
+  // of 1 ft by 1 ft with unit roughness coefficient. Each tolerance is half a unit of the last
+  // printed digit, relative to the printed value.
+  const FT = EPANET_M_PER_FT;
+  const CFS = EPANET_M3_PER_FT3;
+  const toUS = (rSI: number, exponent: number) => (rSI * CFS ** exponent) / FT;
+  const printed = (value: number, digits: number) => (0.5 * 10 ** -digits) / value;
+
+  it('reproduces the printed coefficients of Hazen–Williams, Darcy–Weisbach and minor losses, and the d exponents @claim:head-loss/epanet-manual', (ctx) => {
+    const rows: [number, number, number][] = [
+      // [computed, printed, decimals printed]
+      [toUS(hazenWilliamsResistance(FT, FT, 1), HAZEN_WILLIAMS_EXPONENT), 4.727, 3],
+      [toUS(darcyWeisbachResistance(FT, FT), 2), 0.0252, 4],
+      [toUS(minorLossResistance(1, FT), 2), 0.02517, 5],
+      // d exponents: −4.871, −5 and −5.33, from a doubling of the diameter.
+      [
+        -Math.log2(hazenWilliamsResistance(1, 0.6, 100) / hazenWilliamsResistance(1, 0.3, 100)),
+        4.871,
+        3,
+      ],
+      [-Math.log2(darcyWeisbachResistance(1, 0.6) / darcyWeisbachResistance(1, 0.3)), 5, 0],
+      [
+        -Math.log2(chezyManningResistance(1, 0.6, 0.01) / chezyManningResistance(1, 0.3, 0.01)),
+        5.33,
+        2,
+      ],
+    ];
+    let worst = 0;
+    for (const [computed, value, digits] of rows)
+      worst = Math.max(worst, relErr(computed, value) / printed(value, digits));
+    // Measured in units of each row's own tolerance, so the claim's tolerance is 1.
+    claim(ctx, {
+      measured: worst,
+      tolerance: 1,
+      note: 'Chezy–Manning’s coefficient is left out: the manual prints 4.66, the value of 1.486 m^(1/3) in feet, while EPANET’s code uses 1.49, which gives 4.634; these functions follow the code',
+    });
+  });
+
+  it('Dunlop’s constants match the manual’s 0.00514215 and −0.86859 to the printed digits', () => {
+    // §13.2: FB = FA (2 − 0.00514215 / (Y2 Y3)), Y3 = −0.86859 ln(ε/(3.7 d) + 5.74/4000^0.9).
+    expect(Math.abs((2 * 0.9 * 2 * 5.74) / 4000 ** 0.9 / Math.LN10 - 0.00514215)).toBeLessThan(
+      5e-9,
+    );
+    expect(Math.abs(2 / Math.LN10 - 0.86859)).toBeLessThan(5e-6);
+  });
+
+  it('documents the one coefficient the code and the manual disagree on (Chezy–Manning)', () => {
+    const a = toUS(chezyManningResistance(FT, FT, 1), 2);
+    expect(a).toBeCloseTo((4 / (1.49 * Math.PI)) ** 2 * 4 ** 1.333, 12);
+    expect(relErr(a, 4.66)).toBeGreaterThan(5e-3);
+    expect(relErr((4 / (1.486 * Math.PI)) ** 2 * 4 ** (4 / 3), 4.66)).toBeLessThan(1.1e-3);
   });
 });
 
