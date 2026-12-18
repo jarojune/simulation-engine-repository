@@ -21,6 +21,7 @@
     "@simengr/quanta-exchange": "workspace:*",
     "@simengr/runtime": "workspace:*",
     "@simengr/thermal-network": "workspace:*",
+    "@simengr/vibration-lab": "workspace:*",
     "astro": "^7.4.14"
   },
   "devDependencies": {

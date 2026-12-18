@@ -184,8 +184,12 @@ model card are done, two bibliography entries are added (`needsChecking`), and a
 driven preset replays bit for bit in Python. The tools fell short in seven places, listed in
 the build notes and in the [guide](engine-authoring.md)'s section 14; `pnpm new-engine`'s
 placeholder bug is fixed. Golden traces are recorded from the engine (P4-D12); they are recorded
-again when the kernel's exact `sin` replaces `Math.sin` (P5-D3). Left for step 1: the gallery
-page, the reviewer's guide, the physics review, then the release after kernel 0.4.0. The frequency-response claim runs the engine directly rather than through a
+again when the kernel's exact `sin` replaces `Math.sin` (P5-D3). A second pull request adds the
+gallery page and the [reviewer's guide](vibration-lab-physics-review.md); CI now records every
+preset in the browser and replays it in Python, leniently until exact `sin` (a driven run
+already differs in the last bit between Chromium and Node). Left for step 1: the physics review
+(JRJune chose on 2026-12-18 to review it himself, with the Chrono claim as P4-D11's
+independent check), then the release after kernel 0.4.0. The frequency-response claim runs the engine directly rather than through a
 runtime sweep, which reports averages and so cannot give a phase (build notes, section 6).
 
 ### Step 2: contract additions (P5-D4 to P5-D6)

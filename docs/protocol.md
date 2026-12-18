@@ -163,7 +163,7 @@ Run records (P4-D2; format `simengr-run/1`, schema in
 | `{ "op": "record", "run", "mode": "stop" }`               | `{ "record" }`: as `take`, then stops; null if nothing was recording                        |
 
 A recording started on a run that has stepped or changed starts from a saved state, so it
-needs an engine with `save`, as all six have.
+needs an engine with `save`, as every built-in engine has.
 
 ### `replay`
 
@@ -210,7 +210,8 @@ checkpoint at that step.
 
 ## Engines
 
-`simengr` serves the six engines `@simengr/protocol` depends on (P4-D5). To serve another,
+`simengr` serves the engines `@simengr/protocol` depends on (P4-D5): the six published in
+phase 3, and phase 5's as each is built, starting with `vibration-lab`. To serve another,
 install its package where the command runs and add `--engine <package>`, or give a path to a
-module, `--engine ./my-engine.js`. Every engine the module exports is served, beside the six,
-and replaces one of them with the same id. The engines themselves know nothing of the protocol.
+module, `--engine ./my-engine.js`. Every engine the module exports is served, beside the
+built-in ones, and replaces one of them with the same id. The engines themselves know nothing of the protocol.

@@ -51,7 +51,8 @@
     "@simengr/piston-lab": "workspace:^",
     "@simengr/quanta-exchange": "workspace:^",
     "@simengr/runtime": "workspace:^",
-    "@simengr/thermal-network": "workspace:^"
+    "@simengr/thermal-network": "workspace:^",
+    "@simengr/vibration-lab": "workspace:^"
   },
   "devDependencies": {
     "@simengr/verify": "workspace:*",

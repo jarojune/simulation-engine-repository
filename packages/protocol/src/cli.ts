@@ -8,7 +8,7 @@
  *   simengr sweep <spec>           run a batch sweep, in parallel
  *
  * Every command takes `--engine <package or file>`, repeatable, to serve engines beside the
- * six built in (P4-D5). A file argument of `-` reads stdin.
+ * built-in ones (P4-D5). A file argument of `-` reads stdin.
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';

@@ -62,7 +62,7 @@ describe('hello, list and errors', () => {
   it('lists every engine with its params and manifest, or one engine', () => {
     const { ok } = setup();
     const all = ok({ op: 'list' }).engines as Json[];
-    expect(all).toHaveLength(6);
+    expect(all).toHaveLength(Object.keys(builtInEngines).length);
     for (const e of all) {
       const engine = builtInEngines[e.id as string]!;
       expect(e.version).toBe(isEngineV2(engine) ? engine.manifest.version : null);

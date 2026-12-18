@@ -48,6 +48,7 @@ describe('live demo spec', () => {
       'monte-carlo': ['spins'],
       'particle-lab': [],
       'piston-lab': [],
+      'vibration-lab': [],
     });
   });
 

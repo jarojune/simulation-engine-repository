@@ -103,8 +103,17 @@ MATCHED  driven.json: vibration-lab 0.1.0, 2000 steps, 11 checkpoints bit for bi
 ```
 
 The CLI serves an engine it does not depend on through `--engine`, so a private engine needs no
-change to `@simengr/protocol`. The check is not yet in CI: CI replays the gallery's records, and
-the engine has no gallery page yet.
+change to `@simengr/protocol`.
+
+**With the gallery page (second pull request of step 1).** CI's browser tests record a run of
+every preset in Chromium's Web Worker, and CI replays them in Python. The gallery's "Use it"
+snippets run `npx simengr` with no `--engine`, so `@simengr/protocol` now depends on the engine
+and serves it by id, as the plan's package dependencies say for every phase 5 engine. Three presets and the demo's link
+match bit for bit; `driven-resonance` differs from step 50 in the last bit of `driveWork`
+(0.004160468380727235 recorded in Chromium, …236 replayed in Node). `Math.sin` differs between
+the two V8s, as P4-D8 found for `Math.exp`; the free presets call `sin` only at zero amplitude.
+So Vibration Lab joins the lenient engines in CI's replay until the kernel's exact `sin` lands,
+which is what P5-D3 foresaw.
 
 ## 6. Where the guide and the tools fell short
 
@@ -134,3 +143,9 @@ the engine has no gallery page yet.
    convention; P5-D9's re-recording job in CI is still to come.
 7. **The template's numbers do not carry over.** Its ledger bound (section 3) and its cost both
    needed measuring again. The guide says so for cost; it now says so for the ledger too.
+8. **The gallery has three lists, not two.** Besides `ENGINE_PACKAGES` and the demo's
+   `ENGINES`, `LOAD` in `apps/gallery/src/demo/demo.ts` loads each page's demo. Without it the
+   page builds and says "No live demo", and the browser tests time out waiting for the play
+   button. The guide's section 11 now names it.
+9. **Chromium and Node already disagree on `Math.sin`** (section 5), so the engine is lenient in
+   CI's Python replay until the kernel's exact maths.
