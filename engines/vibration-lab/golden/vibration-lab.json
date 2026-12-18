@@ -1,0 +1,2135 @@
+{
+ "engine": "vibration-lab",
+ "source": "jarojune/simulation-engine-repository@55dea0d491fc06992409f6fb4381725302efc60f",
+ "node": "v22.23.5",
+ "hash": "sha256",
+ "traces": [
+  {
+   "name": "preset free-decay",
+   "seed": 1,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 1,
+    "driveAmplitude": 0,
+    "driveFrequency": 10,
+    "x0": 0.1,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "9b410e90c5d0d996344650cdf512fb3ff86f74028efa8435fb9528037c8f9ba6",
+     "snapshot": "e561cb73c8be32c95b6d80e3b746742ab0886ba656669abb7269e9aa999aca86"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "1b94c52ae59f3e6cb4a3e186548a946ac5ec5c3cb690b771e9c3372f39fb235c",
+     "snapshot": "cdd0c5f16bb4f969de30ebb9c938a389d9d4029f3f51029884a73fd40996add8"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "df82fda7858859f7d036af565721194a4e9284f03fb22b724856b353fff12b11",
+     "snapshot": "db38e2863b32b515db56f9ce65e30c3b4c3792b241cd07618443567a6587617a"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "7afeba57d8650bc932830c915da1aa1e4b4de06686dc45618db578925cbe7dc6",
+     "snapshot": "3cbba8f386afc71229c7b143c2142b7304228ef89ad5f6639b66b0e7bd19b8ca"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "90c51710dec6ece0009773e7be6bd7f85eb0c8ac637b8751fcfc86949c88126e",
+     "snapshot": "443f749619fd759dd4192a8d084d9e209b15634fbe24a6fdedf3369f3fc9b077"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "e17f2135fd37627505c8310bcf0ea2b28d468717b47e187ace84cd05fcae4b6b",
+     "snapshot": "98e3c21590407d6fc153f98d476f8908fd6f6d489daf39f5d57d09d1ed07aa86"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "f4d24eb44513f097e073c7999cfff304827a13035b3c21e479d407e9471dba66",
+     "snapshot": "03293145f2246e8016c1102b9fe2291f4c01331a2e7987dfab8830d636a9dc1b"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "64f33646f6af222b11cfd6557617824dec103f95045d2a4feac31e4d1bf6ae44",
+     "snapshot": "1185b9a2a36e9b7c2493106aa141536c343fcd4d24dcbc91bca8bff48fd68fc4"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "e34fed3b4ba9ac5ff66e2487e7b13b68915f7bac31d232659618f3f26ad1b3c0",
+     "snapshot": "a6cf27f08da22047a9678e0d664d6826c5c214932bea9cb6d8df26d0654628ed"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "6ebde76db6b915bc90966837665780dd0fb1b359d0eb33bec11bb41e86d5052a",
+     "snapshot": "668f2bbf3cec47b31e3da9250a87170f283e919cce3454f4290e119c0d105a96"
+    }
+   ],
+   "final": {
+    "t": 6.283185307179335,
+    "x": 0.004291491590287973,
+    "velocity": 0.0036200103495741993,
+    "driveForce": 0,
+    "E": 0.0009273972409411318,
+    "E0": 0.5,
+    "driveWork": 0,
+    "inputWork": 0,
+    "dissipated": 0.4990726027590749,
+    "turnover": 0.9990726027590726,
+    "balance": 1.6042722705833512e-14,
+    "omega0": 10,
+    "dampingRatio": 0.05
+   }
+  },
+  {
+   "name": "preset free-decay",
+   "seed": 2,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 1,
+    "driveAmplitude": 0,
+    "driveFrequency": 10,
+    "x0": 0.1,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "9b410e90c5d0d996344650cdf512fb3ff86f74028efa8435fb9528037c8f9ba6",
+     "snapshot": "e561cb73c8be32c95b6d80e3b746742ab0886ba656669abb7269e9aa999aca86"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "1b94c52ae59f3e6cb4a3e186548a946ac5ec5c3cb690b771e9c3372f39fb235c",
+     "snapshot": "cdd0c5f16bb4f969de30ebb9c938a389d9d4029f3f51029884a73fd40996add8"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "df82fda7858859f7d036af565721194a4e9284f03fb22b724856b353fff12b11",
+     "snapshot": "db38e2863b32b515db56f9ce65e30c3b4c3792b241cd07618443567a6587617a"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "7afeba57d8650bc932830c915da1aa1e4b4de06686dc45618db578925cbe7dc6",
+     "snapshot": "3cbba8f386afc71229c7b143c2142b7304228ef89ad5f6639b66b0e7bd19b8ca"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "90c51710dec6ece0009773e7be6bd7f85eb0c8ac637b8751fcfc86949c88126e",
+     "snapshot": "443f749619fd759dd4192a8d084d9e209b15634fbe24a6fdedf3369f3fc9b077"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "e17f2135fd37627505c8310bcf0ea2b28d468717b47e187ace84cd05fcae4b6b",
+     "snapshot": "98e3c21590407d6fc153f98d476f8908fd6f6d489daf39f5d57d09d1ed07aa86"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "f4d24eb44513f097e073c7999cfff304827a13035b3c21e479d407e9471dba66",
+     "snapshot": "03293145f2246e8016c1102b9fe2291f4c01331a2e7987dfab8830d636a9dc1b"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "64f33646f6af222b11cfd6557617824dec103f95045d2a4feac31e4d1bf6ae44",
+     "snapshot": "1185b9a2a36e9b7c2493106aa141536c343fcd4d24dcbc91bca8bff48fd68fc4"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "e34fed3b4ba9ac5ff66e2487e7b13b68915f7bac31d232659618f3f26ad1b3c0",
+     "snapshot": "a6cf27f08da22047a9678e0d664d6826c5c214932bea9cb6d8df26d0654628ed"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "6ebde76db6b915bc90966837665780dd0fb1b359d0eb33bec11bb41e86d5052a",
+     "snapshot": "668f2bbf3cec47b31e3da9250a87170f283e919cce3454f4290e119c0d105a96"
+    }
+   ],
+   "final": {
+    "t": 6.283185307179335,
+    "x": 0.004291491590287973,
+    "velocity": 0.0036200103495741993,
+    "driveForce": 0,
+    "E": 0.0009273972409411318,
+    "E0": 0.5,
+    "driveWork": 0,
+    "inputWork": 0,
+    "dissipated": 0.4990726027590749,
+    "turnover": 0.9990726027590726,
+    "balance": 1.6042722705833512e-14,
+    "omega0": 10,
+    "dampingRatio": 0.05
+   }
+  },
+  {
+   "name": "preset free-decay",
+   "seed": 3,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 1,
+    "driveAmplitude": 0,
+    "driveFrequency": 10,
+    "x0": 0.1,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "9b410e90c5d0d996344650cdf512fb3ff86f74028efa8435fb9528037c8f9ba6",
+     "snapshot": "e561cb73c8be32c95b6d80e3b746742ab0886ba656669abb7269e9aa999aca86"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "1b94c52ae59f3e6cb4a3e186548a946ac5ec5c3cb690b771e9c3372f39fb235c",
+     "snapshot": "cdd0c5f16bb4f969de30ebb9c938a389d9d4029f3f51029884a73fd40996add8"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "df82fda7858859f7d036af565721194a4e9284f03fb22b724856b353fff12b11",
+     "snapshot": "db38e2863b32b515db56f9ce65e30c3b4c3792b241cd07618443567a6587617a"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "7afeba57d8650bc932830c915da1aa1e4b4de06686dc45618db578925cbe7dc6",
+     "snapshot": "3cbba8f386afc71229c7b143c2142b7304228ef89ad5f6639b66b0e7bd19b8ca"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "90c51710dec6ece0009773e7be6bd7f85eb0c8ac637b8751fcfc86949c88126e",
+     "snapshot": "443f749619fd759dd4192a8d084d9e209b15634fbe24a6fdedf3369f3fc9b077"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "e17f2135fd37627505c8310bcf0ea2b28d468717b47e187ace84cd05fcae4b6b",
+     "snapshot": "98e3c21590407d6fc153f98d476f8908fd6f6d489daf39f5d57d09d1ed07aa86"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "f4d24eb44513f097e073c7999cfff304827a13035b3c21e479d407e9471dba66",
+     "snapshot": "03293145f2246e8016c1102b9fe2291f4c01331a2e7987dfab8830d636a9dc1b"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "64f33646f6af222b11cfd6557617824dec103f95045d2a4feac31e4d1bf6ae44",
+     "snapshot": "1185b9a2a36e9b7c2493106aa141536c343fcd4d24dcbc91bca8bff48fd68fc4"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "e34fed3b4ba9ac5ff66e2487e7b13b68915f7bac31d232659618f3f26ad1b3c0",
+     "snapshot": "a6cf27f08da22047a9678e0d664d6826c5c214932bea9cb6d8df26d0654628ed"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "6ebde76db6b915bc90966837665780dd0fb1b359d0eb33bec11bb41e86d5052a",
+     "snapshot": "668f2bbf3cec47b31e3da9250a87170f283e919cce3454f4290e119c0d105a96"
+    }
+   ],
+   "final": {
+    "t": 6.283185307179335,
+    "x": 0.004291491590287973,
+    "velocity": 0.0036200103495741993,
+    "driveForce": 0,
+    "E": 0.0009273972409411318,
+    "E0": 0.5,
+    "driveWork": 0,
+    "inputWork": 0,
+    "dissipated": 0.4990726027590749,
+    "turnover": 0.9990726027590726,
+    "balance": 1.6042722705833512e-14,
+    "omega0": 10,
+    "dampingRatio": 0.05
+   }
+  },
+  {
+   "name": "preset critically-damped",
+   "seed": 1,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 20,
+    "driveAmplitude": 0,
+    "driveFrequency": 10,
+    "x0": 0.1,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "a6ffcc6613edd61856784ca2ece478fada5672ff62f52139c8a5eb1c5409018e",
+     "snapshot": "fb440efcb976c519aa3aaadb237f40265a91ff3272997b36d20cd11bf8fe1d37"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "2dcccfc4ac358c40c4638e2734b55d0f52f8e3e2332b253bc657be1bff493b77",
+     "snapshot": "d9df788a5304ef5e557582938d31e4a5f6241a51cf11b251e84189355f7e6f7a"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "0ca9f17f865d5b67933460b9e43ec997d52eb4513bc95e6cfac97001c6a9448c",
+     "snapshot": "d9ebafc106aefdc1309cf87f6dee6a3ad27df62f061e89cb6a9acf0fd24fc5b1"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "4f66a957e621c6b4a6cfbc3129aa602b077e1c877a86d7deee452c9c4896029c",
+     "snapshot": "8b07d4f5f470419959cef1937f517b0f87916e5ae5fc0dec2210988eba2d5cf9"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "1686e08013a9225fe453a4a3735b6f6702726f997028661e3d1bfce7d165ce5f",
+     "snapshot": "3c9cac1f7ecc5db42d64b15276e19bd9c48a55db2f974dbd4f646fb8989f7152"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "815be88a6d9a0ff97b1f0ac1d8427429f1dccf77f71c79a7bd4ee593687782a3",
+     "snapshot": "c23280cb06fda7ea21256f7f75cb925c0d26600a758d3415ad04d256a9902896"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "f21b521c6ab8058ee52c3e0d374535d7a251d429f34f6072abdf73a80212f43b",
+     "snapshot": "2d069312fad219d22310f380b0c041a8853b3f31bc41f2df0587490e5f7ac697"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "1057207dc6a933ff499b76d545b801a59cdb1a6a4999efc945dc1adb989a8a2e",
+     "snapshot": "ba869efc8aff760f974cb3e26e3fc6faeec0669f6a47c241aeda39cdd59ce7af"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "9fff53f6f3da368f037171ce88bf0b1ad2fb509403277a758b41261a33d2254b",
+     "snapshot": "fb1f1356790bbae858342418f4ca545c15b8fbb437b0365c15d862674221bd04"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "9dde5beccb38520da8785e63e9f6a76841905f314edd4e252aa4dfa3d51c1c0f",
+     "snapshot": "6b4e061d9aad0a9aec099385c6d189c61b61e4c80563b80e603efccb7fc72fe5"
+    }
+   ],
+   "final": {
+    "t": 3.1415926535896674,
+    "x": 7.357670178507631e-14,
+    "velocity": -7.130706734704642e-13,
+    "driveForce": 0,
+    "E": 5.249114449603133e-25,
+    "E0": 0.5,
+    "driveWork": 0,
+    "inputWork": 0,
+    "dissipated": 0.5,
+    "turnover": 1,
+    "balance": 0,
+    "omega0": 10,
+    "dampingRatio": 1
+   }
+  },
+  {
+   "name": "preset critically-damped",
+   "seed": 2,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 20,
+    "driveAmplitude": 0,
+    "driveFrequency": 10,
+    "x0": 0.1,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "a6ffcc6613edd61856784ca2ece478fada5672ff62f52139c8a5eb1c5409018e",
+     "snapshot": "fb440efcb976c519aa3aaadb237f40265a91ff3272997b36d20cd11bf8fe1d37"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "2dcccfc4ac358c40c4638e2734b55d0f52f8e3e2332b253bc657be1bff493b77",
+     "snapshot": "d9df788a5304ef5e557582938d31e4a5f6241a51cf11b251e84189355f7e6f7a"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "0ca9f17f865d5b67933460b9e43ec997d52eb4513bc95e6cfac97001c6a9448c",
+     "snapshot": "d9ebafc106aefdc1309cf87f6dee6a3ad27df62f061e89cb6a9acf0fd24fc5b1"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "4f66a957e621c6b4a6cfbc3129aa602b077e1c877a86d7deee452c9c4896029c",
+     "snapshot": "8b07d4f5f470419959cef1937f517b0f87916e5ae5fc0dec2210988eba2d5cf9"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "1686e08013a9225fe453a4a3735b6f6702726f997028661e3d1bfce7d165ce5f",
+     "snapshot": "3c9cac1f7ecc5db42d64b15276e19bd9c48a55db2f974dbd4f646fb8989f7152"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "815be88a6d9a0ff97b1f0ac1d8427429f1dccf77f71c79a7bd4ee593687782a3",
+     "snapshot": "c23280cb06fda7ea21256f7f75cb925c0d26600a758d3415ad04d256a9902896"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "f21b521c6ab8058ee52c3e0d374535d7a251d429f34f6072abdf73a80212f43b",
+     "snapshot": "2d069312fad219d22310f380b0c041a8853b3f31bc41f2df0587490e5f7ac697"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "1057207dc6a933ff499b76d545b801a59cdb1a6a4999efc945dc1adb989a8a2e",
+     "snapshot": "ba869efc8aff760f974cb3e26e3fc6faeec0669f6a47c241aeda39cdd59ce7af"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "9fff53f6f3da368f037171ce88bf0b1ad2fb509403277a758b41261a33d2254b",
+     "snapshot": "fb1f1356790bbae858342418f4ca545c15b8fbb437b0365c15d862674221bd04"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "9dde5beccb38520da8785e63e9f6a76841905f314edd4e252aa4dfa3d51c1c0f",
+     "snapshot": "6b4e061d9aad0a9aec099385c6d189c61b61e4c80563b80e603efccb7fc72fe5"
+    }
+   ],
+   "final": {
+    "t": 3.1415926535896674,
+    "x": 7.357670178507631e-14,
+    "velocity": -7.130706734704642e-13,
+    "driveForce": 0,
+    "E": 5.249114449603133e-25,
+    "E0": 0.5,
+    "driveWork": 0,
+    "inputWork": 0,
+    "dissipated": 0.5,
+    "turnover": 1,
+    "balance": 0,
+    "omega0": 10,
+    "dampingRatio": 1
+   }
+  },
+  {
+   "name": "preset critically-damped",
+   "seed": 3,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 20,
+    "driveAmplitude": 0,
+    "driveFrequency": 10,
+    "x0": 0.1,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "a6ffcc6613edd61856784ca2ece478fada5672ff62f52139c8a5eb1c5409018e",
+     "snapshot": "fb440efcb976c519aa3aaadb237f40265a91ff3272997b36d20cd11bf8fe1d37"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "2dcccfc4ac358c40c4638e2734b55d0f52f8e3e2332b253bc657be1bff493b77",
+     "snapshot": "d9df788a5304ef5e557582938d31e4a5f6241a51cf11b251e84189355f7e6f7a"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "0ca9f17f865d5b67933460b9e43ec997d52eb4513bc95e6cfac97001c6a9448c",
+     "snapshot": "d9ebafc106aefdc1309cf87f6dee6a3ad27df62f061e89cb6a9acf0fd24fc5b1"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "4f66a957e621c6b4a6cfbc3129aa602b077e1c877a86d7deee452c9c4896029c",
+     "snapshot": "8b07d4f5f470419959cef1937f517b0f87916e5ae5fc0dec2210988eba2d5cf9"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "1686e08013a9225fe453a4a3735b6f6702726f997028661e3d1bfce7d165ce5f",
+     "snapshot": "3c9cac1f7ecc5db42d64b15276e19bd9c48a55db2f974dbd4f646fb8989f7152"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "815be88a6d9a0ff97b1f0ac1d8427429f1dccf77f71c79a7bd4ee593687782a3",
+     "snapshot": "c23280cb06fda7ea21256f7f75cb925c0d26600a758d3415ad04d256a9902896"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "f21b521c6ab8058ee52c3e0d374535d7a251d429f34f6072abdf73a80212f43b",
+     "snapshot": "2d069312fad219d22310f380b0c041a8853b3f31bc41f2df0587490e5f7ac697"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "1057207dc6a933ff499b76d545b801a59cdb1a6a4999efc945dc1adb989a8a2e",
+     "snapshot": "ba869efc8aff760f974cb3e26e3fc6faeec0669f6a47c241aeda39cdd59ce7af"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "9fff53f6f3da368f037171ce88bf0b1ad2fb509403277a758b41261a33d2254b",
+     "snapshot": "fb1f1356790bbae858342418f4ca545c15b8fbb437b0365c15d862674221bd04"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "9dde5beccb38520da8785e63e9f6a76841905f314edd4e252aa4dfa3d51c1c0f",
+     "snapshot": "6b4e061d9aad0a9aec099385c6d189c61b61e4c80563b80e603efccb7fc72fe5"
+    }
+   ],
+   "final": {
+    "t": 3.1415926535896674,
+    "x": 7.357670178507631e-14,
+    "velocity": -7.130706734704642e-13,
+    "driveForce": 0,
+    "E": 5.249114449603133e-25,
+    "E0": 0.5,
+    "driveWork": 0,
+    "inputWork": 0,
+    "dissipated": 0.5,
+    "turnover": 1,
+    "balance": 0,
+    "omega0": 10,
+    "dampingRatio": 1
+   }
+  },
+  {
+   "name": "preset overdamped",
+   "seed": 1,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 50,
+    "driveAmplitude": 0,
+    "driveFrequency": 10,
+    "x0": 0.1,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "53cae690cc3636a5d3693413bd6917381353c4cae34597ce1a721d9ae15e69cf",
+     "snapshot": "2594e8fa1e782719a145748f90a95e0e1b89ab9233d7f5a431fa94bad2a724c0"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "137a6839c500bac7fc2762df7b63d04fd754afbd39db5e9970a854407ebf1f60",
+     "snapshot": "96eca623393456a00a500f2129b973d421d19f97ca5dcf0af26a35175748f360"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "9a4cd870742ef64918f1b52c68db5671d2c0a83473f558b48c3fef2c62eeceed",
+     "snapshot": "25d24430b8be8f3c404df87490e3f22ae45556792b70329dbe100c6923bcace4"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "55fa0a2c3029d124fcb17ad76ef3003e20c6b9b653f3490ec34eb5fdf4884ee6",
+     "snapshot": "1578041b3ed9f2fba47810e2642fa8967419702d03009a4891a7f700daa2dfab"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "8ef9069d59db0b457e750e3454fee9be122c57387e02fc8b096b23078253f483",
+     "snapshot": "c5af6b28d0b7d4ff8f471d8721deb7d0a4fc65ebf53acdb8c95016dec58fbfe9"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "f2fe57e2879733fc0a8d739cd1c6963c4ffb6037420f5e237a669651eb5525cc",
+     "snapshot": "fe873dc55c872601b086b4608500f3f50c51e91decd797883fc7bd3b8af3ea00"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "bc25a23324047ff3671be26d8de3068db90b628e7c9a3eb213bfa86e04675cce",
+     "snapshot": "fb68f240a3b36205f634b41ca69d2900678071219d44bdff6eedd3da8098ab2c"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "cbe7ee7a50f96103475898f12ff3d5b13a1d5f06d3e0bc8ad845280957ec77fb",
+     "snapshot": "3bf604e28f15f0bf6d36eedc5a04de28b95241624a17b0b12817acde05181ab3"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "e8f429b8e7393cd1b067b5509a8fecb0c205e33ffd68690f47671751420b80bd",
+     "snapshot": "01cc946672575d1402dada2bfb044859cf2b4d1ec6e370819f27b190154f2f5b"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "f19bd67cf0d3ea8a0387350b38517d98428512c3f6ed70200d46d2fd1e279e78",
+     "snapshot": "b1036fe7c391769eaa94cd8d03f66e16079004a8c81d83cc06bb0d02a218575c"
+    }
+   ],
+   "final": {
+    "t": 1.256637061435916,
+    "x": 0.007590925858201447,
+    "velocity": -0.015843184755007476,
+    "driveForce": 0,
+    "E": 0.0030066110208262194,
+    "E0": 0.5,
+    "driveWork": 0,
+    "inputWork": 0,
+    "dissipated": 0.4969933889791786,
+    "turnover": 0.9969933889791801,
+    "balance": 4.829470157119431e-15,
+    "omega0": 10,
+    "dampingRatio": 2.5
+   }
+  },
+  {
+   "name": "preset overdamped",
+   "seed": 2,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 50,
+    "driveAmplitude": 0,
+    "driveFrequency": 10,
+    "x0": 0.1,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "53cae690cc3636a5d3693413bd6917381353c4cae34597ce1a721d9ae15e69cf",
+     "snapshot": "2594e8fa1e782719a145748f90a95e0e1b89ab9233d7f5a431fa94bad2a724c0"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "137a6839c500bac7fc2762df7b63d04fd754afbd39db5e9970a854407ebf1f60",
+     "snapshot": "96eca623393456a00a500f2129b973d421d19f97ca5dcf0af26a35175748f360"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "9a4cd870742ef64918f1b52c68db5671d2c0a83473f558b48c3fef2c62eeceed",
+     "snapshot": "25d24430b8be8f3c404df87490e3f22ae45556792b70329dbe100c6923bcace4"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "55fa0a2c3029d124fcb17ad76ef3003e20c6b9b653f3490ec34eb5fdf4884ee6",
+     "snapshot": "1578041b3ed9f2fba47810e2642fa8967419702d03009a4891a7f700daa2dfab"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "8ef9069d59db0b457e750e3454fee9be122c57387e02fc8b096b23078253f483",
+     "snapshot": "c5af6b28d0b7d4ff8f471d8721deb7d0a4fc65ebf53acdb8c95016dec58fbfe9"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "f2fe57e2879733fc0a8d739cd1c6963c4ffb6037420f5e237a669651eb5525cc",
+     "snapshot": "fe873dc55c872601b086b4608500f3f50c51e91decd797883fc7bd3b8af3ea00"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "bc25a23324047ff3671be26d8de3068db90b628e7c9a3eb213bfa86e04675cce",
+     "snapshot": "fb68f240a3b36205f634b41ca69d2900678071219d44bdff6eedd3da8098ab2c"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "cbe7ee7a50f96103475898f12ff3d5b13a1d5f06d3e0bc8ad845280957ec77fb",
+     "snapshot": "3bf604e28f15f0bf6d36eedc5a04de28b95241624a17b0b12817acde05181ab3"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "e8f429b8e7393cd1b067b5509a8fecb0c205e33ffd68690f47671751420b80bd",
+     "snapshot": "01cc946672575d1402dada2bfb044859cf2b4d1ec6e370819f27b190154f2f5b"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "f19bd67cf0d3ea8a0387350b38517d98428512c3f6ed70200d46d2fd1e279e78",
+     "snapshot": "b1036fe7c391769eaa94cd8d03f66e16079004a8c81d83cc06bb0d02a218575c"
+    }
+   ],
+   "final": {
+    "t": 1.256637061435916,
+    "x": 0.007590925858201447,
+    "velocity": -0.015843184755007476,
+    "driveForce": 0,
+    "E": 0.0030066110208262194,
+    "E0": 0.5,
+    "driveWork": 0,
+    "inputWork": 0,
+    "dissipated": 0.4969933889791786,
+    "turnover": 0.9969933889791801,
+    "balance": 4.829470157119431e-15,
+    "omega0": 10,
+    "dampingRatio": 2.5
+   }
+  },
+  {
+   "name": "preset overdamped",
+   "seed": 3,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 50,
+    "driveAmplitude": 0,
+    "driveFrequency": 10,
+    "x0": 0.1,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "53cae690cc3636a5d3693413bd6917381353c4cae34597ce1a721d9ae15e69cf",
+     "snapshot": "2594e8fa1e782719a145748f90a95e0e1b89ab9233d7f5a431fa94bad2a724c0"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "137a6839c500bac7fc2762df7b63d04fd754afbd39db5e9970a854407ebf1f60",
+     "snapshot": "96eca623393456a00a500f2129b973d421d19f97ca5dcf0af26a35175748f360"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "9a4cd870742ef64918f1b52c68db5671d2c0a83473f558b48c3fef2c62eeceed",
+     "snapshot": "25d24430b8be8f3c404df87490e3f22ae45556792b70329dbe100c6923bcace4"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "55fa0a2c3029d124fcb17ad76ef3003e20c6b9b653f3490ec34eb5fdf4884ee6",
+     "snapshot": "1578041b3ed9f2fba47810e2642fa8967419702d03009a4891a7f700daa2dfab"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "8ef9069d59db0b457e750e3454fee9be122c57387e02fc8b096b23078253f483",
+     "snapshot": "c5af6b28d0b7d4ff8f471d8721deb7d0a4fc65ebf53acdb8c95016dec58fbfe9"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "f2fe57e2879733fc0a8d739cd1c6963c4ffb6037420f5e237a669651eb5525cc",
+     "snapshot": "fe873dc55c872601b086b4608500f3f50c51e91decd797883fc7bd3b8af3ea00"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "bc25a23324047ff3671be26d8de3068db90b628e7c9a3eb213bfa86e04675cce",
+     "snapshot": "fb68f240a3b36205f634b41ca69d2900678071219d44bdff6eedd3da8098ab2c"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "cbe7ee7a50f96103475898f12ff3d5b13a1d5f06d3e0bc8ad845280957ec77fb",
+     "snapshot": "3bf604e28f15f0bf6d36eedc5a04de28b95241624a17b0b12817acde05181ab3"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "e8f429b8e7393cd1b067b5509a8fecb0c205e33ffd68690f47671751420b80bd",
+     "snapshot": "01cc946672575d1402dada2bfb044859cf2b4d1ec6e370819f27b190154f2f5b"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "f19bd67cf0d3ea8a0387350b38517d98428512c3f6ed70200d46d2fd1e279e78",
+     "snapshot": "b1036fe7c391769eaa94cd8d03f66e16079004a8c81d83cc06bb0d02a218575c"
+    }
+   ],
+   "final": {
+    "t": 1.256637061435916,
+    "x": 0.007590925858201447,
+    "velocity": -0.015843184755007476,
+    "driveForce": 0,
+    "E": 0.0030066110208262194,
+    "E0": 0.5,
+    "driveWork": 0,
+    "inputWork": 0,
+    "dissipated": 0.4969933889791786,
+    "turnover": 0.9969933889791801,
+    "balance": 4.829470157119431e-15,
+    "omega0": 10,
+    "dampingRatio": 2.5
+   }
+  },
+  {
+   "name": "preset driven-resonance",
+   "seed": 1,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 1,
+    "driveAmplitude": 1,
+    "driveFrequency": 10,
+    "x0": 0,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "e520516129393d27293b97432dcd5ec9016f9c569a2ca40cdbbd95624840af1a",
+     "snapshot": "929ffd561b1056739fc4465c38049715a8840433c5303d868d1c41f3cb27802e"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "d86373890117c06811e2ef26db4c80be62d5d526a84d85b3aba6dd252f25fbcd",
+     "snapshot": "bb999bf3540a8e342b69817c1d3a94d53c78f66d18b3ebfa009145b03d9f0be9"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "4b9ceb85d966310974e037c0b45918c3f21e7f12fdd93187f88f036e7d284fb0",
+     "snapshot": "0b759d161256284fdff3a84e45c35374526fe0ac828d7b628acf50e74d4a0fd9"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "c8ee8b4d32d7512dde51edcaa5c6404ba54663d45b2d7fee542d2b6ed48e1960",
+     "snapshot": "2eb4c6cba241f161b2bce622e9189a6b78ddbf099ca79ccca518e465f52b3e74"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "a2f46ca8c3ec1ded0c7f4a3147899777acf893e8e9e3c6c03c44474b752dd3b3",
+     "snapshot": "ee853424be830778d7b59923b949bdb096107d88d34f9f0efe54019ca116460a"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "c3adee8a6e09db32ed402195f23e077aba69a715dcc453483e3d42c7c0eb6e1d",
+     "snapshot": "eed3dc89d7161593c6edf85e1e1a9c3b625cb23482bbfebc38a7e3fcf4acc9dc"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "dab7571e8aa1e2c770db2b112da49bf84451a9939adda1225df27d5c5cd03b7e",
+     "snapshot": "4f416b0f64af21c3dc11689a4807095073dbe5b747af79c91f8be959ad0b7859"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "b0954a9bfcb6afe57aa404f46a663586d10aabf1f09a15b11b1514c137289179",
+     "snapshot": "d9cc38ccc2ffcf4cef88c41d51db5130932d8c766bbf2525797efd3bcfc393af"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "b897017562cd036edb19712b434e594c7a030c728afb8cdab3e940fd5ba5d86a",
+     "snapshot": "4e04a6cb035e9717b20797b46baf2c6c6f135e15dd614de471b4ed4e8bb465f0"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "0dfb5882a0298296d895b561b4960f9211b8a0fad3eb354dc86fa7e4ef200c7c",
+     "snapshot": "d322a5dd0fd62daea6165b405bb206bfc72b2680616e27e5698af693bc04e785"
+    }
+   ],
+   "final": {
+    "t": 6.283185307179335,
+    "x": -0.09571278094302112,
+    "velocity": 0.002046122494546303,
+    "driveForce": -2.2228953428486078e-13,
+    "E": 0.4580489151009687,
+    "E0": 0,
+    "driveWork": 2.1844162050857134,
+    "inputWork": 0,
+    "dissipated": 1.7263672899847977,
+    "turnover": 3.910783977937241,
+    "balance": 5.284661597215745e-14,
+    "omega0": 10,
+    "dampingRatio": 0.05
+   }
+  },
+  {
+   "name": "preset driven-resonance",
+   "seed": 2,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 1,
+    "driveAmplitude": 1,
+    "driveFrequency": 10,
+    "x0": 0,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "e520516129393d27293b97432dcd5ec9016f9c569a2ca40cdbbd95624840af1a",
+     "snapshot": "929ffd561b1056739fc4465c38049715a8840433c5303d868d1c41f3cb27802e"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "d86373890117c06811e2ef26db4c80be62d5d526a84d85b3aba6dd252f25fbcd",
+     "snapshot": "bb999bf3540a8e342b69817c1d3a94d53c78f66d18b3ebfa009145b03d9f0be9"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "4b9ceb85d966310974e037c0b45918c3f21e7f12fdd93187f88f036e7d284fb0",
+     "snapshot": "0b759d161256284fdff3a84e45c35374526fe0ac828d7b628acf50e74d4a0fd9"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "c8ee8b4d32d7512dde51edcaa5c6404ba54663d45b2d7fee542d2b6ed48e1960",
+     "snapshot": "2eb4c6cba241f161b2bce622e9189a6b78ddbf099ca79ccca518e465f52b3e74"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "a2f46ca8c3ec1ded0c7f4a3147899777acf893e8e9e3c6c03c44474b752dd3b3",
+     "snapshot": "ee853424be830778d7b59923b949bdb096107d88d34f9f0efe54019ca116460a"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "c3adee8a6e09db32ed402195f23e077aba69a715dcc453483e3d42c7c0eb6e1d",
+     "snapshot": "eed3dc89d7161593c6edf85e1e1a9c3b625cb23482bbfebc38a7e3fcf4acc9dc"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "dab7571e8aa1e2c770db2b112da49bf84451a9939adda1225df27d5c5cd03b7e",
+     "snapshot": "4f416b0f64af21c3dc11689a4807095073dbe5b747af79c91f8be959ad0b7859"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "b0954a9bfcb6afe57aa404f46a663586d10aabf1f09a15b11b1514c137289179",
+     "snapshot": "d9cc38ccc2ffcf4cef88c41d51db5130932d8c766bbf2525797efd3bcfc393af"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "b897017562cd036edb19712b434e594c7a030c728afb8cdab3e940fd5ba5d86a",
+     "snapshot": "4e04a6cb035e9717b20797b46baf2c6c6f135e15dd614de471b4ed4e8bb465f0"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "0dfb5882a0298296d895b561b4960f9211b8a0fad3eb354dc86fa7e4ef200c7c",
+     "snapshot": "d322a5dd0fd62daea6165b405bb206bfc72b2680616e27e5698af693bc04e785"
+    }
+   ],
+   "final": {
+    "t": 6.283185307179335,
+    "x": -0.09571278094302112,
+    "velocity": 0.002046122494546303,
+    "driveForce": -2.2228953428486078e-13,
+    "E": 0.4580489151009687,
+    "E0": 0,
+    "driveWork": 2.1844162050857134,
+    "inputWork": 0,
+    "dissipated": 1.7263672899847977,
+    "turnover": 3.910783977937241,
+    "balance": 5.284661597215745e-14,
+    "omega0": 10,
+    "dampingRatio": 0.05
+   }
+  },
+  {
+   "name": "preset driven-resonance",
+   "seed": 3,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 1,
+    "driveAmplitude": 1,
+    "driveFrequency": 10,
+    "x0": 0,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "e520516129393d27293b97432dcd5ec9016f9c569a2ca40cdbbd95624840af1a",
+     "snapshot": "929ffd561b1056739fc4465c38049715a8840433c5303d868d1c41f3cb27802e"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "d86373890117c06811e2ef26db4c80be62d5d526a84d85b3aba6dd252f25fbcd",
+     "snapshot": "bb999bf3540a8e342b69817c1d3a94d53c78f66d18b3ebfa009145b03d9f0be9"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "4b9ceb85d966310974e037c0b45918c3f21e7f12fdd93187f88f036e7d284fb0",
+     "snapshot": "0b759d161256284fdff3a84e45c35374526fe0ac828d7b628acf50e74d4a0fd9"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "c8ee8b4d32d7512dde51edcaa5c6404ba54663d45b2d7fee542d2b6ed48e1960",
+     "snapshot": "2eb4c6cba241f161b2bce622e9189a6b78ddbf099ca79ccca518e465f52b3e74"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "a2f46ca8c3ec1ded0c7f4a3147899777acf893e8e9e3c6c03c44474b752dd3b3",
+     "snapshot": "ee853424be830778d7b59923b949bdb096107d88d34f9f0efe54019ca116460a"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "c3adee8a6e09db32ed402195f23e077aba69a715dcc453483e3d42c7c0eb6e1d",
+     "snapshot": "eed3dc89d7161593c6edf85e1e1a9c3b625cb23482bbfebc38a7e3fcf4acc9dc"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "dab7571e8aa1e2c770db2b112da49bf84451a9939adda1225df27d5c5cd03b7e",
+     "snapshot": "4f416b0f64af21c3dc11689a4807095073dbe5b747af79c91f8be959ad0b7859"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "b0954a9bfcb6afe57aa404f46a663586d10aabf1f09a15b11b1514c137289179",
+     "snapshot": "d9cc38ccc2ffcf4cef88c41d51db5130932d8c766bbf2525797efd3bcfc393af"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "b897017562cd036edb19712b434e594c7a030c728afb8cdab3e940fd5ba5d86a",
+     "snapshot": "4e04a6cb035e9717b20797b46baf2c6c6f135e15dd614de471b4ed4e8bb465f0"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "0dfb5882a0298296d895b561b4960f9211b8a0fad3eb354dc86fa7e4ef200c7c",
+     "snapshot": "d322a5dd0fd62daea6165b405bb206bfc72b2680616e27e5698af693bc04e785"
+    }
+   ],
+   "final": {
+    "t": 6.283185307179335,
+    "x": -0.09571278094302112,
+    "velocity": 0.002046122494546303,
+    "driveForce": -2.2228953428486078e-13,
+    "E": 0.4580489151009687,
+    "E0": 0,
+    "driveWork": 2.1844162050857134,
+    "inputWork": 0,
+    "dissipated": 1.7263672899847977,
+    "turnover": 3.910783977937241,
+    "balance": 5.284661597215745e-14,
+    "omega0": 10,
+    "dampingRatio": 0.05
+   }
+  },
+  {
+   "name": "force input pushed, released and reversed",
+   "seed": 1,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 1,
+    "driveAmplitude": 0,
+    "driveFrequency": 10,
+    "x0": 0,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [
+    {
+     "at": 200,
+     "inputs": {
+      "force": 5
+     }
+    },
+    {
+     "at": 700,
+     "inputs": {
+      "force": 0
+     }
+    },
+    {
+     "at": 1200,
+     "inputs": {
+      "force": -3
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "b7dfecf2cbc320eb0a8d4182095205e707bc1de45d8e91f7d692d86fa3a3b814",
+     "snapshot": "58ab9f72591541133ef8bfad0d3e57e0656571643fd2a32910f62588a352d61e"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "fa36486c1e4a3f412c300560a629041c98a9b62d7b4055697587039a70801349",
+     "snapshot": "ec946dcfdb416deba2c083e4b175f4b5394b175b2e15621d268870df6f81fb8f"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "2e5cc5ed448f48b48ff43cb930ad0960e94e4921f66de6982264231da9d4a35b",
+     "snapshot": "2910fcd039f793542397224cbfaba26adde24253518eb715b6b33ff5f08dcbf5"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "9f7d363988f0fee9ba4a6ba89df3c73de4787b80069c2df9ba02ed194bd569dd",
+     "snapshot": "d5013cba11c76f42831d951fb9170c8e25ec7e33667b66adeb1a55b87e424d2e"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "b2f091a05afe9de3b5bb276c8cf39ff37449cf47566862e5bc76174a21a59555",
+     "snapshot": "793d83bbf2f44fd15934af7f009acf74f2173af8d59e50bb48e3e444a60c983a"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "360e9402ee5b6a8e36ad7f4a6cd793fbe84a253edd4a93aaf9c289362386f513",
+     "snapshot": "a5d0038f9d6713309c5d84d60885c800cd274cd943420e9b1df04d65486caaf8"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "eb95efa3d6a0f2bda17e04ca4ca32364cc74c8ded7ef4988dc8f2302a0074536",
+     "snapshot": "70bd5bbc3f72db54315df8b263fd5a209ff6c43c7f463a1dbbab38d9954b0c25"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "b2a6966dc0980f78fa6b2abc744ec44075158ff805902f11061fb5d0a173e26f",
+     "snapshot": "d2f618e784f3aefce2cde61a77cbb2ee624468b3800c8159861fbd3f013cadfa"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "4b7469f98d0d2d3e5b2ef3d5518f8799da54ba0c548badde24e20b6baa7e5605",
+     "snapshot": "30bf1fa5394782acbe796a59830ffec4eb1d7597d6da92310a3bd91e0da85905"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "d25d24ff21994cbcd4d125feaf4088587d362eebfe1b864385e933d3c8788baf",
+     "snapshot": "950514dc59d8fb2caa124ad2f30afca6f590aaf5da689526e90d9f45adcd1fd4"
+    }
+   ],
+   "final": {
+    "t": 6.283185307179335,
+    "x": -0.030883108421472863,
+    "velocity": -0.002902406630288362,
+    "driveForce": 0,
+    "E": 0.04769253127074617,
+    "E0": 0,
+    "driveWork": 0,
+    "inputWork": 0.35709285823500525,
+    "dissipated": 0.3094003269642685,
+    "turnover": 2.13369091319375,
+    "balance": 9.43689570931383e-15,
+    "omega0": 10,
+    "dampingRatio": 0.05
+   }
+  },
+  {
+   "name": "force input pushed, released and reversed",
+   "seed": 2,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 1,
+    "driveAmplitude": 0,
+    "driveFrequency": 10,
+    "x0": 0,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [
+    {
+     "at": 200,
+     "inputs": {
+      "force": 5
+     }
+    },
+    {
+     "at": 700,
+     "inputs": {
+      "force": 0
+     }
+    },
+    {
+     "at": 1200,
+     "inputs": {
+      "force": -3
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "b7dfecf2cbc320eb0a8d4182095205e707bc1de45d8e91f7d692d86fa3a3b814",
+     "snapshot": "58ab9f72591541133ef8bfad0d3e57e0656571643fd2a32910f62588a352d61e"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "fa36486c1e4a3f412c300560a629041c98a9b62d7b4055697587039a70801349",
+     "snapshot": "ec946dcfdb416deba2c083e4b175f4b5394b175b2e15621d268870df6f81fb8f"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "2e5cc5ed448f48b48ff43cb930ad0960e94e4921f66de6982264231da9d4a35b",
+     "snapshot": "2910fcd039f793542397224cbfaba26adde24253518eb715b6b33ff5f08dcbf5"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "9f7d363988f0fee9ba4a6ba89df3c73de4787b80069c2df9ba02ed194bd569dd",
+     "snapshot": "d5013cba11c76f42831d951fb9170c8e25ec7e33667b66adeb1a55b87e424d2e"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "b2f091a05afe9de3b5bb276c8cf39ff37449cf47566862e5bc76174a21a59555",
+     "snapshot": "793d83bbf2f44fd15934af7f009acf74f2173af8d59e50bb48e3e444a60c983a"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "360e9402ee5b6a8e36ad7f4a6cd793fbe84a253edd4a93aaf9c289362386f513",
+     "snapshot": "a5d0038f9d6713309c5d84d60885c800cd274cd943420e9b1df04d65486caaf8"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "eb95efa3d6a0f2bda17e04ca4ca32364cc74c8ded7ef4988dc8f2302a0074536",
+     "snapshot": "70bd5bbc3f72db54315df8b263fd5a209ff6c43c7f463a1dbbab38d9954b0c25"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "b2a6966dc0980f78fa6b2abc744ec44075158ff805902f11061fb5d0a173e26f",
+     "snapshot": "d2f618e784f3aefce2cde61a77cbb2ee624468b3800c8159861fbd3f013cadfa"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "4b7469f98d0d2d3e5b2ef3d5518f8799da54ba0c548badde24e20b6baa7e5605",
+     "snapshot": "30bf1fa5394782acbe796a59830ffec4eb1d7597d6da92310a3bd91e0da85905"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "d25d24ff21994cbcd4d125feaf4088587d362eebfe1b864385e933d3c8788baf",
+     "snapshot": "950514dc59d8fb2caa124ad2f30afca6f590aaf5da689526e90d9f45adcd1fd4"
+    }
+   ],
+   "final": {
+    "t": 6.283185307179335,
+    "x": -0.030883108421472863,
+    "velocity": -0.002902406630288362,
+    "driveForce": 0,
+    "E": 0.04769253127074617,
+    "E0": 0,
+    "driveWork": 0,
+    "inputWork": 0.35709285823500525,
+    "dissipated": 0.3094003269642685,
+    "turnover": 2.13369091319375,
+    "balance": 9.43689570931383e-15,
+    "omega0": 10,
+    "dampingRatio": 0.05
+   }
+  },
+  {
+   "name": "force input pushed, released and reversed",
+   "seed": 3,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 1,
+    "driveAmplitude": 0,
+    "driveFrequency": 10,
+    "x0": 0,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [
+    {
+     "at": 200,
+     "inputs": {
+      "force": 5
+     }
+    },
+    {
+     "at": 700,
+     "inputs": {
+      "force": 0
+     }
+    },
+    {
+     "at": 1200,
+     "inputs": {
+      "force": -3
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "b7dfecf2cbc320eb0a8d4182095205e707bc1de45d8e91f7d692d86fa3a3b814",
+     "snapshot": "58ab9f72591541133ef8bfad0d3e57e0656571643fd2a32910f62588a352d61e"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "fa36486c1e4a3f412c300560a629041c98a9b62d7b4055697587039a70801349",
+     "snapshot": "ec946dcfdb416deba2c083e4b175f4b5394b175b2e15621d268870df6f81fb8f"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "2e5cc5ed448f48b48ff43cb930ad0960e94e4921f66de6982264231da9d4a35b",
+     "snapshot": "2910fcd039f793542397224cbfaba26adde24253518eb715b6b33ff5f08dcbf5"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "9f7d363988f0fee9ba4a6ba89df3c73de4787b80069c2df9ba02ed194bd569dd",
+     "snapshot": "d5013cba11c76f42831d951fb9170c8e25ec7e33667b66adeb1a55b87e424d2e"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "b2f091a05afe9de3b5bb276c8cf39ff37449cf47566862e5bc76174a21a59555",
+     "snapshot": "793d83bbf2f44fd15934af7f009acf74f2173af8d59e50bb48e3e444a60c983a"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "360e9402ee5b6a8e36ad7f4a6cd793fbe84a253edd4a93aaf9c289362386f513",
+     "snapshot": "a5d0038f9d6713309c5d84d60885c800cd274cd943420e9b1df04d65486caaf8"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "eb95efa3d6a0f2bda17e04ca4ca32364cc74c8ded7ef4988dc8f2302a0074536",
+     "snapshot": "70bd5bbc3f72db54315df8b263fd5a209ff6c43c7f463a1dbbab38d9954b0c25"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "b2a6966dc0980f78fa6b2abc744ec44075158ff805902f11061fb5d0a173e26f",
+     "snapshot": "d2f618e784f3aefce2cde61a77cbb2ee624468b3800c8159861fbd3f013cadfa"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "4b7469f98d0d2d3e5b2ef3d5518f8799da54ba0c548badde24e20b6baa7e5605",
+     "snapshot": "30bf1fa5394782acbe796a59830ffec4eb1d7597d6da92310a3bd91e0da85905"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "d25d24ff21994cbcd4d125feaf4088587d362eebfe1b864385e933d3c8788baf",
+     "snapshot": "950514dc59d8fb2caa124ad2f30afca6f590aaf5da689526e90d9f45adcd1fd4"
+    }
+   ],
+   "final": {
+    "t": 6.283185307179335,
+    "x": -0.030883108421472863,
+    "velocity": -0.002902406630288362,
+    "driveForce": 0,
+    "E": 0.04769253127074617,
+    "E0": 0,
+    "driveWork": 0,
+    "inputWork": 0.35709285823500525,
+    "dissipated": 0.3094003269642685,
+    "turnover": 2.13369091319375,
+    "balance": 9.43689570931383e-15,
+    "omega0": 10,
+    "dampingRatio": 0.05
+   }
+  },
+  {
+   "name": "damper and drive changed in place",
+   "seed": 1,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 1,
+    "driveAmplitude": 1,
+    "driveFrequency": 8,
+    "x0": 0.1,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [
+    {
+     "at": 400,
+     "params": {
+      "c": 5
+     }
+    },
+    {
+     "at": 800,
+     "params": {
+      "driveAmplitude": 2
+     }
+    },
+    {
+     "at": 1200,
+     "params": {
+      "driveFrequency": 25
+     }
+    },
+    {
+     "at": 1600,
+     "params": {
+      "stepsPerPeriod": 50
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "150e416daa31e071f76a840fa68429ea5167b1be02b48b526ebb63c0d78b6f94",
+     "snapshot": "b13424f81722a91c11835fb2bfd8aa8cc14a2b02bf08d99e3033d182fbbf86da"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "123345dee8ec8ce2701f2e0525edee8efadca42e37e8c989bf4e80e98992b178",
+     "snapshot": "af0f8d10dc40ec39f61ac3d2310b0e60d158f2aaceb7e6648dbfc854acd3260b"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "f604fce90eed88a449456c98f944f20f914ab8b747d81f658b06961d420cd014",
+     "snapshot": "28c158a90058cc0068fa26d139be64a4dcf88e2bffcd8524f27dcf4e49142de7"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "70b01af362ff210d5702173cad6093d6b7fc7a05f9a6d35ec39757118e1dc563",
+     "snapshot": "a7701353a26235bd9b64cc308ff2798fb9843152bcd75f9ba9152b10399adbda"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "3e601de613ec5544c9fadf94b2b20721faa1ce0f7175bbed98f3c35c556ac352",
+     "snapshot": "08984e03eef299869ab5f582ffd9d9c2ef0ba19579b3a5293a788296d987d4f9"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "3646c836e1eb28bba4b866aa04d4090beab95bc32e6ffac61b592e0eb97fb394",
+     "snapshot": "09f7e21318a50c6cfa2ace60ac727d83e7a1a93ff8af067260304690bb28be1b"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "c41a553d373fb5bbf5e83434c1a06df2cd1738058dcd13c7c674e2a0ab990e1d",
+     "snapshot": "e44c975a82e7c3b44cded414b3642e5b21ea8de0c95a56f15b475e6cbb032f13"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "d64469cc89263fa849a1e052f77c64fc27e2674012a5077e550f865053e432d9",
+     "snapshot": "eb1f8762c5b6f1e4dc231a8734ef000f37db7e36066e00ce6ee136c13160a82b"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "775ea6756e0dd88a23b6d9c0fe873fe3194fc0a77a5d7d24fe71f8ccf34dc0eb",
+     "snapshot": "ef280db84995a8be716ded8e3349e412b65d6d116285bfe714c6a24a51dede2d"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "04a446cae2e62a45a00c677a2ed10aaf7fbeb675aaaa777d6f24aefada8a5551",
+     "snapshot": "caa308107b975cc08514f5100c02f75e5cf108c6174b6b20a8d9e2719ab4f736"
+    }
+   ],
+   "final": {
+    "t": 4.869468613064265,
+    "x": -0.0009216488309246127,
+    "velocity": -0.09008088183225992,
+    "driveForce": -1.7457282898088349e-13,
+    "E": 0.004099754464216023,
+    "E0": 0.5,
+    "driveWork": 0.19452201529272714,
+    "inputWork": 0,
+    "dissipated": 0.6904222608284983,
+    "turnover": 1.945874377069413,
+    "balance": -1.27675647831893e-14,
+    "omega0": 10,
+    "dampingRatio": 0.25
+   }
+  },
+  {
+   "name": "damper and drive changed in place",
+   "seed": 2,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 1,
+    "driveAmplitude": 1,
+    "driveFrequency": 8,
+    "x0": 0.1,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [
+    {
+     "at": 400,
+     "params": {
+      "c": 5
+     }
+    },
+    {
+     "at": 800,
+     "params": {
+      "driveAmplitude": 2
+     }
+    },
+    {
+     "at": 1200,
+     "params": {
+      "driveFrequency": 25
+     }
+    },
+    {
+     "at": 1600,
+     "params": {
+      "stepsPerPeriod": 50
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "150e416daa31e071f76a840fa68429ea5167b1be02b48b526ebb63c0d78b6f94",
+     "snapshot": "b13424f81722a91c11835fb2bfd8aa8cc14a2b02bf08d99e3033d182fbbf86da"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "123345dee8ec8ce2701f2e0525edee8efadca42e37e8c989bf4e80e98992b178",
+     "snapshot": "af0f8d10dc40ec39f61ac3d2310b0e60d158f2aaceb7e6648dbfc854acd3260b"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "f604fce90eed88a449456c98f944f20f914ab8b747d81f658b06961d420cd014",
+     "snapshot": "28c158a90058cc0068fa26d139be64a4dcf88e2bffcd8524f27dcf4e49142de7"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "70b01af362ff210d5702173cad6093d6b7fc7a05f9a6d35ec39757118e1dc563",
+     "snapshot": "a7701353a26235bd9b64cc308ff2798fb9843152bcd75f9ba9152b10399adbda"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "3e601de613ec5544c9fadf94b2b20721faa1ce0f7175bbed98f3c35c556ac352",
+     "snapshot": "08984e03eef299869ab5f582ffd9d9c2ef0ba19579b3a5293a788296d987d4f9"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "3646c836e1eb28bba4b866aa04d4090beab95bc32e6ffac61b592e0eb97fb394",
+     "snapshot": "09f7e21318a50c6cfa2ace60ac727d83e7a1a93ff8af067260304690bb28be1b"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "c41a553d373fb5bbf5e83434c1a06df2cd1738058dcd13c7c674e2a0ab990e1d",
+     "snapshot": "e44c975a82e7c3b44cded414b3642e5b21ea8de0c95a56f15b475e6cbb032f13"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "d64469cc89263fa849a1e052f77c64fc27e2674012a5077e550f865053e432d9",
+     "snapshot": "eb1f8762c5b6f1e4dc231a8734ef000f37db7e36066e00ce6ee136c13160a82b"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "775ea6756e0dd88a23b6d9c0fe873fe3194fc0a77a5d7d24fe71f8ccf34dc0eb",
+     "snapshot": "ef280db84995a8be716ded8e3349e412b65d6d116285bfe714c6a24a51dede2d"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "04a446cae2e62a45a00c677a2ed10aaf7fbeb675aaaa777d6f24aefada8a5551",
+     "snapshot": "caa308107b975cc08514f5100c02f75e5cf108c6174b6b20a8d9e2719ab4f736"
+    }
+   ],
+   "final": {
+    "t": 4.869468613064265,
+    "x": -0.0009216488309246127,
+    "velocity": -0.09008088183225992,
+    "driveForce": -1.7457282898088349e-13,
+    "E": 0.004099754464216023,
+    "E0": 0.5,
+    "driveWork": 0.19452201529272714,
+    "inputWork": 0,
+    "dissipated": 0.6904222608284983,
+    "turnover": 1.945874377069413,
+    "balance": -1.27675647831893e-14,
+    "omega0": 10,
+    "dampingRatio": 0.25
+   }
+  },
+  {
+   "name": "damper and drive changed in place",
+   "seed": 3,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 1,
+    "driveAmplitude": 1,
+    "driveFrequency": 8,
+    "x0": 0.1,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [
+    {
+     "at": 400,
+     "params": {
+      "c": 5
+     }
+    },
+    {
+     "at": 800,
+     "params": {
+      "driveAmplitude": 2
+     }
+    },
+    {
+     "at": 1200,
+     "params": {
+      "driveFrequency": 25
+     }
+    },
+    {
+     "at": 1600,
+     "params": {
+      "stepsPerPeriod": 50
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "150e416daa31e071f76a840fa68429ea5167b1be02b48b526ebb63c0d78b6f94",
+     "snapshot": "b13424f81722a91c11835fb2bfd8aa8cc14a2b02bf08d99e3033d182fbbf86da"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "123345dee8ec8ce2701f2e0525edee8efadca42e37e8c989bf4e80e98992b178",
+     "snapshot": "af0f8d10dc40ec39f61ac3d2310b0e60d158f2aaceb7e6648dbfc854acd3260b"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "f604fce90eed88a449456c98f944f20f914ab8b747d81f658b06961d420cd014",
+     "snapshot": "28c158a90058cc0068fa26d139be64a4dcf88e2bffcd8524f27dcf4e49142de7"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "70b01af362ff210d5702173cad6093d6b7fc7a05f9a6d35ec39757118e1dc563",
+     "snapshot": "a7701353a26235bd9b64cc308ff2798fb9843152bcd75f9ba9152b10399adbda"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "3e601de613ec5544c9fadf94b2b20721faa1ce0f7175bbed98f3c35c556ac352",
+     "snapshot": "08984e03eef299869ab5f582ffd9d9c2ef0ba19579b3a5293a788296d987d4f9"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "3646c836e1eb28bba4b866aa04d4090beab95bc32e6ffac61b592e0eb97fb394",
+     "snapshot": "09f7e21318a50c6cfa2ace60ac727d83e7a1a93ff8af067260304690bb28be1b"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "c41a553d373fb5bbf5e83434c1a06df2cd1738058dcd13c7c674e2a0ab990e1d",
+     "snapshot": "e44c975a82e7c3b44cded414b3642e5b21ea8de0c95a56f15b475e6cbb032f13"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "d64469cc89263fa849a1e052f77c64fc27e2674012a5077e550f865053e432d9",
+     "snapshot": "eb1f8762c5b6f1e4dc231a8734ef000f37db7e36066e00ce6ee136c13160a82b"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "775ea6756e0dd88a23b6d9c0fe873fe3194fc0a77a5d7d24fe71f8ccf34dc0eb",
+     "snapshot": "ef280db84995a8be716ded8e3349e412b65d6d116285bfe714c6a24a51dede2d"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "04a446cae2e62a45a00c677a2ed10aaf7fbeb675aaaa777d6f24aefada8a5551",
+     "snapshot": "caa308107b975cc08514f5100c02f75e5cf108c6174b6b20a8d9e2719ab4f736"
+    }
+   ],
+   "final": {
+    "t": 4.869468613064265,
+    "x": -0.0009216488309246127,
+    "velocity": -0.09008088183225992,
+    "driveForce": -1.7457282898088349e-13,
+    "E": 0.004099754464216023,
+    "E0": 0.5,
+    "driveWork": 0.19452201529272714,
+    "inputWork": 0,
+    "dissipated": 0.6904222608284983,
+    "turnover": 1.945874377069413,
+    "balance": -1.27675647831893e-14,
+    "omega0": 10,
+    "dampingRatio": 0.25
+   }
+  },
+  {
+   "name": "mass changed mid-run (fresh init)",
+   "seed": 1,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 1,
+    "driveAmplitude": 0,
+    "driveFrequency": 10,
+    "x0": 0.5,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 1000,
+   "every": 100,
+   "events": [
+    {
+     "at": 500,
+     "params": {
+      "m": 4
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "352eced91129f86112cd43da638b9f362b6f8e1bbec0013e512a617dc000871c",
+     "snapshot": "b13581337839f75d11d48accf3cd3915434e7d3a24daa78f154187818254b7b4"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "c6dceda81965714b77a595f834044aa52bb406ac372216787171cf6720879072",
+     "snapshot": "584670c4424e57a5010e95a75742345600c43e48a3ab0687e7de74fd4eaa50dd"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "ef82b740b3005017f767a6a0b85606ccf00536bc435e3b4239a4ad1befcfe32c",
+     "snapshot": "7c60c346d6aa5be82b43d4380eb64be08a7719b84e7b7c4ff94d15ba37521e17"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "c7710d58378fe8f90319e845b63a70411fd9e51bd121d5041fcd174ce50506c0",
+     "snapshot": "2f5cc1637f50533a5d9c6713b6aeb9c4b0369646c598925c1f5eea90689731da"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "ddb01351902e2be157e80f055e9b73a7ed46b7887b71c3318fe32b5581b53938",
+     "snapshot": "ad0638c9c13fe5e9f34df5a33b85e32f57e6775ba41e8424412b7fae362c32e7"
+    },
+    {
+     "step": 600,
+     "epoch": 2,
+     "obs": "84393852a9a7dc96018708839e054d1fbf5e7d802c0b6a40f54ed1c922b6ba27",
+     "snapshot": "5ecb7949e249d4ce76697a738a6278f9a3cd1c2204b1b029d1c4a3ee5407b84d"
+    },
+    {
+     "step": 700,
+     "epoch": 2,
+     "obs": "54124d409e3f4af43d058efe83130a76bbf276b45c52f9770b37db963150dd16",
+     "snapshot": "8dc463804dda0604a75b9cccc03d71a16025b10003ead9b9b5eaff73d71230dc"
+    },
+    {
+     "step": 800,
+     "epoch": 2,
+     "obs": "b5da9c55eeb1d16ced55e342930958d655303fc4343a1ac56a0ad9b72ac2bed4",
+     "snapshot": "efbf14528797908c8be5d65a0a25b3aa78e2f5d6af86fd2d90851f460b10400b"
+    },
+    {
+     "step": 900,
+     "epoch": 2,
+     "obs": "4200373a47d486df57dd6eb5393e3a546f2bafd7bb26d4db7259576e69d3ea11",
+     "snapshot": "f038e8c17336dcc5367f3679a459057c41f4da48e296043d4db36992d3727f64"
+    },
+    {
+     "step": 1000,
+     "epoch": 2,
+     "obs": "e287ed0329238cffa854bd633b948fdb12b4ef42f65a1b709eb8353e225bbbd0",
+     "snapshot": "102b663f95cd08600a0c723ef4e6c5eb6c18c58fe451adba551e1e2c29dd454c"
+    }
+   ],
+   "final": {
+    "t": 1.5707963267949077,
+    "x": 0.011349601762860224,
+    "velocity": -2.054972505507476,
+    "driveForce": 0,
+    "E": 8.452264669792124,
+    "E0": 12.5,
+    "driveWork": 0,
+    "inputWork": 0,
+    "dissipated": 4.047735330207983,
+    "turnover": 16.547735330207978,
+    "balance": 1.0658141036401503e-13,
+    "omega0": 5,
+    "dampingRatio": 0.025
+   }
+  },
+  {
+   "name": "mass changed mid-run (fresh init)",
+   "seed": 2,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 1,
+    "driveAmplitude": 0,
+    "driveFrequency": 10,
+    "x0": 0.5,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 1000,
+   "every": 100,
+   "events": [
+    {
+     "at": 500,
+     "params": {
+      "m": 4
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "352eced91129f86112cd43da638b9f362b6f8e1bbec0013e512a617dc000871c",
+     "snapshot": "b13581337839f75d11d48accf3cd3915434e7d3a24daa78f154187818254b7b4"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "c6dceda81965714b77a595f834044aa52bb406ac372216787171cf6720879072",
+     "snapshot": "584670c4424e57a5010e95a75742345600c43e48a3ab0687e7de74fd4eaa50dd"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "ef82b740b3005017f767a6a0b85606ccf00536bc435e3b4239a4ad1befcfe32c",
+     "snapshot": "7c60c346d6aa5be82b43d4380eb64be08a7719b84e7b7c4ff94d15ba37521e17"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "c7710d58378fe8f90319e845b63a70411fd9e51bd121d5041fcd174ce50506c0",
+     "snapshot": "2f5cc1637f50533a5d9c6713b6aeb9c4b0369646c598925c1f5eea90689731da"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "ddb01351902e2be157e80f055e9b73a7ed46b7887b71c3318fe32b5581b53938",
+     "snapshot": "ad0638c9c13fe5e9f34df5a33b85e32f57e6775ba41e8424412b7fae362c32e7"
+    },
+    {
+     "step": 600,
+     "epoch": 2,
+     "obs": "84393852a9a7dc96018708839e054d1fbf5e7d802c0b6a40f54ed1c922b6ba27",
+     "snapshot": "5ecb7949e249d4ce76697a738a6278f9a3cd1c2204b1b029d1c4a3ee5407b84d"
+    },
+    {
+     "step": 700,
+     "epoch": 2,
+     "obs": "54124d409e3f4af43d058efe83130a76bbf276b45c52f9770b37db963150dd16",
+     "snapshot": "8dc463804dda0604a75b9cccc03d71a16025b10003ead9b9b5eaff73d71230dc"
+    },
+    {
+     "step": 800,
+     "epoch": 2,
+     "obs": "b5da9c55eeb1d16ced55e342930958d655303fc4343a1ac56a0ad9b72ac2bed4",
+     "snapshot": "efbf14528797908c8be5d65a0a25b3aa78e2f5d6af86fd2d90851f460b10400b"
+    },
+    {
+     "step": 900,
+     "epoch": 2,
+     "obs": "4200373a47d486df57dd6eb5393e3a546f2bafd7bb26d4db7259576e69d3ea11",
+     "snapshot": "f038e8c17336dcc5367f3679a459057c41f4da48e296043d4db36992d3727f64"
+    },
+    {
+     "step": 1000,
+     "epoch": 2,
+     "obs": "e287ed0329238cffa854bd633b948fdb12b4ef42f65a1b709eb8353e225bbbd0",
+     "snapshot": "102b663f95cd08600a0c723ef4e6c5eb6c18c58fe451adba551e1e2c29dd454c"
+    }
+   ],
+   "final": {
+    "t": 1.5707963267949077,
+    "x": 0.011349601762860224,
+    "velocity": -2.054972505507476,
+    "driveForce": 0,
+    "E": 8.452264669792124,
+    "E0": 12.5,
+    "driveWork": 0,
+    "inputWork": 0,
+    "dissipated": 4.047735330207983,
+    "turnover": 16.547735330207978,
+    "balance": 1.0658141036401503e-13,
+    "omega0": 5,
+    "dampingRatio": 0.025
+   }
+  },
+  {
+   "name": "mass changed mid-run (fresh init)",
+   "seed": 3,
+   "params": {
+    "m": 1,
+    "k": 100,
+    "c": 1,
+    "driveAmplitude": 0,
+    "driveFrequency": 10,
+    "x0": 0.5,
+    "v0": 0,
+    "stepsPerPeriod": 200
+   },
+   "steps": 1000,
+   "every": 100,
+   "events": [
+    {
+     "at": 500,
+     "params": {
+      "m": 4
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "352eced91129f86112cd43da638b9f362b6f8e1bbec0013e512a617dc000871c",
+     "snapshot": "b13581337839f75d11d48accf3cd3915434e7d3a24daa78f154187818254b7b4"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "c6dceda81965714b77a595f834044aa52bb406ac372216787171cf6720879072",
+     "snapshot": "584670c4424e57a5010e95a75742345600c43e48a3ab0687e7de74fd4eaa50dd"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "ef82b740b3005017f767a6a0b85606ccf00536bc435e3b4239a4ad1befcfe32c",
+     "snapshot": "7c60c346d6aa5be82b43d4380eb64be08a7719b84e7b7c4ff94d15ba37521e17"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "c7710d58378fe8f90319e845b63a70411fd9e51bd121d5041fcd174ce50506c0",
+     "snapshot": "2f5cc1637f50533a5d9c6713b6aeb9c4b0369646c598925c1f5eea90689731da"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "ddb01351902e2be157e80f055e9b73a7ed46b7887b71c3318fe32b5581b53938",
+     "snapshot": "ad0638c9c13fe5e9f34df5a33b85e32f57e6775ba41e8424412b7fae362c32e7"
+    },
+    {
+     "step": 600,
+     "epoch": 2,
+     "obs": "84393852a9a7dc96018708839e054d1fbf5e7d802c0b6a40f54ed1c922b6ba27",
+     "snapshot": "5ecb7949e249d4ce76697a738a6278f9a3cd1c2204b1b029d1c4a3ee5407b84d"
+    },
+    {
+     "step": 700,
+     "epoch": 2,
+     "obs": "54124d409e3f4af43d058efe83130a76bbf276b45c52f9770b37db963150dd16",
+     "snapshot": "8dc463804dda0604a75b9cccc03d71a16025b10003ead9b9b5eaff73d71230dc"
+    },
+    {
+     "step": 800,
+     "epoch": 2,
+     "obs": "b5da9c55eeb1d16ced55e342930958d655303fc4343a1ac56a0ad9b72ac2bed4",
+     "snapshot": "efbf14528797908c8be5d65a0a25b3aa78e2f5d6af86fd2d90851f460b10400b"
+    },
+    {
+     "step": 900,
+     "epoch": 2,
+     "obs": "4200373a47d486df57dd6eb5393e3a546f2bafd7bb26d4db7259576e69d3ea11",
+     "snapshot": "f038e8c17336dcc5367f3679a459057c41f4da48e296043d4db36992d3727f64"
+    },
+    {
+     "step": 1000,
+     "epoch": 2,
+     "obs": "e287ed0329238cffa854bd633b948fdb12b4ef42f65a1b709eb8353e225bbbd0",
+     "snapshot": "102b663f95cd08600a0c723ef4e6c5eb6c18c58fe451adba551e1e2c29dd454c"
+    }
+   ],
+   "final": {
+    "t": 1.5707963267949077,
+    "x": 0.011349601762860224,
+    "velocity": -2.054972505507476,
+    "driveForce": 0,
+    "E": 8.452264669792124,
+    "E0": 12.5,
+    "driveWork": 0,
+    "inputWork": 0,
+    "dissipated": 4.047735330207983,
+    "turnover": 16.547735330207978,
+    "balance": 1.0658141036401503e-13,
+    "omega0": 5,
+    "dampingRatio": 0.025
+   }
+  }
+ ]
+}
