@@ -34,6 +34,10 @@
  * iterates until the flow balance holds, which matters after an input change. After 200
  * iterations it stops and reports `not-converged`.
  *
+ * **The datum.** The solve works with heads measured from the first reservoir's head. EPANET
+ * works with the heads themselves; the solution is the same, but when almost no water flows the
+ * heads differ by less than rounding of their own size (1.4e-14 m at 80 m) can carry.
+ *
  * **A step** (P5-D7) solves the equilibrium for the current inputs, starting from the last
  * solution, and advances time by a nominal hour that only labels the step. The inputs are a
  * demand multiplier applied to every junction and a shift of the first reservoir's head. With
@@ -94,8 +98,8 @@ export interface PipeNetworkObservables extends Record<string, number> {
   /** Sum of |Q| over the pipes, m³/s. */
   flowScale: number;
   /**
-   * The flow ledger's scale, m³/s: Σ|Q| plus 2 max|H| Σ 1/h′, the flow that a rounding of the
-   * heads drives through the pipes.
+   * The flow ledger's scale, m³/s: Σ|Q| plus 2 max|H| Σ 1/h′, H measured from the datum: the flow
+   * that a rounding of the heads drives through the pipes.
    */
   flowRounding: number;
   /** Largest |H_from − H_to − h(Q)| over the pipes, m. */
@@ -165,6 +169,15 @@ export interface PipeNetworkState {
   // Reservoirs
   readonly baseHead: Float64Array;
   readonly reservoirHead: Float64Array;
+  /**
+   * The head the solve measures from, m: the first reservoir's, shift included. Heads relative
+   * to it keep their digits when almost no water flows and every head is close to it.
+   */
+  datum: number;
+  /** Junction heads less the datum, m: what the solve works with. `heads` adds the datum. */
+  readonly relHeads: Float64Array;
+  /** Reservoir heads less the datum, m; the first is always 0. */
+  readonly relReservoirHead: Float64Array;
   readonly outflows: Float64Array;
   /** The sparse factorisation of the head system; null for a network with no junction. */
   readonly solver: SparseCholesky | null;
@@ -356,6 +369,9 @@ function build(model: Network): PipeNetworkState {
     headChange: new Float64Array(nj),
     baseHead,
     reservoirHead: Float64Array.from(baseHead),
+    datum: baseHead[0]!,
+    relHeads: new Float64Array(nj),
+    relReservoirHead: baseHead.map((h) => h - baseHead[0]!),
     outflows,
     solver,
     out: { heads, pressures, flows, outflows },
@@ -378,8 +394,9 @@ function build(model: Network): PipeNetworkState {
 
 // --- The solve --------------------------------------------------------------------------------
 
-function nodeHead(s: PipeNetworkState, k: number): number {
-  return k < s.nj ? s.heads[k]! : s.reservoirHead[k - s.nj]!;
+/** A node's head less the datum, m. */
+function relHead(s: PipeNetworkState, k: number): number {
+  return k < s.nj ? s.relHeads[k]! : s.relReservoirHead[k - s.nj]!;
 }
 
 /**
@@ -441,7 +458,7 @@ function balances(s: PipeNetworkState, tol: number): boolean {
     if (b < nj) excess[b] = excess[b]! + q;
     flowScale += Math.abs(q);
     conductance += s.p[k]!;
-    const r = Math.abs(nodeHead(s, a) - nodeHead(s, b) - s.headLoss[k]!);
+    const r = Math.abs(relHead(s, a) - relHead(s, b) - s.headLoss[k]!);
     if (r > headImbalance || Number.isNaN(r)) headImbalance = r;
   }
   let flowImbalance = 0;
@@ -452,7 +469,7 @@ function balances(s: PipeNetworkState, tol: number): boolean {
   let hi = -Infinity;
   let lo = Infinity;
   for (let k = 0; k < nj + s.nr; k++) {
-    const h = nodeHead(s, k);
+    const h = relHead(s, k);
     if (h > hi) hi = h;
     if (h < lo) lo = h;
   }
@@ -489,20 +506,20 @@ function iterate(s: PipeNetworkState): boolean {
       if (a < nj) {
         diag[a] = diag[a]! + pk;
         rhs[a] = rhs[a]! + y[k]!;
-      } else if (b < nj) rhs[b] = rhs[b]! + pk * s.reservoirHead[a - nj]!;
+      } else if (b < nj) rhs[b] = rhs[b]! + pk * s.relReservoirHead[a - nj]!;
       if (b < nj) {
         diag[b] = diag[b]! + pk;
         rhs[b] = rhs[b]! - y[k]!;
-      } else if (a < nj) rhs[a] = rhs[a]! + pk * s.reservoirHead[b - nj]!;
+      } else if (a < nj) rhs[a] = rhs[a]! + pk * s.relReservoirHead[b - nj]!;
     }
     if (solver.factor() >= 0) return false;
-    const { heads, headChange } = s;
+    const { relHeads: heads, headChange } = s;
     for (let i = 0; i < nj; i++) headChange[i] = heads[i]!;
     solver.solve(rhs, heads);
     for (let i = 0; i < nj; i++) headChange[i] = Math.abs(heads[i]! - headChange[i]!);
   }
   for (let k = 0; k < np; k++) {
-    const dh = nodeHead(s, from[k]!) - nodeHead(s, to[k]!);
+    const dh = relHead(s, from[k]!) - relHead(s, to[k]!);
     const dq = y[k]! - p[k]! * dh;
     flows[k] = flows[k]! - dq;
     s.flowChange[k] = Math.abs(dq);
@@ -510,12 +527,14 @@ function iterate(s: PipeNetworkState): boolean {
   return true;
 }
 
-/** Pressures, reservoir outflows, supply and the lowest pressure, from heads and flows. */
+/** Heads with the datum added, pressures, reservoir outflows, supply and the lowest pressure. */
 function finish(s: PipeNetworkState): void {
   const { nj, nr, np, flows, from, to } = s;
   let minPressure = Infinity;
   for (let i = 0; i < nj; i++) {
-    const ph = s.heads[i]! - s.elevation[i]!;
+    const head = s.datum + s.relHeads[i]!;
+    s.heads[i] = head;
+    const ph = head - s.elevation[i]!;
     s.pressures[i] = ph;
     if (ph < minPressure) minPressure = ph;
   }
@@ -554,7 +573,9 @@ function solve(s: PipeNetworkState, tol: number): void {
 // --- The engine -------------------------------------------------------------------------------
 
 function applyHeadShift(s: PipeNetworkState): void {
-  if (s.nr > 0) s.reservoirHead[0] = s.baseHead[0]! + s.headShift;
+  s.datum = s.baseHead[0]! + s.headShift;
+  s.reservoirHead[0] = s.datum;
+  for (let r = 0; r < s.nr; r++) s.relReservoirHead[r] = s.reservoirHead[r]! - s.datum;
 }
 
 function observe(s: PipeNetworkState): PipeNetworkObservables {
@@ -596,7 +617,7 @@ function snapshot(s: PipeNetworkState): Float32Array {
     out[o++] = s.nodeX[k]!;
     out[o++] = s.nodeY[k]!;
     out[o++] = k < nj ? 0 : 1;
-    out[o++] = nodeHead(s, k);
+    out[o++] = k < nj ? s.heads[k]! : s.reservoirHead[k - nj]!;
     out[o++] = k < nj ? s.pressures[k]! : 0;
   }
   for (let k = 0; k < np; k++) {
@@ -640,7 +661,7 @@ function diagnostics(s: PipeNetworkState, p: PipeNetworkParams): Diagnostic[] {
 }
 
 /** The layout `save` writes. Give a changed layout a new number, so old data is refused. */
-const LAYOUT = 1;
+const LAYOUT = 2;
 
 export const pipeNetwork: EngineV2<
   PipeNetworkParams,
@@ -681,7 +702,7 @@ export const pipeNetwork: EngineV2<
       s.nj,
       s.np,
       s.flows,
-      s.heads,
+      s.relHeads,
       s.flowChange,
       s.headChange,
       s.demandMultiplier,
@@ -706,7 +727,7 @@ export const pipeNetwork: EngineV2<
         `pipe-network: saved state has ${nj} junctions and ${np} pipes, but the network has ${s.nj} and ${s.np}`,
       );
     r.into(s.flows);
-    r.into(s.heads);
+    r.into(s.relHeads);
     r.into(s.flowChange);
     r.into(s.headChange);
     s.demandMultiplier = r.number();

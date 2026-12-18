@@ -60,6 +60,11 @@ EPANET's global gradient algorithm (Todini and Pilati, 1988), as in OWA-EPANET 2
    once in `init`; numeric factorisation and solve with no allocation).
 4. Update each flow by $\Delta Q_k = Y_k - P_k(H_a - H_b)$.
 
+**The datum.** The solve works with heads less the first reservoir's, and adds that head back for
+the results. EPANET solves for the heads themselves. The solution is the same, but a head of
+80 m is rounded to 10⁻¹⁴ m, which is too coarse when almost no water flows and the heads differ
+by microns ([build notes](../../docs/spikes/pipe-network.md), sections 10 and 11).
+
 Starting flows are EPANET's: a velocity of 1 ft/s in every pipe. After that each solve starts
 from the last solution.
 
@@ -126,13 +131,14 @@ its elevation.
 | `flow-balance` | `flowImbalance` | rounding, bound 10⁻¹³, scale `flowRounding`      | the largest junction imbalance, m³/s |
 | `head-balance` | `headImbalance` | solver, bound 1 × `headRange` × `tol` (ADR 0028) | the largest pipe head imbalance, m   |
 
-`flowRounding` is $\sum_k |Q_k| + 2\max(|H|)\sum_k P_k$: the flows' own size, plus the flow that
-rounding in the heads moves through the pipes' conductances $P$. The second term matters only
-for a pipe with almost no flow under a power law, where $P$ is about 10⁶ m²/s.
+`flowRounding` is $\sum_k |Q_k| + 2\max(|H|)\sum_k P_k$, with $H$ from the datum: the flows' own
+size, plus the flow that rounding in the heads moves through the pipes' conductances $P$. The
+second term matters only for a pipe with almost no flow under a power law, where $P$ is about 10⁶
+m²/s.
 
 P5-D6 put both balances in the solver class. The flow balance closes to rounding instead: the
 gradient method enforces it exactly at every iteration, as exactly as the head system is solved,
-and over 6000 random solves it never exceeded 1.05 units of rounding of `flowRounding`. A
+and over 450,000 random solves it never exceeded 8.8 units of rounding of `flowRounding`. A
 rounding ledger states that more strongly. The bound 10⁻¹³ is about 450 units of rounding.
 
 ## Presets
@@ -172,27 +178,33 @@ How the tolerances were set:
   balance's share. Measured: at most 2.8×10⁻¹¹ of the range (series), against 2×10⁻¹⁰.
 - **`bridge-symmetry`.** By symmetry the cross pipe's flow is exactly zero. On the RQTOL line
   its $P$ is 9.3×10⁵ m²/s, so rounding $u = 2^{-53}$ in its end heads allows
-  $8u\,P(|H_2| + |H_3|)$ = 9×10⁻⁹ m³/s. Measured 2.6×10⁻¹¹ m³/s.
+  $8u\,P(|H_2| + |H_3|)$ = 1.1×10⁻⁷ m³/s. Measured 8.6×10⁻¹³ m³/s.
+- **`head-balance`.** The tolerance is the solve's own stopping rule. The heads are measured from
+  the datum: the drop between two heads of 80 m, read from the results, is itself rounded to
+  about 10⁻¹⁴ m, which exceeds 10⁻¹⁰ of a head range below 0.1 mm.
 - **`epanet`.** EPANET is built from a pinned commit and run to `HEADERROR` 10⁻⁹ m with
   `FLOWCHANGE` 0, then again one iteration short to record each element's last correction
   (the [reference README](reference/README.md) says how). For each head the allowance is
   $2(\delta_E + \delta) + 10^{-12}$ of the head range, where $\delta_E$ and $\delta$ are
   EPANET's and this engine's last corrections of that head; for each flow,
-  $2(\delta_E + \delta) + 8u\,P_k(|H_a| + |H_b|) + 10^{-12}\sum|Q|$. Twice the corrections:
+  $2(\delta_E + \delta) + \max_k 8u\,P_k(|H_a| + |H_b|) + 10^{-12}\sum|Q|$. Twice the corrections:
   where a power law's flow tends to zero, Newton converges linearly at rate about
   $1 - 1/1.852 = 0.46$, so the error left after a step is about 0.85 of the step. The $P$
-  term is rounding in the heads, as for the bridge. Measured: at most 0.83 of the allowance
-  (Net3), 0.5 on the bridge, under 0.33 on all others; heads agree to 3×10⁻¹³ m on seven of
-  the eleven cases.
+  term is rounding in the heads, as for the bridge. It is the network's largest, not the
+  pipe's own, because the flow balance is exact: an error in a pipe with no flow has to be
+  carried by the pipes round it. It is 1.1×10⁻⁷ m³/s on the bridge and
+  1.8×10⁻⁷ m³/s on Net3, which have pipes with no flow, and at most 10⁻¹² m³/s elsewhere.
+  Measured: at most 0.5 of the allowance (the bridge), 0.37 on Net3, under 0.08 on all others;
+  heads agree to 3.2×10⁻¹³ m on eight of the eleven cases, and to 2.8×10⁻⁸ m at worst (Net3).
 - **`epanet-fill`.** The kernel's minimum-degree order is not EPANET's (EPANET's breaks ties
   differently). The factor has 48 entries below the diagonal against EPANET's 44 on Net2
   (+9 %), 177 against 169 on Net3 (+4.7 %), and the same on the loop and Net1. The margin of
   10 % is set from these; a larger factor costs only proportionally more time.
 - **`convergence`.** The stopping test bounds the residual, not the error; the error is the
-  residual times the network's conditioning. Over 1000 random networks the worst error was
-  1.08 `tol` of the head range, at `tol` 10⁻⁶; the tolerance of 10 leaves room for networks
-  worse conditioned than those drawn. Flows are not claimed relative to $\sum|Q|$: a pipe
-  near zero flow has an error up to 1600 `tol` of it, again its large $P$.
+  residual times the network's conditioning. Over 1000 random networks the worst error was 1.08
+  `tol` of the head range, at `tol` 10⁻⁶. The tolerance of 10 is not a bound: 13 of 1.2 million
+  random networks exceeded it (known limitations). Flows are not claimed relative to $\sum|Q|$: a
+  pipe near zero flow has an error up to 1600 `tol` of it, again its large $P$.
 
 Classes that do not apply:
 
@@ -227,15 +239,13 @@ numbers, read `results`, which are float64.
 - A junction cut off from every reservoir is refused by `init`.
 - The minimum-degree order costs the square of the junctions in `init`: networks of tens of
   thousands of junctions would take seconds to set up.
-- **Almost no flow.** With one reservoir and a demand multiplier near zero, the head range is so
-  small that rounding in the heads exceeds the `convergence` claim's 10 `tol` of it. Over
-  150,000 random networks 86 did so, with head errors of at most 4.5×10⁻⁹ m; three of them, at a
-  multiplier below 1.4×10⁻⁴, stopped with `not-converged`. The claim passes at its own seed and
-  failed at 35 of 200 random ones ([build notes](../../docs/spikes/pipe-network.md), section 10);
-  the fix is an open decision.
-- A network with no flow anywhere (no demand, and every reservoir at one head) is outside the
-  envelope: its head range is zero, so the head balance cannot be met relative to it, and the
-  solve stops at 200 iterations with `not-converged`, its heads right to 10⁻¹⁴ m.
+- **The `convergence` claim can fail on a badly conditioned network.** Over 1.2 million random
+  networks at `tol` = 10⁻¹⁰, 13 had a head error above the claim's 10 `tol` of the head range, 33
+  at most. They lose 44 m to 26 km of head through small pipes, and the errors are at most
+  3.7×10⁻⁵ m. The claim passes at its own seed and failed at 1 of 200 random ones
+  ([build notes](../../docs/spikes/pipe-network.md), section 11).
+- Heads in the results are float64 values in m, so a head of 80 m carries rounding of 10⁻¹⁴ m
+  however exactly the solve knew it. The flows keep their digits.
 
 ## References
 
