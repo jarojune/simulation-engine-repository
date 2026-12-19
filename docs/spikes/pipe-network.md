@@ -219,3 +219,66 @@ the last digits. `flowRounding` changes most, as its heads are now measured from
 
 **Cost** is unchanged within the noise: 49–90 and 52–81 ns per pipe, against 47–76 and 51–86 for
 the old solver in alternate runs. The recorded 56–94 stays.
+
+## 12. The physics review's questions (issue 86, 2026-12-19)
+
+Measured while answering JRJune's review. The solve is unchanged. The random networks are
+`randomNetwork` of `src/models.ts`, and for low Reynolds numbers the same with Darcy–Weisbach
+demands cut by 3 to 3000 times.
+
+**Can the bad networks be recognised? Not by speed.** Over 1.2 million more networks at `tol` =
+10⁻¹⁰, 11 broke the factor 10 of `convergence`, 39 at most. Of the eight looked at, the highest
+speeds run from 1.3 to 55 m/s and the head ranges from 9 m to 95 km, so no limit on speed or head
+range would exclude them. With section 11's 13, that is 24 in 2.4 million, or about 1 in 300 runs
+of 300 networks, which the claim now declares.
+
+**The last correction bounds the flows, not the heads.** The largest flow error over the largest
+last flow correction was 0.52 at `tol` = 10⁻¹⁰ (1.44 million networks) and 1.36 at 10⁻⁶ and 10⁻⁸
+(720,000). The same ratio for heads reached 4.1. So `flow-accuracy` claims twice the last
+correction, and no such claim is made for heads.
+
+**Low Reynolds numbers.** 240,000 Darcy–Weisbach networks, about 60 % of their pipes laminar and
+10 % transitional: all converged, in at most 8 iterations, and none broke `convergence`.
+
+**Each junction's balance.** Over 720,000 networks the largest imbalance was 2.4×10⁻⁸ m³/s. Above
+a floor of 10⁻⁹ m³/s, no junction was out by more than 2.2×10⁻⁷ of its through-flow. In 20,000
+trees drawn over the whole envelope, with head ranges up to 140 km, it reached 7×10⁻⁶ m³/s, and
+`junction-imbalance` reported 4 % of them.
+
+**An allowance for each pipe in `epanet`.** Three forms of the rounding term were tried on every
+case:
+
+| Rounding term for pipe k                                          | Worst ratio    | Largest on Net3, m³/s |
+| ----------------------------------------------------------------- | -------------- | --------------------- |
+| The network's largest 8u P(\|Hₐ\| + \|H_b\|), as claimed          | 0.50           | 1.8×10⁻⁷              |
+| The pipe's own 8u P(\|Hₐ\| + \|H_b\|)                             | **2.8** (Net3) | 1.8×10⁻⁷              |
+| The pipe's own u P(\|Hₐ\| + \|H_b\|), plus every junction's share | 0.58           | 4.5×10⁻⁸              |
+
+The third takes rounding of $r_i = u\sum_k P_k(|H_a| + |H_b|)$ in each junction's equation and
+carries it through the inverse of the head system to pipe k: $P_k \sum_i |A^{-1}_{ai} -
+A^{-1}_{bi}|\,r_i$. It is derived, has no factor to choose, gives each pipe its own allowance,
+and holds on every case. It needs the dense inverse, which is fine in a test. Recommended for a
+later version; 0.1.0 keeps the empirical allowance, as the review asks.
+
+**EPANET's rounding near 80 m.** EPANET did not meet its own accuracy on one random network with
+a head range of 24 µm, because it does not subtract a datum. On Net2 under Darcy–Weisbach at 5 %
+demand, one head was 1.41 times its allowance and the flows were 4.4×10⁻¹³ m³/s apart. Given the
+same network with heads measured from the first reservoir, EPANET's flows were within 4.7×10⁻¹⁷
+m³/s of the engine's. The cases with little demand are therefore recorded that way; no allowance
+was changed.
+
+**The threshold of the straight line.** The flow below which the line replaces the law:
+
+| Pipe         | Hazen–Williams, C = 120 | Chezy–Manning, n = 0.012 |
+| ------------ | ----------------------- | ------------------------ |
+| 500 m, 0.1 m | 1.3×10⁻¹³ m³/s          | 3.4×10⁻¹² m³/s           |
+| 500 m, 0.5 m | 1.3×10⁻⁹ m³/s           | 1.8×10⁻⁸ m³/s            |
+| 100 m, 1 m   | 4.4×10⁻⁷ m³/s           | 3.7×10⁻⁶ m³/s            |
+| 1 m, 1 m     | 9.9×10⁻⁵ m³/s           | 3.7×10⁻⁴ m³/s            |
+
+There the head loss jumps by at most 4×10⁻¹⁰ m. Sweeping demand down and back up on the loop gave
+two solutions at 3×10⁻⁹ of the demand under Chezy–Manning, 2.6×10⁻¹² m³/s apart.
+
+**The golden traces** were recorded again, with a ninth case (Darcy–Weisbach from turbulent to
+laminar). In the 24 old traces only the new param and the checksum of the results, which now
+include `imbalances`, differ. The 11 earlier EPANET cases came out identical.
