@@ -1,0 +1,49 @@
+{
+  "name": "@simengr/driveline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Driveline: shafts, torsion springs, gears and a friction clutch as built-in scenes, with live throttle, load and clutch inputs; a contract v2 engine with its verification evidence.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jarojune/simulation-engine-repository.git",
+    "directory": "engines/driveline"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/driveline.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "verification",
+    "MODEL.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/driveline.d.ts",
+        "import": "./dist/driveline.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run && tsx ../../tools/verification.ts",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@simengr/kernel": "workspace:>=0.3.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@simengr/kernel": "workspace:*",
+    "@simengr/verify": "workspace:*",
+    "vitest": "^5.1.2"
+  }
+}

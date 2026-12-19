@@ -2,7 +2,8 @@
 
 **Status: accepted (2026-12-17); steps 0 (2026-12-17), 2, 3 and 4 (2026-12-18) done; steps
 1 and 5 under way (2026-12-18); step 5 passed its go/no-go, has
-its gallery page and has its physics review approved (2026-12-19).** JRJune accepted the plan by
+its gallery page and has its physics review approved (2026-12-19); step 6 under way
+(2026-12-19).** JRJune accepted the plan by
 merging pull request 69, after answering its six questions on 2026-12-17 (section 7): P5-D2 as
 kernel 1.0 waiting for more engines, and the other five as recommended. Step 0, the
 [contract gap register](spikes/phase5-contract-gaps.md), is done; it corrected three names in
@@ -377,6 +378,25 @@ which waits for kernel 0.4.0 (P5-D3).
   dissipation; angular momentum where no external torque acts; convergence; PyChrono traces of
   each scene.
 - Gallery, model card, review, release.
+
+**Progress (2026-12-19).** Started at the owner's request before step 1's release: Vibration
+Lab's physics review is approved and only its release waits, and this step reuses its method,
+not its package. The engine, its claims and its reference are built, private, in
+`engines/driveline` ([build notes](spikes/driveline.md)). Five scenes, two more than the list
+above: a three-inertia rig for the three-inertia frequencies, and a clutch between two bare
+shafts for the lock-up time, which has no closed form once a driveshaft spring sits behind the
+clutch, as in the engine line. Gears are eliminated into rigid groups; the clutch's torque is
+chosen each step at the velocity level (Stewart and Trinkle). Eight claims pass: the gear pair's
+acceleration, exact; the natural frequencies of the two- and three-inertia rigs and the locked
+engine line; the damped free decay of a twisted rig (Vibration Lab's free-decay claim in
+rotation); the lock-up time, speeds and heat; the energy ledger; angular momentum, referred to
+shaft 1 through the gears, as a second ledger; second order where the motion is smooth; and
+agreement with PyChrono traces of every preset, built from Chrono's own shaft elements. A run
+replays bit for bit in Python. The engine calls no `Math` function that differs between
+JavaScript engines, so it should not need the leniency the other two engines have until exact
+maths. Golden traces, cost, the model card and a bibliography entry (`stewart-trinkle`,
+`needsChecking`) are done. Left: the gallery page and the reviewer's guide (a second pull
+request), the physics review, and the release after kernel 0.4.0.
 
 ### Step 7: design ADRs toward kernel 1.0 (P5-D11, P5-D12)
 

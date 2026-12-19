@@ -156,7 +156,7 @@ export const REFERENCES = {
     edition: '2nd',
     publisher: 'Springer, Berlin',
     needsChecking:
-      'the chapters Thermal Network (ch. II.1) and Vibration Lab, after the template engine (ch. II.7), cite have not been checked against the book',
+      'the chapters Thermal Network (ch. II.1), and Vibration Lab and Driveline, after the template engine (ch. II.7), cite have not been checked against the book',
   },
   // ---- Phase 5 engines -----------------------------------------------------------------------
   'rao-vibrations': {
@@ -167,7 +167,7 @@ export const REFERENCES = {
     edition: '6th',
     publisher: 'Pearson, Hoboken',
     needsChecking:
-      'the chapters Vibration Lab cites (ch. 2 and 3) and the edition details have not been checked against the book',
+      'the chapters Vibration Lab (ch. 2 and 3) and Driveline (ch. 5 and 6) cite, and the edition details, have not been checked against the book',
   },
   'tasora-chrono': {
     kind: 'article',
@@ -191,6 +191,19 @@ export const REFERENCES = {
     doi: '10.1007/978-3-319-40361-8_2',
     needsChecking:
       'written from memory: the DOI, the pages and the author list have not been checked against Crossref or the paper',
+  },
+  'stewart-trinkle': {
+    kind: 'article',
+    authors: ['D. E. Stewart', 'J. C. Trinkle'],
+    year: 1996,
+    title:
+      'An implicit time-stepping scheme for rigid body dynamics with inelastic collisions and Coulomb friction',
+    journal: 'International Journal for Numerical Methods in Engineering',
+    volume: '39',
+    pages: '2673–2691',
+    doi: '10.1002/(SICI)1097-0207(19960815)39:15<2673::AID-NME972>3.0.CO;2-I',
+    needsChecking:
+      'written from memory for Driveline: the DOI, the volume, the pages and the title have not been checked against Crossref or the paper',
   },
   'todini-pilati-1988': {
     kind: 'book',
