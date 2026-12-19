@@ -1,0 +1,3308 @@
+{
+ "engine": "driveline",
+ "source": "jarojune/simulation-engine-repository@f4f3c98ee3991aa89de45a9432e692fef8b7ebc2",
+ "node": "v22.23.5",
+ "hash": "sha256",
+ "traces": [
+  {
+   "name": "preset torsional-rig",
+   "seed": 1,
+   "params": {
+    "scene": 0,
+    "J1": 1,
+    "J2": 2,
+    "J3": 1,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 0,
+    "loadTorque": 0,
+    "clutch": 1,
+    "omega0": 0,
+    "twist0": 0.05,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "410539ece60a291940c1f6c89b46c0b73734a4983de8852424427b5f824ffd8d",
+     "snapshot": "8b6cbca6c1ae298af000e651be3fe6132fbea4409b67d87fcc707adeb0a385c0"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "8ff62c320b68d4049b12e4cbe2509278095b0c20e6893c75004aee0a6b5f5edb",
+     "snapshot": "50c5e44fa374a595202f033e64759348c5e2e8907952e54158aba72440acb97d"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "1a8ac79a3a4ffcf1cad3dfe8436bbd47f93229ec6a1229ccf0cec0a53f56e14a",
+     "snapshot": "333e63152f17303e5fa18b0fae8acd9b6c692f83897ad5473934e8cdf012c924"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "925c59af1d7787fecc4f699dd597296605abf65ff01bfb70e2933d7015bbaaa9",
+     "snapshot": "01018ba63629fe5ae0ee6f4ab405902141ae44e6727392df5e55890d2f39667e"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "68088283bd44fd2ecfd32e92d135de30b22e6a157bae31ac78bb82e3e5cfedc7",
+     "snapshot": "688af3b6c62eb3673b6758f72cd30469091c7d222675cd66008c3045034cfec7"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "db8d4227c2b830fb3284794fd504745d3c18f36e7a00b652ba41bee8b3528b06",
+     "snapshot": "57bc2ea821c10654911915c3cd72e0370fd7f6e730b4e21a81495eed5cb1c576"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "efca824dd87e245d1af4e50d7bd46b87aa1e440046b138904a3311e4ce3152f0",
+     "snapshot": "577e0c58d384f3e008af28a5061586b672c17186751be0336ba174d52a656323"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "e260b3471f35d9523f680b8a70a64ee39eab3ce486574b65351687f80c6ead8e",
+     "snapshot": "869c4cc7dcce24a7292ca1a8b321247703e8ed01b9b08a19c52db3d33e6936f9"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "34aa1da5d962aee433ec98afcd0412bcf42f2827030c2730d14931f2b24680ce",
+     "snapshot": "b286dccdcec721358ee06b303300530d7c4b63bb877d92fc32a3b9e2e1d63a48"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "c0d88935ed186c7d57df49a6fc51d4d84fdaee03ff7622b8c3ce18a6c3ed2f73",
+     "snapshot": "564fcb23aa69691412acdf6cee164efdf2167015cee93b0b5f5f811723175634"
+    }
+   ],
+   "final": {
+    "t": 1.622311470389399,
+    "omega1": 0.005699279805891913,
+    "omega2": -0.0028496399029470255,
+    "twist1": 0.027213000962556338,
+    "E": 0.37029807203677545,
+    "E0": 1.25,
+    "driveWork": 0,
+    "loadWork": 0,
+    "damperLoss": 0.8797019279633046,
+    "clutchLoss": 0,
+    "turnover": 2.12970192796331,
+    "balance": 8.004708007547379e-14,
+    "momentum": -2.1380466841414147e-15,
+    "momentum0": 0,
+    "driveImpulse": 0,
+    "loadImpulse": 0,
+    "momentumTurnover": 77.36613629621385,
+    "momentumBalance": -2.1380466841414147e-15
+   }
+  },
+  {
+   "name": "preset torsional-rig",
+   "seed": 2,
+   "params": {
+    "scene": 0,
+    "J1": 1,
+    "J2": 2,
+    "J3": 1,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 0,
+    "loadTorque": 0,
+    "clutch": 1,
+    "omega0": 0,
+    "twist0": 0.05,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "410539ece60a291940c1f6c89b46c0b73734a4983de8852424427b5f824ffd8d",
+     "snapshot": "8b6cbca6c1ae298af000e651be3fe6132fbea4409b67d87fcc707adeb0a385c0"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "8ff62c320b68d4049b12e4cbe2509278095b0c20e6893c75004aee0a6b5f5edb",
+     "snapshot": "50c5e44fa374a595202f033e64759348c5e2e8907952e54158aba72440acb97d"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "1a8ac79a3a4ffcf1cad3dfe8436bbd47f93229ec6a1229ccf0cec0a53f56e14a",
+     "snapshot": "333e63152f17303e5fa18b0fae8acd9b6c692f83897ad5473934e8cdf012c924"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "925c59af1d7787fecc4f699dd597296605abf65ff01bfb70e2933d7015bbaaa9",
+     "snapshot": "01018ba63629fe5ae0ee6f4ab405902141ae44e6727392df5e55890d2f39667e"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "68088283bd44fd2ecfd32e92d135de30b22e6a157bae31ac78bb82e3e5cfedc7",
+     "snapshot": "688af3b6c62eb3673b6758f72cd30469091c7d222675cd66008c3045034cfec7"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "db8d4227c2b830fb3284794fd504745d3c18f36e7a00b652ba41bee8b3528b06",
+     "snapshot": "57bc2ea821c10654911915c3cd72e0370fd7f6e730b4e21a81495eed5cb1c576"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "efca824dd87e245d1af4e50d7bd46b87aa1e440046b138904a3311e4ce3152f0",
+     "snapshot": "577e0c58d384f3e008af28a5061586b672c17186751be0336ba174d52a656323"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "e260b3471f35d9523f680b8a70a64ee39eab3ce486574b65351687f80c6ead8e",
+     "snapshot": "869c4cc7dcce24a7292ca1a8b321247703e8ed01b9b08a19c52db3d33e6936f9"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "34aa1da5d962aee433ec98afcd0412bcf42f2827030c2730d14931f2b24680ce",
+     "snapshot": "b286dccdcec721358ee06b303300530d7c4b63bb877d92fc32a3b9e2e1d63a48"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "c0d88935ed186c7d57df49a6fc51d4d84fdaee03ff7622b8c3ce18a6c3ed2f73",
+     "snapshot": "564fcb23aa69691412acdf6cee164efdf2167015cee93b0b5f5f811723175634"
+    }
+   ],
+   "final": {
+    "t": 1.622311470389399,
+    "omega1": 0.005699279805891913,
+    "omega2": -0.0028496399029470255,
+    "twist1": 0.027213000962556338,
+    "E": 0.37029807203677545,
+    "E0": 1.25,
+    "driveWork": 0,
+    "loadWork": 0,
+    "damperLoss": 0.8797019279633046,
+    "clutchLoss": 0,
+    "turnover": 2.12970192796331,
+    "balance": 8.004708007547379e-14,
+    "momentum": -2.1380466841414147e-15,
+    "momentum0": 0,
+    "driveImpulse": 0,
+    "loadImpulse": 0,
+    "momentumTurnover": 77.36613629621385,
+    "momentumBalance": -2.1380466841414147e-15
+   }
+  },
+  {
+   "name": "preset torsional-rig",
+   "seed": 3,
+   "params": {
+    "scene": 0,
+    "J1": 1,
+    "J2": 2,
+    "J3": 1,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 0,
+    "loadTorque": 0,
+    "clutch": 1,
+    "omega0": 0,
+    "twist0": 0.05,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "410539ece60a291940c1f6c89b46c0b73734a4983de8852424427b5f824ffd8d",
+     "snapshot": "8b6cbca6c1ae298af000e651be3fe6132fbea4409b67d87fcc707adeb0a385c0"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "8ff62c320b68d4049b12e4cbe2509278095b0c20e6893c75004aee0a6b5f5edb",
+     "snapshot": "50c5e44fa374a595202f033e64759348c5e2e8907952e54158aba72440acb97d"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "1a8ac79a3a4ffcf1cad3dfe8436bbd47f93229ec6a1229ccf0cec0a53f56e14a",
+     "snapshot": "333e63152f17303e5fa18b0fae8acd9b6c692f83897ad5473934e8cdf012c924"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "925c59af1d7787fecc4f699dd597296605abf65ff01bfb70e2933d7015bbaaa9",
+     "snapshot": "01018ba63629fe5ae0ee6f4ab405902141ae44e6727392df5e55890d2f39667e"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "68088283bd44fd2ecfd32e92d135de30b22e6a157bae31ac78bb82e3e5cfedc7",
+     "snapshot": "688af3b6c62eb3673b6758f72cd30469091c7d222675cd66008c3045034cfec7"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "db8d4227c2b830fb3284794fd504745d3c18f36e7a00b652ba41bee8b3528b06",
+     "snapshot": "57bc2ea821c10654911915c3cd72e0370fd7f6e730b4e21a81495eed5cb1c576"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "efca824dd87e245d1af4e50d7bd46b87aa1e440046b138904a3311e4ce3152f0",
+     "snapshot": "577e0c58d384f3e008af28a5061586b672c17186751be0336ba174d52a656323"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "e260b3471f35d9523f680b8a70a64ee39eab3ce486574b65351687f80c6ead8e",
+     "snapshot": "869c4cc7dcce24a7292ca1a8b321247703e8ed01b9b08a19c52db3d33e6936f9"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "34aa1da5d962aee433ec98afcd0412bcf42f2827030c2730d14931f2b24680ce",
+     "snapshot": "b286dccdcec721358ee06b303300530d7c4b63bb877d92fc32a3b9e2e1d63a48"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "c0d88935ed186c7d57df49a6fc51d4d84fdaee03ff7622b8c3ce18a6c3ed2f73",
+     "snapshot": "564fcb23aa69691412acdf6cee164efdf2167015cee93b0b5f5f811723175634"
+    }
+   ],
+   "final": {
+    "t": 1.622311470389399,
+    "omega1": 0.005699279805891913,
+    "omega2": -0.0028496399029470255,
+    "twist1": 0.027213000962556338,
+    "E": 0.37029807203677545,
+    "E0": 1.25,
+    "driveWork": 0,
+    "loadWork": 0,
+    "damperLoss": 0.8797019279633046,
+    "clutchLoss": 0,
+    "turnover": 2.12970192796331,
+    "balance": 8.004708007547379e-14,
+    "momentum": -2.1380466841414147e-15,
+    "momentum0": 0,
+    "driveImpulse": 0,
+    "loadImpulse": 0,
+    "momentumTurnover": 77.36613629621385,
+    "momentumBalance": -2.1380466841414147e-15
+   }
+  },
+  {
+   "name": "preset three-inertia-rig",
+   "seed": 1,
+   "params": {
+    "scene": 1,
+    "J1": 1,
+    "J2": 0.5,
+    "J3": 2,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 2000,
+    "c2": 0.5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 20,
+    "loadTorque": 0,
+    "clutch": 1,
+    "omega0": 0,
+    "twist0": 0,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "5fceb4117390312bc3faaf48720607c1524a760d417f06b00cdd1906684d3cdc",
+     "snapshot": "5e3fdcba50d41ac16746bfc4b8079d05f6569f18412ade3fc1ff58c5924b4441"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "834e380fdb1cedbfe8e28a96ff4d4fcc713ac99b9f316b06ce4476fefa06c745",
+     "snapshot": "ed0511b696d3b552b26c77ee22fa6904c545774adf3555598c481dfeb09bbee3"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "869e27ee3141e09e271cb1ceebf8f191f6105bd689aa69ef82b811f802c60519",
+     "snapshot": "47388c4b31570e2658eb638b1f98dadddc237b7665bedfa551980f2f27816a40"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "cf06674311c5294db8c41a3633aed1ef93a61d001a2fa0d51edbbe775e22f589",
+     "snapshot": "5979362640e5037f5f09ce2dab85b5a2f742e80b8dd761f92f3ba81b879cf6df"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "b7c058000d0ede5d5095e5ce75c4650e13832f12e05632ca9d1d0f15c6526a8c",
+     "snapshot": "b2dc46e7acaefd3f67cf5f59bace1ff63f9131f29d92822d6c5d845b4b9fabde"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "1c00bb886ea47de09d362f4c1b6b6b1858a241957aeeb915f59f4920daf6705a",
+     "snapshot": "c8ea6989994e95654808f6ad7729f1f642e23e456be92c53f28616f291161253"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "62fa02b51c78c0ddd961aa26cfcdf09242af33d1342960542c5c55fd29b1456b",
+     "snapshot": "75e7b8a8c0f8e336e73ef56335639b0f04cf6faba019e78e54785c3182fc1c94"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "e947486a80b974b672e6c05516ed711058a38f92096477d5940c219fd63cab4a",
+     "snapshot": "7459567fb29e9e833ea0b51fcf720f7b8f33f51494671228830ef65c67930c53"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "f3a8801ebc3ff6a297dafbdca6a7a166e8ddc2229f5eea8430bd7a2aba1478d7",
+     "snapshot": "240b4df24a7511e023dd788e389a86a003edb52f3c8235a0bf64bc9730326170"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "5556d3218eee312f8d8f1f77b51538a29ad8fb0190bc337e7b264f9d5958c52d",
+     "snapshot": "12fdc2884d30c67bdef0ee79c42ae74937f285738f7f944ee9ce3165d9f280aa"
+    }
+   ],
+   "final": {
+    "t": 0.702481473104049,
+    "omega1": 3.9379456802112243,
+    "omega2": 3.9894575032420043,
+    "omega3": 4.058477515124081,
+    "twist1": 0.025798267730340458,
+    "twist2": 0.011080071328164652,
+    "E": 28.65943391303872,
+    "E0": 0,
+    "driveWork": 28.69404578586651,
+    "loadWork": 0,
+    "damperLoss": 0.03461187282482777,
+    "clutchLoss": 0,
+    "turnover": 28.7286576586913,
+    "balance": -2.96444119252115e-12,
+    "momentum": 14.04962946208039,
+    "momentum0": 0,
+    "driveImpulse": 14.049629462081674,
+    "loadImpulse": 0,
+    "momentumTurnover": 16.38725082607132,
+    "momentumBalance": -1.284305994886381e-12
+   }
+  },
+  {
+   "name": "preset three-inertia-rig",
+   "seed": 2,
+   "params": {
+    "scene": 1,
+    "J1": 1,
+    "J2": 0.5,
+    "J3": 2,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 2000,
+    "c2": 0.5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 20,
+    "loadTorque": 0,
+    "clutch": 1,
+    "omega0": 0,
+    "twist0": 0,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "5fceb4117390312bc3faaf48720607c1524a760d417f06b00cdd1906684d3cdc",
+     "snapshot": "5e3fdcba50d41ac16746bfc4b8079d05f6569f18412ade3fc1ff58c5924b4441"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "834e380fdb1cedbfe8e28a96ff4d4fcc713ac99b9f316b06ce4476fefa06c745",
+     "snapshot": "ed0511b696d3b552b26c77ee22fa6904c545774adf3555598c481dfeb09bbee3"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "869e27ee3141e09e271cb1ceebf8f191f6105bd689aa69ef82b811f802c60519",
+     "snapshot": "47388c4b31570e2658eb638b1f98dadddc237b7665bedfa551980f2f27816a40"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "cf06674311c5294db8c41a3633aed1ef93a61d001a2fa0d51edbbe775e22f589",
+     "snapshot": "5979362640e5037f5f09ce2dab85b5a2f742e80b8dd761f92f3ba81b879cf6df"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "b7c058000d0ede5d5095e5ce75c4650e13832f12e05632ca9d1d0f15c6526a8c",
+     "snapshot": "b2dc46e7acaefd3f67cf5f59bace1ff63f9131f29d92822d6c5d845b4b9fabde"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "1c00bb886ea47de09d362f4c1b6b6b1858a241957aeeb915f59f4920daf6705a",
+     "snapshot": "c8ea6989994e95654808f6ad7729f1f642e23e456be92c53f28616f291161253"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "62fa02b51c78c0ddd961aa26cfcdf09242af33d1342960542c5c55fd29b1456b",
+     "snapshot": "75e7b8a8c0f8e336e73ef56335639b0f04cf6faba019e78e54785c3182fc1c94"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "e947486a80b974b672e6c05516ed711058a38f92096477d5940c219fd63cab4a",
+     "snapshot": "7459567fb29e9e833ea0b51fcf720f7b8f33f51494671228830ef65c67930c53"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "f3a8801ebc3ff6a297dafbdca6a7a166e8ddc2229f5eea8430bd7a2aba1478d7",
+     "snapshot": "240b4df24a7511e023dd788e389a86a003edb52f3c8235a0bf64bc9730326170"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "5556d3218eee312f8d8f1f77b51538a29ad8fb0190bc337e7b264f9d5958c52d",
+     "snapshot": "12fdc2884d30c67bdef0ee79c42ae74937f285738f7f944ee9ce3165d9f280aa"
+    }
+   ],
+   "final": {
+    "t": 0.702481473104049,
+    "omega1": 3.9379456802112243,
+    "omega2": 3.9894575032420043,
+    "omega3": 4.058477515124081,
+    "twist1": 0.025798267730340458,
+    "twist2": 0.011080071328164652,
+    "E": 28.65943391303872,
+    "E0": 0,
+    "driveWork": 28.69404578586651,
+    "loadWork": 0,
+    "damperLoss": 0.03461187282482777,
+    "clutchLoss": 0,
+    "turnover": 28.7286576586913,
+    "balance": -2.96444119252115e-12,
+    "momentum": 14.04962946208039,
+    "momentum0": 0,
+    "driveImpulse": 14.049629462081674,
+    "loadImpulse": 0,
+    "momentumTurnover": 16.38725082607132,
+    "momentumBalance": -1.284305994886381e-12
+   }
+  },
+  {
+   "name": "preset three-inertia-rig",
+   "seed": 3,
+   "params": {
+    "scene": 1,
+    "J1": 1,
+    "J2": 0.5,
+    "J3": 2,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 2000,
+    "c2": 0.5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 20,
+    "loadTorque": 0,
+    "clutch": 1,
+    "omega0": 0,
+    "twist0": 0,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "5fceb4117390312bc3faaf48720607c1524a760d417f06b00cdd1906684d3cdc",
+     "snapshot": "5e3fdcba50d41ac16746bfc4b8079d05f6569f18412ade3fc1ff58c5924b4441"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "834e380fdb1cedbfe8e28a96ff4d4fcc713ac99b9f316b06ce4476fefa06c745",
+     "snapshot": "ed0511b696d3b552b26c77ee22fa6904c545774adf3555598c481dfeb09bbee3"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "869e27ee3141e09e271cb1ceebf8f191f6105bd689aa69ef82b811f802c60519",
+     "snapshot": "47388c4b31570e2658eb638b1f98dadddc237b7665bedfa551980f2f27816a40"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "cf06674311c5294db8c41a3633aed1ef93a61d001a2fa0d51edbbe775e22f589",
+     "snapshot": "5979362640e5037f5f09ce2dab85b5a2f742e80b8dd761f92f3ba81b879cf6df"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "b7c058000d0ede5d5095e5ce75c4650e13832f12e05632ca9d1d0f15c6526a8c",
+     "snapshot": "b2dc46e7acaefd3f67cf5f59bace1ff63f9131f29d92822d6c5d845b4b9fabde"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "1c00bb886ea47de09d362f4c1b6b6b1858a241957aeeb915f59f4920daf6705a",
+     "snapshot": "c8ea6989994e95654808f6ad7729f1f642e23e456be92c53f28616f291161253"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "62fa02b51c78c0ddd961aa26cfcdf09242af33d1342960542c5c55fd29b1456b",
+     "snapshot": "75e7b8a8c0f8e336e73ef56335639b0f04cf6faba019e78e54785c3182fc1c94"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "e947486a80b974b672e6c05516ed711058a38f92096477d5940c219fd63cab4a",
+     "snapshot": "7459567fb29e9e833ea0b51fcf720f7b8f33f51494671228830ef65c67930c53"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "f3a8801ebc3ff6a297dafbdca6a7a166e8ddc2229f5eea8430bd7a2aba1478d7",
+     "snapshot": "240b4df24a7511e023dd788e389a86a003edb52f3c8235a0bf64bc9730326170"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "5556d3218eee312f8d8f1f77b51538a29ad8fb0190bc337e7b264f9d5958c52d",
+     "snapshot": "12fdc2884d30c67bdef0ee79c42ae74937f285738f7f944ee9ce3165d9f280aa"
+    }
+   ],
+   "final": {
+    "t": 0.702481473104049,
+    "omega1": 3.9379456802112243,
+    "omega2": 3.9894575032420043,
+    "omega3": 4.058477515124081,
+    "twist1": 0.025798267730340458,
+    "twist2": 0.011080071328164652,
+    "E": 28.65943391303872,
+    "E0": 0,
+    "driveWork": 28.69404578586651,
+    "loadWork": 0,
+    "damperLoss": 0.03461187282482777,
+    "clutchLoss": 0,
+    "turnover": 28.7286576586913,
+    "balance": -2.96444119252115e-12,
+    "momentum": 14.04962946208039,
+    "momentum0": 0,
+    "driveImpulse": 14.049629462081674,
+    "loadImpulse": 0,
+    "momentumTurnover": 16.38725082607132,
+    "momentumBalance": -1.284305994886381e-12
+   }
+  },
+  {
+   "name": "preset gear-pair",
+   "seed": 1,
+   "params": {
+    "scene": 2,
+    "J1": 0.5,
+    "J2": 2,
+    "J3": 1,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 10,
+    "loadTorque": 0,
+    "clutch": 1,
+    "omega0": 0,
+    "twist0": 0.05,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "d205b0433a5cb2e7e2cde1a4be3f39f3c9a58d183a8f5e4696f1c324078a2de3",
+     "snapshot": "cb3666dd69345e74872c86706b94ec27178a442428d6aa27536c94727b1aee09"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "7e0fb055a43d9dcb8e16a52cd70e3108261d5153d228455e4f4ddf2c7652934f",
+     "snapshot": "6bb119b183354acde165d4eaad443c4e5685a2c7c199fd11ab9be6b611e5bc9e"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "1053a8aa6102aab08b1b237cac4c93e1826dc58813f2e8c4687eaedc8dc4a517",
+     "snapshot": "3ad27a259d1a079f75e8cb204a7a47c2375590a8141f08b1e8b5af3f9dc66e61"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "9dc3449136b17eaec750179e88f3e71ecccd95559f1b69cfc1a9c15ba88de2c0",
+     "snapshot": "893f34fe5245cfe65130ab0f6c3cee0bcb551ee9b867ec9fb945091af4f3675c"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "f2c72dee0ce5f399d3ada406ec7da819fbb086c88d9c3f793a865235d77e3dd0",
+     "snapshot": "d041bc3909e90166c960a52d8b0576ba69a28daa3c60c3a9383fd54dd91f8aa9"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "32b689547463f57b2ea176a26550166f9766507ce8e98a94e690beda146492c0",
+     "snapshot": "b00a8729a963b69b3f3ee52d8d858d5f86610ea2e268b5af1baadf5451339d24"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "d15dea69a308ba287315bdc34f241d3268d601059b15629f21880cffee5e8302",
+     "snapshot": "0fe1247a73c771bedb3666a68dd47443b7bf05da7ffc97750e5143356bd76245"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "bf035ce1bc53a3e6b45592c5ce13fdbdf74b9d4c4d4b462fa09aac4729be6577",
+     "snapshot": "e739edfb6fdf2ac7a271a13b3d53af0524c6398a541126ff363fb0589fd47dc9"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "9086624369c9239134cabcdac6de67585f533b41150dd27c908ed4feaac32473",
+     "snapshot": "187f649e635f3ee7a6cecdba56b0a1a956f4b16992f59e0d65e1d36c9794f080"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "5e172d3b1f2744f03812cd7e9a8917c1eb28560af627afb38f4521157b79381f",
+     "snapshot": "20c7b6476d3246268a3a666a6f3ce31e52498edfde0c076167c8b30ab8addf0b"
+    }
+   ],
+   "final": {
+    "t": 1.9999999999998905,
+    "omega1": 31.99999999999659,
+    "omega2": 7.999999999999147,
+    "E": 319.9999999999318,
+    "E0": 0,
+    "driveWork": 319.9999999999709,
+    "loadWork": 0,
+    "damperLoss": 0,
+    "clutchLoss": 0,
+    "turnover": 319.9999999999709,
+    "balance": -3.9108272176235914e-11,
+    "momentum": 19.99999999999787,
+    "momentum0": 0,
+    "driveImpulse": 20.000000000000327,
+    "loadImpulse": 0,
+    "momentumTurnover": 19.999999999997453,
+    "momentumBalance": -2.4584778657299466e-12
+   }
+  },
+  {
+   "name": "preset gear-pair",
+   "seed": 2,
+   "params": {
+    "scene": 2,
+    "J1": 0.5,
+    "J2": 2,
+    "J3": 1,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 10,
+    "loadTorque": 0,
+    "clutch": 1,
+    "omega0": 0,
+    "twist0": 0.05,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "d205b0433a5cb2e7e2cde1a4be3f39f3c9a58d183a8f5e4696f1c324078a2de3",
+     "snapshot": "cb3666dd69345e74872c86706b94ec27178a442428d6aa27536c94727b1aee09"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "7e0fb055a43d9dcb8e16a52cd70e3108261d5153d228455e4f4ddf2c7652934f",
+     "snapshot": "6bb119b183354acde165d4eaad443c4e5685a2c7c199fd11ab9be6b611e5bc9e"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "1053a8aa6102aab08b1b237cac4c93e1826dc58813f2e8c4687eaedc8dc4a517",
+     "snapshot": "3ad27a259d1a079f75e8cb204a7a47c2375590a8141f08b1e8b5af3f9dc66e61"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "9dc3449136b17eaec750179e88f3e71ecccd95559f1b69cfc1a9c15ba88de2c0",
+     "snapshot": "893f34fe5245cfe65130ab0f6c3cee0bcb551ee9b867ec9fb945091af4f3675c"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "f2c72dee0ce5f399d3ada406ec7da819fbb086c88d9c3f793a865235d77e3dd0",
+     "snapshot": "d041bc3909e90166c960a52d8b0576ba69a28daa3c60c3a9383fd54dd91f8aa9"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "32b689547463f57b2ea176a26550166f9766507ce8e98a94e690beda146492c0",
+     "snapshot": "b00a8729a963b69b3f3ee52d8d858d5f86610ea2e268b5af1baadf5451339d24"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "d15dea69a308ba287315bdc34f241d3268d601059b15629f21880cffee5e8302",
+     "snapshot": "0fe1247a73c771bedb3666a68dd47443b7bf05da7ffc97750e5143356bd76245"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "bf035ce1bc53a3e6b45592c5ce13fdbdf74b9d4c4d4b462fa09aac4729be6577",
+     "snapshot": "e739edfb6fdf2ac7a271a13b3d53af0524c6398a541126ff363fb0589fd47dc9"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "9086624369c9239134cabcdac6de67585f533b41150dd27c908ed4feaac32473",
+     "snapshot": "187f649e635f3ee7a6cecdba56b0a1a956f4b16992f59e0d65e1d36c9794f080"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "5e172d3b1f2744f03812cd7e9a8917c1eb28560af627afb38f4521157b79381f",
+     "snapshot": "20c7b6476d3246268a3a666a6f3ce31e52498edfde0c076167c8b30ab8addf0b"
+    }
+   ],
+   "final": {
+    "t": 1.9999999999998905,
+    "omega1": 31.99999999999659,
+    "omega2": 7.999999999999147,
+    "E": 319.9999999999318,
+    "E0": 0,
+    "driveWork": 319.9999999999709,
+    "loadWork": 0,
+    "damperLoss": 0,
+    "clutchLoss": 0,
+    "turnover": 319.9999999999709,
+    "balance": -3.9108272176235914e-11,
+    "momentum": 19.99999999999787,
+    "momentum0": 0,
+    "driveImpulse": 20.000000000000327,
+    "loadImpulse": 0,
+    "momentumTurnover": 19.999999999997453,
+    "momentumBalance": -2.4584778657299466e-12
+   }
+  },
+  {
+   "name": "preset gear-pair",
+   "seed": 3,
+   "params": {
+    "scene": 2,
+    "J1": 0.5,
+    "J2": 2,
+    "J3": 1,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 10,
+    "loadTorque": 0,
+    "clutch": 1,
+    "omega0": 0,
+    "twist0": 0.05,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "d205b0433a5cb2e7e2cde1a4be3f39f3c9a58d183a8f5e4696f1c324078a2de3",
+     "snapshot": "cb3666dd69345e74872c86706b94ec27178a442428d6aa27536c94727b1aee09"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "7e0fb055a43d9dcb8e16a52cd70e3108261d5153d228455e4f4ddf2c7652934f",
+     "snapshot": "6bb119b183354acde165d4eaad443c4e5685a2c7c199fd11ab9be6b611e5bc9e"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "1053a8aa6102aab08b1b237cac4c93e1826dc58813f2e8c4687eaedc8dc4a517",
+     "snapshot": "3ad27a259d1a079f75e8cb204a7a47c2375590a8141f08b1e8b5af3f9dc66e61"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "9dc3449136b17eaec750179e88f3e71ecccd95559f1b69cfc1a9c15ba88de2c0",
+     "snapshot": "893f34fe5245cfe65130ab0f6c3cee0bcb551ee9b867ec9fb945091af4f3675c"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "f2c72dee0ce5f399d3ada406ec7da819fbb086c88d9c3f793a865235d77e3dd0",
+     "snapshot": "d041bc3909e90166c960a52d8b0576ba69a28daa3c60c3a9383fd54dd91f8aa9"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "32b689547463f57b2ea176a26550166f9766507ce8e98a94e690beda146492c0",
+     "snapshot": "b00a8729a963b69b3f3ee52d8d858d5f86610ea2e268b5af1baadf5451339d24"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "d15dea69a308ba287315bdc34f241d3268d601059b15629f21880cffee5e8302",
+     "snapshot": "0fe1247a73c771bedb3666a68dd47443b7bf05da7ffc97750e5143356bd76245"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "bf035ce1bc53a3e6b45592c5ce13fdbdf74b9d4c4d4b462fa09aac4729be6577",
+     "snapshot": "e739edfb6fdf2ac7a271a13b3d53af0524c6398a541126ff363fb0589fd47dc9"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "9086624369c9239134cabcdac6de67585f533b41150dd27c908ed4feaac32473",
+     "snapshot": "187f649e635f3ee7a6cecdba56b0a1a956f4b16992f59e0d65e1d36c9794f080"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "5e172d3b1f2744f03812cd7e9a8917c1eb28560af627afb38f4521157b79381f",
+     "snapshot": "20c7b6476d3246268a3a666a6f3ce31e52498edfde0c076167c8b30ab8addf0b"
+    }
+   ],
+   "final": {
+    "t": 1.9999999999998905,
+    "omega1": 31.99999999999659,
+    "omega2": 7.999999999999147,
+    "E": 319.9999999999318,
+    "E0": 0,
+    "driveWork": 319.9999999999709,
+    "loadWork": 0,
+    "damperLoss": 0,
+    "clutchLoss": 0,
+    "turnover": 319.9999999999709,
+    "balance": -3.9108272176235914e-11,
+    "momentum": 19.99999999999787,
+    "momentum0": 0,
+    "driveImpulse": 20.000000000000327,
+    "loadImpulse": 0,
+    "momentumTurnover": 19.999999999997453,
+    "momentumBalance": -2.4584778657299466e-12
+   }
+  },
+  {
+   "name": "preset clutch-lockup",
+   "seed": 1,
+   "params": {
+    "scene": 3,
+    "J1": 0.25,
+    "J2": 1,
+    "J3": 1,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 20,
+    "loadTorque": 0,
+    "clutch": 1,
+    "omega0": 200,
+    "twist0": 0.05,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "e7f04ee74498e2902e244c1fede73d867de5b32a80154d1ae9bcd093e801ed82",
+     "snapshot": "36f0f5c37dae1607718c097bd9d906b71be367166ecbb2560d0034074bec75e1"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "448021cefc192c69001254ec16c6b0595cfefe0ee51750605db395f62cfe59dc",
+     "snapshot": "fb010cdf46f2eb7e27630a1c53a78fbc291217081a3809022034b9cbcd9008e5"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "14a08ea219fa9607431f7c9e201f04799fa445d63726a78da12bea61fd82861c",
+     "snapshot": "690a53821a81c27c5fa37a8be0e2b364cde5ff819f29f76e8756bb5893898a5e"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "6bcdffca409981422d7f9f5098174114130b1adcc57994819e3f1f99ad61a6c1",
+     "snapshot": "541e9d64aa292edd1dacad675d6ea826458ae2edd81d5a0a3d780c1baa378abe"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "b30fd60051eb7c60b9f290579d5a86ab39fbd1fec95bc4fa54adec9f82062f9e",
+     "snapshot": "78903f407faee41442b61f9ccf378439546c6835d19d120485ae462f5e50dbaa"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "d766e02607fda572f54360408fb0f70a9957d7c57d0fd199df3afebdb806633d",
+     "snapshot": "312aca9ad4d464488cea6463861b43e2c1493efb6878c075942ecc317bde3b7d"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "224786fbfd7ff418c56286ad4d47b1920a01b6cb97d04554041b33933248397c",
+     "snapshot": "4aedb98e872e49f68b2c7e81a218899b3cd9b71d1881033b3335a6ff11f3b81e"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "0f5c55a0e1a1651e8af9f1a85cbdbd1624ad28db4cc943347ebab110bb43c45d",
+     "snapshot": "5c696bc167e05409c5d61b3bee05f531a01ef91eecace383992239cb2f465591"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "7a28a2a5b957846039a9fde210bc411259853b8c0de2dd55fc1ae1157b78404e",
+     "snapshot": "1d1fcdd132a99f20a4935013078122a5e68f759a7a12296a178e2cf6d3ed6b7b"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "bcaf393f452f77a8853a25a9ad706a179140fc5c1ddaeb9fd99b1b09c4d41baa",
+     "snapshot": "75a5971224be684361a146d9f152210e652960b08e03b284d6a3baeb3653baee"
+    }
+   ],
+   "final": {
+    "t": 1.9999999999998905,
+    "omega1": 72.00000000000121,
+    "omega2": 72.00000000000121,
+    "clutchSlip": 0,
+    "clutchTorque": 15.99999999999966,
+    "locked": 1,
+    "E": 3240.0000000001087,
+    "E0": 5000,
+    "driveWork": 3001.9052799999945,
+    "loadWork": 0,
+    "damperLoss": 0,
+    "clutchLoss": 4761.905280000029,
+    "turnover": 12763.810560000024,
+    "balance": 1.4279066817834973e-10,
+    "momentum": 90.0000000000015,
+    "momentum0": 50,
+    "driveImpulse": 40.000000000000654,
+    "loadImpulse": 0,
+    "momentumTurnover": 166.18400000001697,
+    "momentumBalance": 8.526512829121202e-13
+   }
+  },
+  {
+   "name": "preset clutch-lockup",
+   "seed": 2,
+   "params": {
+    "scene": 3,
+    "J1": 0.25,
+    "J2": 1,
+    "J3": 1,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 20,
+    "loadTorque": 0,
+    "clutch": 1,
+    "omega0": 200,
+    "twist0": 0.05,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "e7f04ee74498e2902e244c1fede73d867de5b32a80154d1ae9bcd093e801ed82",
+     "snapshot": "36f0f5c37dae1607718c097bd9d906b71be367166ecbb2560d0034074bec75e1"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "448021cefc192c69001254ec16c6b0595cfefe0ee51750605db395f62cfe59dc",
+     "snapshot": "fb010cdf46f2eb7e27630a1c53a78fbc291217081a3809022034b9cbcd9008e5"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "14a08ea219fa9607431f7c9e201f04799fa445d63726a78da12bea61fd82861c",
+     "snapshot": "690a53821a81c27c5fa37a8be0e2b364cde5ff819f29f76e8756bb5893898a5e"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "6bcdffca409981422d7f9f5098174114130b1adcc57994819e3f1f99ad61a6c1",
+     "snapshot": "541e9d64aa292edd1dacad675d6ea826458ae2edd81d5a0a3d780c1baa378abe"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "b30fd60051eb7c60b9f290579d5a86ab39fbd1fec95bc4fa54adec9f82062f9e",
+     "snapshot": "78903f407faee41442b61f9ccf378439546c6835d19d120485ae462f5e50dbaa"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "d766e02607fda572f54360408fb0f70a9957d7c57d0fd199df3afebdb806633d",
+     "snapshot": "312aca9ad4d464488cea6463861b43e2c1493efb6878c075942ecc317bde3b7d"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "224786fbfd7ff418c56286ad4d47b1920a01b6cb97d04554041b33933248397c",
+     "snapshot": "4aedb98e872e49f68b2c7e81a218899b3cd9b71d1881033b3335a6ff11f3b81e"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "0f5c55a0e1a1651e8af9f1a85cbdbd1624ad28db4cc943347ebab110bb43c45d",
+     "snapshot": "5c696bc167e05409c5d61b3bee05f531a01ef91eecace383992239cb2f465591"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "7a28a2a5b957846039a9fde210bc411259853b8c0de2dd55fc1ae1157b78404e",
+     "snapshot": "1d1fcdd132a99f20a4935013078122a5e68f759a7a12296a178e2cf6d3ed6b7b"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "bcaf393f452f77a8853a25a9ad706a179140fc5c1ddaeb9fd99b1b09c4d41baa",
+     "snapshot": "75a5971224be684361a146d9f152210e652960b08e03b284d6a3baeb3653baee"
+    }
+   ],
+   "final": {
+    "t": 1.9999999999998905,
+    "omega1": 72.00000000000121,
+    "omega2": 72.00000000000121,
+    "clutchSlip": 0,
+    "clutchTorque": 15.99999999999966,
+    "locked": 1,
+    "E": 3240.0000000001087,
+    "E0": 5000,
+    "driveWork": 3001.9052799999945,
+    "loadWork": 0,
+    "damperLoss": 0,
+    "clutchLoss": 4761.905280000029,
+    "turnover": 12763.810560000024,
+    "balance": 1.4279066817834973e-10,
+    "momentum": 90.0000000000015,
+    "momentum0": 50,
+    "driveImpulse": 40.000000000000654,
+    "loadImpulse": 0,
+    "momentumTurnover": 166.18400000001697,
+    "momentumBalance": 8.526512829121202e-13
+   }
+  },
+  {
+   "name": "preset clutch-lockup",
+   "seed": 3,
+   "params": {
+    "scene": 3,
+    "J1": 0.25,
+    "J2": 1,
+    "J3": 1,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 20,
+    "loadTorque": 0,
+    "clutch": 1,
+    "omega0": 200,
+    "twist0": 0.05,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "e7f04ee74498e2902e244c1fede73d867de5b32a80154d1ae9bcd093e801ed82",
+     "snapshot": "36f0f5c37dae1607718c097bd9d906b71be367166ecbb2560d0034074bec75e1"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "448021cefc192c69001254ec16c6b0595cfefe0ee51750605db395f62cfe59dc",
+     "snapshot": "fb010cdf46f2eb7e27630a1c53a78fbc291217081a3809022034b9cbcd9008e5"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "14a08ea219fa9607431f7c9e201f04799fa445d63726a78da12bea61fd82861c",
+     "snapshot": "690a53821a81c27c5fa37a8be0e2b364cde5ff819f29f76e8756bb5893898a5e"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "6bcdffca409981422d7f9f5098174114130b1adcc57994819e3f1f99ad61a6c1",
+     "snapshot": "541e9d64aa292edd1dacad675d6ea826458ae2edd81d5a0a3d780c1baa378abe"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "b30fd60051eb7c60b9f290579d5a86ab39fbd1fec95bc4fa54adec9f82062f9e",
+     "snapshot": "78903f407faee41442b61f9ccf378439546c6835d19d120485ae462f5e50dbaa"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "d766e02607fda572f54360408fb0f70a9957d7c57d0fd199df3afebdb806633d",
+     "snapshot": "312aca9ad4d464488cea6463861b43e2c1493efb6878c075942ecc317bde3b7d"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "224786fbfd7ff418c56286ad4d47b1920a01b6cb97d04554041b33933248397c",
+     "snapshot": "4aedb98e872e49f68b2c7e81a218899b3cd9b71d1881033b3335a6ff11f3b81e"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "0f5c55a0e1a1651e8af9f1a85cbdbd1624ad28db4cc943347ebab110bb43c45d",
+     "snapshot": "5c696bc167e05409c5d61b3bee05f531a01ef91eecace383992239cb2f465591"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "7a28a2a5b957846039a9fde210bc411259853b8c0de2dd55fc1ae1157b78404e",
+     "snapshot": "1d1fcdd132a99f20a4935013078122a5e68f759a7a12296a178e2cf6d3ed6b7b"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "bcaf393f452f77a8853a25a9ad706a179140fc5c1ddaeb9fd99b1b09c4d41baa",
+     "snapshot": "75a5971224be684361a146d9f152210e652960b08e03b284d6a3baeb3653baee"
+    }
+   ],
+   "final": {
+    "t": 1.9999999999998905,
+    "omega1": 72.00000000000121,
+    "omega2": 72.00000000000121,
+    "clutchSlip": 0,
+    "clutchTorque": 15.99999999999966,
+    "locked": 1,
+    "E": 3240.0000000001087,
+    "E0": 5000,
+    "driveWork": 3001.9052799999945,
+    "loadWork": 0,
+    "damperLoss": 0,
+    "clutchLoss": 4761.905280000029,
+    "turnover": 12763.810560000024,
+    "balance": 1.4279066817834973e-10,
+    "momentum": 90.0000000000015,
+    "momentum0": 50,
+    "driveImpulse": 40.000000000000654,
+    "loadImpulse": 0,
+    "momentumTurnover": 166.18400000001697,
+    "momentumBalance": 8.526512829121202e-13
+   }
+  },
+  {
+   "name": "preset vehicle-launch",
+   "seed": 1,
+   "params": {
+    "scene": 4,
+    "J1": 0.2,
+    "J2": 0.02,
+    "J3": 135,
+    "k1": 10000,
+    "c1": 100,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 14,
+    "clutchCapacity": 300,
+    "driveTorque": 150,
+    "loadTorque": 100,
+    "clutch": 0.7,
+    "omega0": 100,
+    "twist0": 0,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "a6d7b64cd8ff1b36d2eedcfbc96dfcd664cbb14ea9ceda06b77fb1547693b406",
+     "snapshot": "fa43258a5d213f3d5d717c4913846022053d7a5d02cc32441419720b668cae1f"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "8a46494e4dee6eb901da1eed4da1e4ed33e9fe050e0420e12ad6a8ba92fe69c4",
+     "snapshot": "37e2993bb04cb600e12210e3f60162680217f080bb0011dcc583d93fa74db850"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "817b2b61ddd7d8db789a5a9d03f97173de25342cbf19bf56b07b324d8cdd1ec4",
+     "snapshot": "5a65deba5cca35a312a2cac822c7d79958caebd72d7c622ad95c60d644b355de"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "e69baa71e9bb69b52ecbf5de4a15a0f0d8732c420dcaa2e6979641a313a2491a",
+     "snapshot": "2bd0ba338f6b8ecd4c43338736ebbaf78cb59c35d230c0047c764759ce6cc9c2"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "0370e772005a19a1aeff60049568acc3a7e877df202476a1c96b25ac34fb6135",
+     "snapshot": "97d6cd32708991c3efc12a490ef4831d9f05811b73960b8f79942330e45cc115"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "57c0399312c62e9be982ff0ccd5c81add1b3b18103631e16064f0342e9c97f79",
+     "snapshot": "c4f7bc1bfc21c20176eab25afc8cc8e14e5cb67fc2e71d262ba4bd20bd438274"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "24837c650edccff7267e2a93ccad14883ac4c236b70b88520f0f5a96693d1c3a",
+     "snapshot": "70a62bcbd8d16476adb6dbd9ce74926f0e38303e63321bc2414f58915ce3a084"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "6460f77145734b2ddda7747c67e8f124a860ac33ed8464eb729b5ba7a118b33c",
+     "snapshot": "6abe36cfcb76348d45b42ca360a2ef48401dd6cfd58f2783a1ad3d368b53f4a9"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "014585a0a4d6bb095a758a39f0e4257026dadd5b5ff9b862bec5967cd8128a26",
+     "snapshot": "feb43d88eed6cc2575cbaa0cee4e735311a852e3b63c0d4eaee8e04e3265e96f"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "92143ea59cc6d0489dad88b9b8bfe40d57faee6c4189a1031aae5702ff9e52f6",
+     "snapshot": "472e21e9a346cfca9574896d2d0353a55aee61682195bdfff9578c8d47b78b61"
+    }
+   ],
+   "final": {
+    "t": 1.2263301303305412,
+    "omega1": 218.43107982145628,
+    "omega2": 218.43107982145628,
+    "omega3": 15.2584632208181,
+    "twist1": 0.17744038961039774,
+    "clutchSlip": 0,
+    "clutchTorque": 131.0324889099855,
+    "locked": 1,
+    "E": 21121.157729463324,
+    "E0": 1000,
+    "driveWork": 22811.975020640577,
+    "loadWork": -1022.7029405433974,
+    "damperLoss": 320.51536409444736,
+    "clutchLoss": 1347.5989865342012,
+    "turnover": 26502.792461953057,
+    "balance": -5.206857167650014e-9,
+    "momentum": 195.1900186186092,
+    "momentum0": 20,
+    "driveImpulse": 183.94951954957247,
+    "loadImpulse": -8.759500930931905,
+    "momentumTurnover": 226.55990113449522,
+    "momentumBalance": -3.136513271329022e-11
+   }
+  },
+  {
+   "name": "preset vehicle-launch",
+   "seed": 2,
+   "params": {
+    "scene": 4,
+    "J1": 0.2,
+    "J2": 0.02,
+    "J3": 135,
+    "k1": 10000,
+    "c1": 100,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 14,
+    "clutchCapacity": 300,
+    "driveTorque": 150,
+    "loadTorque": 100,
+    "clutch": 0.7,
+    "omega0": 100,
+    "twist0": 0,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "a6d7b64cd8ff1b36d2eedcfbc96dfcd664cbb14ea9ceda06b77fb1547693b406",
+     "snapshot": "fa43258a5d213f3d5d717c4913846022053d7a5d02cc32441419720b668cae1f"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "8a46494e4dee6eb901da1eed4da1e4ed33e9fe050e0420e12ad6a8ba92fe69c4",
+     "snapshot": "37e2993bb04cb600e12210e3f60162680217f080bb0011dcc583d93fa74db850"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "817b2b61ddd7d8db789a5a9d03f97173de25342cbf19bf56b07b324d8cdd1ec4",
+     "snapshot": "5a65deba5cca35a312a2cac822c7d79958caebd72d7c622ad95c60d644b355de"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "e69baa71e9bb69b52ecbf5de4a15a0f0d8732c420dcaa2e6979641a313a2491a",
+     "snapshot": "2bd0ba338f6b8ecd4c43338736ebbaf78cb59c35d230c0047c764759ce6cc9c2"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "0370e772005a19a1aeff60049568acc3a7e877df202476a1c96b25ac34fb6135",
+     "snapshot": "97d6cd32708991c3efc12a490ef4831d9f05811b73960b8f79942330e45cc115"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "57c0399312c62e9be982ff0ccd5c81add1b3b18103631e16064f0342e9c97f79",
+     "snapshot": "c4f7bc1bfc21c20176eab25afc8cc8e14e5cb67fc2e71d262ba4bd20bd438274"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "24837c650edccff7267e2a93ccad14883ac4c236b70b88520f0f5a96693d1c3a",
+     "snapshot": "70a62bcbd8d16476adb6dbd9ce74926f0e38303e63321bc2414f58915ce3a084"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "6460f77145734b2ddda7747c67e8f124a860ac33ed8464eb729b5ba7a118b33c",
+     "snapshot": "6abe36cfcb76348d45b42ca360a2ef48401dd6cfd58f2783a1ad3d368b53f4a9"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "014585a0a4d6bb095a758a39f0e4257026dadd5b5ff9b862bec5967cd8128a26",
+     "snapshot": "feb43d88eed6cc2575cbaa0cee4e735311a852e3b63c0d4eaee8e04e3265e96f"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "92143ea59cc6d0489dad88b9b8bfe40d57faee6c4189a1031aae5702ff9e52f6",
+     "snapshot": "472e21e9a346cfca9574896d2d0353a55aee61682195bdfff9578c8d47b78b61"
+    }
+   ],
+   "final": {
+    "t": 1.2263301303305412,
+    "omega1": 218.43107982145628,
+    "omega2": 218.43107982145628,
+    "omega3": 15.2584632208181,
+    "twist1": 0.17744038961039774,
+    "clutchSlip": 0,
+    "clutchTorque": 131.0324889099855,
+    "locked": 1,
+    "E": 21121.157729463324,
+    "E0": 1000,
+    "driveWork": 22811.975020640577,
+    "loadWork": -1022.7029405433974,
+    "damperLoss": 320.51536409444736,
+    "clutchLoss": 1347.5989865342012,
+    "turnover": 26502.792461953057,
+    "balance": -5.206857167650014e-9,
+    "momentum": 195.1900186186092,
+    "momentum0": 20,
+    "driveImpulse": 183.94951954957247,
+    "loadImpulse": -8.759500930931905,
+    "momentumTurnover": 226.55990113449522,
+    "momentumBalance": -3.136513271329022e-11
+   }
+  },
+  {
+   "name": "preset vehicle-launch",
+   "seed": 3,
+   "params": {
+    "scene": 4,
+    "J1": 0.2,
+    "J2": 0.02,
+    "J3": 135,
+    "k1": 10000,
+    "c1": 100,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 14,
+    "clutchCapacity": 300,
+    "driveTorque": 150,
+    "loadTorque": 100,
+    "clutch": 0.7,
+    "omega0": 100,
+    "twist0": 0,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "a6d7b64cd8ff1b36d2eedcfbc96dfcd664cbb14ea9ceda06b77fb1547693b406",
+     "snapshot": "fa43258a5d213f3d5d717c4913846022053d7a5d02cc32441419720b668cae1f"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "8a46494e4dee6eb901da1eed4da1e4ed33e9fe050e0420e12ad6a8ba92fe69c4",
+     "snapshot": "37e2993bb04cb600e12210e3f60162680217f080bb0011dcc583d93fa74db850"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "817b2b61ddd7d8db789a5a9d03f97173de25342cbf19bf56b07b324d8cdd1ec4",
+     "snapshot": "5a65deba5cca35a312a2cac822c7d79958caebd72d7c622ad95c60d644b355de"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "e69baa71e9bb69b52ecbf5de4a15a0f0d8732c420dcaa2e6979641a313a2491a",
+     "snapshot": "2bd0ba338f6b8ecd4c43338736ebbaf78cb59c35d230c0047c764759ce6cc9c2"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "0370e772005a19a1aeff60049568acc3a7e877df202476a1c96b25ac34fb6135",
+     "snapshot": "97d6cd32708991c3efc12a490ef4831d9f05811b73960b8f79942330e45cc115"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "57c0399312c62e9be982ff0ccd5c81add1b3b18103631e16064f0342e9c97f79",
+     "snapshot": "c4f7bc1bfc21c20176eab25afc8cc8e14e5cb67fc2e71d262ba4bd20bd438274"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "24837c650edccff7267e2a93ccad14883ac4c236b70b88520f0f5a96693d1c3a",
+     "snapshot": "70a62bcbd8d16476adb6dbd9ce74926f0e38303e63321bc2414f58915ce3a084"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "6460f77145734b2ddda7747c67e8f124a860ac33ed8464eb729b5ba7a118b33c",
+     "snapshot": "6abe36cfcb76348d45b42ca360a2ef48401dd6cfd58f2783a1ad3d368b53f4a9"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "014585a0a4d6bb095a758a39f0e4257026dadd5b5ff9b862bec5967cd8128a26",
+     "snapshot": "feb43d88eed6cc2575cbaa0cee4e735311a852e3b63c0d4eaee8e04e3265e96f"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "92143ea59cc6d0489dad88b9b8bfe40d57faee6c4189a1031aae5702ff9e52f6",
+     "snapshot": "472e21e9a346cfca9574896d2d0353a55aee61682195bdfff9578c8d47b78b61"
+    }
+   ],
+   "final": {
+    "t": 1.2263301303305412,
+    "omega1": 218.43107982145628,
+    "omega2": 218.43107982145628,
+    "omega3": 15.2584632208181,
+    "twist1": 0.17744038961039774,
+    "clutchSlip": 0,
+    "clutchTorque": 131.0324889099855,
+    "locked": 1,
+    "E": 21121.157729463324,
+    "E0": 1000,
+    "driveWork": 22811.975020640577,
+    "loadWork": -1022.7029405433974,
+    "damperLoss": 320.51536409444736,
+    "clutchLoss": 1347.5989865342012,
+    "turnover": 26502.792461953057,
+    "balance": -5.206857167650014e-9,
+    "momentum": 195.1900186186092,
+    "momentum0": 20,
+    "driveImpulse": 183.94951954957247,
+    "loadImpulse": -8.759500930931905,
+    "momentumTurnover": 226.55990113449522,
+    "momentumBalance": -3.136513271329022e-11
+   }
+  },
+  {
+   "name": "engine line: throttle, clutch pedal and load moved by inputs",
+   "seed": 1,
+   "params": {
+    "scene": 4,
+    "J1": 0.2,
+    "J2": 0.02,
+    "J3": 135,
+    "k1": 10000,
+    "c1": 100,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 14,
+    "clutchCapacity": 300,
+    "driveTorque": 20,
+    "loadTorque": 100,
+    "clutch": 0,
+    "omega0": 100,
+    "twist0": 0,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 3000,
+   "every": 200,
+   "events": [
+    {
+     "at": 300,
+     "inputs": {
+      "driveTorque": 120,
+      "loadTorque": 100,
+      "clutch": 0.3
+     }
+    },
+    {
+     "at": 900,
+     "inputs": {
+      "driveTorque": 120,
+      "loadTorque": 100,
+      "clutch": 1
+     }
+    },
+    {
+     "at": 1600,
+     "inputs": {
+      "driveTorque": 0,
+      "loadTorque": 400,
+      "clutch": 1
+     }
+    },
+    {
+     "at": 2300,
+     "inputs": {
+      "driveTorque": 60,
+      "loadTorque": 400,
+      "clutch": 0
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "9a67a4735a1b24638697ac05cfad7b515cfbd4b04adc0b58590fc30947c3571c",
+     "snapshot": "08e681ddf350eecb6ccb95cbf26589fe2895c89d0b51309a976b6f8389cfc8d6"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "302378624dc164c00cfbea70452f7c5f3092a66f20788028f3795f1185aea998",
+     "snapshot": "0b4519568e393021b32cb400973d7542b9e60d6d03b5dc5893b14c7f2a1f1744"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "3850faa645bca120c71d5b1c16403ffec30f095b850b067fcc8fa9c711d2e064",
+     "snapshot": "63affed4156a06819912330ef2037ff30b001253ac60f99157f086c2010d6ebd"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "2a25311922269d0581643e570055f0fca760948f8be8f77528552f4927195566",
+     "snapshot": "aa0fb141ebf34e471a5408c194e52dfbcde1919da2e223878e25494dd7eace10"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "a4d52bb9c4128b7de7be001090780384657a5152b56c66c74773e4db34066d15",
+     "snapshot": "0ee0df5c92d5dc96458ed7cde0e684a8ca84ef4524214ad0323f54f6f68b88f6"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "a59427ed89551c53a2bb007fba59170dbbb4df2fc4db3ee2146b35f1d6eefc01",
+     "snapshot": "b1104aecdc8eea5a6b9c5ee92a133a2f96330867c46d1fc058d7bdb56e658c55"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "700d7a0e25584e0e32c5929c4aa7734b31563031611078cd845282cab5dd25eb",
+     "snapshot": "a301073b5cbb517ceca51227819d55532a59f1df88322a7fbba3396033b94ac9"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "1a75e8739e84b7289bf8530762a867f820637c2259949123d2ac45761e4bcc31",
+     "snapshot": "78a814081d5def0bfd6de909d571d5dcc30314920e8bacdc3e3cf137d91c068f"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "25d25d2b56e7342cf819ee49d598cfcc0819adfb06231b56632998a1256c84d1",
+     "snapshot": "4eba806ab05844adb5bbea9ab719f769e3e04a82f092c4404490deedc8748247"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "376143d1df386c46b06c0075b02f0f223b9cd0468d42679c3a11c5c542488cb6",
+     "snapshot": "45169f14e9ff9102741ee6c4191a3e498831d7d0169c1b82db2ffb734a2def42"
+    },
+    {
+     "step": 2200,
+     "epoch": 1,
+     "obs": "3cf43645966585b7d5403b4fd35e318f08d40483708e3018d470696b77cbe0d6",
+     "snapshot": "88db3f2434cb1f34082f2ac0d36c180b075fa3a6aba245230bd3690623c71510"
+    },
+    {
+     "step": 2400,
+     "epoch": 1,
+     "obs": "fce1c86891d11f6fb47783ae2e10acc530c8012f0fa1180a42aa6227967818e9",
+     "snapshot": "0775d3f3f1ceee3dc785e0794c8ab26e02fdd69d7f4b981fb6bc7fa8971ab195"
+    },
+    {
+     "step": 2600,
+     "epoch": 1,
+     "obs": "4d232c48cc44264e791c8953e3efb421c1543974b27dc7c56c0c6431c6c3123a",
+     "snapshot": "823c9723b59fd2d414c129f471aa33b2e02c3e91af054c782ac3596000fb80d6"
+    },
+    {
+     "step": 2800,
+     "epoch": 1,
+     "obs": "9f9a6377801af0994a180764bdfb204281eabb6a5883f8465898915bef707a5f",
+     "snapshot": "c1ce57d1eaa3c96e4caf7478331350473de8d5570666c814f262cdb38d2bcdb5"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "8f0b4199a07acd527c60ea31b2232800164442cca34bd729e6e7ca9d3461d816",
+     "snapshot": "55971ef0da6848cfc2d196745652ef342ecf273d57a3b0569530acaafac03eae"
+    }
+   ],
+   "final": {
+    "t": 1.8394951954958298,
+    "omega1": 219.55582205229913,
+    "omega2": 98.145596680685,
+    "omega3": 7.018396373152418,
+    "twist1": 0.0008185301211071261,
+    "clutchSlip": 121.41022537161413,
+    "clutchTorque": 0,
+    "locked": 0,
+    "E": 8241.712247562793,
+    "E0": 1000,
+    "driveWork": 16349.967965132906,
+    "loadWork": -3097.2955966865784,
+    "damperLoss": 863.9116000944103,
+    "clutchLoss": 5147.0485207866295,
+    "turnover": 26461.2326034572,
+    "balance": -2.494743966963142e-9,
+    "momentum": 113.55146994232899,
+    "momentum0": 20,
+    "driveImpulse": 125.08567329371367,
+    "loadImpulse": -31.534203351354655,
+    "momentumTurnover": 308.9806703595646,
+    "momentumBalance": -3.002043058586423e-11
+   }
+  },
+  {
+   "name": "engine line: throttle, clutch pedal and load moved by inputs",
+   "seed": 2,
+   "params": {
+    "scene": 4,
+    "J1": 0.2,
+    "J2": 0.02,
+    "J3": 135,
+    "k1": 10000,
+    "c1": 100,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 14,
+    "clutchCapacity": 300,
+    "driveTorque": 20,
+    "loadTorque": 100,
+    "clutch": 0,
+    "omega0": 100,
+    "twist0": 0,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 3000,
+   "every": 200,
+   "events": [
+    {
+     "at": 300,
+     "inputs": {
+      "driveTorque": 120,
+      "loadTorque": 100,
+      "clutch": 0.3
+     }
+    },
+    {
+     "at": 900,
+     "inputs": {
+      "driveTorque": 120,
+      "loadTorque": 100,
+      "clutch": 1
+     }
+    },
+    {
+     "at": 1600,
+     "inputs": {
+      "driveTorque": 0,
+      "loadTorque": 400,
+      "clutch": 1
+     }
+    },
+    {
+     "at": 2300,
+     "inputs": {
+      "driveTorque": 60,
+      "loadTorque": 400,
+      "clutch": 0
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "9a67a4735a1b24638697ac05cfad7b515cfbd4b04adc0b58590fc30947c3571c",
+     "snapshot": "08e681ddf350eecb6ccb95cbf26589fe2895c89d0b51309a976b6f8389cfc8d6"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "302378624dc164c00cfbea70452f7c5f3092a66f20788028f3795f1185aea998",
+     "snapshot": "0b4519568e393021b32cb400973d7542b9e60d6d03b5dc5893b14c7f2a1f1744"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "3850faa645bca120c71d5b1c16403ffec30f095b850b067fcc8fa9c711d2e064",
+     "snapshot": "63affed4156a06819912330ef2037ff30b001253ac60f99157f086c2010d6ebd"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "2a25311922269d0581643e570055f0fca760948f8be8f77528552f4927195566",
+     "snapshot": "aa0fb141ebf34e471a5408c194e52dfbcde1919da2e223878e25494dd7eace10"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "a4d52bb9c4128b7de7be001090780384657a5152b56c66c74773e4db34066d15",
+     "snapshot": "0ee0df5c92d5dc96458ed7cde0e684a8ca84ef4524214ad0323f54f6f68b88f6"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "a59427ed89551c53a2bb007fba59170dbbb4df2fc4db3ee2146b35f1d6eefc01",
+     "snapshot": "b1104aecdc8eea5a6b9c5ee92a133a2f96330867c46d1fc058d7bdb56e658c55"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "700d7a0e25584e0e32c5929c4aa7734b31563031611078cd845282cab5dd25eb",
+     "snapshot": "a301073b5cbb517ceca51227819d55532a59f1df88322a7fbba3396033b94ac9"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "1a75e8739e84b7289bf8530762a867f820637c2259949123d2ac45761e4bcc31",
+     "snapshot": "78a814081d5def0bfd6de909d571d5dcc30314920e8bacdc3e3cf137d91c068f"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "25d25d2b56e7342cf819ee49d598cfcc0819adfb06231b56632998a1256c84d1",
+     "snapshot": "4eba806ab05844adb5bbea9ab719f769e3e04a82f092c4404490deedc8748247"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "376143d1df386c46b06c0075b02f0f223b9cd0468d42679c3a11c5c542488cb6",
+     "snapshot": "45169f14e9ff9102741ee6c4191a3e498831d7d0169c1b82db2ffb734a2def42"
+    },
+    {
+     "step": 2200,
+     "epoch": 1,
+     "obs": "3cf43645966585b7d5403b4fd35e318f08d40483708e3018d470696b77cbe0d6",
+     "snapshot": "88db3f2434cb1f34082f2ac0d36c180b075fa3a6aba245230bd3690623c71510"
+    },
+    {
+     "step": 2400,
+     "epoch": 1,
+     "obs": "fce1c86891d11f6fb47783ae2e10acc530c8012f0fa1180a42aa6227967818e9",
+     "snapshot": "0775d3f3f1ceee3dc785e0794c8ab26e02fdd69d7f4b981fb6bc7fa8971ab195"
+    },
+    {
+     "step": 2600,
+     "epoch": 1,
+     "obs": "4d232c48cc44264e791c8953e3efb421c1543974b27dc7c56c0c6431c6c3123a",
+     "snapshot": "823c9723b59fd2d414c129f471aa33b2e02c3e91af054c782ac3596000fb80d6"
+    },
+    {
+     "step": 2800,
+     "epoch": 1,
+     "obs": "9f9a6377801af0994a180764bdfb204281eabb6a5883f8465898915bef707a5f",
+     "snapshot": "c1ce57d1eaa3c96e4caf7478331350473de8d5570666c814f262cdb38d2bcdb5"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "8f0b4199a07acd527c60ea31b2232800164442cca34bd729e6e7ca9d3461d816",
+     "snapshot": "55971ef0da6848cfc2d196745652ef342ecf273d57a3b0569530acaafac03eae"
+    }
+   ],
+   "final": {
+    "t": 1.8394951954958298,
+    "omega1": 219.55582205229913,
+    "omega2": 98.145596680685,
+    "omega3": 7.018396373152418,
+    "twist1": 0.0008185301211071261,
+    "clutchSlip": 121.41022537161413,
+    "clutchTorque": 0,
+    "locked": 0,
+    "E": 8241.712247562793,
+    "E0": 1000,
+    "driveWork": 16349.967965132906,
+    "loadWork": -3097.2955966865784,
+    "damperLoss": 863.9116000944103,
+    "clutchLoss": 5147.0485207866295,
+    "turnover": 26461.2326034572,
+    "balance": -2.494743966963142e-9,
+    "momentum": 113.55146994232899,
+    "momentum0": 20,
+    "driveImpulse": 125.08567329371367,
+    "loadImpulse": -31.534203351354655,
+    "momentumTurnover": 308.9806703595646,
+    "momentumBalance": -3.002043058586423e-11
+   }
+  },
+  {
+   "name": "engine line: throttle, clutch pedal and load moved by inputs",
+   "seed": 3,
+   "params": {
+    "scene": 4,
+    "J1": 0.2,
+    "J2": 0.02,
+    "J3": 135,
+    "k1": 10000,
+    "c1": 100,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 14,
+    "clutchCapacity": 300,
+    "driveTorque": 20,
+    "loadTorque": 100,
+    "clutch": 0,
+    "omega0": 100,
+    "twist0": 0,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 3000,
+   "every": 200,
+   "events": [
+    {
+     "at": 300,
+     "inputs": {
+      "driveTorque": 120,
+      "loadTorque": 100,
+      "clutch": 0.3
+     }
+    },
+    {
+     "at": 900,
+     "inputs": {
+      "driveTorque": 120,
+      "loadTorque": 100,
+      "clutch": 1
+     }
+    },
+    {
+     "at": 1600,
+     "inputs": {
+      "driveTorque": 0,
+      "loadTorque": 400,
+      "clutch": 1
+     }
+    },
+    {
+     "at": 2300,
+     "inputs": {
+      "driveTorque": 60,
+      "loadTorque": 400,
+      "clutch": 0
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "9a67a4735a1b24638697ac05cfad7b515cfbd4b04adc0b58590fc30947c3571c",
+     "snapshot": "08e681ddf350eecb6ccb95cbf26589fe2895c89d0b51309a976b6f8389cfc8d6"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "302378624dc164c00cfbea70452f7c5f3092a66f20788028f3795f1185aea998",
+     "snapshot": "0b4519568e393021b32cb400973d7542b9e60d6d03b5dc5893b14c7f2a1f1744"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "3850faa645bca120c71d5b1c16403ffec30f095b850b067fcc8fa9c711d2e064",
+     "snapshot": "63affed4156a06819912330ef2037ff30b001253ac60f99157f086c2010d6ebd"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "2a25311922269d0581643e570055f0fca760948f8be8f77528552f4927195566",
+     "snapshot": "aa0fb141ebf34e471a5408c194e52dfbcde1919da2e223878e25494dd7eace10"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "a4d52bb9c4128b7de7be001090780384657a5152b56c66c74773e4db34066d15",
+     "snapshot": "0ee0df5c92d5dc96458ed7cde0e684a8ca84ef4524214ad0323f54f6f68b88f6"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "a59427ed89551c53a2bb007fba59170dbbb4df2fc4db3ee2146b35f1d6eefc01",
+     "snapshot": "b1104aecdc8eea5a6b9c5ee92a133a2f96330867c46d1fc058d7bdb56e658c55"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "700d7a0e25584e0e32c5929c4aa7734b31563031611078cd845282cab5dd25eb",
+     "snapshot": "a301073b5cbb517ceca51227819d55532a59f1df88322a7fbba3396033b94ac9"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "1a75e8739e84b7289bf8530762a867f820637c2259949123d2ac45761e4bcc31",
+     "snapshot": "78a814081d5def0bfd6de909d571d5dcc30314920e8bacdc3e3cf137d91c068f"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "25d25d2b56e7342cf819ee49d598cfcc0819adfb06231b56632998a1256c84d1",
+     "snapshot": "4eba806ab05844adb5bbea9ab719f769e3e04a82f092c4404490deedc8748247"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "376143d1df386c46b06c0075b02f0f223b9cd0468d42679c3a11c5c542488cb6",
+     "snapshot": "45169f14e9ff9102741ee6c4191a3e498831d7d0169c1b82db2ffb734a2def42"
+    },
+    {
+     "step": 2200,
+     "epoch": 1,
+     "obs": "3cf43645966585b7d5403b4fd35e318f08d40483708e3018d470696b77cbe0d6",
+     "snapshot": "88db3f2434cb1f34082f2ac0d36c180b075fa3a6aba245230bd3690623c71510"
+    },
+    {
+     "step": 2400,
+     "epoch": 1,
+     "obs": "fce1c86891d11f6fb47783ae2e10acc530c8012f0fa1180a42aa6227967818e9",
+     "snapshot": "0775d3f3f1ceee3dc785e0794c8ab26e02fdd69d7f4b981fb6bc7fa8971ab195"
+    },
+    {
+     "step": 2600,
+     "epoch": 1,
+     "obs": "4d232c48cc44264e791c8953e3efb421c1543974b27dc7c56c0c6431c6c3123a",
+     "snapshot": "823c9723b59fd2d414c129f471aa33b2e02c3e91af054c782ac3596000fb80d6"
+    },
+    {
+     "step": 2800,
+     "epoch": 1,
+     "obs": "9f9a6377801af0994a180764bdfb204281eabb6a5883f8465898915bef707a5f",
+     "snapshot": "c1ce57d1eaa3c96e4caf7478331350473de8d5570666c814f262cdb38d2bcdb5"
+    },
+    {
+     "step": 3000,
+     "epoch": 1,
+     "obs": "8f0b4199a07acd527c60ea31b2232800164442cca34bd729e6e7ca9d3461d816",
+     "snapshot": "55971ef0da6848cfc2d196745652ef342ecf273d57a3b0569530acaafac03eae"
+    }
+   ],
+   "final": {
+    "t": 1.8394951954958298,
+    "omega1": 219.55582205229913,
+    "omega2": 98.145596680685,
+    "omega3": 7.018396373152418,
+    "twist1": 0.0008185301211071261,
+    "clutchSlip": 121.41022537161413,
+    "clutchTorque": 0,
+    "locked": 0,
+    "E": 8241.712247562793,
+    "E0": 1000,
+    "driveWork": 16349.967965132906,
+    "loadWork": -3097.2955966865784,
+    "damperLoss": 863.9116000944103,
+    "clutchLoss": 5147.0485207866295,
+    "turnover": 26461.2326034572,
+    "balance": -2.494743966963142e-9,
+    "momentum": 113.55146994232899,
+    "momentum0": 20,
+    "driveImpulse": 125.08567329371367,
+    "loadImpulse": -31.534203351354655,
+    "momentumTurnover": 308.9806703595646,
+    "momentumBalance": -3.002043058586423e-11
+   }
+  },
+  {
+   "name": "damper, clutch capacity and torques changed in place",
+   "seed": 1,
+   "params": {
+    "scene": 4,
+    "J1": 0.2,
+    "J2": 0.02,
+    "J3": 135,
+    "k1": 10000,
+    "c1": 100,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 14,
+    "clutchCapacity": 300,
+    "driveTorque": 150,
+    "loadTorque": 100,
+    "clutch": 0.7,
+    "omega0": 100,
+    "twist0": 0,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [
+    {
+     "at": 400,
+     "params": {
+      "c1": 300
+     }
+    },
+    {
+     "at": 800,
+     "params": {
+      "clutchCapacity": 120
+     }
+    },
+    {
+     "at": 1200,
+     "params": {
+      "driveTorque": -50,
+      "loadTorque": -20
+     }
+    },
+    {
+     "at": 1600,
+     "params": {
+      "stepsPerPeriod": 50
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "a6d7b64cd8ff1b36d2eedcfbc96dfcd664cbb14ea9ceda06b77fb1547693b406",
+     "snapshot": "fa43258a5d213f3d5d717c4913846022053d7a5d02cc32441419720b668cae1f"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "8a46494e4dee6eb901da1eed4da1e4ed33e9fe050e0420e12ad6a8ba92fe69c4",
+     "snapshot": "37e2993bb04cb600e12210e3f60162680217f080bb0011dcc583d93fa74db850"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "a2144108a65027b0ef1a648a5a56719d3867eb1da41c0328278e452f42cca451",
+     "snapshot": "23c8fc6643bcf2f9827af1f93c3915e3e23ffb5fc1a6ba91574b4b3f8f1b1634"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "c53244236e7f3bd0d43e4744a2b99ae0b231838093de943af03e33095ae0f863",
+     "snapshot": "d0e889aba5ba6b2d5e83d7f5a82e72ee34fdb8ce631dae8679d2d35adb86fad6"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "218b16909ef1240a5ee045af58d3f19fe1634bfec8e2dcf2c12e22b958d1ab00",
+     "snapshot": "9717cb784691eace9339fc40232535f82a7d988b4778ed0c57b249d875f574ee"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "76ab30d51e48547f93e75a310c9de1143dcccce31cbf62b68f079326faedb1e2",
+     "snapshot": "45c40dda563fdac0d3504f332d38d67d676f7c13b5946fe37fa126cd54c7c958"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "88a8fe05adf580addb3816293db88493e9ecd24cbdaa9d551648e70e36dc436a",
+     "snapshot": "9889a497957f04b901cb7f0012237bd7c433ccd8ddf9e55af0ffbb6c892282b4"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "dbe08721e561747d8bd947c37cad8c16effbebc55b61e11cf3087530b4f53490",
+     "snapshot": "9abddd26d7fd770552cf07ee6edc321cb444080faae575817c3c14febc61aa2f"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "7f6b7a7f7857063070efc41cb2fe2170bce52b2cf0e9d45d1c906faf9d9612f8",
+     "snapshot": "e89eb67e2ff8216ad7fc89ae4b2ac61266e33a06c3b4229eebfabc15e68980c4"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "7d4b332a95d085465bf88a9c827dba5122d62315d6a8d4f92b466422cc646cc2",
+     "snapshot": "e50f5408c176478c4da53f6f28b37498fddcb602817c77e5a2637ab69f4cf5ef"
+    }
+   ],
+   "final": {
+    "t": 1.123967676592903,
+    "omega1": 78.36332235163982,
+    "omega2": 78.36332235163982,
+    "omega3": 5.82915688300275,
+    "twist1": -0.057800258633031835,
+    "clutchSlip": 0,
+    "clutchTorque": -46.55064510053255,
+    "locked": 1,
+    "E": 2985.780704138236,
+    "E0": 1000,
+    "driveWork": 4379.809658506346,
+    "loadWork": -171.51927825796474,
+    "damperLoss": 437.8082558982977,
+    "clutchLoss": 1784.7014202109006,
+    "turnover": 13176.164183841496,
+    "balance": -9.46556610870175e-10,
+    "momentum": 73.44965800345871,
+    "momentum0": 20,
+    "driveImpulse": 56.68170812048514,
+    "loadImpulse": -3.232050117015905,
+    "momentumTurnover": 179.63631852345029,
+    "momentumBalance": -1.0527134719495734e-11
+   }
+  },
+  {
+   "name": "damper, clutch capacity and torques changed in place",
+   "seed": 2,
+   "params": {
+    "scene": 4,
+    "J1": 0.2,
+    "J2": 0.02,
+    "J3": 135,
+    "k1": 10000,
+    "c1": 100,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 14,
+    "clutchCapacity": 300,
+    "driveTorque": 150,
+    "loadTorque": 100,
+    "clutch": 0.7,
+    "omega0": 100,
+    "twist0": 0,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [
+    {
+     "at": 400,
+     "params": {
+      "c1": 300
+     }
+    },
+    {
+     "at": 800,
+     "params": {
+      "clutchCapacity": 120
+     }
+    },
+    {
+     "at": 1200,
+     "params": {
+      "driveTorque": -50,
+      "loadTorque": -20
+     }
+    },
+    {
+     "at": 1600,
+     "params": {
+      "stepsPerPeriod": 50
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "a6d7b64cd8ff1b36d2eedcfbc96dfcd664cbb14ea9ceda06b77fb1547693b406",
+     "snapshot": "fa43258a5d213f3d5d717c4913846022053d7a5d02cc32441419720b668cae1f"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "8a46494e4dee6eb901da1eed4da1e4ed33e9fe050e0420e12ad6a8ba92fe69c4",
+     "snapshot": "37e2993bb04cb600e12210e3f60162680217f080bb0011dcc583d93fa74db850"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "a2144108a65027b0ef1a648a5a56719d3867eb1da41c0328278e452f42cca451",
+     "snapshot": "23c8fc6643bcf2f9827af1f93c3915e3e23ffb5fc1a6ba91574b4b3f8f1b1634"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "c53244236e7f3bd0d43e4744a2b99ae0b231838093de943af03e33095ae0f863",
+     "snapshot": "d0e889aba5ba6b2d5e83d7f5a82e72ee34fdb8ce631dae8679d2d35adb86fad6"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "218b16909ef1240a5ee045af58d3f19fe1634bfec8e2dcf2c12e22b958d1ab00",
+     "snapshot": "9717cb784691eace9339fc40232535f82a7d988b4778ed0c57b249d875f574ee"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "76ab30d51e48547f93e75a310c9de1143dcccce31cbf62b68f079326faedb1e2",
+     "snapshot": "45c40dda563fdac0d3504f332d38d67d676f7c13b5946fe37fa126cd54c7c958"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "88a8fe05adf580addb3816293db88493e9ecd24cbdaa9d551648e70e36dc436a",
+     "snapshot": "9889a497957f04b901cb7f0012237bd7c433ccd8ddf9e55af0ffbb6c892282b4"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "dbe08721e561747d8bd947c37cad8c16effbebc55b61e11cf3087530b4f53490",
+     "snapshot": "9abddd26d7fd770552cf07ee6edc321cb444080faae575817c3c14febc61aa2f"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "7f6b7a7f7857063070efc41cb2fe2170bce52b2cf0e9d45d1c906faf9d9612f8",
+     "snapshot": "e89eb67e2ff8216ad7fc89ae4b2ac61266e33a06c3b4229eebfabc15e68980c4"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "7d4b332a95d085465bf88a9c827dba5122d62315d6a8d4f92b466422cc646cc2",
+     "snapshot": "e50f5408c176478c4da53f6f28b37498fddcb602817c77e5a2637ab69f4cf5ef"
+    }
+   ],
+   "final": {
+    "t": 1.123967676592903,
+    "omega1": 78.36332235163982,
+    "omega2": 78.36332235163982,
+    "omega3": 5.82915688300275,
+    "twist1": -0.057800258633031835,
+    "clutchSlip": 0,
+    "clutchTorque": -46.55064510053255,
+    "locked": 1,
+    "E": 2985.780704138236,
+    "E0": 1000,
+    "driveWork": 4379.809658506346,
+    "loadWork": -171.51927825796474,
+    "damperLoss": 437.8082558982977,
+    "clutchLoss": 1784.7014202109006,
+    "turnover": 13176.164183841496,
+    "balance": -9.46556610870175e-10,
+    "momentum": 73.44965800345871,
+    "momentum0": 20,
+    "driveImpulse": 56.68170812048514,
+    "loadImpulse": -3.232050117015905,
+    "momentumTurnover": 179.63631852345029,
+    "momentumBalance": -1.0527134719495734e-11
+   }
+  },
+  {
+   "name": "damper, clutch capacity and torques changed in place",
+   "seed": 3,
+   "params": {
+    "scene": 4,
+    "J1": 0.2,
+    "J2": 0.02,
+    "J3": 135,
+    "k1": 10000,
+    "c1": 100,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 14,
+    "clutchCapacity": 300,
+    "driveTorque": 150,
+    "loadTorque": 100,
+    "clutch": 0.7,
+    "omega0": 100,
+    "twist0": 0,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [
+    {
+     "at": 400,
+     "params": {
+      "c1": 300
+     }
+    },
+    {
+     "at": 800,
+     "params": {
+      "clutchCapacity": 120
+     }
+    },
+    {
+     "at": 1200,
+     "params": {
+      "driveTorque": -50,
+      "loadTorque": -20
+     }
+    },
+    {
+     "at": 1600,
+     "params": {
+      "stepsPerPeriod": 50
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "a6d7b64cd8ff1b36d2eedcfbc96dfcd664cbb14ea9ceda06b77fb1547693b406",
+     "snapshot": "fa43258a5d213f3d5d717c4913846022053d7a5d02cc32441419720b668cae1f"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "8a46494e4dee6eb901da1eed4da1e4ed33e9fe050e0420e12ad6a8ba92fe69c4",
+     "snapshot": "37e2993bb04cb600e12210e3f60162680217f080bb0011dcc583d93fa74db850"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "a2144108a65027b0ef1a648a5a56719d3867eb1da41c0328278e452f42cca451",
+     "snapshot": "23c8fc6643bcf2f9827af1f93c3915e3e23ffb5fc1a6ba91574b4b3f8f1b1634"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "c53244236e7f3bd0d43e4744a2b99ae0b231838093de943af03e33095ae0f863",
+     "snapshot": "d0e889aba5ba6b2d5e83d7f5a82e72ee34fdb8ce631dae8679d2d35adb86fad6"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "218b16909ef1240a5ee045af58d3f19fe1634bfec8e2dcf2c12e22b958d1ab00",
+     "snapshot": "9717cb784691eace9339fc40232535f82a7d988b4778ed0c57b249d875f574ee"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "76ab30d51e48547f93e75a310c9de1143dcccce31cbf62b68f079326faedb1e2",
+     "snapshot": "45c40dda563fdac0d3504f332d38d67d676f7c13b5946fe37fa126cd54c7c958"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "88a8fe05adf580addb3816293db88493e9ecd24cbdaa9d551648e70e36dc436a",
+     "snapshot": "9889a497957f04b901cb7f0012237bd7c433ccd8ddf9e55af0ffbb6c892282b4"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "dbe08721e561747d8bd947c37cad8c16effbebc55b61e11cf3087530b4f53490",
+     "snapshot": "9abddd26d7fd770552cf07ee6edc321cb444080faae575817c3c14febc61aa2f"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "7f6b7a7f7857063070efc41cb2fe2170bce52b2cf0e9d45d1c906faf9d9612f8",
+     "snapshot": "e89eb67e2ff8216ad7fc89ae4b2ac61266e33a06c3b4229eebfabc15e68980c4"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "7d4b332a95d085465bf88a9c827dba5122d62315d6a8d4f92b466422cc646cc2",
+     "snapshot": "e50f5408c176478c4da53f6f28b37498fddcb602817c77e5a2637ab69f4cf5ef"
+    }
+   ],
+   "final": {
+    "t": 1.123967676592903,
+    "omega1": 78.36332235163982,
+    "omega2": 78.36332235163982,
+    "omega3": 5.82915688300275,
+    "twist1": -0.057800258633031835,
+    "clutchSlip": 0,
+    "clutchTorque": -46.55064510053255,
+    "locked": 1,
+    "E": 2985.780704138236,
+    "E0": 1000,
+    "driveWork": 4379.809658506346,
+    "loadWork": -171.51927825796474,
+    "damperLoss": 437.8082558982977,
+    "clutchLoss": 1784.7014202109006,
+    "turnover": 13176.164183841496,
+    "balance": -9.46556610870175e-10,
+    "momentum": 73.44965800345871,
+    "momentum0": 20,
+    "driveImpulse": 56.68170812048514,
+    "loadImpulse": -3.232050117015905,
+    "momentumTurnover": 179.63631852345029,
+    "momentumBalance": -1.0527134719495734e-11
+   }
+  },
+  {
+   "name": "three-inertia rig with a load and the step changed",
+   "seed": 1,
+   "params": {
+    "scene": 1,
+    "J1": 1,
+    "J2": 1,
+    "J3": 4,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 1000,
+    "c2": 5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 30,
+    "loadTorque": 10,
+    "clutch": 1,
+    "omega0": 0,
+    "twist0": 0.05,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [
+    {
+     "at": 700,
+     "params": {
+      "maxTimestep": 0.0001,
+      "stepsPerPeriod": 400
+     }
+    },
+    {
+     "at": 1400,
+     "inputs": {
+      "driveTorque": -30,
+      "loadTorque": 10,
+      "clutch": 1
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "93534b15f885e14f7d07c88f89844a08e0bd611a00acea9799bc41c042f033e7",
+     "snapshot": "b8b22ffc2657a29ca065f282836f8c0138a886e0863a120acb6ab8727c113b2b"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "0ce19d95fa487f6e2a89af197a94cb5b95d70699e86c37b8166d308bcfd79c97",
+     "snapshot": "d63ee5e0692382e6731fb8d547eca49505cd3fd6e564988ca9382eb47504f570"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "54414ad176166c362b4667233de550ad5577e7ba457f36d9ad3aadcc27451557",
+     "snapshot": "dd49889cbf95377a3a5ed29052552b54a732da169307fc198bcb1addff7cd840"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "036c936c5fc5c0075cc360843e300631bb4e801af9d462146e4228d7114cace2",
+     "snapshot": "4c030b9b4508ebcde59074815d24b2f38b86f7d6ca65aff3940491169b6d5e46"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "5b1d787d3a0496f095ceca3877a886c91e21457314752c5b3b581f78365c5674",
+     "snapshot": "183f33e28c3db1d730c59b28ab828d80d0dfe9c4efe50b974116744148170208"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "a2c95ac0e5c1d8a4420e07c592dceca433facb52f06e5068deb64d14d14b21a3",
+     "snapshot": "4661fcc1a15778026bfac2ede4eee88ee7c15032850d9f7f29462a75539d2407"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "73407d8ed0607dbf5536280371d8fc9a8f62870aca29c486c250f9cd9789bfd0",
+     "snapshot": "add12221187fa68b3368c110c6ab229bc1afb6d8ca5cf658802ed6ca277cd7a6"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "9e9051fd4ac1095f1045c491520d3a29546bd23421bb0b52817b335549ca9aa8",
+     "snapshot": "4f17335670ca5b1614027ccc2cc0f0313959dadb5492781c908e0df78189ee5f"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "2c292389fe4a8396f67395da5e5f2a9e7ce18b244518920706caca23ed4683d5",
+     "snapshot": "51eec83179b36e0c46c7d3e8d25268bb558fdf1024fa80bc00d2fff522792a41"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "fd5fb5a932cf47cd836b509753c8ca973c1e12ff322a682350fec6679f50a22d",
+     "snapshot": "877854e63348b0f6bf4aa748d3dd564659e370ff972426b321d12958e09b871f"
+    }
+   ],
+   "final": {
+    "t": 0.5157502642317641,
+    "omega1": -0.5187260301675732,
+    "omega2": 0.7513972610642307,
+    "omega3": 1.6205835134346955,
+    "twist1": -0.034259823246572126,
+    "twist2": 0.0004047884774296066,
+    "E": 6.256368788485714,
+    "E0": 1.25,
+    "driveWork": 9.989938283262445,
+    "loadWork": -4.392389328071847,
+    "damperLoss": 0.5911801667050552,
+    "clutchLoss": 0,
+    "turnover": 18.215352133954568,
+    "balance": 1.7108536809473662e-13,
+    "momentum": 6.715005284635439,
+    "momentum0": 0,
+    "driveImpulse": 11.872507926953398,
+    "loadImpulse": -5.157502642318109,
+    "momentumTurnover": 22.123494407598823,
+    "momentumBalance": 1.5010215292932116e-13
+   }
+  },
+  {
+   "name": "three-inertia rig with a load and the step changed",
+   "seed": 2,
+   "params": {
+    "scene": 1,
+    "J1": 1,
+    "J2": 1,
+    "J3": 4,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 1000,
+    "c2": 5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 30,
+    "loadTorque": 10,
+    "clutch": 1,
+    "omega0": 0,
+    "twist0": 0.05,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [
+    {
+     "at": 700,
+     "params": {
+      "maxTimestep": 0.0001,
+      "stepsPerPeriod": 400
+     }
+    },
+    {
+     "at": 1400,
+     "inputs": {
+      "driveTorque": -30,
+      "loadTorque": 10,
+      "clutch": 1
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "93534b15f885e14f7d07c88f89844a08e0bd611a00acea9799bc41c042f033e7",
+     "snapshot": "b8b22ffc2657a29ca065f282836f8c0138a886e0863a120acb6ab8727c113b2b"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "0ce19d95fa487f6e2a89af197a94cb5b95d70699e86c37b8166d308bcfd79c97",
+     "snapshot": "d63ee5e0692382e6731fb8d547eca49505cd3fd6e564988ca9382eb47504f570"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "54414ad176166c362b4667233de550ad5577e7ba457f36d9ad3aadcc27451557",
+     "snapshot": "dd49889cbf95377a3a5ed29052552b54a732da169307fc198bcb1addff7cd840"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "036c936c5fc5c0075cc360843e300631bb4e801af9d462146e4228d7114cace2",
+     "snapshot": "4c030b9b4508ebcde59074815d24b2f38b86f7d6ca65aff3940491169b6d5e46"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "5b1d787d3a0496f095ceca3877a886c91e21457314752c5b3b581f78365c5674",
+     "snapshot": "183f33e28c3db1d730c59b28ab828d80d0dfe9c4efe50b974116744148170208"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "a2c95ac0e5c1d8a4420e07c592dceca433facb52f06e5068deb64d14d14b21a3",
+     "snapshot": "4661fcc1a15778026bfac2ede4eee88ee7c15032850d9f7f29462a75539d2407"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "73407d8ed0607dbf5536280371d8fc9a8f62870aca29c486c250f9cd9789bfd0",
+     "snapshot": "add12221187fa68b3368c110c6ab229bc1afb6d8ca5cf658802ed6ca277cd7a6"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "9e9051fd4ac1095f1045c491520d3a29546bd23421bb0b52817b335549ca9aa8",
+     "snapshot": "4f17335670ca5b1614027ccc2cc0f0313959dadb5492781c908e0df78189ee5f"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "2c292389fe4a8396f67395da5e5f2a9e7ce18b244518920706caca23ed4683d5",
+     "snapshot": "51eec83179b36e0c46c7d3e8d25268bb558fdf1024fa80bc00d2fff522792a41"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "fd5fb5a932cf47cd836b509753c8ca973c1e12ff322a682350fec6679f50a22d",
+     "snapshot": "877854e63348b0f6bf4aa748d3dd564659e370ff972426b321d12958e09b871f"
+    }
+   ],
+   "final": {
+    "t": 0.5157502642317641,
+    "omega1": -0.5187260301675732,
+    "omega2": 0.7513972610642307,
+    "omega3": 1.6205835134346955,
+    "twist1": -0.034259823246572126,
+    "twist2": 0.0004047884774296066,
+    "E": 6.256368788485714,
+    "E0": 1.25,
+    "driveWork": 9.989938283262445,
+    "loadWork": -4.392389328071847,
+    "damperLoss": 0.5911801667050552,
+    "clutchLoss": 0,
+    "turnover": 18.215352133954568,
+    "balance": 1.7108536809473662e-13,
+    "momentum": 6.715005284635439,
+    "momentum0": 0,
+    "driveImpulse": 11.872507926953398,
+    "loadImpulse": -5.157502642318109,
+    "momentumTurnover": 22.123494407598823,
+    "momentumBalance": 1.5010215292932116e-13
+   }
+  },
+  {
+   "name": "three-inertia rig with a load and the step changed",
+   "seed": 3,
+   "params": {
+    "scene": 1,
+    "J1": 1,
+    "J2": 1,
+    "J3": 4,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 1000,
+    "c2": 5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 30,
+    "loadTorque": 10,
+    "clutch": 1,
+    "omega0": 0,
+    "twist0": 0.05,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 2000,
+   "every": 200,
+   "events": [
+    {
+     "at": 700,
+     "params": {
+      "maxTimestep": 0.0001,
+      "stepsPerPeriod": 400
+     }
+    },
+    {
+     "at": 1400,
+     "inputs": {
+      "driveTorque": -30,
+      "loadTorque": 10,
+      "clutch": 1
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "93534b15f885e14f7d07c88f89844a08e0bd611a00acea9799bc41c042f033e7",
+     "snapshot": "b8b22ffc2657a29ca065f282836f8c0138a886e0863a120acb6ab8727c113b2b"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "0ce19d95fa487f6e2a89af197a94cb5b95d70699e86c37b8166d308bcfd79c97",
+     "snapshot": "d63ee5e0692382e6731fb8d547eca49505cd3fd6e564988ca9382eb47504f570"
+    },
+    {
+     "step": 600,
+     "epoch": 1,
+     "obs": "54414ad176166c362b4667233de550ad5577e7ba457f36d9ad3aadcc27451557",
+     "snapshot": "dd49889cbf95377a3a5ed29052552b54a732da169307fc198bcb1addff7cd840"
+    },
+    {
+     "step": 800,
+     "epoch": 1,
+     "obs": "036c936c5fc5c0075cc360843e300631bb4e801af9d462146e4228d7114cace2",
+     "snapshot": "4c030b9b4508ebcde59074815d24b2f38b86f7d6ca65aff3940491169b6d5e46"
+    },
+    {
+     "step": 1000,
+     "epoch": 1,
+     "obs": "5b1d787d3a0496f095ceca3877a886c91e21457314752c5b3b581f78365c5674",
+     "snapshot": "183f33e28c3db1d730c59b28ab828d80d0dfe9c4efe50b974116744148170208"
+    },
+    {
+     "step": 1200,
+     "epoch": 1,
+     "obs": "a2c95ac0e5c1d8a4420e07c592dceca433facb52f06e5068deb64d14d14b21a3",
+     "snapshot": "4661fcc1a15778026bfac2ede4eee88ee7c15032850d9f7f29462a75539d2407"
+    },
+    {
+     "step": 1400,
+     "epoch": 1,
+     "obs": "73407d8ed0607dbf5536280371d8fc9a8f62870aca29c486c250f9cd9789bfd0",
+     "snapshot": "add12221187fa68b3368c110c6ab229bc1afb6d8ca5cf658802ed6ca277cd7a6"
+    },
+    {
+     "step": 1600,
+     "epoch": 1,
+     "obs": "9e9051fd4ac1095f1045c491520d3a29546bd23421bb0b52817b335549ca9aa8",
+     "snapshot": "4f17335670ca5b1614027ccc2cc0f0313959dadb5492781c908e0df78189ee5f"
+    },
+    {
+     "step": 1800,
+     "epoch": 1,
+     "obs": "2c292389fe4a8396f67395da5e5f2a9e7ce18b244518920706caca23ed4683d5",
+     "snapshot": "51eec83179b36e0c46c7d3e8d25268bb558fdf1024fa80bc00d2fff522792a41"
+    },
+    {
+     "step": 2000,
+     "epoch": 1,
+     "obs": "fd5fb5a932cf47cd836b509753c8ca973c1e12ff322a682350fec6679f50a22d",
+     "snapshot": "877854e63348b0f6bf4aa748d3dd564659e370ff972426b321d12958e09b871f"
+    }
+   ],
+   "final": {
+    "t": 0.5157502642317641,
+    "omega1": -0.5187260301675732,
+    "omega2": 0.7513972610642307,
+    "omega3": 1.6205835134346955,
+    "twist1": -0.034259823246572126,
+    "twist2": 0.0004047884774296066,
+    "E": 6.256368788485714,
+    "E0": 1.25,
+    "driveWork": 9.989938283262445,
+    "loadWork": -4.392389328071847,
+    "damperLoss": 0.5911801667050552,
+    "clutchLoss": 0,
+    "turnover": 18.215352133954568,
+    "balance": 1.7108536809473662e-13,
+    "momentum": 6.715005284635439,
+    "momentum0": 0,
+    "driveImpulse": 11.872507926953398,
+    "loadImpulse": -5.157502642318109,
+    "momentumTurnover": 22.123494407598823,
+    "momentumBalance": 1.5010215292932116e-13
+   }
+  },
+  {
+   "name": "scene changed mid-run (fresh init)",
+   "seed": 1,
+   "params": {
+    "scene": 0,
+    "J1": 1,
+    "J2": 1,
+    "J3": 1,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 0,
+    "loadTorque": 0,
+    "clutch": 1,
+    "omega0": 30,
+    "twist0": 0.05,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 1000,
+   "every": 100,
+   "events": [
+    {
+     "at": 500,
+     "params": {
+      "scene": 2
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "2bcd4eb325537fb0f5f7c40a229df0f9b6b55948f346c2dfb1bb9be77779959c",
+     "snapshot": "341310dc5c588fc00a1c1cab7b6ca20609165d555bfb75151d385e2c6b10f15f"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "15dd03462a7293e3bcdaf41b4a633e3532139e0d190f8f2b503af5b19e89e7f5",
+     "snapshot": "6af6100791672ceb7377f243cfe822c6876f08bc3e104abe60026ded6c364d13"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "9c619ed7c244fec4ec9d1efb1abadd52c18cbdddcce3486b62cce6436d46f706",
+     "snapshot": "b3e2b853046a42bdc9c80e17aa900a2caac4bd935bad61fc1678fbfe75e627b1"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "a3b2d4340433708d96e92c21d46e9813d3cc086459de47f634ef16ae4a0f499c",
+     "snapshot": "9102710db1f16416c5aba8ad004821506bef31fd34bc333778bf010c11e64822"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "fbc0753b769c3c6985caa766f2815307b986574686a89e09a67b5704352cb4c2",
+     "snapshot": "5324ec4a8d7884c406af2fcc9a51974268665b8913df4b1cb8ddf2b64f920969"
+    },
+    {
+     "step": 600,
+     "epoch": 2,
+     "obs": "7970aca94d2769ef8bbd50449097fca87884e138d7dc0a8061f2305d5c3cde0c",
+     "snapshot": "928b689d9f460fcc89e5d0b50f2f0f46e268c885051287584630ac80d085fd64"
+    },
+    {
+     "step": 700,
+     "epoch": 2,
+     "obs": "53706199003c06ebbba390732960d16a36cae2c98a3bc6d956b2333f73554bad",
+     "snapshot": "8ac0061eac7104f648c6d809ac94ab56a4a450c7e00d2b33d4772a845218e028"
+    },
+    {
+     "step": 800,
+     "epoch": 2,
+     "obs": "999f83b66f6e3c5bf8c9e04739cbde754ad52fcd31c8a735e42f32dcecc9b1c5",
+     "snapshot": "3af321410e0c665c7c76326d5a66b0431e805e1f5138535e81d5f92c155429db"
+    },
+    {
+     "step": 900,
+     "epoch": 2,
+     "obs": "2d7e6730498da24a82f8eb6d655be737d72b92ddb29568c547ba8f4c13b648eb",
+     "snapshot": "b088df7bb5289c697ed227d4c7d2a8bde44636a93de1a72b7e5c69632313ec32"
+    },
+    {
+     "step": 1000,
+     "epoch": 2,
+     "obs": "b88f79797a05c27553ed0ec75033d28e657132683100bc078f0478db5756ca05",
+     "snapshot": "345a668114cb6c2e3524aa38186d6660bec6eafe05915d642dcb7095d884e479"
+    }
+   ],
+   "final": {
+    "t": 0.5000000000000003,
+    "omega1": 30,
+    "omega2": 7.5,
+    "E": 478.125,
+    "E0": 478.125,
+    "driveWork": 0,
+    "loadWork": 0,
+    "damperLoss": 0,
+    "clutchLoss": 0,
+    "turnover": 478.125,
+    "balance": 0,
+    "momentum": 31.875,
+    "momentum0": 31.875,
+    "driveImpulse": 0,
+    "loadImpulse": 0,
+    "momentumTurnover": 31.875,
+    "momentumBalance": 0
+   }
+  },
+  {
+   "name": "scene changed mid-run (fresh init)",
+   "seed": 2,
+   "params": {
+    "scene": 0,
+    "J1": 1,
+    "J2": 1,
+    "J3": 1,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 0,
+    "loadTorque": 0,
+    "clutch": 1,
+    "omega0": 30,
+    "twist0": 0.05,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 1000,
+   "every": 100,
+   "events": [
+    {
+     "at": 500,
+     "params": {
+      "scene": 2
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "2bcd4eb325537fb0f5f7c40a229df0f9b6b55948f346c2dfb1bb9be77779959c",
+     "snapshot": "341310dc5c588fc00a1c1cab7b6ca20609165d555bfb75151d385e2c6b10f15f"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "15dd03462a7293e3bcdaf41b4a633e3532139e0d190f8f2b503af5b19e89e7f5",
+     "snapshot": "6af6100791672ceb7377f243cfe822c6876f08bc3e104abe60026ded6c364d13"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "9c619ed7c244fec4ec9d1efb1abadd52c18cbdddcce3486b62cce6436d46f706",
+     "snapshot": "b3e2b853046a42bdc9c80e17aa900a2caac4bd935bad61fc1678fbfe75e627b1"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "a3b2d4340433708d96e92c21d46e9813d3cc086459de47f634ef16ae4a0f499c",
+     "snapshot": "9102710db1f16416c5aba8ad004821506bef31fd34bc333778bf010c11e64822"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "fbc0753b769c3c6985caa766f2815307b986574686a89e09a67b5704352cb4c2",
+     "snapshot": "5324ec4a8d7884c406af2fcc9a51974268665b8913df4b1cb8ddf2b64f920969"
+    },
+    {
+     "step": 600,
+     "epoch": 2,
+     "obs": "7970aca94d2769ef8bbd50449097fca87884e138d7dc0a8061f2305d5c3cde0c",
+     "snapshot": "928b689d9f460fcc89e5d0b50f2f0f46e268c885051287584630ac80d085fd64"
+    },
+    {
+     "step": 700,
+     "epoch": 2,
+     "obs": "53706199003c06ebbba390732960d16a36cae2c98a3bc6d956b2333f73554bad",
+     "snapshot": "8ac0061eac7104f648c6d809ac94ab56a4a450c7e00d2b33d4772a845218e028"
+    },
+    {
+     "step": 800,
+     "epoch": 2,
+     "obs": "999f83b66f6e3c5bf8c9e04739cbde754ad52fcd31c8a735e42f32dcecc9b1c5",
+     "snapshot": "3af321410e0c665c7c76326d5a66b0431e805e1f5138535e81d5f92c155429db"
+    },
+    {
+     "step": 900,
+     "epoch": 2,
+     "obs": "2d7e6730498da24a82f8eb6d655be737d72b92ddb29568c547ba8f4c13b648eb",
+     "snapshot": "b088df7bb5289c697ed227d4c7d2a8bde44636a93de1a72b7e5c69632313ec32"
+    },
+    {
+     "step": 1000,
+     "epoch": 2,
+     "obs": "b88f79797a05c27553ed0ec75033d28e657132683100bc078f0478db5756ca05",
+     "snapshot": "345a668114cb6c2e3524aa38186d6660bec6eafe05915d642dcb7095d884e479"
+    }
+   ],
+   "final": {
+    "t": 0.5000000000000003,
+    "omega1": 30,
+    "omega2": 7.5,
+    "E": 478.125,
+    "E0": 478.125,
+    "driveWork": 0,
+    "loadWork": 0,
+    "damperLoss": 0,
+    "clutchLoss": 0,
+    "turnover": 478.125,
+    "balance": 0,
+    "momentum": 31.875,
+    "momentum0": 31.875,
+    "driveImpulse": 0,
+    "loadImpulse": 0,
+    "momentumTurnover": 31.875,
+    "momentumBalance": 0
+   }
+  },
+  {
+   "name": "scene changed mid-run (fresh init)",
+   "seed": 3,
+   "params": {
+    "scene": 0,
+    "J1": 1,
+    "J2": 1,
+    "J3": 1,
+    "k1": 1000,
+    "c1": 0.5,
+    "k2": 1000,
+    "c2": 0.5,
+    "gearRatio": 4,
+    "clutchCapacity": 100,
+    "driveTorque": 0,
+    "loadTorque": 0,
+    "clutch": 1,
+    "omega0": 30,
+    "twist0": 0.05,
+    "stepsPerPeriod": 200,
+    "maxTimestep": 0.001
+   },
+   "steps": 1000,
+   "every": 100,
+   "events": [
+    {
+     "at": 500,
+     "params": {
+      "scene": 2
+     }
+    }
+   ],
+   "checkpoints": [
+    {
+     "step": 100,
+     "epoch": 1,
+     "obs": "2bcd4eb325537fb0f5f7c40a229df0f9b6b55948f346c2dfb1bb9be77779959c",
+     "snapshot": "341310dc5c588fc00a1c1cab7b6ca20609165d555bfb75151d385e2c6b10f15f"
+    },
+    {
+     "step": 200,
+     "epoch": 1,
+     "obs": "15dd03462a7293e3bcdaf41b4a633e3532139e0d190f8f2b503af5b19e89e7f5",
+     "snapshot": "6af6100791672ceb7377f243cfe822c6876f08bc3e104abe60026ded6c364d13"
+    },
+    {
+     "step": 300,
+     "epoch": 1,
+     "obs": "9c619ed7c244fec4ec9d1efb1abadd52c18cbdddcce3486b62cce6436d46f706",
+     "snapshot": "b3e2b853046a42bdc9c80e17aa900a2caac4bd935bad61fc1678fbfe75e627b1"
+    },
+    {
+     "step": 400,
+     "epoch": 1,
+     "obs": "a3b2d4340433708d96e92c21d46e9813d3cc086459de47f634ef16ae4a0f499c",
+     "snapshot": "9102710db1f16416c5aba8ad004821506bef31fd34bc333778bf010c11e64822"
+    },
+    {
+     "step": 500,
+     "epoch": 1,
+     "obs": "fbc0753b769c3c6985caa766f2815307b986574686a89e09a67b5704352cb4c2",
+     "snapshot": "5324ec4a8d7884c406af2fcc9a51974268665b8913df4b1cb8ddf2b64f920969"
+    },
+    {
+     "step": 600,
+     "epoch": 2,
+     "obs": "7970aca94d2769ef8bbd50449097fca87884e138d7dc0a8061f2305d5c3cde0c",
+     "snapshot": "928b689d9f460fcc89e5d0b50f2f0f46e268c885051287584630ac80d085fd64"
+    },
+    {
+     "step": 700,
+     "epoch": 2,
+     "obs": "53706199003c06ebbba390732960d16a36cae2c98a3bc6d956b2333f73554bad",
+     "snapshot": "8ac0061eac7104f648c6d809ac94ab56a4a450c7e00d2b33d4772a845218e028"
+    },
+    {
+     "step": 800,
+     "epoch": 2,
+     "obs": "999f83b66f6e3c5bf8c9e04739cbde754ad52fcd31c8a735e42f32dcecc9b1c5",
+     "snapshot": "3af321410e0c665c7c76326d5a66b0431e805e1f5138535e81d5f92c155429db"
+    },
+    {
+     "step": 900,
+     "epoch": 2,
+     "obs": "2d7e6730498da24a82f8eb6d655be737d72b92ddb29568c547ba8f4c13b648eb",
+     "snapshot": "b088df7bb5289c697ed227d4c7d2a8bde44636a93de1a72b7e5c69632313ec32"
+    },
+    {
+     "step": 1000,
+     "epoch": 2,
+     "obs": "b88f79797a05c27553ed0ec75033d28e657132683100bc078f0478db5756ca05",
+     "snapshot": "345a668114cb6c2e3524aa38186d6660bec6eafe05915d642dcb7095d884e479"
+    }
+   ],
+   "final": {
+    "t": 0.5000000000000003,
+    "omega1": 30,
+    "omega2": 7.5,
+    "E": 478.125,
+    "E0": 478.125,
+    "driveWork": 0,
+    "loadWork": 0,
+    "damperLoss": 0,
+    "clutchLoss": 0,
+    "turnover": 478.125,
+    "balance": 0,
+    "momentum": 31.875,
+    "momentum0": 31.875,
+    "driveImpulse": 0,
+    "loadImpulse": 0,
+    "momentumTurnover": 31.875,
+    "momentumBalance": 0
+   }
+  }
+ ]
+}
