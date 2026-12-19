@@ -1,7 +1,8 @@
 # Phase 5 plan: new engines
 
 **Status: accepted (2026-12-17); steps 0 (2026-12-17), 2, 3 and 4 (2026-12-18) done; steps
-1 and 5 under way (2026-12-18); step 5 passed its go/no-go and has its gallery page.** JRJune accepted the plan by
+1 and 5 under way (2026-12-18); step 5 passed its go/no-go, has
+its gallery page and has its physics review approved (2026-12-19).** JRJune accepted the plan by
 merging pull request 69, after answering its six questions on 2026-12-17 (section 7): P5-D2 as
 kernel 1.0 waiting for more engines, and the other five as recommended. Step 0, the
 [contract gap register](spikes/phase5-contract-gaps.md), is done; it corrected three names in
@@ -358,8 +359,12 @@ The solve and its numbers did not change. `convergence` keeps its test and toler
 declares the rate at which it fails, 1 run in 300, which settles the second point above if JRJune
 accepts it.
 
-Left: JRJune's check of these answers and the sign-off; the full verification again on the
-release candidate, as the review asks; then the release, which waits for kernel 0.4.0 (P5-D3).
+**The physics review is approved (JRJune, 2026-12-19)**, with the twelve points answered and the
+guide's five further questions considered resolved. That accepts the declared failure rate of
+`convergence`. The [model card](../engines/pipe-network/MODEL.md) records it.
+
+Left: the full verification again on the release candidate, as the review asks, and the release,
+which waits for kernel 0.4.0 (P5-D3).
 
 ### Step 6: `driveline`
 

@@ -72,8 +72,8 @@ phase 5 has started.**
   its go/no-go: `pipe-network` is built, private, with nineteen claims, among them heads and
   flows against OWA-EPANET 2.2 compiled at a pinned commit, on hand-built and random networks and
   modified versions of Net1 to Net3 ([build notes](docs/spikes/pipe-network.md)), a gallery page
-  that draws the network, and a [reviewer's guide](docs/pipe-network-physics-review.md). The
-  first physics review (2026-12-19) is answered; the sign-off comes next.
+  that draws the network, and a [reviewer's guide](docs/pipe-network-physics-review.md). Its
+  physics review is approved (owner, 2026-12-19) and its release waits for kernel 0.4.0.
 
 Every package is published on npm with provenance, from CI.
 

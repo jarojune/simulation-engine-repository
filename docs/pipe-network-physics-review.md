@@ -5,7 +5,7 @@ This guide is for the physics review of `pipe-network`, stage 1 of the EPANET po
 to read, in a suggested order, each claim with its measured error and tolerance, the points that
 need an engineer's judgment, the references, and how to record the outcome.
 
-The version to review is the 0.1.0 in this repository. It is not published, and will not be
+The version reviewed is the 0.1.0 in this repository. It is not published, and will not be
 until kernel 0.4.0 brings exact maths (P5-D3). The kernel's exact `pow` and logarithm will change
 the last bits of some numbers, so the golden traces will be recorded again then; no claim's
 tolerance depends on those bits. If anything the review covers changes before the release, I
@@ -120,7 +120,10 @@ same, bit for bit.
 | 11  | Operating ranges: document; roughness warnings; test limits                                                | Roughness, by law, and viscosity now warn as diameter and length do. Every limit is tested from both sides.                                                                                                                                           |
 | 12  | **Friction laws (required)**: independent laminar, transitional and turbulent tests, near Re 2000 and 4000 | `darcy-weisbach`, `laminar`, `turbulent`, `chezy-manning` and `friction-networks`, and 34 new EPANET cases.                                                                                                                                           |
 
-## Points that still need an engineer's judgment
+## Points that needed an engineer's judgment
+
+JRJune considers these resolved (2026-12-19, see [the outcome](#recording-the-outcome)), so the
+engine and its claims stay as they are on each point. They are kept as they were asked.
 
 1. **Transitional flow.** There is no accepted law between Re 2000 and 4000, so the test checks
    that the engine has EPANET's interpolation exactly, not that the interpolation is right. The
@@ -151,7 +154,14 @@ the 1988 chapter.
 
 ## Recording the outcome
 
-Tell me in chat or in a comment on the pull request. The outcome is one of three:
+**Outcome (2026-12-19): approved.** JRJune wrote in the project's chat: "With the review comments
+addressed, the physics review can be marked as approved. The points needing engineers judgments
+are considered resolved, and all gaps are addressed with adjudication of the physics review
+comments." The model card's "Physics review" section records it. The release still needs the full
+verification on the release candidate.
+
+For a later review, tell me in chat or in a comment on the pull request. The outcome is one of
+three:
 
 - **Approved.**
 - **Approved with notes:** notes to record, with no change needed before the release.

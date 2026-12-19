@@ -1,6 +1,7 @@
 # Pipe Network: model card
 
-`@simengr/pipe-network` 0.1.0 · engine contract 2 · physics review: **pending**
+`@simengr/pipe-network` 0.1.0 · engine contract 2 · physics review: **approved** (JRJune,
+2026-12-19, version 0.1.0)
 
 Pipe Network computes the steady flows and heads in a network of water pipes: junctions that
 draw water, reservoirs of fixed head that supply it, and pipes that lose head to friction. It
@@ -365,11 +366,21 @@ The solver follows OWA-EPANET 2.2's source at commit `4d8d82d` (`hydcoeffs.c`, `
 
 ## Physics review
 
-**Pending.** No sign-off has been recorded for 0.1.0. JRJune, the owner, who has experience in
-pipe flow analysis, reviewed it on 2026-12-19 (issue 86) and made the release conditional on
-wider validation of Darcy–Weisbach and Chezy–Manning and on rerunning the full verification on
-the release candidate. The first is done here, for JRJune to check; the second waits for the
-release. The `epanet` claim against OWA-EPANET is the
-independent check of the solver (P4-D11). The
+**Reviewed:** 2026-12-19 · `@simengr/pipe-network` 0.1.0 (contract 2) · JRJune, who has
+experience in pipe flow analysis
+
+**Status: Approved.** The first review ([issue
+#86](https://github.com/jarojune/simulation-engine-repository/issues/86)) had twelve points and
+one requirement for the release: much wider validation of Darcy–Weisbach and Chezy–Manning.
+JRJune reviewed the changes in [pull request
+87](https://github.com/jarojune/simulation-engine-repository/pull/87) as resolving them, and
+approved the review in the project's chat: "With the review comments addressed, the physics
+review can be marked as approved. The points needing engineers judgments are considered resolved,
+and all gaps are addressed with adjudication of the physics review comments."
+
+**Before the release**, the full verification must be run again on the release candidate, as the
+review asks.
+
+The `epanet` claim against OWA-EPANET is the independent check of the solver (P4-D11). The
 [reviewer's guide](../../docs/pipe-network-physics-review.md) lists what to read, every claim
-with its measured error, and the points that need judgment.
+with its measured error, and the points that needed judgment.
