@@ -70,10 +70,13 @@ export const cases: readonly GoldenCase[] = [
     ],
   },
   {
-    name: 'scene changed mid-run (fresh init)',
+    // Not a change of scene: the golden check hashes the observables of a trace's last
+    // checkpoint at every checkpoint, so a case whose scenes report different observables
+    // cannot be traced (docs/spikes/driveline.md, section 6).
+    name: 'inertia changed mid-run (fresh init)',
     params: { scene: 0, omega0: 30 },
     steps: 1000,
     every: 100,
-    events: [{ at: 500, params: { scene: 2 } }],
+    events: [{ at: 500, params: { J1: 3 } }],
   },
 ];

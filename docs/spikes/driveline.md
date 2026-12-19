@@ -162,3 +162,10 @@ gallery page's browser runs, in a second pull request, will show it.
    twists are declared by the quantities `angvel` and `theta`.
 5. **Chrono's complementarity needs the right solver** (section 4): worth a line in the guide's
    section 12 for any engine with friction or contact.
+6. **A golden case cannot change the set of observables.** `checkGolden` hashes, at every
+   checkpoint, the observables named in the trace's last checkpoint, while the recorder hashes
+   each checkpoint's own. A case that changed the scene mid-run (a fresh `init` into a scene
+   with other relevant observables) recorded, then failed the conformance suite's check from the
+   first checkpoint. The case now changes an inertia instead; the scene change is still covered
+   by the conformance suite's own param round trips. The two tools should agree; left for a
+   later change to `@simengr/verify`.
