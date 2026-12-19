@@ -26,15 +26,19 @@ pipeNetwork.results!(s).heads; // m, one per junction
 pipeNetwork.diagnostics!(s, p); // [] inside the verified envelope
 ```
 
+Demands are reported as met whatever the pressure. Set the param `servicePressure` (m) to be
+warned of junctions below it.
+
 - [`MODEL.md`](MODEL.md): the model card. It covers the equations, the solver, units,
   assumptions, envelope, ledgers, presets, claims, cost, limitations and references.
 - `pipeNetwork.manifest`: the same declarations as data, with the network's JSON Schema and
   the example networks.
 - `verification/verification.json`: written by the tests and shipped in the package. It says
   which conformance checks and claims passed for this version, with the measured errors.
-- [`reference/`](reference): the figures OWA-EPANET 2.2 computes for every example and for
-  Net1 to Net3, recorded by a dev-only script, and how to record them again.
-- [`networks/`](networks): EPANET's Net1 to Net3, reduced to stage 1, for the tests.
+- [`reference/`](reference): the figures OWA-EPANET 2.2 computes for 45 cases under all three
+  laws, recorded by a dev-only script, and how to record them again.
+- [`networks/`](networks): for the tests, modified versions of EPANET's Net1 to Net3 (not the
+  published networks; the reference README lists every change) and six ill-conditioned networks.
 
 ```bash
 npm install @simengr/pipe-network @simengr/kernel

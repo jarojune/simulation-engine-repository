@@ -1,6 +1,6 @@
 {
  "engine": "pipe-network",
- "source": "jarojune/simulation-engine-repository@f71b78210d249d2d45ba72aa32f4d4a1ae6656c3",
+ "source": "jarojune/simulation-engine-repository@ca2e4e744cd8755420a601b081590171962d3da9",
  "node": "v22.23.4",
  "hash": "sha256",
  "traces": [
@@ -8,7 +8,8 @@
    "name": "preset two-loops",
    "seed": 1,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -140,28 +141,28 @@
      "epoch": 1,
      "obs": "bc2c361d9cd89682a501e49501cd0c0cb2a42139ed6ba691c2f44d7b2d7ba63d",
      "snapshot": "69d0b17f5e782c9ff181c5a2e9f3f3d433c987ef6ba48c3974c5a2c620af8abe",
-     "results": "a9f25f9d6d3930c21ceccf596c5f4fdadab1bcea55389a743d53b0923e64b04c"
+     "results": "5f69af232b77dd26fc1f7749000777f74ce9f6aa41131fdd3984eb6f16e07aa0"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "0d615b6182120666fc7f0d0c779b3b3ec7273f9c0ece0a172c254c7b237a2293",
      "snapshot": "26a1d0797afde72c289c2767264ad6a84130138271a8e7394ce41eb3b365b528",
-     "results": "a9f25f9d6d3930c21ceccf596c5f4fdadab1bcea55389a743d53b0923e64b04c"
+     "results": "5f69af232b77dd26fc1f7749000777f74ce9f6aa41131fdd3984eb6f16e07aa0"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "207ce38d93462a61ff48aab2e1b3d29af862c2667d7666d7d3831d2a8d76c773",
      "snapshot": "7aee1908b37004beb4222e2bc6645ffdfcae57617d1028cbb7f8d68b9f6f2a09",
-     "results": "a9f25f9d6d3930c21ceccf596c5f4fdadab1bcea55389a743d53b0923e64b04c"
+     "results": "5f69af232b77dd26fc1f7749000777f74ce9f6aa41131fdd3984eb6f16e07aa0"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "e219df183d13a40d915fcd993d23abc8fd5b961ffafc44c0492d4eca1d788b4c",
      "snapshot": "d79819dd301dbc7865bb409062f0797744117ae5d62c6a375603b394d30ebb98",
-     "results": "a9f25f9d6d3930c21ceccf596c5f4fdadab1bcea55389a743d53b0923e64b04c"
+     "results": "5f69af232b77dd26fc1f7749000777f74ce9f6aa41131fdd3984eb6f16e07aa0"
     }
    ],
    "final": {
@@ -182,7 +183,8 @@
    "name": "preset two-loops",
    "seed": 2,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -314,28 +316,28 @@
      "epoch": 1,
      "obs": "bc2c361d9cd89682a501e49501cd0c0cb2a42139ed6ba691c2f44d7b2d7ba63d",
      "snapshot": "69d0b17f5e782c9ff181c5a2e9f3f3d433c987ef6ba48c3974c5a2c620af8abe",
-     "results": "a9f25f9d6d3930c21ceccf596c5f4fdadab1bcea55389a743d53b0923e64b04c"
+     "results": "5f69af232b77dd26fc1f7749000777f74ce9f6aa41131fdd3984eb6f16e07aa0"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "0d615b6182120666fc7f0d0c779b3b3ec7273f9c0ece0a172c254c7b237a2293",
      "snapshot": "26a1d0797afde72c289c2767264ad6a84130138271a8e7394ce41eb3b365b528",
-     "results": "a9f25f9d6d3930c21ceccf596c5f4fdadab1bcea55389a743d53b0923e64b04c"
+     "results": "5f69af232b77dd26fc1f7749000777f74ce9f6aa41131fdd3984eb6f16e07aa0"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "207ce38d93462a61ff48aab2e1b3d29af862c2667d7666d7d3831d2a8d76c773",
      "snapshot": "7aee1908b37004beb4222e2bc6645ffdfcae57617d1028cbb7f8d68b9f6f2a09",
-     "results": "a9f25f9d6d3930c21ceccf596c5f4fdadab1bcea55389a743d53b0923e64b04c"
+     "results": "5f69af232b77dd26fc1f7749000777f74ce9f6aa41131fdd3984eb6f16e07aa0"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "e219df183d13a40d915fcd993d23abc8fd5b961ffafc44c0492d4eca1d788b4c",
      "snapshot": "d79819dd301dbc7865bb409062f0797744117ae5d62c6a375603b394d30ebb98",
-     "results": "a9f25f9d6d3930c21ceccf596c5f4fdadab1bcea55389a743d53b0923e64b04c"
+     "results": "5f69af232b77dd26fc1f7749000777f74ce9f6aa41131fdd3984eb6f16e07aa0"
     }
    ],
    "final": {
@@ -356,7 +358,8 @@
    "name": "preset two-loops",
    "seed": 3,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -488,28 +491,28 @@
      "epoch": 1,
      "obs": "bc2c361d9cd89682a501e49501cd0c0cb2a42139ed6ba691c2f44d7b2d7ba63d",
      "snapshot": "69d0b17f5e782c9ff181c5a2e9f3f3d433c987ef6ba48c3974c5a2c620af8abe",
-     "results": "a9f25f9d6d3930c21ceccf596c5f4fdadab1bcea55389a743d53b0923e64b04c"
+     "results": "5f69af232b77dd26fc1f7749000777f74ce9f6aa41131fdd3984eb6f16e07aa0"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "0d615b6182120666fc7f0d0c779b3b3ec7273f9c0ece0a172c254c7b237a2293",
      "snapshot": "26a1d0797afde72c289c2767264ad6a84130138271a8e7394ce41eb3b365b528",
-     "results": "a9f25f9d6d3930c21ceccf596c5f4fdadab1bcea55389a743d53b0923e64b04c"
+     "results": "5f69af232b77dd26fc1f7749000777f74ce9f6aa41131fdd3984eb6f16e07aa0"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "207ce38d93462a61ff48aab2e1b3d29af862c2667d7666d7d3831d2a8d76c773",
      "snapshot": "7aee1908b37004beb4222e2bc6645ffdfcae57617d1028cbb7f8d68b9f6f2a09",
-     "results": "a9f25f9d6d3930c21ceccf596c5f4fdadab1bcea55389a743d53b0923e64b04c"
+     "results": "5f69af232b77dd26fc1f7749000777f74ce9f6aa41131fdd3984eb6f16e07aa0"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "e219df183d13a40d915fcd993d23abc8fd5b961ffafc44c0492d4eca1d788b4c",
      "snapshot": "d79819dd301dbc7865bb409062f0797744117ae5d62c6a375603b394d30ebb98",
-     "results": "a9f25f9d6d3930c21ceccf596c5f4fdadab1bcea55389a743d53b0923e64b04c"
+     "results": "5f69af232b77dd26fc1f7749000777f74ce9f6aa41131fdd3984eb6f16e07aa0"
     }
    ],
    "final": {
@@ -530,7 +533,8 @@
    "name": "preset balanced-bridge",
    "seed": 1,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -632,28 +636,28 @@
      "epoch": 1,
      "obs": "8006224e8ec9eaf3b5f9e0c4b0c3f1a7d668a219c89d08142d825474580ab15d",
      "snapshot": "7b478d6df6546b5cf428da491715f319e5916c1b724485ab176e1cca50857c7a",
-     "results": "ab5eea6a3debd508f006dbc4b9137347d0f87b2d8410845ac5326f438d98ccd1"
+     "results": "3cfa3fb9252c1d000a32d235752186c029e8b1ba6c50cdb03c5339291b2d82e9"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "17f42416c566adb903a7eb2ea26d7ea0b93847ef156aa2dc9c9fe1f25f7c0016",
      "snapshot": "b4de04e4f8ec8c0a845b33c4ae81c920eb6dfe6c69c854868697511310d95da0",
-     "results": "ab5eea6a3debd508f006dbc4b9137347d0f87b2d8410845ac5326f438d98ccd1"
+     "results": "3cfa3fb9252c1d000a32d235752186c029e8b1ba6c50cdb03c5339291b2d82e9"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "78368d582b3726900ddb129fae442a272634963e7c1ff26ab5b8ab6c18ff3e9b",
      "snapshot": "2d23e4e05ac15ce520f6242526f31fd25d0cc361ef644d3300d1d5c077755f25",
-     "results": "ab5eea6a3debd508f006dbc4b9137347d0f87b2d8410845ac5326f438d98ccd1"
+     "results": "3cfa3fb9252c1d000a32d235752186c029e8b1ba6c50cdb03c5339291b2d82e9"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "2416f076032f79061863a3fb25d6147f72e0d9fe797da554a78b34332d48058f",
      "snapshot": "bc067cc476f407647ada404ec6be80be185540de78e3b8cb464917a0c4c893ec",
-     "results": "ab5eea6a3debd508f006dbc4b9137347d0f87b2d8410845ac5326f438d98ccd1"
+     "results": "3cfa3fb9252c1d000a32d235752186c029e8b1ba6c50cdb03c5339291b2d82e9"
     }
    ],
    "final": {
@@ -674,7 +678,8 @@
    "name": "preset balanced-bridge",
    "seed": 2,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -776,28 +781,28 @@
      "epoch": 1,
      "obs": "8006224e8ec9eaf3b5f9e0c4b0c3f1a7d668a219c89d08142d825474580ab15d",
      "snapshot": "7b478d6df6546b5cf428da491715f319e5916c1b724485ab176e1cca50857c7a",
-     "results": "ab5eea6a3debd508f006dbc4b9137347d0f87b2d8410845ac5326f438d98ccd1"
+     "results": "3cfa3fb9252c1d000a32d235752186c029e8b1ba6c50cdb03c5339291b2d82e9"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "17f42416c566adb903a7eb2ea26d7ea0b93847ef156aa2dc9c9fe1f25f7c0016",
      "snapshot": "b4de04e4f8ec8c0a845b33c4ae81c920eb6dfe6c69c854868697511310d95da0",
-     "results": "ab5eea6a3debd508f006dbc4b9137347d0f87b2d8410845ac5326f438d98ccd1"
+     "results": "3cfa3fb9252c1d000a32d235752186c029e8b1ba6c50cdb03c5339291b2d82e9"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "78368d582b3726900ddb129fae442a272634963e7c1ff26ab5b8ab6c18ff3e9b",
      "snapshot": "2d23e4e05ac15ce520f6242526f31fd25d0cc361ef644d3300d1d5c077755f25",
-     "results": "ab5eea6a3debd508f006dbc4b9137347d0f87b2d8410845ac5326f438d98ccd1"
+     "results": "3cfa3fb9252c1d000a32d235752186c029e8b1ba6c50cdb03c5339291b2d82e9"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "2416f076032f79061863a3fb25d6147f72e0d9fe797da554a78b34332d48058f",
      "snapshot": "bc067cc476f407647ada404ec6be80be185540de78e3b8cb464917a0c4c893ec",
-     "results": "ab5eea6a3debd508f006dbc4b9137347d0f87b2d8410845ac5326f438d98ccd1"
+     "results": "3cfa3fb9252c1d000a32d235752186c029e8b1ba6c50cdb03c5339291b2d82e9"
     }
    ],
    "final": {
@@ -818,7 +823,8 @@
    "name": "preset balanced-bridge",
    "seed": 3,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -920,28 +926,28 @@
      "epoch": 1,
      "obs": "8006224e8ec9eaf3b5f9e0c4b0c3f1a7d668a219c89d08142d825474580ab15d",
      "snapshot": "7b478d6df6546b5cf428da491715f319e5916c1b724485ab176e1cca50857c7a",
-     "results": "ab5eea6a3debd508f006dbc4b9137347d0f87b2d8410845ac5326f438d98ccd1"
+     "results": "3cfa3fb9252c1d000a32d235752186c029e8b1ba6c50cdb03c5339291b2d82e9"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "17f42416c566adb903a7eb2ea26d7ea0b93847ef156aa2dc9c9fe1f25f7c0016",
      "snapshot": "b4de04e4f8ec8c0a845b33c4ae81c920eb6dfe6c69c854868697511310d95da0",
-     "results": "ab5eea6a3debd508f006dbc4b9137347d0f87b2d8410845ac5326f438d98ccd1"
+     "results": "3cfa3fb9252c1d000a32d235752186c029e8b1ba6c50cdb03c5339291b2d82e9"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "78368d582b3726900ddb129fae442a272634963e7c1ff26ab5b8ab6c18ff3e9b",
      "snapshot": "2d23e4e05ac15ce520f6242526f31fd25d0cc361ef644d3300d1d5c077755f25",
-     "results": "ab5eea6a3debd508f006dbc4b9137347d0f87b2d8410845ac5326f438d98ccd1"
+     "results": "3cfa3fb9252c1d000a32d235752186c029e8b1ba6c50cdb03c5339291b2d82e9"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "2416f076032f79061863a3fb25d6147f72e0d9fe797da554a78b34332d48058f",
      "snapshot": "bc067cc476f407647ada404ec6be80be185540de78e3b8cb464917a0c4c893ec",
-     "results": "ab5eea6a3debd508f006dbc4b9137347d0f87b2d8410845ac5326f438d98ccd1"
+     "results": "3cfa3fb9252c1d000a32d235752186c029e8b1ba6c50cdb03c5339291b2d82e9"
     }
    ],
    "final": {
@@ -962,7 +968,8 @@
    "name": "preset two-reservoirs",
    "seed": 1,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -1017,28 +1024,28 @@
      "epoch": 1,
      "obs": "e0ec0bd8112fcf64c16a920077a24948a1f09c5ce87dd6781097c12bbbdf4829",
      "snapshot": "d747f4621d141e7fa321831db1ce015abe5a94e85dbf249b59743eacdc6de75f",
-     "results": "b9a8efa43c8a33865ae6ae51a24c8998e366f37562687cc36df85d6382cb7e9a"
+     "results": "361088798ae6ebd5636f3d8f29509ae8c2f670def2d6f2ecf0e35a5085d593ab"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "e8212a86b71c3212562d9bc0069eef2c8bf717fa461303d1ca2fd4619ca4d246",
      "snapshot": "7133e9c78f4226eef583955b1525eb5d2bfb4d36c6502ccfe64ad8641432dc98",
-     "results": "b9a8efa43c8a33865ae6ae51a24c8998e366f37562687cc36df85d6382cb7e9a"
+     "results": "361088798ae6ebd5636f3d8f29509ae8c2f670def2d6f2ecf0e35a5085d593ab"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "28107c49ce9b5ffe23e8060e84904e8ed778d658ea141c61c9aacdc85934d7b7",
      "snapshot": "71377e994b570c4eeaff4950cf14b16d0449fb707015dd13cc6fd4702a4b58a8",
-     "results": "b9a8efa43c8a33865ae6ae51a24c8998e366f37562687cc36df85d6382cb7e9a"
+     "results": "361088798ae6ebd5636f3d8f29509ae8c2f670def2d6f2ecf0e35a5085d593ab"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "ca1da83a250d7f25c6cc81e316ac16dd70bad7249d407a8a7a9804c4cd0e78aa",
      "snapshot": "c9a331a7d4785d5d99977e279c9a76ff21db8675cf03761ad6550b52251c637c",
-     "results": "b9a8efa43c8a33865ae6ae51a24c8998e366f37562687cc36df85d6382cb7e9a"
+     "results": "361088798ae6ebd5636f3d8f29509ae8c2f670def2d6f2ecf0e35a5085d593ab"
     }
    ],
    "final": {
@@ -1059,7 +1066,8 @@
    "name": "preset two-reservoirs",
    "seed": 2,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -1114,28 +1122,28 @@
      "epoch": 1,
      "obs": "e0ec0bd8112fcf64c16a920077a24948a1f09c5ce87dd6781097c12bbbdf4829",
      "snapshot": "d747f4621d141e7fa321831db1ce015abe5a94e85dbf249b59743eacdc6de75f",
-     "results": "b9a8efa43c8a33865ae6ae51a24c8998e366f37562687cc36df85d6382cb7e9a"
+     "results": "361088798ae6ebd5636f3d8f29509ae8c2f670def2d6f2ecf0e35a5085d593ab"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "e8212a86b71c3212562d9bc0069eef2c8bf717fa461303d1ca2fd4619ca4d246",
      "snapshot": "7133e9c78f4226eef583955b1525eb5d2bfb4d36c6502ccfe64ad8641432dc98",
-     "results": "b9a8efa43c8a33865ae6ae51a24c8998e366f37562687cc36df85d6382cb7e9a"
+     "results": "361088798ae6ebd5636f3d8f29509ae8c2f670def2d6f2ecf0e35a5085d593ab"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "28107c49ce9b5ffe23e8060e84904e8ed778d658ea141c61c9aacdc85934d7b7",
      "snapshot": "71377e994b570c4eeaff4950cf14b16d0449fb707015dd13cc6fd4702a4b58a8",
-     "results": "b9a8efa43c8a33865ae6ae51a24c8998e366f37562687cc36df85d6382cb7e9a"
+     "results": "361088798ae6ebd5636f3d8f29509ae8c2f670def2d6f2ecf0e35a5085d593ab"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "ca1da83a250d7f25c6cc81e316ac16dd70bad7249d407a8a7a9804c4cd0e78aa",
      "snapshot": "c9a331a7d4785d5d99977e279c9a76ff21db8675cf03761ad6550b52251c637c",
-     "results": "b9a8efa43c8a33865ae6ae51a24c8998e366f37562687cc36df85d6382cb7e9a"
+     "results": "361088798ae6ebd5636f3d8f29509ae8c2f670def2d6f2ecf0e35a5085d593ab"
     }
    ],
    "final": {
@@ -1156,7 +1164,8 @@
    "name": "preset two-reservoirs",
    "seed": 3,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -1211,28 +1220,28 @@
      "epoch": 1,
      "obs": "e0ec0bd8112fcf64c16a920077a24948a1f09c5ce87dd6781097c12bbbdf4829",
      "snapshot": "d747f4621d141e7fa321831db1ce015abe5a94e85dbf249b59743eacdc6de75f",
-     "results": "b9a8efa43c8a33865ae6ae51a24c8998e366f37562687cc36df85d6382cb7e9a"
+     "results": "361088798ae6ebd5636f3d8f29509ae8c2f670def2d6f2ecf0e35a5085d593ab"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "e8212a86b71c3212562d9bc0069eef2c8bf717fa461303d1ca2fd4619ca4d246",
      "snapshot": "7133e9c78f4226eef583955b1525eb5d2bfb4d36c6502ccfe64ad8641432dc98",
-     "results": "b9a8efa43c8a33865ae6ae51a24c8998e366f37562687cc36df85d6382cb7e9a"
+     "results": "361088798ae6ebd5636f3d8f29509ae8c2f670def2d6f2ecf0e35a5085d593ab"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "28107c49ce9b5ffe23e8060e84904e8ed778d658ea141c61c9aacdc85934d7b7",
      "snapshot": "71377e994b570c4eeaff4950cf14b16d0449fb707015dd13cc6fd4702a4b58a8",
-     "results": "b9a8efa43c8a33865ae6ae51a24c8998e366f37562687cc36df85d6382cb7e9a"
+     "results": "361088798ae6ebd5636f3d8f29509ae8c2f670def2d6f2ecf0e35a5085d593ab"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "ca1da83a250d7f25c6cc81e316ac16dd70bad7249d407a8a7a9804c4cd0e78aa",
      "snapshot": "c9a331a7d4785d5d99977e279c9a76ff21db8675cf03761ad6550b52251c637c",
-     "results": "b9a8efa43c8a33865ae6ae51a24c8998e366f37562687cc36df85d6382cb7e9a"
+     "results": "361088798ae6ebd5636f3d8f29509ae8c2f670def2d6f2ecf0e35a5085d593ab"
     }
    ],
    "final": {
@@ -1253,7 +1262,8 @@
    "name": "network single-pipe",
    "seed": 1,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -1294,28 +1304,28 @@
      "epoch": 1,
      "obs": "528054df1454648e633e241cc3df3ec0e18c999e566e283bb13d0ec315f17ceb",
      "snapshot": "b5cffa55e61d0e19041b3aaf41c2c302061e342eae6289518a780359a8544245",
-     "results": "1bf2cad71ebdc82411c223f65bfa1f85fc609d1117a74724338f96932e8f01f1"
+     "results": "e09a9967403a666d1f8c4f625d23d04ac42a46e4140cdd3072b4cb754918120f"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "216378f87d90c99af684dcd8a34f0072d104cfc27d678b440feaa042ea01cfd0",
      "snapshot": "75db98a68a86adc693757898c1d1f4172a728cf3bb39666210a5b9a3cdb95fe6",
-     "results": "1bf2cad71ebdc82411c223f65bfa1f85fc609d1117a74724338f96932e8f01f1"
+     "results": "e09a9967403a666d1f8c4f625d23d04ac42a46e4140cdd3072b4cb754918120f"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "96683dac6696390c0c9f0b11b54e843fbbbdb9641ba2eea064dd284e1034127d",
      "snapshot": "dbce8cf535b6c77242216bc7121ee3e172b51b1323c9e0e708d1bb6fa7b33866",
-     "results": "1bf2cad71ebdc82411c223f65bfa1f85fc609d1117a74724338f96932e8f01f1"
+     "results": "e09a9967403a666d1f8c4f625d23d04ac42a46e4140cdd3072b4cb754918120f"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "b4e2e8983a64b118c6b7cbc5090c5d3866f624c7b88c5a8808c1b80eab344974",
      "snapshot": "57d125ce84632271e1354ce64d40dbdcf20eca4489672f29001a89f2057995f5",
-     "results": "1bf2cad71ebdc82411c223f65bfa1f85fc609d1117a74724338f96932e8f01f1"
+     "results": "e09a9967403a666d1f8c4f625d23d04ac42a46e4140cdd3072b4cb754918120f"
     }
    ],
    "final": {
@@ -1336,7 +1346,8 @@
    "name": "network single-pipe",
    "seed": 2,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -1377,28 +1388,28 @@
      "epoch": 1,
      "obs": "528054df1454648e633e241cc3df3ec0e18c999e566e283bb13d0ec315f17ceb",
      "snapshot": "b5cffa55e61d0e19041b3aaf41c2c302061e342eae6289518a780359a8544245",
-     "results": "1bf2cad71ebdc82411c223f65bfa1f85fc609d1117a74724338f96932e8f01f1"
+     "results": "e09a9967403a666d1f8c4f625d23d04ac42a46e4140cdd3072b4cb754918120f"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "216378f87d90c99af684dcd8a34f0072d104cfc27d678b440feaa042ea01cfd0",
      "snapshot": "75db98a68a86adc693757898c1d1f4172a728cf3bb39666210a5b9a3cdb95fe6",
-     "results": "1bf2cad71ebdc82411c223f65bfa1f85fc609d1117a74724338f96932e8f01f1"
+     "results": "e09a9967403a666d1f8c4f625d23d04ac42a46e4140cdd3072b4cb754918120f"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "96683dac6696390c0c9f0b11b54e843fbbbdb9641ba2eea064dd284e1034127d",
      "snapshot": "dbce8cf535b6c77242216bc7121ee3e172b51b1323c9e0e708d1bb6fa7b33866",
-     "results": "1bf2cad71ebdc82411c223f65bfa1f85fc609d1117a74724338f96932e8f01f1"
+     "results": "e09a9967403a666d1f8c4f625d23d04ac42a46e4140cdd3072b4cb754918120f"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "b4e2e8983a64b118c6b7cbc5090c5d3866f624c7b88c5a8808c1b80eab344974",
      "snapshot": "57d125ce84632271e1354ce64d40dbdcf20eca4489672f29001a89f2057995f5",
-     "results": "1bf2cad71ebdc82411c223f65bfa1f85fc609d1117a74724338f96932e8f01f1"
+     "results": "e09a9967403a666d1f8c4f625d23d04ac42a46e4140cdd3072b4cb754918120f"
     }
    ],
    "final": {
@@ -1419,7 +1430,8 @@
    "name": "network single-pipe",
    "seed": 3,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -1460,28 +1472,28 @@
      "epoch": 1,
      "obs": "528054df1454648e633e241cc3df3ec0e18c999e566e283bb13d0ec315f17ceb",
      "snapshot": "b5cffa55e61d0e19041b3aaf41c2c302061e342eae6289518a780359a8544245",
-     "results": "1bf2cad71ebdc82411c223f65bfa1f85fc609d1117a74724338f96932e8f01f1"
+     "results": "e09a9967403a666d1f8c4f625d23d04ac42a46e4140cdd3072b4cb754918120f"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "216378f87d90c99af684dcd8a34f0072d104cfc27d678b440feaa042ea01cfd0",
      "snapshot": "75db98a68a86adc693757898c1d1f4172a728cf3bb39666210a5b9a3cdb95fe6",
-     "results": "1bf2cad71ebdc82411c223f65bfa1f85fc609d1117a74724338f96932e8f01f1"
+     "results": "e09a9967403a666d1f8c4f625d23d04ac42a46e4140cdd3072b4cb754918120f"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "96683dac6696390c0c9f0b11b54e843fbbbdb9641ba2eea064dd284e1034127d",
      "snapshot": "dbce8cf535b6c77242216bc7121ee3e172b51b1323c9e0e708d1bb6fa7b33866",
-     "results": "1bf2cad71ebdc82411c223f65bfa1f85fc609d1117a74724338f96932e8f01f1"
+     "results": "e09a9967403a666d1f8c4f625d23d04ac42a46e4140cdd3072b4cb754918120f"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "b4e2e8983a64b118c6b7cbc5090c5d3866f624c7b88c5a8808c1b80eab344974",
      "snapshot": "57d125ce84632271e1354ce64d40dbdcf20eca4489672f29001a89f2057995f5",
-     "results": "1bf2cad71ebdc82411c223f65bfa1f85fc609d1117a74724338f96932e8f01f1"
+     "results": "e09a9967403a666d1f8c4f625d23d04ac42a46e4140cdd3072b4cb754918120f"
     }
    ],
    "final": {
@@ -1502,7 +1514,8 @@
    "name": "network series",
    "seed": 1,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -1558,28 +1571,28 @@
      "epoch": 1,
      "obs": "0d38423c2d39da5113779cedf1196826921378aa254ce562482c6e6cb96c0fc4",
      "snapshot": "072792bd4ca9c1fb4c2ce5ea9fffa7720ce70230aa41c0e2c2bc8561d0d6da6b",
-     "results": "0ed425b3ceddfb83aeb2fabef74ad99386fc59bd20f4e2a749dda4bcf11f6b9d"
+     "results": "362b38dc75f3ccd8c2065d46b5b373e0ab495c6e3095030112d866adbf8cbfab"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "789405c32d76c6c4cab4b57c8cecd09381a4e7a93b84dda15268e243c68b5494",
      "snapshot": "b10bc94d51334ccb6881d14d79f8b05267b57404335a993a02e1450342692291",
-     "results": "0ed425b3ceddfb83aeb2fabef74ad99386fc59bd20f4e2a749dda4bcf11f6b9d"
+     "results": "362b38dc75f3ccd8c2065d46b5b373e0ab495c6e3095030112d866adbf8cbfab"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "5159116e7e55062f6d10222247090bf2a94299e8e2914ccf00e0f0344b5aef5d",
      "snapshot": "c17c0118d014e9f793c102cc247b8dfc413d9c27c7cec66eefd4fef6bb417644",
-     "results": "0ed425b3ceddfb83aeb2fabef74ad99386fc59bd20f4e2a749dda4bcf11f6b9d"
+     "results": "362b38dc75f3ccd8c2065d46b5b373e0ab495c6e3095030112d866adbf8cbfab"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "995ec87904abe8eb4727bb5b743d3c9d9f0af001f8fd40d0a4cecba11d187e1f",
      "snapshot": "f976e590ff88bd5f53e6cc66115476c6397cf5a481f15f23e75ac74968bb860f",
-     "results": "0ed425b3ceddfb83aeb2fabef74ad99386fc59bd20f4e2a749dda4bcf11f6b9d"
+     "results": "362b38dc75f3ccd8c2065d46b5b373e0ab495c6e3095030112d866adbf8cbfab"
     }
    ],
    "final": {
@@ -1600,7 +1613,8 @@
    "name": "network series",
    "seed": 2,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -1656,28 +1670,28 @@
      "epoch": 1,
      "obs": "0d38423c2d39da5113779cedf1196826921378aa254ce562482c6e6cb96c0fc4",
      "snapshot": "072792bd4ca9c1fb4c2ce5ea9fffa7720ce70230aa41c0e2c2bc8561d0d6da6b",
-     "results": "0ed425b3ceddfb83aeb2fabef74ad99386fc59bd20f4e2a749dda4bcf11f6b9d"
+     "results": "362b38dc75f3ccd8c2065d46b5b373e0ab495c6e3095030112d866adbf8cbfab"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "789405c32d76c6c4cab4b57c8cecd09381a4e7a93b84dda15268e243c68b5494",
      "snapshot": "b10bc94d51334ccb6881d14d79f8b05267b57404335a993a02e1450342692291",
-     "results": "0ed425b3ceddfb83aeb2fabef74ad99386fc59bd20f4e2a749dda4bcf11f6b9d"
+     "results": "362b38dc75f3ccd8c2065d46b5b373e0ab495c6e3095030112d866adbf8cbfab"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "5159116e7e55062f6d10222247090bf2a94299e8e2914ccf00e0f0344b5aef5d",
      "snapshot": "c17c0118d014e9f793c102cc247b8dfc413d9c27c7cec66eefd4fef6bb417644",
-     "results": "0ed425b3ceddfb83aeb2fabef74ad99386fc59bd20f4e2a749dda4bcf11f6b9d"
+     "results": "362b38dc75f3ccd8c2065d46b5b373e0ab495c6e3095030112d866adbf8cbfab"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "995ec87904abe8eb4727bb5b743d3c9d9f0af001f8fd40d0a4cecba11d187e1f",
      "snapshot": "f976e590ff88bd5f53e6cc66115476c6397cf5a481f15f23e75ac74968bb860f",
-     "results": "0ed425b3ceddfb83aeb2fabef74ad99386fc59bd20f4e2a749dda4bcf11f6b9d"
+     "results": "362b38dc75f3ccd8c2065d46b5b373e0ab495c6e3095030112d866adbf8cbfab"
     }
    ],
    "final": {
@@ -1698,7 +1712,8 @@
    "name": "network series",
    "seed": 3,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -1754,28 +1769,28 @@
      "epoch": 1,
      "obs": "0d38423c2d39da5113779cedf1196826921378aa254ce562482c6e6cb96c0fc4",
      "snapshot": "072792bd4ca9c1fb4c2ce5ea9fffa7720ce70230aa41c0e2c2bc8561d0d6da6b",
-     "results": "0ed425b3ceddfb83aeb2fabef74ad99386fc59bd20f4e2a749dda4bcf11f6b9d"
+     "results": "362b38dc75f3ccd8c2065d46b5b373e0ab495c6e3095030112d866adbf8cbfab"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "789405c32d76c6c4cab4b57c8cecd09381a4e7a93b84dda15268e243c68b5494",
      "snapshot": "b10bc94d51334ccb6881d14d79f8b05267b57404335a993a02e1450342692291",
-     "results": "0ed425b3ceddfb83aeb2fabef74ad99386fc59bd20f4e2a749dda4bcf11f6b9d"
+     "results": "362b38dc75f3ccd8c2065d46b5b373e0ab495c6e3095030112d866adbf8cbfab"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "5159116e7e55062f6d10222247090bf2a94299e8e2914ccf00e0f0344b5aef5d",
      "snapshot": "c17c0118d014e9f793c102cc247b8dfc413d9c27c7cec66eefd4fef6bb417644",
-     "results": "0ed425b3ceddfb83aeb2fabef74ad99386fc59bd20f4e2a749dda4bcf11f6b9d"
+     "results": "362b38dc75f3ccd8c2065d46b5b373e0ab495c6e3095030112d866adbf8cbfab"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "995ec87904abe8eb4727bb5b743d3c9d9f0af001f8fd40d0a4cecba11d187e1f",
      "snapshot": "f976e590ff88bd5f53e6cc66115476c6397cf5a481f15f23e75ac74968bb860f",
-     "results": "0ed425b3ceddfb83aeb2fabef74ad99386fc59bd20f4e2a749dda4bcf11f6b9d"
+     "results": "362b38dc75f3ccd8c2065d46b5b373e0ab495c6e3095030112d866adbf8cbfab"
     }
    ],
    "final": {
@@ -1796,7 +1811,8 @@
    "name": "network parallel",
    "seed": 1,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -1854,28 +1870,28 @@
      "epoch": 1,
      "obs": "fe5b2c0c12f6ad932ccdf72b36b83b4cef7f73130b26205e38ded608f196eb57",
      "snapshot": "49eeeb7e5f30e6e9440aa7e5e0dd53158c3872554a1f94e74e6323e1da2d8314",
-     "results": "d324ea9451ad52fb99b5d1518ca8bc92b1ddefa0fced2fdc6d6cdd2e1a7096b0"
+     "results": "018ae5c2f546687a871f1925bba2f29a51784df725794e5bb2ebc39721550eee"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "00eb6633e4243866a39d28f418145847616b458784e648402c767a4d4a6ccf3b",
      "snapshot": "9e3f4fe41f155b53442820b8c683a49e5e91f72d12d6bc4d2a2e9a4cfb331ff7",
-     "results": "d324ea9451ad52fb99b5d1518ca8bc92b1ddefa0fced2fdc6d6cdd2e1a7096b0"
+     "results": "018ae5c2f546687a871f1925bba2f29a51784df725794e5bb2ebc39721550eee"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "57184feeafb77b7b4e78e9fcf40de07a7db094304866ab79fb4bf2a3c89ad43a",
      "snapshot": "5b442497f96e773a12685214adfd308390ab2ceb924b6eef6039874394d183e8",
-     "results": "d324ea9451ad52fb99b5d1518ca8bc92b1ddefa0fced2fdc6d6cdd2e1a7096b0"
+     "results": "018ae5c2f546687a871f1925bba2f29a51784df725794e5bb2ebc39721550eee"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "38b971701208207afbe716d12ea8282277c6e0ec98f03abfae4e1139cf6e9e50",
      "snapshot": "0fac23e72816cb5e2eb24c6dfe0b51ab01bd41104327ff8aadfd5bc94e7b0b13",
-     "results": "d324ea9451ad52fb99b5d1518ca8bc92b1ddefa0fced2fdc6d6cdd2e1a7096b0"
+     "results": "018ae5c2f546687a871f1925bba2f29a51784df725794e5bb2ebc39721550eee"
     }
    ],
    "final": {
@@ -1896,7 +1912,8 @@
    "name": "network parallel",
    "seed": 2,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -1954,28 +1971,28 @@
      "epoch": 1,
      "obs": "fe5b2c0c12f6ad932ccdf72b36b83b4cef7f73130b26205e38ded608f196eb57",
      "snapshot": "49eeeb7e5f30e6e9440aa7e5e0dd53158c3872554a1f94e74e6323e1da2d8314",
-     "results": "d324ea9451ad52fb99b5d1518ca8bc92b1ddefa0fced2fdc6d6cdd2e1a7096b0"
+     "results": "018ae5c2f546687a871f1925bba2f29a51784df725794e5bb2ebc39721550eee"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "00eb6633e4243866a39d28f418145847616b458784e648402c767a4d4a6ccf3b",
      "snapshot": "9e3f4fe41f155b53442820b8c683a49e5e91f72d12d6bc4d2a2e9a4cfb331ff7",
-     "results": "d324ea9451ad52fb99b5d1518ca8bc92b1ddefa0fced2fdc6d6cdd2e1a7096b0"
+     "results": "018ae5c2f546687a871f1925bba2f29a51784df725794e5bb2ebc39721550eee"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "57184feeafb77b7b4e78e9fcf40de07a7db094304866ab79fb4bf2a3c89ad43a",
      "snapshot": "5b442497f96e773a12685214adfd308390ab2ceb924b6eef6039874394d183e8",
-     "results": "d324ea9451ad52fb99b5d1518ca8bc92b1ddefa0fced2fdc6d6cdd2e1a7096b0"
+     "results": "018ae5c2f546687a871f1925bba2f29a51784df725794e5bb2ebc39721550eee"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "38b971701208207afbe716d12ea8282277c6e0ec98f03abfae4e1139cf6e9e50",
      "snapshot": "0fac23e72816cb5e2eb24c6dfe0b51ab01bd41104327ff8aadfd5bc94e7b0b13",
-     "results": "d324ea9451ad52fb99b5d1518ca8bc92b1ddefa0fced2fdc6d6cdd2e1a7096b0"
+     "results": "018ae5c2f546687a871f1925bba2f29a51784df725794e5bb2ebc39721550eee"
     }
    ],
    "final": {
@@ -1996,7 +2013,8 @@
    "name": "network parallel",
    "seed": 3,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 20,
    "every": 5,
@@ -2054,28 +2072,28 @@
      "epoch": 1,
      "obs": "fe5b2c0c12f6ad932ccdf72b36b83b4cef7f73130b26205e38ded608f196eb57",
      "snapshot": "49eeeb7e5f30e6e9440aa7e5e0dd53158c3872554a1f94e74e6323e1da2d8314",
-     "results": "d324ea9451ad52fb99b5d1518ca8bc92b1ddefa0fced2fdc6d6cdd2e1a7096b0"
+     "results": "018ae5c2f546687a871f1925bba2f29a51784df725794e5bb2ebc39721550eee"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "00eb6633e4243866a39d28f418145847616b458784e648402c767a4d4a6ccf3b",
      "snapshot": "9e3f4fe41f155b53442820b8c683a49e5e91f72d12d6bc4d2a2e9a4cfb331ff7",
-     "results": "d324ea9451ad52fb99b5d1518ca8bc92b1ddefa0fced2fdc6d6cdd2e1a7096b0"
+     "results": "018ae5c2f546687a871f1925bba2f29a51784df725794e5bb2ebc39721550eee"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "57184feeafb77b7b4e78e9fcf40de07a7db094304866ab79fb4bf2a3c89ad43a",
      "snapshot": "5b442497f96e773a12685214adfd308390ab2ceb924b6eef6039874394d183e8",
-     "results": "d324ea9451ad52fb99b5d1518ca8bc92b1ddefa0fced2fdc6d6cdd2e1a7096b0"
+     "results": "018ae5c2f546687a871f1925bba2f29a51784df725794e5bb2ebc39721550eee"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "38b971701208207afbe716d12ea8282277c6e0ec98f03abfae4e1139cf6e9e50",
      "snapshot": "0fac23e72816cb5e2eb24c6dfe0b51ab01bd41104327ff8aadfd5bc94e7b0b13",
-     "results": "d324ea9451ad52fb99b5d1518ca8bc92b1ddefa0fced2fdc6d6cdd2e1a7096b0"
+     "results": "018ae5c2f546687a871f1925bba2f29a51784df725794e5bb2ebc39721550eee"
     }
    ],
    "final": {
@@ -2096,7 +2114,8 @@
    "name": "flow reversed by the head shift, then restored",
    "seed": 1,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 30,
    "every": 5,
@@ -2164,42 +2183,42 @@
      "epoch": 1,
      "obs": "e0ec0bd8112fcf64c16a920077a24948a1f09c5ce87dd6781097c12bbbdf4829",
      "snapshot": "d747f4621d141e7fa321831db1ce015abe5a94e85dbf249b59743eacdc6de75f",
-     "results": "b9a8efa43c8a33865ae6ae51a24c8998e366f37562687cc36df85d6382cb7e9a"
+     "results": "361088798ae6ebd5636f3d8f29509ae8c2f670def2d6f2ecf0e35a5085d593ab"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "8523cdd8af038a049bce215f35a3cf84569dd4b42fbc769081e89e9faf80c945",
      "snapshot": "00aa74baf358712c62243628330487b2018034427acd55303cb10360b1267518",
-     "results": "8a7e6f715b4c77bbb8c353bd9de41609b8b1e6a951b815b10ae676fa7c9500b0"
+     "results": "be9d90e9a6ce08b34ded4207b2b7f68a4a31c73e53483549d996031c52e0e2fa"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "44bceb571cc6f6a2441b43a4a03aa893261ec38225eec4bf1d6bdb6d5a8f3f8f",
      "snapshot": "a9a38a1e22910584f7d3f808526d3b1084f1b4e48e7af6adf195663bd64fd3f9",
-     "results": "8a7e6f715b4c77bbb8c353bd9de41609b8b1e6a951b815b10ae676fa7c9500b0"
+     "results": "be9d90e9a6ce08b34ded4207b2b7f68a4a31c73e53483549d996031c52e0e2fa"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "2d1f876936ba8cd8071b63238dad86d51eb2175738461b104f3c58042378e870",
      "snapshot": "c9a331a7d4785d5d99977e279c9a76ff21db8675cf03761ad6550b52251c637c",
-     "results": "6360adb2fbc7cf1ba0a3c3597bdbbb4a68704174e8ce53eda736f32a83fc4479"
+     "results": "57e35b2dd3154314e269332d76f4831ccb7f5a9c27eafb1f32482853273f3663"
     },
     {
      "step": 25,
      "epoch": 1,
      "obs": "8a320d63694a086ddf85e79776bf1285dcad717d7f65ae7e36099cf25eccdcf0",
      "snapshot": "f429c9a9ccce34408cb22e566b4f81eb575e362feb12f4dada3b20f087cd9448",
-     "results": "6360adb2fbc7cf1ba0a3c3597bdbbb4a68704174e8ce53eda736f32a83fc4479"
+     "results": "57e35b2dd3154314e269332d76f4831ccb7f5a9c27eafb1f32482853273f3663"
     },
     {
      "step": 30,
      "epoch": 1,
      "obs": "c402420fdd93c0a810bc4b09924b8423d626368b9af0a79bbe9d80610f946b1f",
      "snapshot": "604a7a7afd6c506151ca4254a10460666f52931afa3b6642d300adb1830314b2",
-     "results": "6360adb2fbc7cf1ba0a3c3597bdbbb4a68704174e8ce53eda736f32a83fc4479"
+     "results": "57e35b2dd3154314e269332d76f4831ccb7f5a9c27eafb1f32482853273f3663"
     }
    ],
    "final": {
@@ -2220,7 +2239,8 @@
    "name": "flow reversed by the head shift, then restored",
    "seed": 2,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 30,
    "every": 5,
@@ -2288,42 +2308,42 @@
      "epoch": 1,
      "obs": "e0ec0bd8112fcf64c16a920077a24948a1f09c5ce87dd6781097c12bbbdf4829",
      "snapshot": "d747f4621d141e7fa321831db1ce015abe5a94e85dbf249b59743eacdc6de75f",
-     "results": "b9a8efa43c8a33865ae6ae51a24c8998e366f37562687cc36df85d6382cb7e9a"
+     "results": "361088798ae6ebd5636f3d8f29509ae8c2f670def2d6f2ecf0e35a5085d593ab"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "8523cdd8af038a049bce215f35a3cf84569dd4b42fbc769081e89e9faf80c945",
      "snapshot": "00aa74baf358712c62243628330487b2018034427acd55303cb10360b1267518",
-     "results": "8a7e6f715b4c77bbb8c353bd9de41609b8b1e6a951b815b10ae676fa7c9500b0"
+     "results": "be9d90e9a6ce08b34ded4207b2b7f68a4a31c73e53483549d996031c52e0e2fa"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "44bceb571cc6f6a2441b43a4a03aa893261ec38225eec4bf1d6bdb6d5a8f3f8f",
      "snapshot": "a9a38a1e22910584f7d3f808526d3b1084f1b4e48e7af6adf195663bd64fd3f9",
-     "results": "8a7e6f715b4c77bbb8c353bd9de41609b8b1e6a951b815b10ae676fa7c9500b0"
+     "results": "be9d90e9a6ce08b34ded4207b2b7f68a4a31c73e53483549d996031c52e0e2fa"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "2d1f876936ba8cd8071b63238dad86d51eb2175738461b104f3c58042378e870",
      "snapshot": "c9a331a7d4785d5d99977e279c9a76ff21db8675cf03761ad6550b52251c637c",
-     "results": "6360adb2fbc7cf1ba0a3c3597bdbbb4a68704174e8ce53eda736f32a83fc4479"
+     "results": "57e35b2dd3154314e269332d76f4831ccb7f5a9c27eafb1f32482853273f3663"
     },
     {
      "step": 25,
      "epoch": 1,
      "obs": "8a320d63694a086ddf85e79776bf1285dcad717d7f65ae7e36099cf25eccdcf0",
      "snapshot": "f429c9a9ccce34408cb22e566b4f81eb575e362feb12f4dada3b20f087cd9448",
-     "results": "6360adb2fbc7cf1ba0a3c3597bdbbb4a68704174e8ce53eda736f32a83fc4479"
+     "results": "57e35b2dd3154314e269332d76f4831ccb7f5a9c27eafb1f32482853273f3663"
     },
     {
      "step": 30,
      "epoch": 1,
      "obs": "c402420fdd93c0a810bc4b09924b8423d626368b9af0a79bbe9d80610f946b1f",
      "snapshot": "604a7a7afd6c506151ca4254a10460666f52931afa3b6642d300adb1830314b2",
-     "results": "6360adb2fbc7cf1ba0a3c3597bdbbb4a68704174e8ce53eda736f32a83fc4479"
+     "results": "57e35b2dd3154314e269332d76f4831ccb7f5a9c27eafb1f32482853273f3663"
     }
    ],
    "final": {
@@ -2344,7 +2364,8 @@
    "name": "flow reversed by the head shift, then restored",
    "seed": 3,
    "params": {
-    "tol": 1e-10
+    "tol": 1e-10,
+    "servicePressure": 0
    },
    "steps": 30,
    "every": 5,
@@ -2412,42 +2433,42 @@
      "epoch": 1,
      "obs": "e0ec0bd8112fcf64c16a920077a24948a1f09c5ce87dd6781097c12bbbdf4829",
      "snapshot": "d747f4621d141e7fa321831db1ce015abe5a94e85dbf249b59743eacdc6de75f",
-     "results": "b9a8efa43c8a33865ae6ae51a24c8998e366f37562687cc36df85d6382cb7e9a"
+     "results": "361088798ae6ebd5636f3d8f29509ae8c2f670def2d6f2ecf0e35a5085d593ab"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "8523cdd8af038a049bce215f35a3cf84569dd4b42fbc769081e89e9faf80c945",
      "snapshot": "00aa74baf358712c62243628330487b2018034427acd55303cb10360b1267518",
-     "results": "8a7e6f715b4c77bbb8c353bd9de41609b8b1e6a951b815b10ae676fa7c9500b0"
+     "results": "be9d90e9a6ce08b34ded4207b2b7f68a4a31c73e53483549d996031c52e0e2fa"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "44bceb571cc6f6a2441b43a4a03aa893261ec38225eec4bf1d6bdb6d5a8f3f8f",
      "snapshot": "a9a38a1e22910584f7d3f808526d3b1084f1b4e48e7af6adf195663bd64fd3f9",
-     "results": "8a7e6f715b4c77bbb8c353bd9de41609b8b1e6a951b815b10ae676fa7c9500b0"
+     "results": "be9d90e9a6ce08b34ded4207b2b7f68a4a31c73e53483549d996031c52e0e2fa"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "2d1f876936ba8cd8071b63238dad86d51eb2175738461b104f3c58042378e870",
      "snapshot": "c9a331a7d4785d5d99977e279c9a76ff21db8675cf03761ad6550b52251c637c",
-     "results": "6360adb2fbc7cf1ba0a3c3597bdbbb4a68704174e8ce53eda736f32a83fc4479"
+     "results": "57e35b2dd3154314e269332d76f4831ccb7f5a9c27eafb1f32482853273f3663"
     },
     {
      "step": 25,
      "epoch": 1,
      "obs": "8a320d63694a086ddf85e79776bf1285dcad717d7f65ae7e36099cf25eccdcf0",
      "snapshot": "f429c9a9ccce34408cb22e566b4f81eb575e362feb12f4dada3b20f087cd9448",
-     "results": "6360adb2fbc7cf1ba0a3c3597bdbbb4a68704174e8ce53eda736f32a83fc4479"
+     "results": "57e35b2dd3154314e269332d76f4831ccb7f5a9c27eafb1f32482853273f3663"
     },
     {
      "step": 30,
      "epoch": 1,
      "obs": "c402420fdd93c0a810bc4b09924b8423d626368b9af0a79bbe9d80610f946b1f",
      "snapshot": "604a7a7afd6c506151ca4254a10460666f52931afa3b6642d300adb1830314b2",
-     "results": "6360adb2fbc7cf1ba0a3c3597bdbbb4a68704174e8ce53eda736f32a83fc4479"
+     "results": "57e35b2dd3154314e269332d76f4831ccb7f5a9c27eafb1f32482853273f3663"
     }
    ],
    "final": {
@@ -2468,7 +2489,8 @@
    "name": "demand multiplied, tolerance tightened",
    "seed": 1,
    "params": {
-    "tol": 0.000001
+    "tol": 0.000001,
+    "servicePressure": 0
    },
    "steps": 30,
    "every": 5,
@@ -2620,42 +2642,42 @@
      "epoch": 1,
      "obs": "9f2e350105d93a9f26a934782b2c1e84fc8a6f78cedd0499066f0c4a587d4afa",
      "snapshot": "4b55e7c5d4250ee0711e8dfc2714607a6ad0a7502cc9fecf90b8f2c16dba4644",
-     "results": "a934bdb0db8cef889bfe04106cf0fb6e9cbf147e0b6c22756e2332e93e79fb2a"
+     "results": "1cd344585ec93880df3f0e246e1a6b902873bad7c2fadfdffc4a195893d02949"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "a5e10fecae8281fd24c900b71e396c5ce1f818e2269f6ed4339aca67d2683888",
      "snapshot": "06be2c31f015a80dc74db998cc75018cf7b790a46e54f4c591fc39676a782362",
-     "results": "5efe2a8e8321b26dcda7312fc029a5d25da148dc4e8fc08b48fd5170a7b68161"
+     "results": "69755365d8951803c23b16000cf734b64d64e4074185eb977b5c6a5a18099ee5"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "f5e57fc7a3798c1b2de064b4aa88beb1f2d2030fc59a2dc59e61c8031ae1b2ca",
      "snapshot": "addddec3399c9a5f8f6bcc61d83fc10ffbc80f0267a5212c49b05b45452b0c0b",
-     "results": "5efe2a8e8321b26dcda7312fc029a5d25da148dc4e8fc08b48fd5170a7b68161"
+     "results": "69755365d8951803c23b16000cf734b64d64e4074185eb977b5c6a5a18099ee5"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "40aa5a122e2bd3dceb82bff0385420c59a6428aad42009ebe42a805f1c75e1ff",
      "snapshot": "663c387ceb0a045beba3ca890bff98723f7a2a54b2ebcc618a6fcfd95b349a75",
-     "results": "5efe2a8e8321b26dcda7312fc029a5d25da148dc4e8fc08b48fd5170a7b68161"
+     "results": "69755365d8951803c23b16000cf734b64d64e4074185eb977b5c6a5a18099ee5"
     },
     {
      "step": 25,
      "epoch": 1,
      "obs": "805e89ab4080b28868ee69c6b37817d3a79991334752cd79810b906cc1d7d036",
      "snapshot": "97b5a1560e83b410f84a914e834cf367b0c8e3ae6b7f21dda47c398262e32a93",
-     "results": "7033b7c26c606bc7e478beb0966db0742d8491c7032cd848a9a5890798817ea9"
+     "results": "1a3d575bf1bfc8b3e2384622b88badb26084c95bc56f16fbca2f7c9685998b7f"
     },
     {
      "step": 30,
      "epoch": 1,
      "obs": "182e46860715ff801b121308c21d3c7d6c4e5a33b1883366701c0a30a483bcc9",
      "snapshot": "a4dca35c667375a6ecb9e321d8d61b13107193cf8f964e656089b207a77e99e5",
-     "results": "7033b7c26c606bc7e478beb0966db0742d8491c7032cd848a9a5890798817ea9"
+     "results": "1a3d575bf1bfc8b3e2384622b88badb26084c95bc56f16fbca2f7c9685998b7f"
     }
    ],
    "final": {
@@ -2676,7 +2698,8 @@
    "name": "demand multiplied, tolerance tightened",
    "seed": 2,
    "params": {
-    "tol": 0.000001
+    "tol": 0.000001,
+    "servicePressure": 0
    },
    "steps": 30,
    "every": 5,
@@ -2828,42 +2851,42 @@
      "epoch": 1,
      "obs": "9f2e350105d93a9f26a934782b2c1e84fc8a6f78cedd0499066f0c4a587d4afa",
      "snapshot": "4b55e7c5d4250ee0711e8dfc2714607a6ad0a7502cc9fecf90b8f2c16dba4644",
-     "results": "a934bdb0db8cef889bfe04106cf0fb6e9cbf147e0b6c22756e2332e93e79fb2a"
+     "results": "1cd344585ec93880df3f0e246e1a6b902873bad7c2fadfdffc4a195893d02949"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "a5e10fecae8281fd24c900b71e396c5ce1f818e2269f6ed4339aca67d2683888",
      "snapshot": "06be2c31f015a80dc74db998cc75018cf7b790a46e54f4c591fc39676a782362",
-     "results": "5efe2a8e8321b26dcda7312fc029a5d25da148dc4e8fc08b48fd5170a7b68161"
+     "results": "69755365d8951803c23b16000cf734b64d64e4074185eb977b5c6a5a18099ee5"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "f5e57fc7a3798c1b2de064b4aa88beb1f2d2030fc59a2dc59e61c8031ae1b2ca",
      "snapshot": "addddec3399c9a5f8f6bcc61d83fc10ffbc80f0267a5212c49b05b45452b0c0b",
-     "results": "5efe2a8e8321b26dcda7312fc029a5d25da148dc4e8fc08b48fd5170a7b68161"
+     "results": "69755365d8951803c23b16000cf734b64d64e4074185eb977b5c6a5a18099ee5"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "40aa5a122e2bd3dceb82bff0385420c59a6428aad42009ebe42a805f1c75e1ff",
      "snapshot": "663c387ceb0a045beba3ca890bff98723f7a2a54b2ebcc618a6fcfd95b349a75",
-     "results": "5efe2a8e8321b26dcda7312fc029a5d25da148dc4e8fc08b48fd5170a7b68161"
+     "results": "69755365d8951803c23b16000cf734b64d64e4074185eb977b5c6a5a18099ee5"
     },
     {
      "step": 25,
      "epoch": 1,
      "obs": "805e89ab4080b28868ee69c6b37817d3a79991334752cd79810b906cc1d7d036",
      "snapshot": "97b5a1560e83b410f84a914e834cf367b0c8e3ae6b7f21dda47c398262e32a93",
-     "results": "7033b7c26c606bc7e478beb0966db0742d8491c7032cd848a9a5890798817ea9"
+     "results": "1a3d575bf1bfc8b3e2384622b88badb26084c95bc56f16fbca2f7c9685998b7f"
     },
     {
      "step": 30,
      "epoch": 1,
      "obs": "182e46860715ff801b121308c21d3c7d6c4e5a33b1883366701c0a30a483bcc9",
      "snapshot": "a4dca35c667375a6ecb9e321d8d61b13107193cf8f964e656089b207a77e99e5",
-     "results": "7033b7c26c606bc7e478beb0966db0742d8491c7032cd848a9a5890798817ea9"
+     "results": "1a3d575bf1bfc8b3e2384622b88badb26084c95bc56f16fbca2f7c9685998b7f"
     }
    ],
    "final": {
@@ -2884,7 +2907,8 @@
    "name": "demand multiplied, tolerance tightened",
    "seed": 3,
    "params": {
-    "tol": 0.000001
+    "tol": 0.000001,
+    "servicePressure": 0
    },
    "steps": 30,
    "every": 5,
@@ -3036,42 +3060,42 @@
      "epoch": 1,
      "obs": "9f2e350105d93a9f26a934782b2c1e84fc8a6f78cedd0499066f0c4a587d4afa",
      "snapshot": "4b55e7c5d4250ee0711e8dfc2714607a6ad0a7502cc9fecf90b8f2c16dba4644",
-     "results": "a934bdb0db8cef889bfe04106cf0fb6e9cbf147e0b6c22756e2332e93e79fb2a"
+     "results": "1cd344585ec93880df3f0e246e1a6b902873bad7c2fadfdffc4a195893d02949"
     },
     {
      "step": 10,
      "epoch": 1,
      "obs": "a5e10fecae8281fd24c900b71e396c5ce1f818e2269f6ed4339aca67d2683888",
      "snapshot": "06be2c31f015a80dc74db998cc75018cf7b790a46e54f4c591fc39676a782362",
-     "results": "5efe2a8e8321b26dcda7312fc029a5d25da148dc4e8fc08b48fd5170a7b68161"
+     "results": "69755365d8951803c23b16000cf734b64d64e4074185eb977b5c6a5a18099ee5"
     },
     {
      "step": 15,
      "epoch": 1,
      "obs": "f5e57fc7a3798c1b2de064b4aa88beb1f2d2030fc59a2dc59e61c8031ae1b2ca",
      "snapshot": "addddec3399c9a5f8f6bcc61d83fc10ffbc80f0267a5212c49b05b45452b0c0b",
-     "results": "5efe2a8e8321b26dcda7312fc029a5d25da148dc4e8fc08b48fd5170a7b68161"
+     "results": "69755365d8951803c23b16000cf734b64d64e4074185eb977b5c6a5a18099ee5"
     },
     {
      "step": 20,
      "epoch": 1,
      "obs": "40aa5a122e2bd3dceb82bff0385420c59a6428aad42009ebe42a805f1c75e1ff",
      "snapshot": "663c387ceb0a045beba3ca890bff98723f7a2a54b2ebcc618a6fcfd95b349a75",
-     "results": "5efe2a8e8321b26dcda7312fc029a5d25da148dc4e8fc08b48fd5170a7b68161"
+     "results": "69755365d8951803c23b16000cf734b64d64e4074185eb977b5c6a5a18099ee5"
     },
     {
      "step": 25,
      "epoch": 1,
      "obs": "805e89ab4080b28868ee69c6b37817d3a79991334752cd79810b906cc1d7d036",
      "snapshot": "97b5a1560e83b410f84a914e834cf367b0c8e3ae6b7f21dda47c398262e32a93",
-     "results": "7033b7c26c606bc7e478beb0966db0742d8491c7032cd848a9a5890798817ea9"
+     "results": "1a3d575bf1bfc8b3e2384622b88badb26084c95bc56f16fbca2f7c9685998b7f"
     },
     {
      "step": 30,
      "epoch": 1,
      "obs": "182e46860715ff801b121308c21d3c7d6c4e5a33b1883366701c0a30a483bcc9",
      "snapshot": "a4dca35c667375a6ecb9e321d8d61b13107193cf8f964e656089b207a77e99e5",
-     "results": "7033b7c26c606bc7e478beb0966db0742d8491c7032cd848a9a5890798817ea9"
+     "results": "1a3d575bf1bfc8b3e2384622b88badb26084c95bc56f16fbca2f7c9685998b7f"
     }
    ],
    "final": {
@@ -3086,6 +3110,630 @@
     "iterations": 0,
     "maxFlowChange": 1.444157293750692e-16,
     "minPressure": 64.73335375181335
+   }
+  },
+  {
+   "name": "Darcy–Weisbach, demand cut from turbulent to laminar flow",
+   "seed": 1,
+   "params": {
+    "tol": 1e-10,
+    "servicePressure": 0
+   },
+   "steps": 30,
+   "every": 5,
+   "events": [
+    {
+     "at": 5,
+     "inputs": {
+      "demandMultiplier": 0.1
+     }
+    },
+    {
+     "at": 10,
+     "inputs": {
+      "demandMultiplier": 0.02
+     }
+    },
+    {
+     "at": 20,
+     "inputs": {
+      "demandMultiplier": 0.005
+     }
+    }
+   ],
+   "model": {
+    "headLoss": "darcy-weisbach",
+    "junctions": [
+     {
+      "id": "J1",
+      "elevation": 20,
+      "demand": 0.01,
+      "x": 1,
+      "y": 2
+     },
+     {
+      "id": "J2",
+      "elevation": 22,
+      "demand": 0.015,
+      "x": 2,
+      "y": 2
+     },
+     {
+      "id": "J3",
+      "elevation": 25,
+      "demand": 0.01,
+      "x": 3,
+      "y": 2
+     },
+     {
+      "id": "J4",
+      "elevation": 18,
+      "demand": 0.02,
+      "x": 1,
+      "y": 1
+     },
+     {
+      "id": "J5",
+      "elevation": 20,
+      "demand": 0.025,
+      "x": 2,
+      "y": 1
+     },
+     {
+      "id": "J6",
+      "elevation": 24,
+      "demand": 0.015,
+      "x": 3,
+      "y": 1
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 80,
+      "x": 0,
+      "y": 2
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P0",
+      "from": "R",
+      "to": "J1",
+      "length": 1500,
+      "diameter": 0.4,
+      "roughness": 0.0000544606384655492
+     },
+     {
+      "id": "P12",
+      "from": "J1",
+      "to": "J2",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 0.00009581723581247719
+     },
+     {
+      "id": "P23",
+      "from": "J2",
+      "to": "J3",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 0.00009581723581247719
+     },
+     {
+      "id": "P14",
+      "from": "J1",
+      "to": "J4",
+      "length": 500,
+      "diameter": 0.3,
+      "roughness": 0.0000544606384655492
+     },
+     {
+      "id": "P25",
+      "from": "J2",
+      "to": "J5",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 0.00016857941694076086
+     },
+     {
+      "id": "P36",
+      "from": "J3",
+      "to": "J6",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 0.00016857941694076086
+     },
+     {
+      "id": "P45",
+      "from": "J4",
+      "to": "J5",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 0.00009581723581247719
+     },
+     {
+      "id": "P56",
+      "from": "J5",
+      "to": "J6",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 0.00009581723581247719
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "5e222cda526bfeb50126fa5134cd8ec4bd128e90a0d73084fde377b3529ecec7",
+     "snapshot": "b7d14d285f8827ffa4aa0ab04161e9608926b585e32a58220866eb72fedff6ea",
+     "results": "c66947c247db76b3c97f78b8d67ef0a389a6b26b0374ed7d5af6bb72fd10afc5"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "fbfddd3b949f11de2e5a09f316127ab4ccdeede1221a4922197dd09180000a52",
+     "snapshot": "a621916420fe5671271850de8e38d0b8a8411f68e7afb978318a5328c504fd59",
+     "results": "f2889639b1280900dc903636a48dcf52e088853f07442d90ff0f6c7555bf61a3"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "822df6d815eeca186e0634f2320d7503c61f1fd2adf964e47f1cc00cbe07e102",
+     "snapshot": "7117046a64845ab31c4fc914ec46b830359e2ba524eac727f5decbf722fe2e95",
+     "results": "c5fc590ee6b9a176538a3121ab5291924ea4d10479f8e61f7a57798d6c1c3d7a"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "f6cfb2f21312954b33e427bb88e846bf119d66af5bba0b1b1fa3f05b2cc2134b",
+     "snapshot": "31c7fef84cecbe8f2f3d43b270ae831183682e834b2a8f8f3d64ae5fca551d66",
+     "results": "c5fc590ee6b9a176538a3121ab5291924ea4d10479f8e61f7a57798d6c1c3d7a"
+    },
+    {
+     "step": 25,
+     "epoch": 1,
+     "obs": "e257e0ceb8370ee8c6b594881948b8871990aaf76a4058510350d289d154f9f5",
+     "snapshot": "4a6de4fd38a72b1ffa3c3407210e3f0e56b2b8a090d8cd4b496b5a97250f2e3f",
+     "results": "ac578aa9b30c40b647ceced150c8e86334c39484f72195f20adda56aec25b8f6"
+    },
+    {
+     "step": 30,
+     "epoch": 1,
+     "obs": "a794ae8f2a87d383a0096426c54337fa91abf8dea54726c676bedd9e90a2c6f3",
+     "snapshot": "bbb3ee9a6bb5c887369728d5480c24092eaf902722889fc3bc699cbd8d67cf5e",
+     "results": "ac578aa9b30c40b647ceced150c8e86334c39484f72195f20adda56aec25b8f6"
+    }
+   ],
+   "final": {
+    "t": 108000,
+    "demand": 0.0004750000000000001,
+    "supply": 0.0004749999999999999,
+    "flowImbalance": 5.759824041329242e-20,
+    "flowScale": 0.001225,
+    "flowRounding": 0.011111504225328833,
+    "headImbalance": 1.3552527156068805e-20,
+    "headRange": 0.0003909185551368687,
+    "iterations": 0,
+    "maxFlowChange": 0.000009131703397315821,
+    "minPressure": 54.99967433461639
+   }
+  },
+  {
+   "name": "Darcy–Weisbach, demand cut from turbulent to laminar flow",
+   "seed": 2,
+   "params": {
+    "tol": 1e-10,
+    "servicePressure": 0
+   },
+   "steps": 30,
+   "every": 5,
+   "events": [
+    {
+     "at": 5,
+     "inputs": {
+      "demandMultiplier": 0.1
+     }
+    },
+    {
+     "at": 10,
+     "inputs": {
+      "demandMultiplier": 0.02
+     }
+    },
+    {
+     "at": 20,
+     "inputs": {
+      "demandMultiplier": 0.005
+     }
+    }
+   ],
+   "model": {
+    "headLoss": "darcy-weisbach",
+    "junctions": [
+     {
+      "id": "J1",
+      "elevation": 20,
+      "demand": 0.01,
+      "x": 1,
+      "y": 2
+     },
+     {
+      "id": "J2",
+      "elevation": 22,
+      "demand": 0.015,
+      "x": 2,
+      "y": 2
+     },
+     {
+      "id": "J3",
+      "elevation": 25,
+      "demand": 0.01,
+      "x": 3,
+      "y": 2
+     },
+     {
+      "id": "J4",
+      "elevation": 18,
+      "demand": 0.02,
+      "x": 1,
+      "y": 1
+     },
+     {
+      "id": "J5",
+      "elevation": 20,
+      "demand": 0.025,
+      "x": 2,
+      "y": 1
+     },
+     {
+      "id": "J6",
+      "elevation": 24,
+      "demand": 0.015,
+      "x": 3,
+      "y": 1
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 80,
+      "x": 0,
+      "y": 2
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P0",
+      "from": "R",
+      "to": "J1",
+      "length": 1500,
+      "diameter": 0.4,
+      "roughness": 0.0000544606384655492
+     },
+     {
+      "id": "P12",
+      "from": "J1",
+      "to": "J2",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 0.00009581723581247719
+     },
+     {
+      "id": "P23",
+      "from": "J2",
+      "to": "J3",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 0.00009581723581247719
+     },
+     {
+      "id": "P14",
+      "from": "J1",
+      "to": "J4",
+      "length": 500,
+      "diameter": 0.3,
+      "roughness": 0.0000544606384655492
+     },
+     {
+      "id": "P25",
+      "from": "J2",
+      "to": "J5",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 0.00016857941694076086
+     },
+     {
+      "id": "P36",
+      "from": "J3",
+      "to": "J6",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 0.00016857941694076086
+     },
+     {
+      "id": "P45",
+      "from": "J4",
+      "to": "J5",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 0.00009581723581247719
+     },
+     {
+      "id": "P56",
+      "from": "J5",
+      "to": "J6",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 0.00009581723581247719
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "5e222cda526bfeb50126fa5134cd8ec4bd128e90a0d73084fde377b3529ecec7",
+     "snapshot": "b7d14d285f8827ffa4aa0ab04161e9608926b585e32a58220866eb72fedff6ea",
+     "results": "c66947c247db76b3c97f78b8d67ef0a389a6b26b0374ed7d5af6bb72fd10afc5"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "fbfddd3b949f11de2e5a09f316127ab4ccdeede1221a4922197dd09180000a52",
+     "snapshot": "a621916420fe5671271850de8e38d0b8a8411f68e7afb978318a5328c504fd59",
+     "results": "f2889639b1280900dc903636a48dcf52e088853f07442d90ff0f6c7555bf61a3"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "822df6d815eeca186e0634f2320d7503c61f1fd2adf964e47f1cc00cbe07e102",
+     "snapshot": "7117046a64845ab31c4fc914ec46b830359e2ba524eac727f5decbf722fe2e95",
+     "results": "c5fc590ee6b9a176538a3121ab5291924ea4d10479f8e61f7a57798d6c1c3d7a"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "f6cfb2f21312954b33e427bb88e846bf119d66af5bba0b1b1fa3f05b2cc2134b",
+     "snapshot": "31c7fef84cecbe8f2f3d43b270ae831183682e834b2a8f8f3d64ae5fca551d66",
+     "results": "c5fc590ee6b9a176538a3121ab5291924ea4d10479f8e61f7a57798d6c1c3d7a"
+    },
+    {
+     "step": 25,
+     "epoch": 1,
+     "obs": "e257e0ceb8370ee8c6b594881948b8871990aaf76a4058510350d289d154f9f5",
+     "snapshot": "4a6de4fd38a72b1ffa3c3407210e3f0e56b2b8a090d8cd4b496b5a97250f2e3f",
+     "results": "ac578aa9b30c40b647ceced150c8e86334c39484f72195f20adda56aec25b8f6"
+    },
+    {
+     "step": 30,
+     "epoch": 1,
+     "obs": "a794ae8f2a87d383a0096426c54337fa91abf8dea54726c676bedd9e90a2c6f3",
+     "snapshot": "bbb3ee9a6bb5c887369728d5480c24092eaf902722889fc3bc699cbd8d67cf5e",
+     "results": "ac578aa9b30c40b647ceced150c8e86334c39484f72195f20adda56aec25b8f6"
+    }
+   ],
+   "final": {
+    "t": 108000,
+    "demand": 0.0004750000000000001,
+    "supply": 0.0004749999999999999,
+    "flowImbalance": 5.759824041329242e-20,
+    "flowScale": 0.001225,
+    "flowRounding": 0.011111504225328833,
+    "headImbalance": 1.3552527156068805e-20,
+    "headRange": 0.0003909185551368687,
+    "iterations": 0,
+    "maxFlowChange": 0.000009131703397315821,
+    "minPressure": 54.99967433461639
+   }
+  },
+  {
+   "name": "Darcy–Weisbach, demand cut from turbulent to laminar flow",
+   "seed": 3,
+   "params": {
+    "tol": 1e-10,
+    "servicePressure": 0
+   },
+   "steps": 30,
+   "every": 5,
+   "events": [
+    {
+     "at": 5,
+     "inputs": {
+      "demandMultiplier": 0.1
+     }
+    },
+    {
+     "at": 10,
+     "inputs": {
+      "demandMultiplier": 0.02
+     }
+    },
+    {
+     "at": 20,
+     "inputs": {
+      "demandMultiplier": 0.005
+     }
+    }
+   ],
+   "model": {
+    "headLoss": "darcy-weisbach",
+    "junctions": [
+     {
+      "id": "J1",
+      "elevation": 20,
+      "demand": 0.01,
+      "x": 1,
+      "y": 2
+     },
+     {
+      "id": "J2",
+      "elevation": 22,
+      "demand": 0.015,
+      "x": 2,
+      "y": 2
+     },
+     {
+      "id": "J3",
+      "elevation": 25,
+      "demand": 0.01,
+      "x": 3,
+      "y": 2
+     },
+     {
+      "id": "J4",
+      "elevation": 18,
+      "demand": 0.02,
+      "x": 1,
+      "y": 1
+     },
+     {
+      "id": "J5",
+      "elevation": 20,
+      "demand": 0.025,
+      "x": 2,
+      "y": 1
+     },
+     {
+      "id": "J6",
+      "elevation": 24,
+      "demand": 0.015,
+      "x": 3,
+      "y": 1
+     }
+    ],
+    "reservoirs": [
+     {
+      "id": "R",
+      "head": 80,
+      "x": 0,
+      "y": 2
+     }
+    ],
+    "pipes": [
+     {
+      "id": "P0",
+      "from": "R",
+      "to": "J1",
+      "length": 1500,
+      "diameter": 0.4,
+      "roughness": 0.0000544606384655492
+     },
+     {
+      "id": "P12",
+      "from": "J1",
+      "to": "J2",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 0.00009581723581247719
+     },
+     {
+      "id": "P23",
+      "from": "J2",
+      "to": "J3",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 0.00009581723581247719
+     },
+     {
+      "id": "P14",
+      "from": "J1",
+      "to": "J4",
+      "length": 500,
+      "diameter": 0.3,
+      "roughness": 0.0000544606384655492
+     },
+     {
+      "id": "P25",
+      "from": "J2",
+      "to": "J5",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 0.00016857941694076086
+     },
+     {
+      "id": "P36",
+      "from": "J3",
+      "to": "J6",
+      "length": 500,
+      "diameter": 0.15,
+      "roughness": 0.00016857941694076086
+     },
+     {
+      "id": "P45",
+      "from": "J4",
+      "to": "J5",
+      "length": 600,
+      "diameter": 0.25,
+      "roughness": 0.00009581723581247719
+     },
+     {
+      "id": "P56",
+      "from": "J5",
+      "to": "J6",
+      "length": 600,
+      "diameter": 0.2,
+      "roughness": 0.00009581723581247719
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "5e222cda526bfeb50126fa5134cd8ec4bd128e90a0d73084fde377b3529ecec7",
+     "snapshot": "b7d14d285f8827ffa4aa0ab04161e9608926b585e32a58220866eb72fedff6ea",
+     "results": "c66947c247db76b3c97f78b8d67ef0a389a6b26b0374ed7d5af6bb72fd10afc5"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "fbfddd3b949f11de2e5a09f316127ab4ccdeede1221a4922197dd09180000a52",
+     "snapshot": "a621916420fe5671271850de8e38d0b8a8411f68e7afb978318a5328c504fd59",
+     "results": "f2889639b1280900dc903636a48dcf52e088853f07442d90ff0f6c7555bf61a3"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "822df6d815eeca186e0634f2320d7503c61f1fd2adf964e47f1cc00cbe07e102",
+     "snapshot": "7117046a64845ab31c4fc914ec46b830359e2ba524eac727f5decbf722fe2e95",
+     "results": "c5fc590ee6b9a176538a3121ab5291924ea4d10479f8e61f7a57798d6c1c3d7a"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "f6cfb2f21312954b33e427bb88e846bf119d66af5bba0b1b1fa3f05b2cc2134b",
+     "snapshot": "31c7fef84cecbe8f2f3d43b270ae831183682e834b2a8f8f3d64ae5fca551d66",
+     "results": "c5fc590ee6b9a176538a3121ab5291924ea4d10479f8e61f7a57798d6c1c3d7a"
+    },
+    {
+     "step": 25,
+     "epoch": 1,
+     "obs": "e257e0ceb8370ee8c6b594881948b8871990aaf76a4058510350d289d154f9f5",
+     "snapshot": "4a6de4fd38a72b1ffa3c3407210e3f0e56b2b8a090d8cd4b496b5a97250f2e3f",
+     "results": "ac578aa9b30c40b647ceced150c8e86334c39484f72195f20adda56aec25b8f6"
+    },
+    {
+     "step": 30,
+     "epoch": 1,
+     "obs": "a794ae8f2a87d383a0096426c54337fa91abf8dea54726c676bedd9e90a2c6f3",
+     "snapshot": "bbb3ee9a6bb5c887369728d5480c24092eaf902722889fc3bc699cbd8d67cf5e",
+     "results": "ac578aa9b30c40b647ceced150c8e86334c39484f72195f20adda56aec25b8f6"
+    }
+   ],
+   "final": {
+    "t": 108000,
+    "demand": 0.0004750000000000001,
+    "supply": 0.0004749999999999999,
+    "flowImbalance": 5.759824041329242e-20,
+    "flowScale": 0.001225,
+    "flowRounding": 0.011111504225328833,
+    "headImbalance": 1.3552527156068805e-20,
+    "headRange": 0.0003909185551368687,
+    "iterations": 0,
+    "maxFlowChange": 0.000009131703397315821,
+    "minPressure": 54.99967433461639
    }
   }
  ]

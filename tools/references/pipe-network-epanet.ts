@@ -13,7 +13,9 @@
  * 3. Converts EPANET's example networks Net1, Net2 and Net3 to stage-1 networks
  *    (`pipe-network-inp.ts`, P5-D10) and writes them to `engines/pipe-network/networks/`.
  * 4. Solves every reference case with EPANET: each example network of the engine's manifest,
- *    two of them again with changed inputs, and the three converted networks. Each case is
+ *    two of them again with changed inputs, the three converted networks, and, for the other two
+ *    head-loss laws, the networks of `friction-cases.ts` and the loop and the converted networks
+ *    again under Darcy–Weisbach and Chezy–Manning (issue 86, point 12). Each case is
  *    solved twice, to convergence and stopped one iteration short, so the file carries EPANET's
  *    last Newton correction for every head and flow: about the error left in its solution where
  *    Newton's method converges quadratically, and within 0.85 of it where a power law's flow
@@ -29,6 +31,12 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { EXAMPLES } from '../../engines/pipe-network/src/examples.js';
+import {
+  FRICTION_NETWORKS,
+  fromDatum,
+  underLaw,
+} from '../../engines/pipe-network/src/friction-cases.js';
+import type { Network } from '../../engines/pipe-network/src/network.js';
 import { type InpNetwork, stageOne, writeInp } from './pipe-network-inp.js';
 
 /** OWA-EPANET v2.2 (tag `v2.2`, 2019-12-10), the version step 4's head-loss laws follow. */
@@ -53,13 +61,18 @@ const SCRIPTS = [
   'tools/references/pipe-network-epanet.ts',
   'tools/references/pipe-network-epanet.c',
   'tools/references/pipe-network-inp.ts',
+  'engines/pipe-network/src/friction-cases.ts',
 ];
 const BENCHMARKS = ['Net1', 'Net2', 'Net3'];
 
 /** A case: a network, and the inputs the engine applies before solving. */
 interface Case {
   readonly name: string;
-  readonly network: string; // 'example:<id>' or 'networks/<file>'
+  readonly network: string; // 'example:<id>', 'friction:<id>' or 'networks/<file>'
+  /** Solve the network under this law instead of its own (`underLaw`). */
+  readonly law?: 'darcy-weisbach' | 'chezy-manning';
+  /** Measure every head from the first reservoir (`fromDatum`). */
+  readonly datum?: true;
   readonly inputs: { readonly demandMultiplier?: number; readonly headShift?: number };
 }
 
@@ -76,6 +89,34 @@ const CASES: readonly Case[] = [
     network: `networks/${n.toLowerCase()}.json`,
     inputs: {},
   })),
+  ...Object.keys(FRICTION_NETWORKS).map((id) => ({
+    name: id,
+    network: `friction:${id}`,
+    inputs: {},
+  })),
+  ...(['darcy-weisbach', 'chezy-manning'] as const).flatMap((law) =>
+    ['loop', ...BENCHMARKS.map((n) => n.toLowerCase())].map((n) => ({
+      name: `${n}-${law}`,
+      network: n === 'loop' ? 'example:loop' : `networks/${n}.json`,
+      law,
+      inputs: {},
+    })),
+  ),
+  // Little demand: the loop and Net2 (one reservoir) with laminar and transitional pipes.
+  ...[0.1, 0.02, 0.005].map((demandMultiplier) => ({
+    name: `loop-darcy-weisbach-x${demandMultiplier}`,
+    network: 'example:loop',
+    law: 'darcy-weisbach' as const,
+    datum: true as const,
+    inputs: { demandMultiplier },
+  })),
+  {
+    name: 'net2-darcy-weisbach-x0.05',
+    network: 'networks/net2.json',
+    law: 'darcy-weisbach',
+    datum: true,
+    inputs: { demandMultiplier: 0.05 },
+  },
 ];
 
 function run(cmd: string, args: readonly string[], opts: { cwd?: string } = {}): string {
@@ -197,6 +238,14 @@ function solve(exe: string, inp: string, trials: number): EpanetResult {
 }
 
 function networkOf(c: Case): InpNetwork {
+  const net = baseNetwork(c) as unknown as Network;
+  const law = c.law ? underLaw(net, c.law) : net;
+  return (c.datum ? fromDatum(law) : law) as unknown as InpNetwork;
+}
+
+function baseNetwork(c: Case): InpNetwork {
+  if (c.network.startsWith('friction:'))
+    return FRICTION_NETWORKS[c.network.slice('friction:'.length)] as unknown as InpNetwork;
   if (c.network.startsWith('example:')) {
     const id = c.network.slice('example:'.length);
     return EXAMPLES.find((e) => e.id === id)!.model as unknown as InpNetwork;
@@ -209,7 +258,10 @@ function record(exe: string, c: Case) {
   const net = networkOf(c);
   const inp = writeInp(net, c.inputs);
   const full = solve(exe, inp, TRIALS);
-  if (full.warning !== 0) throw new Error(`${c.name}: EPANET warning ${full.warning}`);
+  // 6 is negative pressures, which change nothing in a demand-driven solve. An unbalanced solve
+  // is caught by its iterations too, should a later warning hide its code.
+  if (full.warning !== 0 && full.warning !== 6)
+    throw new Error(`${c.name}: EPANET warning ${full.warning}`);
   if (full.iterations >= TRIALS) throw new Error(`${c.name}: EPANET did not converge`);
   // One iteration short: the last correction bounds the error the final iterate has left.
   const short = full.iterations > 1 ? solve(exe, inp, full.iterations - 1) : undefined;
@@ -222,6 +274,8 @@ function record(exe: string, c: Case) {
   return {
     name: c.name,
     network: c.network,
+    ...(c.law && { law: c.law }),
+    ...(c.datum && { datum: c.datum }),
     inputs: c.inputs,
     iterations: full.iterations,
     relativeError: full.relativeError,
@@ -255,7 +309,8 @@ function main(): void {
     const file = join(networksDir, `${n.toLowerCase()}.json`);
     const text = `${JSON.stringify(
       {
-        name: n,
+        name: `${n}, modified`,
+        note: `Not the published ${n}: reduced to junctions, reservoirs and open pipes. Every change is listed below.`,
         source: `OWA-EPANET ${src} at ${EPANET_COMMIT}`,
         converter: 'tools/references/pipe-network-inp.ts',
         changes,

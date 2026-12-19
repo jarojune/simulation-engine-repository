@@ -80,6 +80,20 @@ export const NETWORK_SCHEMA: JsonSchema = {
   $defs: { id: ID, coordinate: COORDINATE },
 };
 
+/**
+ * The roughness each head-loss law has been checked over. `diagnostics` reports a pipe outside
+ * its law's range as `out-of-envelope`; the envelope below cannot, because a range there holds
+ * whatever the law.
+ */
+export const ROUGHNESS_ENVELOPE = {
+  'hazen-williams': { min: 40, max: 150, unit: '' },
+  'darcy-weisbach': { min: 1e-5, max: 5e-3, unit: ' m' },
+  'chezy-manning': { min: 0.009, max: 0.02, unit: ' s/m^(1/3)' },
+} as const;
+
+/** Kinematic viscosity checked under Darcy–Weisbach, m²/s: water from about 95 °C to 0 °C. */
+export const VISCOSITY_ENVELOPE = { min: 3e-7, max: 1.8e-6 } as const;
+
 export const MANIFEST: EngineManifest = {
   id: 'pipe-network',
   version: '0.1.0',
@@ -170,7 +184,7 @@ export const MANIFEST: EngineManifest = {
       unit: 'm³/s',
       label: 'Last flow correction',
       description:
-        'The largest change of any pipe’s flow in the last Newton iteration, as EPANET’s MAXFLOWCHANGE: a bound on the error left in the flows.',
+        'The largest change of any pipe’s flow in the last Newton iteration, as EPANET’s MAXFLOWCHANGE. The error left in any flow is within twice this, plus rounding.',
     },
   ],
   inputs: [
@@ -235,6 +249,15 @@ export const MANIFEST: EngineManifest = {
       description: 'Head less elevation at each junction.',
     },
     {
+      key: 'imbalances',
+      of: '/junctions',
+      dimension: FLOW,
+      unit: 'm³/s',
+      label: 'Flow imbalance',
+      description:
+        'Inflow less outflow less demand at each junction: what the last solve left. Nothing is summed over junctions, so no error cancels another.',
+    },
+    {
       key: 'flows',
       of: '/pipes',
       quantity: 'qflow',
@@ -282,7 +305,8 @@ export const MANIFEST: EngineManifest = {
     notes: [
       'Stage 1 of EPANET: junctions, fixed-head reservoirs and open pipes only. Tanks, pumps, valves, check valves, closed pipes, patterns, controls and pressure-driven demand wait for later stages.',
       'With no flow at all (no demand, and every reservoir at one head) the solve returns that head at every junction and no flow. The claims cover networks in which some water flows.',
-      'Hazen–Williams C from 40 to 150, Darcy–Weisbach ε from 0.01 mm to 5 mm, Manning’s n from 0.009 to 0.02: the ranges of the hand-built networks, the random networks of the conformance suite and EPANET’s Net1 to Net3, which are checked against OWA-EPANET 2.2.',
+      'Hazen–Williams C from 40 to 150, Darcy–Weisbach ε from 0.01 mm to 5 mm, Manning’s n from 0.009 to 0.02: diagnostics reports a pipe outside its law’s range. These are the ranges of the networks checked against OWA-EPANET 2.2 and by the claims.',
+      'Darcy–Weisbach from Re 100 to 10⁷, through laminar, transitional and turbulent flow, at viscosities from 3 × 10⁻⁷ to 1.8 × 10⁻⁶ m²/s (water from about 95 °C to 0 °C), which diagnostics checks too.',
       'Networks of up to a few thousand junctions: the minimum-degree order, found once in init, grows as the square of the junctions (docs/spikes/sparse-solver.md).',
     ],
   },

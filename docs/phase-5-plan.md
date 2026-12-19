@@ -1,7 +1,8 @@
 # Phase 5 plan: new engines
 
 **Status: accepted (2026-12-17); steps 0 (2026-12-17), 2, 3 and 4 (2026-12-18) done; steps
-1 and 5 under way (2026-12-18); step 5 passed its go/no-go and has its gallery page.** JRJune accepted the plan by
+1 and 5 under way (2026-12-18); step 5 passed its go/no-go, has
+its gallery page and has its physics review approved (2026-12-19).** JRJune accepted the plan by
 merging pull request 69, after answering its six questions on 2026-12-17 (section 7): P5-D2 as
 kernel 1.0 waiting for more engines, and the other five as recommended. Step 0, the
 [contract gap register](spikes/phase5-contract-gaps.md), is done; it corrected three names in
@@ -347,10 +348,23 @@ golden traces were recorded again. Open for the owner:
    tens of metres to kilometres of head through small pipes can exceed the factor 10 (13 of
    1.2 million). Recommended: leave it to the physics review (the guide's first point).
 
-Left: these; the physics review, by JRJune, who has experience in pipe flow analysis
-(2026-12-18); then the release, which waits for kernel 0.4.0 (P5-D3). The guide asks the
-reviewer whether EPANET should also be recorded on Net1 to Net3 under Darcy–Weisbach and
-Chezy–Manning, which the comparison covers on five pipes only.
+JRJune accepted the first by merging pull request 85 (2026-12-19).
+
+**The first physics review is answered (2026-12-19).** JRJune's review (issue 86) has twelve
+points and makes the release conditional on the twelfth: much wider validation of Darcy–Weisbach
+and Chezy–Manning. Twelve new claims, 34 new EPANET cases, junction imbalances, a service
+pressure and roughness warnings answer them; the [guide](pipe-network-physics-review.md) goes
+point by point, and the [build notes](spikes/pipe-network.md), section 12, have the measurements.
+The solve and its numbers did not change. `convergence` keeps its test and tolerance and now
+declares the rate at which it fails, 1 run in 300, which settles the second point above if JRJune
+accepts it.
+
+**The physics review is approved (JRJune, 2026-12-19)**, with the twelve points answered and the
+guide's five further questions considered resolved. That accepts the declared failure rate of
+`convergence`. The [model card](../engines/pipe-network/MODEL.md) records it.
+
+Left: the full verification again on the release candidate, as the review asks, and the release,
+which waits for kernel 0.4.0 (P5-D3).
 
 ### Step 6: `driveline`
 

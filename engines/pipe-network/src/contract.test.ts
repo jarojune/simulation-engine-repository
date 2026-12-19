@@ -14,7 +14,13 @@ import {
 } from '@simengr/verify/conformance';
 import { testSeed } from '@simengr/verify/seeds';
 import { describe, expect, it } from 'vitest';
-import { type Network, type PipeNetworkParams, pipeNetwork } from './pipe-network.js';
+import { ROUGHNESS_ENVELOPE } from './manifest.js';
+import {
+  FLOW_ROUNDING_BOUND,
+  type Network,
+  type PipeNetworkParams,
+  pipeNetwork,
+} from './pipe-network.js';
 import { cases } from './cases.js';
 import { EXAMPLES } from './examples.js';
 import { randomNetworks } from './models.js';
@@ -91,6 +97,87 @@ describe('Pipe Network: contract v2', () => {
       expect(s.headRange, id).toBe(0);
       for (const h of pipeNetwork.results!(s).heads!) expect(h, id).toBe(s.reservoirHead[0]);
       for (const q of pipeNetwork.results!(s).flows!) expect(Math.abs(q), id).toBe(0);
+    }
+  });
+
+  const diagnose = (model: Network, over: Partial<PipeNetworkParams> = {}) => {
+    const { p, s } = setup(model, over);
+    return pipeNetwork.diagnostics!(s, p);
+  };
+
+  it('diagnostics: the envelope holds at its limits and warns just past them, roughness by law', () => {
+    const one = EXAMPLES.find((e) => e.id === 'single-pipe')!.model;
+    const withPipe = (headLoss: Network['headLoss'], change: object): Network => ({
+      ...one,
+      headLoss,
+      junctions: [{ ...one.junctions[0]!, demand: 1e-4, elevation: -900 }],
+      pipes: [{ ...one.pipes[0]!, ...change }],
+    });
+    const typical = { 'hazen-williams': 120, 'darcy-weisbach': 1e-4, 'chezy-manning': 0.012 };
+    for (const law of Object.keys(typical) as Network['headLoss'][]) {
+      const { min, max } = ROUGHNESS_ENVELOPE[law];
+      const ranges = { roughness: [min, max], diameter: [0.1, 1], length: [1, 15000] };
+      for (const [key, [lo, hi]] of Object.entries(ranges)) {
+        const codes = (v: number) =>
+          diagnose(withPipe(law, { roughness: typical[law], [key]: v })).map((d) => [
+            d.code,
+            d.key,
+          ]);
+        const warned = [['out-of-envelope', `/pipes/0/${key}`]];
+        expect(codes(lo!), `${law} ${key} = ${lo}`).toEqual([]);
+        expect(codes(hi!), `${law} ${key} = ${hi}`).toEqual([]);
+        expect(codes(lo! * (1 - 1e-12)), `${law} ${key} below ${lo}`).toEqual(warned);
+        expect(codes(hi! * (1 + 1e-12)), `${law} ${key} above ${hi}`).toEqual(warned);
+      }
+    }
+    const dw = withPipe('darcy-weisbach', { roughness: 1e-4 });
+    expect(diagnose({ ...dw, viscosity: 3e-7 })).toEqual([]);
+    expect(diagnose({ ...dw, viscosity: 2e-6 }).map((d) => d.key)).toEqual(['/viscosity']);
+  });
+
+  it('diagnostics: negative pressure always, low pressure below the service pressure the host sets', () => {
+    const net = EXAMPLES.find((e) => e.id === 'loop')!.model;
+    const { s } = setup(net);
+    const lowest = s.minPressure;
+    expect(lowest).toBeGreaterThan(0);
+    expect(diagnose(net)).toEqual([]);
+    expect(diagnose(net, { servicePressure: lowest })).toEqual([]);
+    const low = diagnose(net, { servicePressure: lowest + 0.01 });
+    expect(low.map((d) => d.code)).toEqual(['low-pressure']);
+    expect(low[0]!.message).toMatch(/^1 of 6 junctions has a pressure head below .*demands as met/);
+
+    const high = { ...net, junctions: net.junctions.map((j) => ({ ...j, elevation: 79 })) };
+    const negative = diagnose(high);
+    expect(negative.map((d) => d.code)).toEqual(['negative-pressure']);
+    expect(negative[0]!.message).toContain('reports every demand as met');
+    expect(diagnose(high, { servicePressure: 20 }).map((d) => d.code)).toEqual([
+      'negative-pressure',
+      'low-pressure',
+    ]);
+    // The supply is the whole demand all the same: that is what demand-driven means.
+    const { s: dry } = setup(high);
+    expect(dry.supply).toBeCloseTo(0.095, 12);
+  });
+
+  it('diagnostics: one junction out of balance is named, though the network’s scale hides it', () => {
+    const { p, s } = setup(EXAMPLES.find((e) => e.id === 'bridge')!.model);
+    s.excess[2] = 5e-7; // m³/s at J3, where 0.04 m³/s flows through
+    s.flowImbalance = 5e-7;
+    expect(s.flowImbalance).toBeLessThan(FLOW_ROUNDING_BOUND * s.flowRounding);
+    const d = pipeNetwork.diagnostics!(s, p);
+    expect(d.map((x) => [x.code, x.key])).toEqual([['junction-imbalance', 'J3']]);
+  });
+
+  it('the benchmark networks say they are modified, and the reference README lists every change', () => {
+    const readme = readFileSync(new URL('../reference/README.md', import.meta.url), 'utf8');
+    const text = readme.replace(/\s+/g, ' ');
+    for (const n of ['Net1', 'Net2', 'Net3']) {
+      const file = JSON.parse(
+        readFileSync(new URL(`../networks/${n.toLowerCase()}.json`, import.meta.url), 'utf8'),
+      ) as { name: string; note: string; changes: string[] };
+      expect(file.name).toBe(`${n}, modified`);
+      expect(file.note).toContain(`Not the published ${n}`);
+      for (const change of file.changes) expect(text, `${n}: ${change}`).toContain(change);
     }
   });
 

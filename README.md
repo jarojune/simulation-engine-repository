@@ -69,10 +69,11 @@ phase 5 has started.**
   (Hazen–Williams, Darcy–Weisbach with EPANET's friction factor, Chezy–Manning, minor losses)
   are in `@simengr/equations`, in the registry and as EPANET 2.2's own forms, with ten claims,
   one of them against the EPANET manual's printed coefficients. Step 5 is under way and passed
-  its go/no-go: `pipe-network` is built, private, with seven claims, among them heads and flows
-  against OWA-EPANET 2.2 compiled at a pinned commit on the hand-built networks and Net1 to
-  Net3 ([build notes](docs/spikes/pipe-network.md)), a gallery page that draws the network, and a
-  [reviewer's guide](docs/pipe-network-physics-review.md); its physics review comes next.
+  its go/no-go: `pipe-network` is built, private, with nineteen claims, among them heads and
+  flows against OWA-EPANET 2.2 compiled at a pinned commit, on hand-built and random networks and
+  modified versions of Net1 to Net3 ([build notes](docs/spikes/pipe-network.md)), a gallery page
+  that draws the network, and a [reviewer's guide](docs/pipe-network-physics-review.md). Its
+  physics review is approved (owner, 2026-12-19) and its release waits for kernel 0.4.0.
 
 Every package is published on npm with provenance, from CI.
 

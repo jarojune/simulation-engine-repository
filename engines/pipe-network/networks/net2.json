@@ -1,5 +1,6 @@
 {
-  "name": "Net2",
+  "name": "Net2, modified",
+  "note": "Not the published Net2: reduced to junctions, reservoirs and open pipes. Every change is listed below.",
   "source": "OWA-EPANET example-networks/Net2.inp at 4d8d82ddc260fce216af9321fc3d9a4646ac6827",
   "converter": "tools/references/pipe-network-inp.ts",
   "changes": [
