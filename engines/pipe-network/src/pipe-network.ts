@@ -67,7 +67,7 @@ import {
   minorLossResistance,
   powerLawHeadLossGradient,
 } from '@simengr/equations/models/head-loss';
-import { MANIFEST } from './manifest.js';
+import { MANIFEST, ROUGHNESS_ENVELOPE, VISCOSITY_ENVELOPE } from './manifest.js';
 import type { HeadLossLaw, Network } from './network.js';
 
 export { MANIFEST } from './manifest.js';
@@ -78,6 +78,11 @@ export type { HeadLossLaw, Junction, Network, Pipe, Reservoir } from './network.
 export interface PipeNetworkParams extends Record<string, number> {
   /** Convergence tolerance: the largest balance residual allowed, relative to its scale. */
   tol: number;
+  /**
+   * The pressure head below which `diagnostics` warns `low-pressure`, m; 0 turns the warning off.
+   * It changes nothing in the solve: demands are met whatever the pressure.
+   */
+  servicePressure: number;
 }
 
 export interface PipeNetworkInputs extends Record<string, number> {
@@ -108,7 +113,10 @@ export interface PipeNetworkObservables extends Record<string, number> {
   headRange: number;
   /** Newton iterations the last solve took (0 when the balances already held). */
   iterations: number;
-  /** The largest flow correction of the last iteration, m³/s (EPANET's MAXFLOWCHANGE). */
+  /**
+   * The largest flow correction of the last iteration, m³/s (EPANET's MAXFLOWCHANGE). The error
+   * left in any flow is within twice this, plus rounding (the claim `flow-accuracy`).
+   */
   maxFlowChange: number;
   /** Lowest pressure head at any junction, m. */
   minPressure: number;
@@ -161,7 +169,7 @@ export interface PipeNetworkState {
   readonly baseDemand: Float64Array;
   readonly heads: Float64Array;
   readonly pressures: Float64Array;
-  /** Inflow less outflow less demand at each junction, m³/s. */
+  /** Inflow less outflow less demand at each junction, m³/s: the result `imbalances`. */
   readonly excess: Float64Array;
   readonly rhs: Float64Array;
   /** |ΔH| of each junction in the last iteration, m. */
@@ -210,6 +218,14 @@ export const params: ParamSchema<PipeNetworkParams> = {
     default: 1e-10,
     scale: 'log',
     label: 'Convergence tolerance',
+  },
+  servicePressure: {
+    key: 'servicePressure',
+    min: 0,
+    max: 100,
+    default: 0,
+    unit: 'm',
+    label: 'Service pressure head (0: no check)',
   },
 };
 
@@ -336,6 +352,7 @@ function build(model: Network): PipeNetworkState {
   });
 
   const heads = new Float64Array(nj);
+  const excess = new Float64Array(nj);
   const pressures = new Float64Array(nj);
   const outflows = new Float64Array(nr);
   const baseHead = Float64Array.from(model.reservoirs, (r) => r.head);
@@ -364,7 +381,7 @@ function build(model: Network): PipeNetworkState {
     baseDemand: Float64Array.from(model.junctions, (j) => j.demand),
     heads,
     pressures,
-    excess: new Float64Array(nj),
+    excess,
     rhs: new Float64Array(nj),
     headChange: new Float64Array(nj),
     baseHead,
@@ -374,7 +391,7 @@ function build(model: Network): PipeNetworkState {
     relReservoirHead: baseHead.map((h) => h - baseHead[0]!),
     outflows,
     solver,
-    out: { heads, pressures, flows, outflows },
+    out: { heads, pressures, imbalances: excess, flows, outflows },
     nodeX,
     nodeY,
     demandMultiplier: 1,
@@ -628,6 +645,57 @@ function snapshot(s: PipeNetworkState): Float32Array {
   return out;
 }
 
+/**
+ * When a junction's own flow balance is bad enough to report: an imbalance above 10⁻⁹ m³/s (a
+ * millionth of a litre a second) plus 10⁻⁶ of the flow through the junction. The ledger
+ * `flow-balance` is held to one scale for the whole network, which a nearly still pipe makes
+ * large; this looks at each junction by itself. The absolute part is there because a ratio says
+ * nothing where almost no water flows.
+ */
+export const JUNCTION_IMBALANCE = { absolute: 1e-9, relative: 1e-6 } as const;
+
+/** |demand| + Σ|Q| over the pipes at each junction, m³/s: the flow a junction's balance adds up. */
+export function junctionThroughflow(s: PipeNetworkState): Float64Array {
+  const out = s.baseDemand.map((d) => Math.abs(s.demandMultiplier * d));
+  for (let k = 0; k < s.np; k++) {
+    const q = Math.abs(s.flows[k]!);
+    if (s.from[k]! < s.nj) out[s.from[k]!] = out[s.from[k]!]! + q;
+    if (s.to[k]! < s.nj) out[s.to[k]!] = out[s.to[k]!]! + q;
+  }
+  return out;
+}
+
+/**
+ * The parts of the envelope the manifest cannot state as one range: roughness, whose range
+ * depends on the head-loss law, and viscosity, which only Darcy–Weisbach uses.
+ */
+function lawDiagnostics(model: Network): Diagnostic[] {
+  const { min, max, unit } = ROUGHNESS_ENVELOPE[model.headLoss];
+  const out: Diagnostic[] = [];
+  model.pipes.forEach((pipe, k) => {
+    if (pipe.roughness >= min && pipe.roughness <= max) return;
+    out.push({
+      code: 'out-of-envelope',
+      severity: 'warning',
+      key: `/pipes/${k}/roughness`,
+      message: `model /pipes/${k}/roughness = ${pipe.roughness} is outside the verified envelope for ${model.headLoss} (${min} to ${max}${unit}): results are unverified`,
+    });
+  });
+  const nu = model.viscosity;
+  if (
+    model.headLoss === 'darcy-weisbach' &&
+    nu !== undefined &&
+    !(nu >= VISCOSITY_ENVELOPE.min && nu <= VISCOSITY_ENVELOPE.max)
+  )
+    out.push({
+      code: 'out-of-envelope',
+      severity: 'warning',
+      key: '/viscosity',
+      message: `model /viscosity = ${nu} is outside the verified envelope (${VISCOSITY_ENVELOPE.min} to ${VISCOSITY_ENVELOPE.max} m²/s): results are unverified`,
+    });
+  return out;
+}
+
 function diagnostics(s: PipeNetworkState, p: PipeNetworkParams): Diagnostic[] {
   const out: Diagnostic[] = envelopeDiagnostics(
     MANIFEST,
@@ -635,6 +703,7 @@ function diagnostics(s: PipeNetworkState, p: PipeNetworkParams): Diagnostic[] {
     { demandMultiplier: s.demandMultiplier, headShift: s.headShift },
     s.model,
   );
+  out.push(...lawDiagnostics(s.model));
   if (s.status === -1)
     out.push({
       code: 'not-converged',
@@ -648,20 +717,48 @@ function diagnostics(s: PipeNetworkState, p: PipeNetworkParams): Diagnostic[] {
       severity: 'error',
       message: `the solve stopped after ${MAX_ITERATIONS} iterations with flow imbalance ${s.flowImbalance.toPrecision(3)} m³/s and head imbalance ${s.headImbalance.toPrecision(3)} m, above tol × their scales; heads and flows are not a solution`,
     });
-  if (s.nj > 0 && s.minPressure < 0) {
+  else if (s.nj > 0) {
+    const through = junctionThroughflow(s);
+    const over = (i: number) =>
+      Math.abs(s.excess[i]!) -
+      (JUNCTION_IMBALANCE.absolute + JUNCTION_IMBALANCE.relative * through[i]!);
     let worst = 0;
-    for (let i = 1; i < s.nj; i++) if (s.pressures[i]! < s.pressures[worst]!) worst = i;
-    out.push({
-      code: 'negative-pressure',
-      severity: 'warning',
-      message: `junction "${s.model.junctions[worst]!.id}" has a pressure head of ${s.minPressure.toPrecision(3)} m: below zero, a demand-driven solve draws water the network could not deliver`,
-    });
+    for (let i = 1; i < s.nj; i++) if (over(i) > over(worst)) worst = i;
+    if (over(worst) > 0)
+      out.push({
+        code: 'junction-imbalance',
+        severity: 'warning',
+        key: s.model.junctions[worst]!.id,
+        message: `junction "${s.model.junctions[worst]!.id}" is out of balance by ${s.excess[worst]!.toPrecision(3)} m³/s, with ${through[worst]!.toPrecision(3)} m³/s flowing through it, although the network's flow balance holds on its own scale`,
+      });
+  }
+  if (s.nj > 0 && s.minPressure < Math.max(0, p.servicePressure)) {
+    let worst = 0;
+    let low = 0;
+    for (let i = 0; i < s.nj; i++) {
+      if (s.pressures[i]! < s.pressures[worst]!) worst = i;
+      if (s.pressures[i]! < p.servicePressure) low++;
+    }
+    const id = s.model.junctions[worst]!.id;
+    const lowest = `${s.minPressure.toPrecision(3)} m`;
+    if (s.minPressure < 0)
+      out.push({
+        code: 'negative-pressure',
+        severity: 'warning',
+        message: `junction "${id}" has a pressure head of ${lowest}: the solve is demand-driven, so it reports every demand as met, but the network could not deliver this one`,
+      });
+    if (p.servicePressure > 0)
+      out.push({
+        code: 'low-pressure',
+        severity: 'warning',
+        message: `${low} of ${s.nj} junctions ${low === 1 ? 'has' : 'have'} a pressure head below the service pressure of ${p.servicePressure} m (lowest ${lowest}, at "${id}"); the solve reports their demands as met all the same`,
+      });
   }
   return out;
 }
 
 /** The layout `save` writes. Give a changed layout a new number, so old data is refused. */
-const LAYOUT = 2;
+const LAYOUT = 3;
 
 export const pipeNetwork: EngineV2<
   PipeNetworkParams,
@@ -705,6 +802,7 @@ export const pipeNetwork: EngineV2<
       s.relHeads,
       s.flowChange,
       s.headChange,
+      s.excess,
       s.demandMultiplier,
       s.headShift,
       s.t,
@@ -730,6 +828,7 @@ export const pipeNetwork: EngineV2<
     r.into(s.relHeads);
     r.into(s.flowChange);
     r.into(s.headChange);
+    r.into(s.excess);
     s.demandMultiplier = r.number();
     s.headShift = r.number();
     applyHeadShift(s);

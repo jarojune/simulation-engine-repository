@@ -9,153 +9,36 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { createRng, prepareModel } from '@simengr/kernel';
-import {
-  EPANET_VISCOSITY,
-  HAZEN_WILLIAMS_EXPONENT,
-  chezyManningResistance,
-  darcyWeisbachHeadLoss,
-  darcyWeisbachResistance,
-  hazenWilliamsResistance,
-  minorLossResistance,
-  powerLawHeadLossGradient,
-} from '@simengr/equations/models/head-loss';
+import { createRng } from '@simengr/kernel';
 import { claim } from '@simengr/verify/conformance';
 import { testSeed } from '@simengr/verify/seeds';
 import { describe, expect, it } from 'vitest';
 import { EXAMPLES } from './examples.js';
+import { FRICTION_NETWORKS, fromDatum, underLaw as remapped } from './friction-cases.js';
 import { randomNetwork } from './models.js';
 import {
   FLOW_ROUNDING_BOUND,
   type Network,
-  type Pipe,
   type PipeNetworkInputs,
-  type PipeNetworkParams,
-  type PipeNetworkState,
-  RQTOL,
   indexNetwork,
   pipeNetwork,
 } from './pipe-network.js';
-
-/** The unit roundoff of a double, 2⁻⁵³. */
-const U = 2 ** -53;
-const DEFAULT_TOL = 1e-10;
-
-function example(id: string): Network {
-  return EXAMPLES.find((e) => e.id === id)!.model;
-}
-
-function benchmark(name: string): Network {
-  return (
-    JSON.parse(readFileSync(new URL(`../networks/${name}.json`, import.meta.url), 'utf8')) as {
-      network: Network;
-    }
-  ).network;
-}
-
-/** Solve a network at the given inputs and tolerance: init, apply the inputs, one step. */
-function solve(
-  net: Network,
-  inputs: Partial<PipeNetworkInputs> = {},
-  tol = DEFAULT_TOL,
-): PipeNetworkState {
-  const model = prepareModel(pipeNetwork.manifest, net) as unknown as Network;
-  const p: PipeNetworkParams = { tol };
-  const rng = createRng(testSeed(1));
-  const s = pipeNetwork.init(p, rng, model);
-  pipeNetwork.applyInputs!(s, { demandMultiplier: 1, headShift: 0, ...inputs }, p);
-  pipeNetwork.step(s, p, 3600, rng);
-  expect(s.status, 'the solve converged').toBe(1);
-  return s;
-}
-
-/**
- * A pipe's head loss h(Q), m, computed here from the network's description: the law's
- * resistance, EPANET's straight line below the gradient RQTOL for a power law, and the minor
- * loss.
- */
-function headLossOf(net: Network, pipe: Pipe, flow: number): number {
-  const q = Math.abs(flow);
-  const minor = pipe.minorLoss ? minorLossResistance(pipe.minorLoss, pipe.diameter) : 0;
-  if (net.headLoss === 'darcy-weisbach') {
-    const r = darcyWeisbachResistance(pipe.length, pipe.diameter);
-    const nu = net.viscosity ?? EPANET_VISCOSITY;
-    return darcyWeisbachHeadLoss(flow, r, pipe.diameter, pipe.roughness, nu) + minor * flow * q;
-  }
-  const hw = net.headLoss === 'hazen-williams';
-  const r = hw
-    ? hazenWilliamsResistance(pipe.length, pipe.diameter, pipe.roughness)
-    : chezyManningResistance(pipe.length, pipe.diameter, pipe.roughness);
-  const e = hw ? HAZEN_WILLIAMS_EXPONENT : 2;
-  const g = powerLawHeadLossGradient(flow, r, e);
-  const h = g < RQTOL ? RQTOL * q : (g * q) / e;
-  return Math.sign(flow) * (h + minor * q * q);
-}
-
-/** The flow through a pipe that loses `head`, m: h(Q) inverted by bisection. */
-function flowFor(net: Network, pipe: Pipe, head: number): number {
-  let lo = -50;
-  let hi = 50;
-  for (let i = 0; i < 200 && hi - lo > 0; i++) {
-    const mid = 0.5 * (lo + hi);
-    if (mid === lo || mid === hi) break;
-    if (headLossOf(net, pipe, mid) < head) lo = mid;
-    else hi = mid;
-  }
-  return 0.5 * (lo + hi);
-}
-
-/**
- * The exact solution of a network with one junction J: the head H_J at which the pipes' flows,
- * each from h(Q) = H_from − H_to, balance J's demand. Bisection on H_J, to the last bit.
- */
-function oneJunction(
-  net: Network,
-  inputs: Partial<PipeNetworkInputs> = {},
-): { head: number; flows: number[] } {
-  const j = net.junctions[0]!;
-  const shift = inputs.headShift ?? 0;
-  const demand = (inputs.demandMultiplier ?? 1) * j.demand;
-  const resHead = (id: string) => {
-    const r = net.reservoirs.findIndex((x) => x.id === id);
-    return net.reservoirs[r]!.head + (r === 0 ? shift : 0);
-  };
-  const flows = (h: number) =>
-    net.pipes.map((p) =>
-      flowFor(
-        net,
-        p,
-        (p.from === j.id ? h : resHead(p.from)) - (p.to === j.id ? h : resHead(p.to)),
-      ),
-    );
-  const inflow = (h: number) =>
-    net.pipes.reduce((sum, p, k) => sum + (p.to === j.id ? 1 : -1) * flows(h)[k]!, 0) - demand;
-  let lo = -1000;
-  let hi = 1000;
-  for (let i = 0; i < 200; i++) {
-    const mid = 0.5 * (lo + hi);
-    if (mid === lo || mid === hi) break;
-    if (inflow(mid) > 0) lo = mid;
-    else hi = mid;
-  }
-  const head = 0.5 * (lo + hi);
-  return { head, flows: flows(head) };
-}
+import {
+  DEFAULT_TOL,
+  U,
+  benchmark,
+  example,
+  headLossOf,
+  nodeHead,
+  oneJunction,
+  relHead,
+  solve,
+} from './test-support.js';
 
 /** The same network under another law, with the roughness that law uses. */
 function underLaw(net: Network, law: Network['headLoss'], roughness: number): Network {
   return { ...net, headLoss: law, pipes: net.pipes.map((p) => ({ ...p, roughness })) };
 }
-
-const nodeHead = (s: PipeNetworkState, k: number) =>
-  k < s.nj ? s.heads[k]! : s.reservoirHead[k - s.nj]!;
-
-/**
- * A node's head less the solve's datum, the first reservoir's head. Heads of 80 m carry rounding
- * of 1.4e-14 m, which is more than 1e-10 of the head range when almost no water flows.
- */
-const relHead = (s: PipeNetworkState, k: number) =>
-  k < s.nj ? s.relHeads[k]! : s.relReservoirHead[k - s.nj]!;
 
 describe('Pipe Network: exact solutions', () => {
   const singlePipe = example('single-pipe');
@@ -312,9 +195,13 @@ describe('Pipe Network: convergence', () => {
           worst = Math.max(worst, Math.abs(s.heads[k]! - tight.heads[k]!) / (tol * s.headRange));
       }
       expect(iterations).toBeLessThanOrEqual(30);
+      // 10 is what these networks typically need, not a bound: about 1 in 100,000 of them needs
+      // more, so 1 run of 300 networks in 300 fails (issue 86, point 1). `ill-conditioned` keeps
+      // the worst found, and `flow-accuracy` gives a bound for the flows.
       claim(ctx, {
         measured: worst,
         tolerance: 10,
+        statistical: { failureRate: 1 / 300 },
         note: `largest head error over tol × head range, 300 random networks; at most ${iterations} iterations`,
       });
     },
@@ -326,6 +213,8 @@ describe('Pipe Network: convergence', () => {
 interface ReferenceCase {
   name: string;
   network: string;
+  law?: 'darcy-weisbach' | 'chezy-manning';
+  datum?: true;
   inputs: Partial<PipeNetworkInputs>;
   iterations: number;
   heads: number[];
@@ -341,13 +230,15 @@ const reference = JSON.parse(
 ) as { scripts: { file: string; sha256: string }[]; cases: ReferenceCase[] };
 
 function referenceNetwork(c: ReferenceCase): Network {
-  return c.network.startsWith('example:')
-    ? example(c.network.slice('example:'.length))
-    : (
-        JSON.parse(readFileSync(new URL(`../${c.network}`, import.meta.url), 'utf8')) as {
-          network: Network;
-        }
-      ).network;
+  const [kind, id] = c.network.split(':');
+  const net =
+    kind === 'example'
+      ? example(id!)
+      : kind === 'friction'
+        ? FRICTION_NETWORKS[id!]!
+        : benchmark(c.network.replace(/^networks\/|\.json$/g, ''));
+  const under = c.law ? remapped(net, c.law) : net;
+  return c.datum ? fromDatum(under) : under;
 }
 
 describe('Pipe Network: EPANET', () => {
@@ -364,6 +255,14 @@ describe('Pipe Network: EPANET', () => {
       'net1',
       'net2',
       'net3',
+      ...Object.keys(FRICTION_NETWORKS),
+      ...['darcy-weisbach', 'chezy-manning'].flatMap((law) =>
+        ['loop', 'net1', 'net2', 'net3'].map((n) => `${n}-${law}`),
+      ),
+      'loop-darcy-weisbach-x0.1',
+      'loop-darcy-weisbach-x0.02',
+      'loop-darcy-weisbach-x0.005',
+      'net2-darcy-weisbach-x0.05',
     ]);
   });
 

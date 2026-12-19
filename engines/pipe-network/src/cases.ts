@@ -4,12 +4,13 @@
  * `pnpm golden:record pipe-network` records them at seeds 1, 2 and 3 into
  * `golden/pipe-network.json`. Dev-only: the build leaves this file out.
  *
- * Every preset, every example network, both inputs (the flow reversal by `headShift`) and a
- * change of the tolerance. Once traces are recorded, change this list only together with them.
+ * Every preset, every example network, both inputs (the flow reversal by `headShift`), a
+ * change of the tolerance, and Darcy–Weisbach from turbulent to laminar flow. Once traces are recorded, change this list only together with them.
  */
 
 import type { JsonValue } from '@simengr/kernel';
 import { EXAMPLES } from './examples.js';
+import { underLaw } from './friction-cases.js';
 import { MANIFEST } from './manifest.js';
 
 /** One run: start params, steps, a checkpoint every `every` steps, and events at step counts. */
@@ -67,6 +68,21 @@ export const cases: readonly GoldenCase[] = [
       { at: 5, inputs: { demandMultiplier: 2.5 } },
       { at: 10, params: { tol: 1e-12 } },
       { at: 20, inputs: { demandMultiplier: 0.2, headShift: 10 } },
+    ],
+  },
+  {
+    name: 'Darcy–Weisbach, demand cut from turbulent to laminar flow',
+    params: {},
+    steps: 30,
+    every: 5,
+    model: underLaw(
+      EXAMPLES.find((e) => e.id === 'loop')!.model,
+      'darcy-weisbach',
+    ) as unknown as JsonValue,
+    events: [
+      { at: 5, inputs: { demandMultiplier: 0.1 } },
+      { at: 10, inputs: { demandMultiplier: 0.02 } },
+      { at: 20, inputs: { demandMultiplier: 0.005 } },
     ],
   },
 ];

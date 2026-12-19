@@ -12,5 +12,12 @@
   },
   "include": ["src/**/*.ts"],
   // The golden cases and the unit of cost are for the tests and the tools only (P4-D12).
-  "exclude": ["src/**/*.test.ts", "src/cases.ts", "src/cost.ts", "src/models.ts"]
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/cases.ts",
+    "src/cost.ts",
+    "src/models.ts",
+    "src/friction-cases.ts",
+    "src/test-support.ts"
+  ]
 }

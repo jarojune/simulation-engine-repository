@@ -1,5 +1,6 @@
 {
-  "name": "Net1",
+  "name": "Net1, modified",
+  "note": "Not the published Net1: reduced to junctions, reservoirs and open pipes. Every change is listed below.",
   "source": "OWA-EPANET example-networks/Net1.inp at 4d8d82ddc260fce216af9321fc3d9a4646ac6827",
   "converter": "tools/references/pipe-network-inp.ts",
   "changes": [
