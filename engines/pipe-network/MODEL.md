@@ -280,10 +280,10 @@ How the tolerances were set:
   % from Hagen–Poiseuille, all of it EPANET's g; 3.0 % from Colebrook–White.
 - **`flow-accuracy`.** Head accuracy does not carry over to single flows, so this claim is in
   m³/s. Where Newton's method converges linearly, at 1 − 1/n an iteration, the error left is at
-  most the last correction; elsewhere far less. Over 1.2 million random networks the error was at
-  most 0.52 of the last correction at `tol` = 10⁻¹⁰, and 1.36 at looser `tol`, against the 2
-  claimed. The largest errors: 1.3×10⁻⁵ m³/s at `tol` 10⁻⁶, 4.8×10⁻⁸ at 10⁻⁸ and 4.4×10⁻¹⁰ at the
-  default 10⁻¹⁰.
+  most the last correction; elsewhere far less. Over some 2 million random networks the error was
+  at most 0.56 of the last correction at `tol` = 10⁻¹⁰, and 1.36 at looser `tol`, against the 2
+  claimed. The largest errors in the claim's run: 1.3×10⁻⁵ m³/s at `tol` 10⁻⁶, 4.8×10⁻⁸ at 10⁻⁸
+  and 4.4×10⁻¹⁰ at the default 10⁻¹⁰.
 - **`junction-balance`.** Over the same networks the largest imbalance was 2.4×10⁻⁸ m³/s, where
   heads spanned tens of km; 10⁻⁹ m³/s + 10⁻⁶ of the through-flow held on every one.
 - **`contrast`.** In a tree the flows follow from the demands, so the heads are known exactly,
@@ -336,11 +336,14 @@ numbers, read `results`, which are float64.
 - A junction cut off from every reservoir is refused by `init`.
 - The minimum-degree order costs the square of the junctions in `init`: networks of tens of
   thousands of junctions would take seconds to set up.
-- **The `convergence` factor is typical, not a bound.** Over 2.4 million random networks at `tol`
-  = 10⁻¹⁰, 24 had a head error above 10 `tol` of the head range, 39 at most. The errors found are
-  at most 2.1×10⁻⁴ m, in a head range of 90 km; below 1 km of range, at most 8.8×10⁻⁷ m. Ordinary
-  speeds do not rule it out: one such network has none above 1.3 m/s. The claim declares that 1
-  run in 300 fails ([build notes](../../docs/spikes/pipe-network.md), sections 11 and 12).
+- **The `convergence` factor is typical, not a bound.** Over 3 million random networks at `tol` =
+  10⁻¹⁰, 31 had a head error above 10 `tol` of the head range, 39 at most. The errors found are
+  at most 2.1×10⁻⁴ m, in a head range of 90 km. Ordinary speeds do not rule it out: one such
+  network has none above 1.3 m/s. The claim declares that 1 run in 300 fails ([build
+  notes](../../docs/spikes/pipe-network.md), sections 11 and 12).
+- **A `tol` below 10⁻¹⁰ does not buy accuracy in proportion.** Rounding sets a floor: at 10⁻¹²,
+  0.15 % of random networks have an error above 10 `tol`, the worst 2000 `tol`, and the worst
+  errors in metres are about those at 10⁻¹⁰. The claim covers 10⁻⁶, 10⁻⁸ and 10⁻¹⁰ only.
 - **Nearly still pipes beside very large heads.** Where heads span kilometres, rounding leaves
   imbalances of 10⁻⁷ to 10⁻⁵ m³/s at a nearly still pipe. `junction-imbalance` reports the large
   ones.

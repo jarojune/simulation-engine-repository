@@ -226,15 +226,25 @@ Measured while answering JRJune's review. The solve is unchanged. The random net
 `randomNetwork` of `src/models.ts`, and for low Reynolds numbers the same with Darcy–Weisbach
 demands cut by 3 to 3000 times.
 
-**Can the bad networks be recognised? Not by speed.** Over 1.2 million more networks at `tol` =
-10⁻¹⁰, 11 broke the factor 10 of `convergence`, 39 at most. Of the eight looked at, the highest
-speeds run from 1.3 to 55 m/s and the head ranges from 9 m to 95 km, so no limit on speed or head
-range would exclude them. With section 11's 13, that is 24 in 2.4 million, or about 1 in 300 runs
-of 300 networks, which the claim now declares.
+**Can the bad networks be recognised? Not by speed.** Over 1.8 million more networks at `tol` =
+10⁻¹⁰, 18 broke the factor 10 of `convergence`, 39 at most. Of the eight looked at closely, the
+highest speeds run from 1.3 to 55 m/s and the head ranges from 9 m to 95 km, so no limit on speed
+or head range would exclude them. With section 11's 13, that is 31 in 3 million, or about 1 in
+300 runs of 300 networks, which the claim now declares.
+
+**Rounding sets a floor near `tol` = 10⁻¹².** The same test on 600,000 networks, each against its
+own solution at 10⁻¹⁴:
+
+| `tol` | Above 10 `tol` | Worst, in `tol` | Worst, m |
+| ----- | -------------- | --------------- | -------- |
+| 10⁻⁶  | 0              | 1.9             | 1.4×10⁻² |
+| 10⁻⁸  | 0              | 1.6             | 4.1×10⁻⁴ |
+| 10⁻¹⁰ | 7              | 20              | 9.9×10⁻⁵ |
+| 10⁻¹² | 904            | 2080            | 9.9×10⁻⁵ |
 
 **The last correction bounds the flows, not the heads.** The largest flow error over the largest
-last flow correction was 0.52 at `tol` = 10⁻¹⁰ (1.44 million networks) and 1.36 at 10⁻⁶ and 10⁻⁸
-(720,000). The same ratio for heads reached 4.1. So `flow-accuracy` claims twice the last
+last flow correction was 0.56 at `tol` = 10⁻¹⁰ (2 million networks) and 1.36 at 10⁻⁶ and 10⁻⁸
+(1.3 million). The same ratio for heads reached 4.1. So `flow-accuracy` claims twice the last
 correction, and no such claim is made for heads.
 
 **Low Reynolds numbers.** 240,000 Darcy–Weisbach networks, about 60 % of their pipes laminar and

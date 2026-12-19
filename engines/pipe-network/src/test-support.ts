@@ -4,7 +4,6 @@
  * file out.
  */
 
-import { readFileSync } from 'node:fs';
 import { createRng, prepareModel } from '@simengr/kernel';
 import {
   EPANET_VISCOSITY,
@@ -16,8 +15,6 @@ import {
   minorLossResistance,
   powerLawHeadLossGradient,
 } from '@simengr/equations/models/head-loss';
-import { testSeed } from '@simengr/verify/seeds';
-import { expect } from 'vitest';
 import { EXAMPLES } from './examples.js';
 import {
   type Network,
@@ -37,14 +34,6 @@ export function example(id: string): Network {
   return EXAMPLES.find((e) => e.id === id)!.model;
 }
 
-export function benchmark(name: string): Network {
-  return (
-    JSON.parse(readFileSync(new URL(`../networks/${name}.json`, import.meta.url), 'utf8')) as {
-      network: Network;
-    }
-  ).network;
-}
-
 /** Solve a network at the given inputs and tolerance: init, apply the inputs, one step. */
 export function solve(
   net: Network,
@@ -53,11 +42,11 @@ export function solve(
 ): PipeNetworkState {
   const model = prepareModel(pipeNetwork.manifest, net) as unknown as Network;
   const p: PipeNetworkParams = { tol, servicePressure: 0 };
-  const rng = createRng(testSeed(1));
+  const rng = createRng(1); // the engine is deterministic and draws nothing
   const s = pipeNetwork.init(p, rng, model);
   pipeNetwork.applyInputs!(s, { demandMultiplier: 1, headShift: 0, ...inputs }, p);
   pipeNetwork.step(s, p, 3600, rng);
-  expect(s.status, 'the solve converged').toBe(1);
+  if (s.status !== 1) throw new Error(`the solve did not converge (status ${s.status})`);
   return s;
 }
 

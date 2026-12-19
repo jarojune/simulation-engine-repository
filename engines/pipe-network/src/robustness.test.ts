@@ -28,15 +28,7 @@ import {
   junctionThroughflow,
   pipeNetwork,
 } from './pipe-network.js';
-import {
-  DEFAULT_TOL,
-  U,
-  benchmark,
-  example,
-  headLossOf,
-  oneJunction,
-  solve,
-} from './test-support.js';
+import { DEFAULT_TOL, U, example, headLossOf, oneJunction, solve } from './test-support.js';
 
 type Inputs = Partial<PipeNetworkInputs>;
 
@@ -57,6 +49,14 @@ function imbalances(net: Network, s: PipeNetworkState, m = 1): number[] {
     if (to[k]! < s.nj) out[to[k]!]! += q;
   });
   return out;
+}
+
+function benchmark(name: string): Network {
+  return (
+    JSON.parse(readFileSync(new URL(`../networks/${name}.json`, import.meta.url), 'utf8')) as {
+      network: Network;
+    }
+  ).network;
 }
 
 const illConditioned = (
@@ -300,7 +300,16 @@ describe('Pipe Network: almost no flow', () => {
           b.flows.map((q) => -q),
         ),
       ).toBeLessThanOrEqual(flowBound(a) + flowBound(b));
-      expect(maxGap(a.heads, b.heads)).toBeLessThanOrEqual(1e-9 * a.headRange + 1e-13);
+      // Along any path the heads differ by the two residuals of each pipe and by what the
+      // difference in its flow costs, which a steep pipe makes large.
+      const heads = net.pipes.reduce(
+        (sum, p, k) =>
+          sum +
+          (2e-12 + 8 * U) * a.headRange +
+          Math.abs(headLossOf(net, p, a.flows[k]!) - headLossOf(net, p, -b.flows[k]!)),
+        0,
+      );
+      expect(maxGap(a.relHeads, b.relHeads)).toBeLessThanOrEqual(heads);
     }
   });
 });

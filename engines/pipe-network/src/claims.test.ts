@@ -26,7 +26,6 @@ import {
 import {
   DEFAULT_TOL,
   U,
-  benchmark,
   example,
   headLossOf,
   nodeHead,
@@ -34,6 +33,14 @@ import {
   relHead,
   solve,
 } from './test-support.js';
+
+function benchmark(name: string): Network {
+  return (
+    JSON.parse(readFileSync(new URL(`../networks/${name}.json`, import.meta.url), 'utf8')) as {
+      network: Network;
+    }
+  ).network;
+}
 
 /** The same network under another law, with the roughness that law uses. */
 function underLaw(net: Network, law: Network['headLoss'], roughness: number): Network {
