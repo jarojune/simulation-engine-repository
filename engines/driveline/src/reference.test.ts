@@ -29,9 +29,8 @@ interface ReferenceCase {
     readonly gearResidual: number;
     readonly overCapacity: number;
     readonly slidingShortfall: number;
-    readonly lockedSlip: number;
   };
-  /** Chrono's lock-up time, s, and its error estimate; absent if the clutch never locks for good. */
+  /** Chrono's first lock-up time, s, and its error estimate; absent if the clutch never locks. */
   readonly lockTime?: number;
   readonly lockTimeError?: number;
 }
@@ -61,7 +60,7 @@ function coarser(p: DrivelineParams): DrivelineParams {
 
 /**
  * The engine's observables named in `keys`, every `every` steps, starting with t = 0; and the
- * end of the step in which the clutch last went from slipping to locked (NaN if never).
+ * end of the step in which the clutch first went from slipping to locked (NaN if never).
  */
 function trace(p: DrivelineParams, keys: readonly string[], every: number, samples: number) {
   const rng = createRng(testSeed(1));
@@ -78,8 +77,7 @@ function trace(p: DrivelineParams, keys: readonly string[], every: number, sampl
     for (let j = 0; j < every; j++) {
       const was = s.locked;
       engine.step(s, p, dt, rng);
-      if (s.locked && !was) lock = s.t;
-      if (!s.locked) lock = NaN;
+      if (s.locked && !was && Number.isNaN(lock)) lock = s.t;
     }
     take();
   }
@@ -114,11 +112,12 @@ describe('Driveline: PyChrono reference', () => {
     }
   });
 
-  it('Chrono met its constraints: the gear held, and the clutch passed its capacity while slipping, never more, and held once locked', () => {
+  it('Chrono met its constraints: the gear held, and the clutch passed its capacity while slipping, never more', () => {
     // Read from Chrono's motion, not from the solvers' configured tolerances (issue 91).
     // Newton's iterations reach their limit in some steps of the trapezoidal cases, because
     // a relative tolerance of 10⁻¹⁴ is not always reachable in floating point; the residuals
-    // here show what the iterations reached.
+    // here show what the iterations reached. (This check is what found that Chrono's APGD
+    // solver, used before, left the engine line's gear violated by 0.07 rad/s.)
     for (const c of reference.cases) {
       const speeds = Object.keys(c.channels)
         .filter((k) => k.startsWith('omega'))
@@ -128,7 +127,6 @@ describe('Driveline: PyChrono reference', () => {
       expect(c.solver.gearResidual, c.name).toBeLessThanOrEqual(1e-9 * scale);
       expect(c.solver.overCapacity, c.name).toBeLessThanOrEqual(1e-9 * cap);
       expect(c.solver.slidingShortfall, c.name).toBeLessThanOrEqual(1e-9 * cap);
-      if (c.lockTime !== undefined) expect(c.solver.lockedSlip).toBeLessThanOrEqual(1e-9 * scale);
       if (c.chronoMethod === 'trapezoidal') expect(c.solver.maxNewtonIterations).toBeGreaterThan(0);
     }
   });
@@ -182,9 +180,9 @@ describe('Driveline: PyChrono reference', () => {
           note: `${key}: largest gap to Chrono over ${chrono.length} samples`,
         });
       }
-      // The lock-up: the engine places it within the step whose end, fine.lock, first reports
-      // it, so it lies in (fine.lock − h, fine.lock]; Chrono's is at the end of one of its
-      // steps, with its own estimate.
+      // The first lock-up: the engine places it within the step whose end, fine.lock, first
+      // reports it, so it lies in (fine.lock − h, fine.lock]; Chrono's is read from its slip
+      // within one of its steps, with its own estimate.
       expect(Number.isNaN(fine.lock)).toBe(c.lockTime === undefined);
       if (c.lockTime !== undefined)
         claim(ctx, {

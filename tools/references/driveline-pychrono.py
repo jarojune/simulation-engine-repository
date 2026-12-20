@@ -14,15 +14,33 @@ inertia referred to the input is J₂ either way, and neither shaft is without i
 Scenes without a clutch are integrated with Chrono's trapezoidal timestepper and its sparse
 QR direct solver, as Vibration Lab's are, with Newton's iterations converged to rounding. A
 clutch is a box-constrained (frictional) constraint, which needs a complementarity solver and
-Chrono's linearised implicit Euler timestepper, a first-order method: those scenes use APGD,
-converged to 10⁻¹⁴.
+Chrono's linearised implicit Euler timestepper, a first-order method: those scenes use the
+projected SOR solver (PSOR), asked for 10⁻¹⁴. (ADMM ignores the clutch's limit; APGD honours it
+but leaves the engine line's gear violated by 0.07 rad/s at the default resolution however many
+iterations it gets, where PSOR holds it to 10⁻¹¹.)
 
-The engine is compared at stepsPerPeriod = 2000 and maxTimestep = 10⁻⁴ s, and at half those
-resolutions for its own error estimate. Chrono's step is that timestep over SUBSTEPS (16),
-and each case is integrated a second time at half that step, so
-the file carries Chrono's own error estimate at every sample (Richardson: a third of the
-difference between the two runs for the trapezoidal rule, which is second order; the whole
+Each preset is recorded at two of the engine's resolutions: `fine` (stepsPerPeriod = 2000,
+maxTimestep = 10⁻⁴ s) and `default` (the engine's defaults, 200 and 10⁻³ s), so that the
+claim also covers the resolution a host gets without asking (physics review, issue 91). The
+engine compares at each and at half of it for its own error estimate. Chrono's step is the
+engine's timestep over SUBSTEPS (16), and each case is integrated a second time at half that
+step, so the file carries Chrono's own error estimate at every sample (Richardson: a third of
+the difference between the two runs for the trapezoidal rule, which is second order; the whole
 difference for implicit Euler, which is first order). The traces are of the finer run.
+
+Channels: the time `t` (so the test can check that both sample the same instants), every
+shaft's speed and every spring's twist; with a clutch also its slip (ω_a − ω_b), the torque it
+passes to its second shaft, and the heat it has made, Σ |torque × slip| × step over Chrono's
+steps. Scenes with a clutch are sampled every 2 ms, so that the lock-up is seen closely; the
+others every 10 ms or more. Each case also records the clutch's first lock-up time, with its
+error estimate: within the first of Chrono's steps in which the slip stops (ending under 10⁻³
+of the starting slip and under half the change of the step before), where the slip's rate in
+the step before brings it to zero. And it records how well Chrono's solvers met their
+constraints, read from the motion rather than from the configured tolerances: Newton's most
+iterations in a step against their limit (trapezoidal); the gear's largest violation,
+|ω_out − ω_in/n|; and the clutch's largest torque past its capacity, and its largest shortfall
+from the capacity in a step that slipped one way throughout (by more than the lock threshold
+at both ends).
 
 Writes engines/driveline/reference/pychrono.json, with the Chrono version, this script's
 SHA-256 and the case list. With --check, records again and fails if the cases differ (names,
@@ -67,7 +85,10 @@ DEFAULTS = dict(
     omega0=0.0,
     twist0=0.05,
 )
-RESOLUTION = dict(stepsPerPeriod=2000, maxTimestep=1e-4)
+RESOLUTIONS = {
+    "fine": dict(stepsPerPeriod=2000, maxTimestep=1e-4),
+    "default": dict(stepsPerPeriod=200, maxTimestep=1e-3),
+}
 CASES = [
     ("torsional-rig", dict(scene=0, J1=1.0, J2=2.0, k1=1000.0, c1=0.5, twist0=0.05)),
     (
@@ -89,6 +110,8 @@ CASES = [
 ]
 DURATION = {"clutch-lockup": 1.0, "vehicle-launch": 1.0}  # s of simulated time; 2 s otherwise
 SAMPLE_INTERVAL = 0.01  # s of simulated time between samples, at least
+CLUTCH_SAMPLE_INTERVAL = 0.002  # the same, in the scenes with a clutch
+LOCK_THRESHOLD = 1e-3  # of the starting slip: below it, the clutch counts as locked
 SUBSTEPS = {"trapezoidal": 16, "euler": 16}  # Chrono steps per engine step, coarser run
 CLUTCH_SCENES = (3, 4)
 
@@ -141,8 +164,9 @@ def make_system(method):
         stepper.SetStepControl(False)
     else:
         # The clutch's limits are box constraints: ChSolverADMM ignores them (it locks the
-        # clutch at once), so a projected solver is needed.
-        solver = chrono.ChSolverAPGD()
+        # clutch at once), so a projected solver is needed. APGD honours them but does not hold
+        # the engine line's gear (see the docstring); PSOR does.
+        solver = chrono.ChSolverPSOR()
         solver.SetMaxIterations(5000)
         solver.SetTolerance(1e-14)
         system.SetSolver(solver)
@@ -212,6 +236,12 @@ def build(p, method):
         s1, s2 = engine, box_in
         shafts = [engine, box_in, wheel]
         twists = [(box_out, wheel)]
+    clutch = None
+    gear_pair = None
+    if scene == 2:
+        gear_pair = (s1, s2, p["gearRatio"])
+    elif scene == 4:
+        gear_pair = (box_in, box_out, p["gearRatio"])
     if scene in CLUTCH_SCENES:
         clutch = chrono.ChShaftsClutch()
         clutch.Initialize(s1, s2)
@@ -222,47 +252,110 @@ def build(p, method):
     shafts[-1].SetAppliedLoad(-p["loadTorque"])
 
     def read():
-        out = {f"omega{i + 1}": s.GetPosDt() for i, s in enumerate(shafts)}
+        out = {"t": system.GetChTime()}
+        out.update({f"omega{i + 1}": s.GetPosDt() for i, s in enumerate(shafts)})
         for j, (a, b) in enumerate(twists):
             out[f"twist{j + 1}"] = a.GetPos() - b.GetPos()
+        if clutch is not None:
+            out["clutchSlip"] = s1.GetPosDt() - s2.GetPosDt()
+            # The torque the clutch exerts on its second shaft (the engine's clutchTorque).
+            out["clutchTorque"] = clutch_torque()
         return out
 
-    return system, read
+    def clutch_torque():
+        return -clutch.GetReaction1() if clutch is not None else 0.0
+
+    def gear_residual():
+        if gear_pair is None:
+            return 0.0
+        a, b, n = gear_pair
+        return abs(b.GetPosDt() - a.GetPosDt() / n)
+
+    def slip():
+        return s1.GetPosDt() - s2.GetPosDt() if clutch is not None else 0.0
+
+    return system, read, dict(torque=clutch_torque, gear=gear_residual, slip=slip)
 
 
 def simulate(p, method, h, steps_per_sample, samples):
-    """Chrono's channels every steps_per_sample steps of h, starting with t = 0."""
-    system, read = build(p, method)
+    """Chrono's channels every steps_per_sample steps of h, starting with t = 0; the clutch's
+    lock-up time (None if it never locks for good); and how well the solver converged."""
+    system, read, probe = build(p, method)
     first = read()
     channels = {key: [value] for key, value in first.items()}
+    if "clutchSlip" in channels:
+        channels["clutchLoss"] = [0.0]
+    heat = 0.0
+    slips = [(0.0, probe["slip"]())]
+    stepper = chrono.CastToChTimestepperImplicit(system.GetTimestepper())
+    # The constraints are checked from what Chrono did, not from its solvers' tolerances: the
+    # gear's violation; the clutch's torque past its capacity; and, in a step that slipped one
+    # way throughout (by more than the lock threshold at both ends), its shortfall from the
+    # capacity. Newton's iterations (trapezoidal) are counted against their limit.
+    cap = p["clutchCapacity"] * p["clutch"]
+    stats = dict(maxNewtonIterations=0, newtonLimit=0, gearResidual=0.0,
+                 overCapacity=0.0, slidingShortfall=0.0)
+    if method != "euler":
+        stats["newtonLimit"] = stepper.GetMaxIters()
+    threshold = LOCK_THRESHOLD * abs(probe["slip"]())
     for _ in range(samples):
         for _ in range(steps_per_sample):
+            before = probe["slip"]()
             system.DoStepDynamics(h)
+            if method != "euler":
+                stats["maxNewtonIterations"] = max(
+                    stats["maxNewtonIterations"], stepper.GetNumStepIterations()
+                )
+            stats["gearResidual"] = max(stats["gearResidual"], probe["gear"]())
+            if "clutchSlip" in channels:
+                sl = probe["slip"]()
+                tq = probe["torque"]()
+                heat += abs(tq * sl) * h
+                slips.append((system.GetChTime(), sl))
+                stats["overCapacity"] = max(stats["overCapacity"], abs(tq) - cap)
+                if before * sl > 0 and min(abs(before), abs(sl)) > threshold:
+                    stats["slidingShortfall"] = max(stats["slidingShortfall"], cap - abs(tq))
         for key, value in read().items():
             channels[key].append(value)
-    return channels
+        if "clutchSlip" in channels:
+            channels["clutchLoss"].append(heat)
+    # The first lock-up: within the first of Chrono's steps to end with the slip under the
+    # threshold and under half the change of the step before (so the slip stopped in it rather
+    # than kept closing), at the time the slip's rate over the step before brings it to zero,
+    # clipped to the step. The threshold then adds no bias.
+    lock = None
+    for i in range(2, len(slips)):
+        (t0, s0), (t1, s1) = slips[i - 2], slips[i - 1]
+        if abs(slips[i][1]) < threshold and abs(slips[i][1]) < 0.5 * abs(s1 - s0):
+            rate = (s1 - s0) / (t1 - t0)
+            lock = t1 - s1 / rate if rate != 0 else slips[i][0]
+            lock = min(max(lock, t1), slips[i][0])
+            break
+    return channels, lock, stats
 
 
 def record():
     cases = []
-    for name, over in CASES:
-        p = dict(DEFAULTS, **over, **RESOLUTION)
-        method = "euler" if p["scene"] in CLUTCH_SCENES else "trapezoidal"
-        order = 1 if method == "euler" else 2
-        sub = SUBSTEPS[method]
-        dt = engine_timestep(p)
-        # Even, so that the engine's run at half the resolution samples at the same times.
-        every = 2 * math.ceil(SAMPLE_INTERVAL / (2 * dt))
-        samples = round(DURATION.get(name, 2.0) / (dt * every))
-        coarse = simulate(p, method, dt / sub, every * sub, samples)
-        fine = simulate(p, method, dt / (2 * sub), every * 2 * sub, samples)
-        errors = {
-            key: [abs(a - b) / (2**order - 1) for a, b in zip(coarse[key], fine[key])]
-            for key in fine
-        }
-        cases.append(
-            {
+    for resolution, res in RESOLUTIONS.items():
+        for name, over in CASES:
+            p = dict(DEFAULTS, **over, **res)
+            method = "euler" if p["scene"] in CLUTCH_SCENES else "trapezoidal"
+            order = 1 if method == "euler" else 2
+            sub = SUBSTEPS[method]
+            dt = engine_timestep(p)
+            interval = CLUTCH_SAMPLE_INTERVAL if p["scene"] in CLUTCH_SCENES else SAMPLE_INTERVAL
+            # Even, so that the engine's run at half the resolution samples at the same times.
+            every = 2 * math.ceil(interval / (2 * dt))
+            samples = round(DURATION.get(name, 2.0) / (dt * every))
+            coarse, lock_c, _ = simulate(p, method, dt / sub, every * sub, samples)
+            fine, lock_f, stats = simulate(p, method, dt / (2 * sub), every * 2 * sub, samples)
+            errors = {
+                key: [abs(a - b) / (2**order - 1) for a, b in zip(coarse[key], fine[key])]
+                for key in fine
+            }
+            case = {
                 "name": name,
+                "resolution": resolution,
                 "params": p,
                 "dt": dt,
                 "every": every,
@@ -270,12 +363,17 @@ def record():
                 "chronoMethod": method,
                 "channels": fine,
                 "errors": errors,
+                "solver": stats,
             }
-        )
-        print(
-            f"{name}: {samples} samples, Chrono {method} step {dt / (2 * sub):.3e} s",
-            file=sys.stderr,
-        )
+            if lock_f is not None and lock_c is not None:
+                case["lockTime"] = lock_f
+                case["lockTimeError"] = abs(lock_c - lock_f) / (2**order - 1)
+            cases.append(case)
+            print(
+                f"{name} ({resolution}): {samples} samples, Chrono {method} step "
+                f"{dt / (2 * sub):.3e} s, lock {lock_f}, solver {stats}",
+                file=sys.stderr,
+            )
     script = pathlib.Path(__file__).read_bytes()
     return {
         "engine": "driveline",
@@ -284,7 +382,7 @@ def record():
         "script": "tools/references/driveline-pychrono.py",
         "scriptSha256": hashlib.sha256(script).hexdigest(),
         "model": "ChShaft per shaft; ChShaftsTorsionSpring, ChShaftsGear (ratio 1/n) and ChShaftsClutch (limit × modulation); drive and load as applied loads",
-        "integrator": "Without a clutch: ChTimestepperTrapezoidal with ChSolverSparseQR, Newton tolerances 1e-14 relative and 1e-16 absolute. With a clutch: Euler implicit linearised with ChSolverAPGD to 1e-14",
+        "integrator": "Without a clutch: ChTimestepperTrapezoidal with ChSolverSparseQR, Newton tolerances 1e-14 relative and 1e-16 absolute. With a clutch: Euler implicit linearised with ChSolverPSOR, tolerance 1e-14, at most 5,000 iterations",
         "cases": cases,
     }
 
@@ -309,9 +407,9 @@ def compare(old, new):
     and every channel must have the same samples, before any sample is compared. Then each
     sample must agree within the new run's own error estimate (at least 10⁻¹², for rounding)."""
     bad = []
-    names = [c["name"] for c in old["cases"]]
-    if names != [c["name"] for c in new["cases"]]:
-        return [f"cases differ: {names} → {[c['name'] for c in new['cases']]}"]
+    names = [(c["name"], c["resolution"]) for c in old["cases"]]
+    if names != [(c["name"], c["resolution"]) for c in new["cases"]]:
+        return [f"cases differ: {names} → {[(c['name'], c['resolution']) for c in new['cases']]}"]
     for a, b in zip(old["cases"], new["cases"]):
         for key in ("params", "dt", "every", "chronoStep", "chronoMethod"):
             if a[key] != b[key]:
