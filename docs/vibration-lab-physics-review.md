@@ -127,7 +127,7 @@ and an error in the engine larger than about 1 % of the discretisation error wou
 | `hairer-norsett-wanner` | ch. II.7             | The implicit midpoint rule and its order                                 | Not yet against the book (`needsChecking`) |
 | `allen-tildesley`       | ch. 3                | Checking an integrator by the energy it conserves                        | Yes (from thermo-explore)                  |
 | `rao-vibrations`        | ch. 2 and 3          | Free vibration in three regimes; the steady response to a harmonic force | Not yet (`needsChecking`)                  |
-| `tasora-chrono`         | the paper as a whole | Project Chrono, the reference implementation                             | Not yet: DOI and pages from memory         |
+| `tasora-chrono`         | the paper as a whole | Project Chrono, the reference implementation                             | Yes: Crossref, 2026-12-20                  |
 
 The reviewer may know better sources for the frequency response than Rao; any standard
 vibrations text with the same results will do.

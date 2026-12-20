@@ -143,9 +143,13 @@ MATCHED  launch.json: driveline 0.1.0, 2000 steps, 11 checkpoints bit for bit
 ```
 
 The step calls no `Math` function but `abs`, `min`, `max` and `floor` (and `sqrt` in the
-timestep), all exact, so the engine should replay from Chromium
-without the leniency Vibration Lab and Pipe Network need until the kernel's exact maths. The
-gallery page's browser runs, in a second pull request, will show it.
+timestep), all exact, so the engine replays from Chromium without the leniency Vibration Lab
+and Pipe Network need until the kernel's exact maths.
+
+**With the gallery page (second pull request of step 6).** The browser tests record a run of
+every preset, and the demo's link, in Chromium's Web Worker; all six replay bit for bit in
+Python through `simengr serve`, which now serves Driveline by id. So Driveline is strict in CI's
+replay, the first phase 5 engine to be.
 
 ## 6. Where the guide and the tools fell short
 

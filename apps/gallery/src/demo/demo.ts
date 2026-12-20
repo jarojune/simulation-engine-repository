@@ -50,6 +50,7 @@ const LOAD: Readonly<Record<string, () => Promise<DemoEngine>>> = {
   'piston-lab': () => import('@simengr/piston-lab').then((m) => m.pistonLab),
   'vibration-lab': () => import('@simengr/vibration-lab').then((m) => m.vibrationLab),
   'pipe-network': () => import('@simengr/pipe-network').then((m) => m.pipeNetwork),
+  driveline: () => import('@simengr/driveline').then((m) => m.driveline),
 };
 
 export const DEMO_ENGINES: readonly string[] = Object.keys(LOAD);
