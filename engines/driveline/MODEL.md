@@ -123,11 +123,13 @@ housing and whatever holds it are not modelled.)
   with $\Lambda^\ast(\tau^\ast)$, which opposes the slip and equals the capacity to rounding;
   the second, of length $h - \tau^\ast$, starts at zero slip and either holds or slips the new
   way at the capacity. Each part's impulse then has the sign of the slip at both its ends, so
-  the heat booked, $\Lambda$ times the mean slip, is never negative. Without the split, a step in which
-  the torques drove the slip through zero held one impulse through the reversal, and its booked
-  heat could be negative (the review's example: −0.04 J in one step) while the ledger still
-  closed, which is why conservation alone did not catch it. A step that starts locked is not
-  split: its slip is the rounding of the lock, not a slip. A split costs about 50 extra solves.
+  the heat booked, $\Lambda$ times the mean slip, is never negative (a step that holds a lock
+  books $\Lambda$ times the rounding of its slip, so to rounding). Without the split, a step
+  in which the torques drove the slip through zero held one impulse through the reversal, and
+  its booked heat could be negative (the review's example: −0.04 J in one step) while the
+  ledger still closed, which is why conservation alone did not catch it. A step that starts
+  locked is not split: its slip is the rounding of the lock, not a slip. A split costs about 50
+  extra solves.
 - **Both ledgers close by construction.** Every torque is held through the step and acts on mean
   speeds, so each element's work in a step is its torque times its mean relative speed times
   $h$, exactly: the engine adds $hT_d\bar\omega_1$ to `driveWork`, $-hT_L\bar\omega_{\text{last}}$
@@ -210,12 +212,11 @@ Three levels, as the physics review asked (point 9):
 - **Permitted:** every param and input within its range. The engine runs and stays finite;
   `diagnostics` reports `out-of-envelope` below 200 steps a period (the default) and
   `ledger-drift` past either ledger's bound.
-- **Conservation-verified:** both ledgers close to rounding, and the clutch's heat never falls,
-  over random runs across every param's and input's whole range in every scene, with inputs
-  changed every 1 to 2,000 steps and steps per period from 20 to 10,000, and over 10⁶ steps at
-  three corners. These sample the ranges; they are not exhaustive. The rounding bounds are
-  engineering allowances measured over those runs, not mathematical bounds for any
-  conditioning.
+- **Conservation-verified:** both ledgers close to rounding, and the clutch's heat never falls
+  beyond rounding, over random runs across every param's and input's whole range in every scene,
+  with inputs changed every 1 to 2,000 steps and steps per period from 20 to 10,000, and over 10⁶
+  steps at three corners. These sample the ranges; they are not exhaustive. The rounding bounds are
+  engineering allowances measured over those runs, not mathematical bounds for any conditioning.
 - **Accuracy-verified:** only the cases the claims run, listed in the manifest's envelope notes
   and the claims below, at the resolutions named there. 200 steps a period is the envelope's
   floor, not a promise of accuracy everywhere: the claims run at 200 (natural frequency, damped
@@ -282,7 +283,7 @@ the margins.
 | Analytic           | `natural-frequency` | Rings at the analytic natural frequency: the two-inertia rig, both modes of the three-inertia rig, the locked engine line; at 1,000 and at the default 200 steps a period             | 1.01 × the midpoint rule's warp (ω − (2/h) atan(ωh/2)), + 10⁻¹² relative           |
 | Analytic           | `damped-twist`      | A twisted two-inertia rig follows the exact damped free decay of its reduced oscillator, under-, critically and over-damped, and at the default resolution                            | 1.01 × max t h² \|φ‴\|/12, + n · 4u for rounding                                   |
 | Analytic limit     | `clutch-lockup`     | Under constant torques the clutch locks at t*, the speeds are exact slipping and locked, and the heat is eT_c\|ω₀\|t*/2                                                               | one step in time; N · 8u of ω₀ in speed; eT_c a h²/2 in heat                       |
-| Conservation       | `clutch-passivity`  | The clutch's heat never falls in a step, over 280,000 steps: random params and inputs changed every 1 to 200 steps, engagement 0 to 1, and repeated stick-slip in the engine line     | 16u of \|Λ\| × the clutch's speeds (measured: 0)                                   |
+| Conservation       | `clutch-passivity`  | The clutch's heat never falls in a step, over 280,000 steps: random params and inputs changed every 1 to 200 steps, engagement 0 to 1, and repeated stick-slip in the engine line     | 16u of \|Λ\| × the clutch's speeds before its impulse (a held lock's rounding)     |
 | Conservation       | `energy-ledger`     | E − E₀ = driveWork + loadWork − damperLoss − clutchLoss at every step of 50 random runs of 20,000 steps, and after 10⁶ steps at three corners                                         | 16u of the turnover a step; 2 × 10⁻⁹ of it at 10⁶ steps                            |
 | Conservation       | `angular-momentum`  | With no external torque the momentum referred to shaft 1 stays put, and under torques its ledger closes at every step, over random runs and through gears of both ratios both ways    | 16u of the momentum turnover a step                                                |
 | Convergence        | `second-order`      | Where the motion is smooth, the error falls as Δt² (100 → 800 steps a period): a damped driven rig, the line locked, slipping                                                         | order 2 ± 0.01                                                                     |
@@ -320,10 +321,14 @@ verification against another code, not physical validation.
 
 ## Cost
 
-Measured with `pnpm cost:engine driveline` on an Intel Xeon 2.30 GHz cloud VM (4 vCPUs), Linux
-6.18, Node 22.23.5: **34–170 ns per step** over the presets, the most for `vehicle-launch`. Each
+Measured with `pnpm cost:engine driveline` on an Intel Xeon 2.10 GHz cloud VM (4 vCPUs), Linux
+6.18, Node 22.23.5: **51–260 ns per step** over the presets, the most for `vehicle-launch`. Each
 step assembles and factors a matrix of one to three rigid groups, and solves it once, or twice
-where the scene has a clutch. `observe` takes 0.09–0.18 µs.
+where the scene has a clutch. A step in which the clutch locks or its slip reverses bisects the
+crossing, about 50 more solves; such steps are rare, so the split did not change the measured
+cost (`vehicle-launch` took 213–240 ns over three runs, and 240 ns with the method before it, on
+the same machine). `observe` takes 0.09–0.25 µs. (The first measurement, 34–170 ns, was on a
+2.30 GHz machine.)
 
 ## Known limitations
 

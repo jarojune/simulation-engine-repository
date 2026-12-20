@@ -130,7 +130,7 @@ export const MANIFEST: EngineManifest = {
       unit: 'J',
       label: 'Energy lost in the clutch',
       description:
-        'The clutch’s torque times its mean slip over each step (each part of a step split where the slip reaches zero), times the step; it never falls.',
+        'The clutch’s torque times its mean slip over each step (each part of a step split where the slip reaches zero), times the step; it never falls, beyond rounding.',
     },
     {
       key: 'turnover',
@@ -281,12 +281,12 @@ export const MANIFEST: EngineManifest = {
   },
   cost: {
     per: 'step',
-    ns: [34, 170],
+    ns: [51, 260],
     machine:
-      'Intel(R) Xeon(R) Processor @ 2.30GHz (4 logical CPUs), Linux 6.18.44-fc-v3140, Node v22.23.5',
-    measured: '2026-12-19',
+      'Intel(R) Xeon(R) Processor @ 2.10GHz (4 logical CPUs), Linux 6.18.44-fc-v3140, Node v22.23.5',
+    measured: '2026-12-20',
     notes:
-      'A Cholesky solve of one to three rigid groups a step, and a second solve where the scene has a clutch. observe 0.090–0.18 µs over the presets.',
+      'A Cholesky solve of one to three rigid groups a step, and a second solve where the scene has a clutch; a step in which the clutch locks, or its slip reverses, bisects the crossing (about 50 more solves). observe 0.086–0.25 µs over the presets. Three runs on this machine gave 213–240 ns for vehicle-launch, the same as the method before the split (240 ns).',
   },
   references: [
     {

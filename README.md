@@ -75,10 +75,12 @@ phase 5 has started.**
   that draws the network, and a [reviewer's guide](docs/pipe-network-physics-review.md). Its
   physics review is approved (owner, 2026-12-19) and its release waits for kernel 0.4.0.
   Step 6 is under way: `driveline` is built, private, with five built-in scenes (torsional rigs,
-  a gear pair, a clutch, an engine line), eight claims, among them the natural frequencies,
-  clutch lock-up, energy and angular momentum ledgers and agreement with PyChrono traces of
-  Chrono's own shaft elements ([build notes](docs/spikes/driveline.md)), a gallery page, and a
-  [reviewer's guide](docs/driveline-physics-review.md); its physics review is next.
+  a gear pair, a clutch, an engine line), ten claims, among them the natural frequencies,
+  clutch lock-up and slip events, a clutch that never makes negative heat, energy and angular
+  momentum ledgers and agreement with PyChrono traces of Chrono's own shaft elements
+  ([build notes](docs/spikes/driveline.md)), a gallery page, and a
+  [reviewer's guide](docs/driveline-physics-review.md). The owner's physics review
+  (2026-12-20) asked for changes to the clutch, now made; his review of them is next.
 
 Every package is published on npm with provenance, from CI.
 
