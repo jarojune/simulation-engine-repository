@@ -283,6 +283,6 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 
 ## Physics review
 
-Pending. The owner records the review here (ADR 0019); an engine outside the owner's field
-records its outside reviewer's name, expertise and date as well (P4-D11). The reviewer's guide
+Pending. JRJune chose (2026-12-20) to review Driveline himself, with the PyChrono claim as
+the independent check P4-D11 asks for, and records the review here (ADR 0019). The reviewer's guide
 is [`docs/driveline-physics-review.md`](../../docs/driveline-physics-review.md).

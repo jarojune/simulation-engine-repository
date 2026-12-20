@@ -19,9 +19,9 @@ and 3. P4-D11 (an amendment to ADR 0019) asks for a named outside specialist whe
 available, chosen by the owner, with the owner accepting the outcome. JRJune reviewed Vibration
 Lab himself (2026-12-18), with its Chrono claim as the independent check, and Pipe Network
 (2026-12-19). Driveline already carries the independent-routes claim P4-D11 requires, against
-traces of Project Chrono's own shaft elements. **Who reviews is the owner's choice;** the model
-is textbook lumped torsional dynamics with a Coulomb clutch, close to Vibration Lab's, so the
-same route would serve.
+traces of Project Chrono's own shaft elements. The model is textbook lumped torsional dynamics
+with a Coulomb clutch, close to Vibration Lab's. **JRJune chose (2026-12-20) to review Driveline
+himself**, by the same route, with the PyChrono claim as the independent check.
 
 ## What the sign-off covers
 
@@ -109,6 +109,7 @@ loose.
    rest backwards, as a hill would, not as rolling resistance would. Resistance that opposes the
    motion (or holds a shaft at rest, like a brake) would need a second friction element. Is the
    fixed sense the right default, with the host computing resistance between steps?
+   **Decided by JRJune (2026-12-20): keep the fixed sense (the hill behaviour).**
 5. **Angular momentum referred to shaft 1.** Through a gear the plain sum Σ J ω is not
    conserved (the gearbox's housing takes a reaction), so the claim and the ledger use
    Σ w J ω, with w each shaft's static speed ratio to shaft 1. Is that the conservation law a
@@ -143,8 +144,8 @@ loose.
 | ----------------------- | -------------------- | ------------------------------------------------------------------------------- | ------------------------------------------ |
 | `hairer-norsett-wanner` | ch. II.7             | The implicit midpoint rule and its order                                        | Not yet against the book (`needsChecking`) |
 | `rao-vibrations`        | ch. 5 and 6          | Natural frequencies of two- and three-inertia torsional systems; geared systems | Not yet (`needsChecking`)                  |
-| `stewart-trinkle`       | the paper as a whole | Velocity-level time-stepping with Coulomb friction                              | Not yet: DOI, volume and pages from memory |
-| `tasora-chrono`         | the paper as a whole | Project Chrono, the reference implementation                                    | Not yet: DOI and pages from memory         |
+| `stewart-trinkle`       | the paper as a whole | Velocity-level time-stepping with Coulomb friction                              | Yes: Crossref, 2026-12-20                  |
+| `tasora-chrono`         | the paper as a whole | Project Chrono, the reference implementation                                    | Yes: Crossref, 2026-12-20                  |
 
 The reviewer may know better sources for the torsional frequencies or the clutch than these;
 any standard text with the same results will do.

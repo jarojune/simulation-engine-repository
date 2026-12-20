@@ -172,10 +172,7 @@ describe('gallery pages', () => {
       'rao-vibrations',
       'rao-vibrations',
       'rossman-epanet-2-2',
-      'stewart-trinkle',
       'swamee-jain-1976',
-      'tasora-chrono',
-      'tasora-chrono',
       'todini-pilati-1988',
     ]);
   });
