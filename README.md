@@ -104,7 +104,9 @@ Every package is published on npm with provenance, from CI.
   (mechanical engines), [utility candidates](docs/exploration-utility-candidates.md) (engines
   ranked by use), [five more candidates](docs/exploration-five-candidates.md) (controls,
   kinetics, circuits, optics, epidemics), and
-  [one ranked list](docs/exploration-candidate-ranking.md) that combines them.
+  [one ranked list](docs/exploration-candidate-ranking.md) that combines them. A separate
+  [exploration of Rattle](docs/exploration-rattle.md) looks at what Anthropic's verified ray
+  tracer offers our verification.
 - [Decision records](docs/adr/README.md): the ADRs behind the packages, contract, versioning,
   verification and releases.
 - [Instructions for agents](AGENTS.md): the house rules for changing code and documents here.
