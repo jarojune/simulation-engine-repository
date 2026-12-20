@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { driveline } from '@simengr/driveline';
 import { heatGrid } from '@simengr/heat-grid';
 import { monteCarlo } from '@simengr/monte-carlo';
 import { particleLab } from '@simengr/particle-lab';
@@ -22,6 +23,7 @@ import type { AnyEngine, EngineRegistry } from '@simengr/runtime';
 
 /** The engines this package depends on, by id. */
 export const builtInEngines: EngineRegistry = {
+  driveline,
   'heat-grid': heatGrid,
   'monte-carlo': monteCarlo,
   'particle-lab': particleLab,

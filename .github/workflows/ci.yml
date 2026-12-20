@@ -62,6 +62,8 @@ jobs:
         # between Chromium and Node (driven-resonance, 2026-12-18), which is why it waits for
         # the kernel's exact sin (P5-D3). Pipe Network is lenient for the same reason: its
         # head-loss laws use Math.pow, which differs in the last bit on every preset.
+        # Driveline is strict: it calls no Math function but sqrt, abs, min, max and floor, and
+        # every preset matched bit for bit (2026-12-20).
         run: >-
           python3 clients/python/replay.py "$RUNNER_TEMP/run-records"
           --lenient heat-grid,particle-lab,piston-lab,quanta-exchange,thermal-network,vibration-lab,pipe-network

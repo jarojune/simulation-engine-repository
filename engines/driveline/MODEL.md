@@ -284,4 +284,5 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 ## Physics review
 
 Pending. The owner records the review here (ADR 0019); an engine outside the owner's field
-records its outside reviewer's name, expertise and date as well (P4-D11).
+records its outside reviewer's name, expertise and date as well (P4-D11). The reviewer's guide
+is [`docs/driveline-physics-review.md`](../../docs/driveline-physics-review.md).

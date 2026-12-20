@@ -167,10 +167,14 @@ describe('gallery pages', () => {
     expect(marked.sort()).toEqual([
       'hairer-norsett-wanner',
       'hairer-norsett-wanner',
+      'hairer-norsett-wanner',
       'patankar',
       'rao-vibrations',
+      'rao-vibrations',
       'rossman-epanet-2-2',
+      'stewart-trinkle',
       'swamee-jain-1976',
+      'tasora-chrono',
       'tasora-chrono',
       'todini-pilati-1988',
     ]);

@@ -38,6 +38,9 @@ importers:
 
   apps/gallery:
     dependencies:
+      '@simengr/driveline':
+        specifier: workspace:*
+        version: link:../../engines/driveline
       '@simengr/heat-grid':
         specifier: workspace:*
         version: link:../../engines/heat-grid
@@ -261,6 +264,9 @@ importers:
 
   packages/protocol:
     dependencies:
+      '@simengr/driveline':
+        specifier: workspace:^
+        version: link:../../engines/driveline
       '@simengr/heat-grid':
         specifier: workspace:^
         version: link:../../engines/heat-grid

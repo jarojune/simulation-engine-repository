@@ -77,8 +77,8 @@ phase 5 has started.**
   Step 6 is under way: `driveline` is built, private, with five built-in scenes (torsional rigs,
   a gear pair, a clutch, an engine line), eight claims, among them the natural frequencies,
   clutch lock-up, energy and angular momentum ledgers and agreement with PyChrono traces of
-  Chrono's own shaft elements ([build notes](docs/spikes/driveline.md)); its gallery page,
-  reviewer's guide and physics review are next.
+  Chrono's own shaft elements ([build notes](docs/spikes/driveline.md)), a gallery page, and a
+  [reviewer's guide](docs/driveline-physics-review.md); its physics review is next.
 
 Every package is published on npm with provenance, from CI.
 
@@ -95,8 +95,9 @@ Every package is published on npm with provenance, from CI.
   It is deployed to Cloudflare Pages from CI ([deploy](docs/deploy.md)).
 - Physics review guides for [phase 2](docs/phase2-physics-review.md),
   [phase 3](docs/phase3-physics-review.md),
-  [Vibration Lab](docs/vibration-lab-physics-review.md) and
-  [Pipe Network](docs/pipe-network-physics-review.md); each engine's model card records its
+  [Vibration Lab](docs/vibration-lab-physics-review.md),
+  [Pipe Network](docs/pipe-network-physics-review.md) and
+  [Driveline](docs/driveline-physics-review.md); each engine's model card records its
   sign-off.
 - Explorations of phase 5 candidates: [EPANET](docs/exploration-epanet.md) (water distribution
   networks, and what they ask of the contract), [Project Chrono](docs/exploration-chrono.md)

@@ -395,8 +395,12 @@ agreement with PyChrono traces of every preset, built from Chrono's own shaft el
 replays bit for bit in Python. The engine calls no `Math` function that differs between
 JavaScript engines, so it should not need the leniency the other two engines have until exact
 maths. Golden traces, cost, the model card and a bibliography entry (`stewart-trinkle`,
-`needsChecking`) are done. Left: the gallery page and the reviewer's guide (a second pull
-request), the physics review, and the release after kernel 0.4.0.
+`needsChecking`) are done. JRJune merged it (pull request 88), accepting the two extra scenes
+and the early start. A second pull request adds the gallery page and the
+[reviewer's guide](driveline-physics-review.md), and the protocol serves the engine by id. Every
+preset's browser run replays bit for bit in Python, so Driveline is strict in CI's replay, the
+first phase 5 engine to be. Left: the physics review (the guide names the points for judgment;
+who reviews is the owner's choice under P4-D11), and the release after kernel 0.4.0.
 
 ### Step 7: design ADRs toward kernel 1.0 (P5-D11, P5-D12)
 

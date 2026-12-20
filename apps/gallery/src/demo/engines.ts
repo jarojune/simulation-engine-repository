@@ -3,6 +3,7 @@
  * build reads for the pages. A test checks the two lists agree.
  */
 
+import { driveline } from '@simengr/driveline';
 import { heatGrid } from '@simengr/heat-grid';
 import { monteCarlo } from '@simengr/monte-carlo';
 import { particleLab } from '@simengr/particle-lab';
@@ -22,4 +23,5 @@ export const ENGINES: Readonly<Record<string, DemoEngine>> = {
   [pistonLab.id]: pistonLab,
   [vibrationLab.id]: vibrationLab,
   [pipeNetwork.id]: pipeNetwork,
+  [driveline.id]: driveline,
 };

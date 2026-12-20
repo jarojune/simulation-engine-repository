@@ -50,6 +50,7 @@ describe('live demo spec', () => {
       'piston-lab': [],
       'vibration-lab': [],
       'pipe-network': [],
+      driveline: [],
     });
   });
 
