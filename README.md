@@ -74,6 +74,11 @@ phase 5 has started.**
   modified versions of Net1 to Net3 ([build notes](docs/spikes/pipe-network.md)), a gallery page
   that draws the network, and a [reviewer's guide](docs/pipe-network-physics-review.md). Its
   physics review is approved (owner, 2026-12-19) and its release waits for kernel 0.4.0.
+  Step 6 is under way: `driveline` is built, private, with five built-in scenes (torsional rigs,
+  a gear pair, a clutch, an engine line), eight claims, among them the natural frequencies,
+  clutch lock-up, energy and angular momentum ledgers and agreement with PyChrono traces of
+  Chrono's own shaft elements ([build notes](docs/spikes/driveline.md)); its gallery page,
+  reviewer's guide and physics review are next.
 
 Every package is published on npm with provenance, from CI.
 
@@ -147,6 +152,7 @@ npm install --save-dev @simengr/verify
 | `@simengr/protocol`        | The `simengr` CLI and a JSON protocol over stdio, so other languages can drive an engine, built, unreleased | planned | 4     |
 | `@simengr/vibration-lab`   | A driven mass–spring–damper: free decay, resonance, an energy ledger; built, private until kernel 0.4.0     | planned | 5     |
 | `@simengr/pipe-network`    | Steady flows and heads in water pipe networks, EPANET stage 1; built, private until kernel 0.4.0            | planned | 5     |
+| `@simengr/driveline`       | Shafts, torsion springs, gears and a friction clutch: rigs, lock-up, vehicle launch; built, private         | planned | 5     |
 
 ## Principles
 
