@@ -1,7 +1,8 @@
 # Exploration: what Anthropic's Rattle offers our verification
 
 - **Status:** exploration, not a plan. It proposes no change to the contract, the claims or
-  any engine. Two questions for the owner are in section 7, each with a recommendation.
+  any engine. The owner answered its two questions on 2026-12-20 (section 7), each as
+  recommended.
 - **Date:** 2026-12-20
 - **Checked against:** [anthropics/rattle](https://github.com/anthropics/rattle) at `3237c14`
   (2026-12-17), and this repository's `main` at `0eea68e`.
@@ -183,14 +184,16 @@ this job.
 - **Rattle's ray tracer as an engine.** It is a renderer; its output is an image, and the
   quantity that would interest a host (radiance per surface) is not exposed.
 
-## 7. Questions for the owner
+## 7. Answered questions
 
-1. **Should a spike try flawed-engine tests (5.1) on Heat Grid?** Recommendation: yes, as a
-   spike recorded in `docs/spikes/`, test-only, after the phase 3 gate. If it finds gaps, a
-   later plan step would add the tool for every engine and add claims where needed.
-2. **Should the `ray-tracer` candidate change because of Rattle?** Recommendation: no. Its
-   scope stays 2D lens optics with rayoptics as reference. A radiation engine with a furnace
-   test could be explored later as a candidate of its own.
+Answered by the owner on 2026-12-20, each as recommended.
+
+1. **Should a spike try flawed-engine tests (5.1) on Heat Grid? Yes.** A test-only spike,
+   recorded in `docs/spikes/`, after the phase 3 gate. If it finds gaps, a later plan step
+   would add the tool for every engine and add claims where needed.
+2. **Should the `ray-tracer` candidate change because of Rattle? No.** Its scope stays 2D lens
+   optics with rayoptics as reference. A radiation engine with a furnace test could be
+   explored later as a candidate of its own.
 
 ## Sources
 
