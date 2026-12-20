@@ -212,6 +212,7 @@ Modelica's clutch for the richer characteristics.
 so under constant torques it is exact; with springs the claims still treat a run through an
 event as first order, within the one step the owner accepted. Tests added: rapid lock-up
 (within the first step), breakaway near the limit, reversal, refinement (`slip-events`).
+JRJune agreed (2026-12-20) to lock-ups resolved within the step.
 
 **4. Fixed-direction load.** Kept, as decided. The model card states the convention and that a
 positive load does positive work while the last shaft turns backwards; the manifest's input and
@@ -232,15 +233,15 @@ below them and at most twice them. The model card separates stability from accur
 the open-clutch choice, and says inputs act at step boundaries. Scenes without springs are
 checked to step at `maxTimestep`, at both ends of its range.
 
-**7. Chrono.** The model card distinguishes the equivalent smooth integrators from the
-different clutch methods, calls the 10 % allowance empirical and says this is not physical
-validation. The script now records every preset at the default resolution too (200 steps a
-period), adds the clutch's slip, torque and heat, samples the clutch scenes every 2 ms, records
-the first lock-up time, and checks Chrono's constraints from its motion. That check found that
-Chrono's APGD solver, used before, left the engine line's gear violated by 0.07 rad/s at the
-default resolution however many iterations it had; the clutch scenes now use PSOR, which holds
-it to 5 × 10⁻¹¹ rad/s. Sample times are checked to match. A channel that is zero throughout
-gets no allowance but the error estimates.
+**7. Chrono.** The model card distinguishes the equivalent smooth integrators from the different
+clutch methods, calls the 10 % allowance empirical and says this is not physical validation. The
+script now records every preset at the default resolution too (200 steps a period), adds the
+clutch's slip, torque and heat, samples the clutch scenes every 2 ms, records the first lock-up
+time, and checks Chrono's constraints from its motion. That check found that Chrono's APGD solver,
+used before, left the engine line's gear violated by 0.07 rad/s at the default resolution however
+many iterations it had; the clutch scenes now use PSOR, which holds it to 5 × 10⁻¹¹ rad/s. JRJune
+agreed (2026-12-20) to PSOR for the clutch scenes. Sample times are checked to match. A channel that
+is zero throughout gets no allowance but the error estimates.
 
 **8. Presets.** Kept. A test checks the locked vehicle line's 2.78 Hz. The model card says the
 14 : 1 is the combined reduction, 135 kg·m² the vehicle's translational inertia at the wheels

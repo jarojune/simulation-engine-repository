@@ -369,5 +369,7 @@ the independent check P4-D11 asks for, and records the review here (ADR 0019). H
 review ([issue 91](https://github.com/jarojune/simulation-engine-repository/issues/91),
 2026-12-20) asked for changes before release: the clutch could book negative heat in a step that
 reversed its slip. The guide's "Changes after the first review" lists what changed in answer.
+JRJune agreed (2026-12-20) to two of those changes: lock-ups resolved within the step, and
+PSOR for Chrono's clutch scenes. His review of the changes as a whole is still to come.
 The reviewer's guide is
 [`docs/driveline-physics-review.md`](../../docs/driveline-physics-review.md).

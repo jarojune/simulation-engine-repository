@@ -406,8 +406,9 @@ that reversed its slip. A third pull request answers it: the step is split where
 reaches zero, two claims are added (`slip-events`, `clutch-passivity`, ten in all), the
 Chrono traces are recorded at the default resolution too, with the clutch's slip, torque, heat
 and lock-up time, and the other nine points' notes are taken up (the guide's "Changes after the
-first review"; [build notes](spikes/driveline.md), section 7). Left: his review of those
-changes, and the release after kernel 0.4.0.
+first review"; [build notes](spikes/driveline.md), section 7). JRJune agreed (2026-12-20) to
+lock-ups resolved within the step and to PSOR for Chrono's clutch scenes. Left: his review of
+those changes, and the release after kernel 0.4.0.
 
 ### Step 7: design ADRs toward kernel 1.0 (P5-D11, P5-D12)
 
