@@ -17,15 +17,18 @@
  * mean relative speed, the drive and load torques held through the step. The clutch's torque
  * is held through the step too, at the value that locks its two sides at the step's end if
  * that value is within the capacity, and at the capacity against the slip otherwise (a
- * velocity-level time-stepping scheme in the manner of Moreau and of Stewart and Trinkle).
+ * velocity-level time-stepping scheme in the manner of Moreau and of Stewart and Trinkle). A
+ * step in which a slipping clutch's slip reaches zero is split where it does, so the clutch's
+ * torque opposes the slip through each part and its heat never falls (physics review, issue
+ * 91): a lock-up lands where the slip reaches zero, and a slip that reverses is resolved.
  *
  * Because every torque is held through the step and acts on mean speeds, each element's work
  * in a step is its torque times its mean relative speed times the step, exactly. Tallying the
  * drive's work, the load's work, the dampers' loss and the clutch's loss makes the energy
  * ledger close to rounding at any timestep, and internal torques cancel in pairs, so the
  * angular momentum referred to the first shaft changes by exactly the external torques'
- * impulse. The method is second order where the motion is smooth; the clutch's lock-up lands
- * on the end of a step, so a run through a lock-up is first order in its timing.
+ * impulse. The method is second order where the motion is smooth, and exact under constant
+ * torques, events included.
  */
 
 import {
@@ -660,6 +663,160 @@ function solve(L: Float64Array, n: number, x: Float64Array): void {
   }
 }
 
+/** The clutch's capacity as an impulse over a time h, N·m·s: h × capacity × engagement. */
+function capacityImpulse(s: DrivelineState, h: number): number {
+  return h * s.capacity * Math.min(1, Math.max(0, s.engagement));
+}
+
+/**
+ * Assemble and solve one implicit midpoint step of length h from the state's speeds, without
+ * the clutch: M (ω₁ − ω₀) = h × (the torques at the step's mean state), with each spring's
+ * torque k φ̄ + c ω̄_rel, φ̄ = φ₀ + (h/2) ω̄_rel. Linear in ω₁, so solved directly. Leaves the
+ * free end speeds in `x`, the end speeds' response to a unit clutch impulse in `y` (with a
+ * clutch), the factored matrix in `A` and the start speeds in `start`. Returns the impulse
+ * that locks the clutch at the step's end, Λ* (0 without a clutch).
+ */
+function assemble(s: DrivelineState, h: number): number {
+  const n = s.ng;
+  const A = s.A;
+  const rhs = s.rhs;
+  const w0 = s.start;
+  for (let i = 0; i < n * n; i++) A[i] = 0;
+  for (let G = 0; G < n; G++) {
+    w0[G] = s.omega[G]!;
+    A[G * n + G] = s.M[G]!;
+    rhs[G] = s.M[G]! * w0[G]!;
+  }
+  // External torques: the drive on shaft 1, the load against the last shaft.
+  rhs[s.group[0]!]! += h * s.driveTorque * s.ratio[0]!;
+  rhs[s.group[s.loadShaft]!]! -= h * s.loadTorque * s.ratio[s.loadShaft]!;
+  for (let j = 0; j < s.ns; j++) {
+    const a = s.springA[j]!;
+    const b = s.springB[j]!;
+    const GA = s.group[a]!;
+    const GB = s.group[b]!;
+    const ga = s.ratio[a]!;
+    const gb = s.ratio[b]!;
+    const rel0 = ga * w0[GA]! - gb * w0[GB]!;
+    const e = 0.5 * s.k[j]! * h + s.c[j]!;
+    const d = 0.5 * h * e;
+    A[GA * n + GA]! += d * ga * ga;
+    A[GB * n + GB]! += d * gb * gb;
+    A[GA * n + GB]! -= d * ga * gb;
+    A[GB * n + GA]! -= d * ga * gb;
+    const f = h * (s.k[j]! * s.twist[j]! + 0.5 * e * rel0);
+    rhs[GA]! -= f * ga;
+    rhs[GB]! += f * gb;
+  }
+  cholesky(A, n);
+  const x = s.x;
+  for (let G = 0; G < n; G++) x[G] = rhs[G]!;
+  solve(A, n, x);
+  if (s.clutchA < 0) return 0;
+  // The clutch's impulse Λ acts as −Λ on side a and +Λ on side b. The end speeds are x + Λ y,
+  // with y the response to a unit impulse; Λ* locks the sides at the step's end.
+  const y = s.y;
+  for (let G = 0; G < n; G++) y[G] = 0;
+  y[s.group[s.clutchA]!]! -= s.ratio[s.clutchA]!;
+  y[s.group[s.clutchB]!]! += s.ratio[s.clutchB]!;
+  solve(A, n, y);
+  return -slipOf(s, x) / slipOf(s, y);
+}
+
+/**
+ * Where in a step of length h a slipping clutch's slip reaches zero, if it does within the
+ * step; h otherwise. While the clutch slips, its full capacity T opposes the starting slip
+ * s₀. The impulse that would lock it at the end of a part of the step of length τ, Λ*(τ),
+ * tends to s₀ over the two sides' compliance as τ → 0, more than the capacity can give; the
+ * slip reaches zero at the τ where the capacity just suffices, sign(s₀) Λ*(τ) = T τ. If the
+ * capacity suffices over the whole step, sign(s₀) Λ*(h) ≤ T h, that τ lies within it. Found by
+ * bisection to the last bit of τ.
+ *
+ * Splitting there matters most where the slip would reverse within the step (Λ*(h) of the
+ * sign opposite to s₀): a single step would hold one torque through the reversal, so friction
+ * would push with the slip on one side of it and the clutch's loss, Λ × the mean slip, could be
+ * negative (physics review, issue 91). It also puts a lock-up at the instant the slip reaches
+ * zero instead of at the end of the step.
+ */
+function slipEvent(s: DrivelineState, h: number): number {
+  // A clutch that ended the last step locked starts this one with no slip: what is left of it
+  // is the rounding of the lock (a few units in the last place of the speeds), not a slip.
+  if (s.clutchA < 0 || s.locked === 1) return h;
+  const s0 = slipOf(s, s.omega);
+  if (s0 === 0 || capacityImpulse(s, h) === 0) return h;
+  const sign = s0 > 0 ? 1 : -1;
+  if (sign * assemble(s, h) - capacityImpulse(s, h) >= 0) return h;
+  // g(τ) = sign Λ*(τ) − T τ is positive as τ → 0 and negative at h.
+  let lo = 0;
+  let hi = h;
+  for (;;) {
+    const mid = 0.5 * (lo + hi);
+    if (mid <= lo || mid >= hi) break;
+    if (sign * assemble(s, mid) - capacityImpulse(s, mid) > 0) lo = mid;
+    else hi = mid;
+  }
+  return hi;
+}
+
+/**
+ * Advance the state by one implicit midpoint step of length h and tally every flow at the
+ * step's mean speeds. The clutch transmits the impulse that locks it at the step's end if
+ * that is within its capacity (always, with `lock`: the first part of a split step, whose
+ * length was chosen so that it is), and its capacity against the end slip otherwise. Returns
+ * the clutch's impulse, N·m·s.
+ */
+function advance(s: DrivelineState, h: number, lock: boolean): number {
+  const n = s.ng;
+  const lockImpulse = assemble(s, h);
+  const x = s.x;
+  const w0 = s.start;
+  let impulse = 0;
+  if (s.clutchA >= 0) {
+    const cap = capacityImpulse(s, h);
+    if (lock || Math.abs(lockImpulse) <= cap) {
+      impulse = lockImpulse;
+      s.locked = 1;
+    } else {
+      impulse = lockImpulse > 0 ? cap : -cap;
+      s.locked = 0;
+    }
+    const y = s.y;
+    for (let G = 0; G < n; G++) x[G]! += impulse * y[G]!;
+  }
+  // x now holds the end speeds. Tally each flow at the mean speeds.
+  let loss = 0;
+  let turnL = 0;
+  for (let G = 0; G < n; G++) {
+    turnL += Math.abs(s.P[G]! * (x[G]! - w0[G]!));
+    s.omega[G] = x[G]!;
+    x[G] = 0.5 * (w0[G]! + x[G]!); // x is now the mean speed
+  }
+  for (let j = 0; j < s.ns; j++) {
+    const a = s.springA[j]!;
+    const b = s.springB[j]!;
+    const rel = s.ratio[a]! * x[s.group[a]!]! - s.ratio[b]! * x[s.group[b]!]!;
+    s.twist[j]! += h * rel;
+    loss += h * s.c[j]! * rel * rel;
+  }
+  const dW = h * s.driveTorque * s.ratio[0]! * x[s.group[0]!]!;
+  const lW = -h * s.loadTorque * s.ratio[s.loadShaft]! * x[s.group[s.loadShaft]!]!;
+  const cLoss = impulse * slipOf(s, x);
+  for (let i = 0; i < s.nb; i++) {
+    let th = s.angle[i]! + h * s.ratio[i]! * x[s.group[i]!]!;
+    th -= TWO_PI * Math.floor(th / TWO_PI);
+    s.angle[i] = th;
+  }
+  s.driveWork += dW;
+  s.loadWork += lW;
+  s.damperLoss += loss;
+  s.clutchLoss += cLoss;
+  s.turnover += Math.abs(dW) + Math.abs(lW) + loss + Math.abs(cLoss);
+  s.driveImpulse += h * s.driveTorque;
+  s.loadImpulse -= h * s.loadTorque * s.loadWeight;
+  s.momentumTurnover += turnL;
+  return impulse;
+}
+
 /** The clutch is reported locked when its slip is exactly zero; hosts read `locked` for it. */
 function lockedAtRest(s: DrivelineState): number {
   return s.clutchA >= 0 && slipOf(s, s.omega) === 0 ? 1 : 0;
@@ -739,100 +896,19 @@ export const driveline: EngineV2<
   },
 
   step(s, _p, dt) {
-    // Implicit midpoint on the groups' speeds: M (ω₁ − ω₀) = h × (the torques at the step's
-    // mean state), with each spring's torque k φ̄ + c ω̄_rel, φ̄ = φ₀ + (h/2) ω̄_rel. Linear in
-    // ω₁, so assembled and solved directly.
-    const n = s.ng;
-    const h = dt;
-    const A = s.A;
-    const rhs = s.rhs;
-    const w0 = s.start;
-    for (let i = 0; i < n * n; i++) A[i] = 0;
-    for (let G = 0; G < n; G++) {
-      w0[G] = s.omega[G]!;
-      A[G * n + G] = s.M[G]!;
-      rhs[G] = s.M[G]! * w0[G]!;
+    // A step in which a slipping clutch's slip reaches zero is split there, so the clutch's
+    // torque opposes the slip throughout each part and its loss is never negative (physics
+    // review, issue 91), and a lock-up lands where it happens. Every other step is one part.
+    const tau = slipEvent(s, dt);
+    let impulse: number;
+    if (tau < dt) {
+      impulse = advance(s, tau, true);
+      impulse += advance(s, dt - tau, false);
+    } else {
+      impulse = advance(s, dt, false);
     }
-    // External torques: the drive on shaft 1, the load against the last shaft.
-    rhs[s.group[0]!]! += h * s.driveTorque * s.ratio[0]!;
-    rhs[s.group[s.loadShaft]!]! -= h * s.loadTorque * s.ratio[s.loadShaft]!;
-    for (let j = 0; j < s.ns; j++) {
-      const a = s.springA[j]!;
-      const b = s.springB[j]!;
-      const GA = s.group[a]!;
-      const GB = s.group[b]!;
-      const ga = s.ratio[a]!;
-      const gb = s.ratio[b]!;
-      const rel0 = ga * w0[GA]! - gb * w0[GB]!;
-      const e = 0.5 * s.k[j]! * h + s.c[j]!;
-      const d = 0.5 * h * e;
-      A[GA * n + GA]! += d * ga * ga;
-      A[GB * n + GB]! += d * gb * gb;
-      A[GA * n + GB]! -= d * ga * gb;
-      A[GB * n + GA]! -= d * ga * gb;
-      const f = h * (s.k[j]! * s.twist[j]! + 0.5 * e * rel0);
-      rhs[GA]! -= f * ga;
-      rhs[GB]! += f * gb;
-    }
-    cholesky(A, n);
-    const x = s.x;
-    for (let G = 0; G < n; G++) x[G] = rhs[G]!;
-    solve(A, n, x);
-    let impulse = 0;
-    if (s.clutchA >= 0) {
-      // The clutch's impulse Λ acts as −Λ on side a and +Λ on side b. The end speeds are
-      // x + Λ y, with y the response to a unit impulse; Λ* locks the sides at the step's end.
-      const a = s.clutchA;
-      const b = s.clutchB;
-      const y = s.y;
-      for (let G = 0; G < n; G++) y[G] = 0;
-      y[s.group[a]!]! -= s.ratio[a]!;
-      y[s.group[b]!]! += s.ratio[b]!;
-      solve(A, n, y);
-      const lock = -slipOf(s, x) / slipOf(s, y);
-      const cap = h * s.capacity * Math.min(1, Math.max(0, s.engagement));
-      if (Math.abs(lock) <= cap) {
-        impulse = lock;
-        s.locked = 1;
-      } else {
-        impulse = lock > 0 ? cap : -cap;
-        s.locked = 0;
-      }
-      for (let G = 0; G < n; G++) x[G]! += impulse * y[G]!;
-    }
-    // x now holds the end speeds. Tally each flow at the mean speeds.
-    let loss = 0;
-    let turnL = 0;
-    for (let G = 0; G < n; G++) {
-      turnL += Math.abs(s.P[G]! * (x[G]! - w0[G]!));
-      s.omega[G] = x[G]!;
-      x[G] = 0.5 * (w0[G]! + x[G]!); // x is now the mean speed
-    }
-    for (let j = 0; j < s.ns; j++) {
-      const a = s.springA[j]!;
-      const b = s.springB[j]!;
-      const rel = s.ratio[a]! * x[s.group[a]!]! - s.ratio[b]! * x[s.group[b]!]!;
-      s.twist[j]! += h * rel;
-      loss += h * s.c[j]! * rel * rel;
-    }
-    const dW = h * s.driveTorque * s.ratio[0]! * x[s.group[0]!]!;
-    const lW = -h * s.loadTorque * s.ratio[s.loadShaft]! * x[s.group[s.loadShaft]!]!;
-    const cLoss = impulse * slipOf(s, x);
-    for (let i = 0; i < s.nb; i++) {
-      let th = s.angle[i]! + h * s.ratio[i]! * x[s.group[i]!]!;
-      th -= TWO_PI * Math.floor(th / TWO_PI);
-      s.angle[i] = th;
-    }
-    s.driveWork += dW;
-    s.loadWork += lW;
-    s.damperLoss += loss;
-    s.clutchLoss += cLoss;
-    s.turnover += Math.abs(dW) + Math.abs(lW) + loss + Math.abs(cLoss);
-    s.driveImpulse += h * s.driveTorque;
-    s.loadImpulse -= h * s.loadTorque * s.loadWeight;
-    s.momentumTurnover += turnL;
-    s.clutchTorque = impulse / h;
-    s.t += h;
+    s.clutchTorque = impulse / dt;
+    s.t += dt;
   },
 
   observe(s) {

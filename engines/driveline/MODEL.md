@@ -35,10 +35,16 @@ $$J_i\,\dot\omega_i = \sum_{\text{elements on } i} \tau + \tau_{\text{ext},i}.$$
 - **A clutch** between $a$ and $b$, with capacity $T_c$ and engagement $e \in [0, 1]$, passes
   whatever torque keeps its two sides turning together while that torque is at most $eT_c$
   (locked), and $eT_c$ against the slip $\omega_a - \omega_b$ while they slip (Coulomb
-  friction, with the same limit for sticking and sliding). It dissipates the torque times the
-  slip.
-- **External torques:** the drive $T_d$ on shaft 1, and the load $T_L$ against the last shaft
-  ($-T_L$, whichever way it turns).
+  friction, with the same limit for sticking and sliding, scaled linearly by the engagement).
+  It dissipates the torque times the slip, which is never negative. `clutchTorque` is the
+  torque it passes to its driven side $b$: $+eT_c$ while $a$ runs faster, $-eT_c$ while $b$
+  does.
+- **External torques:** the drive $T_d$ on shaft 1, and the load $T_L$ against the last shaft's
+  positive sense ($-T_L$ on it, whichever way it turns). A positive load is a hill, not rolling
+  resistance: larger than the drive, it turns a car at rest backwards, and while the last shaft
+  turns backwards against it the load does positive work (`loadWork` grows). The owner kept
+  this convention in the physics review (point 4). A load that opposes the motion, or holds a
+  shaft at rest like a brake, is for the host to compute between steps from the speeds.
 
 The scenes (`scene`):
 
@@ -72,17 +78,25 @@ Results the claims use:
   $t^* = \omega_0/a$, having turned $eT_c|\omega_0|t^*/2$ into heat. Locked, both turn at
   $(J_1\omega_0 + (T_d - T_L)t)/(J_1 + J_2)$, which needs a clutch torque
   $(J_2T_d + J_1T_L)/(J_1 + J_2)$ within the capacity.
+- **Stick, slip and reversal under constant torques.** The bare clutch's motion is piecewise
+  uniformly accelerated: slipping one way at the rates above until the slip reaches zero; there
+  it holds if the locking torque is within $eT_c$, and otherwise slips the way the free shafts
+  would part (so a slip driven through zero reverses at once, the friction reversing with it).
+  The heat is $eT_c\int|\omega_a - \omega_b|\,dt$.
 
 **Energy.** $E = \sum \tfrac12 J_i\omega_i^2 + \sum \tfrac12 k\varphi^2$ changes at the rate
 $T_d\omega_1 - T_L\omega_{\text{last}} - \sum c\dot\varphi^2 - \tau_{\text{clutch}}(\omega_a - \omega_b)$.
 
 **Angular momentum, referred to shaft 1.** Give each shaft a weight $w_i$, its speed ratio to
 shaft 1 if every element were rigid: 1 across springs and clutches, divided by $n$ across a gear.
+These are fixed reference weights from the scene's kinematics, not the instantaneous speed
+ratios, which differ across a twisting spring or a slipping clutch.
 Then $L = \sum w_iJ_i\omega_i$ changes only by the external torques, $\dot L = T_d - w_{\text{last}}T_L$:
 springs, dampers and the clutch act in equal and opposite pairs on shafts of equal weight, and a
 gear's $\tau$ on its input and $n\tau$ on its output cancel once weighted by $1$ and $1/n$.
-Without gears $L$ is the plain angular momentum. (A gearbox's housing takes a reaction torque, so
-the plain sum $\sum J_i\omega_i$ is not conserved through a gear; $L$ is.)
+Without gears $L$ is the plain angular momentum. (A gearbox's housing takes a reaction torque,
+$(n - 1)\tau$, so the plain sum $\sum J_i\omega_i$ is not conserved through a gear; $L$ is. The
+housing and whatever holds it are not modelled.)
 
 ## Discretisation
 
@@ -98,32 +112,55 @@ the plain sum $\sum J_i\omega_i$ is not conserved through a gear; $L$ is.)
   assembles a small symmetric positive-definite matrix and solves it by Cholesky.
 - **The clutch is chosen each step at the velocity level** (in the manner of Stewart and
   Trinkle's time-stepping). Its torque is held through the step as an impulse $\Lambda$; the end
-  speeds are linear in $\Lambda$, so a second solve gives the $\Lambda^_$ that locks the two
-  sides at the step's end. If $|\Lambda^_| \le h\,eT_c$ the clutch ends the step locked with that
-  impulse; otherwise it slips with $\Lambda = h\,eT_c\,\operatorname{sign}\Lambda^*$. A lock-up
-  therefore lands on the end of the first step in which the slip would cross zero, at most one
-  step late.
+  speeds are linear in $\Lambda$, so a second solve gives the $\Lambda^\ast$ that locks the
+  two sides at the step's end. If $|\Lambda^\ast| \le h\,eT_c$ the clutch ends the step locked
+  with that impulse; otherwise it slips with $\Lambda = h\,eT_c\,\operatorname{sign}\Lambda^\ast$.
+- **A step in which the slip reaches zero is split there** (after the physics review, issue 91).
+  While the clutch slips with sign $\sigma$, the slip reaches zero within a time $\tau$ exactly
+  when the capacity suffices to lock it by then, $\sigma\Lambda^\ast(\tau) \le \tau\,eT_c$. As
+  $\tau \to 0$ it does not; if it does at $h$, the engine finds the crossing $\tau^\ast$ by
+  bisection, to the last bit of the time. The first part, of length $\tau^\ast$, ends locked
+  with $\Lambda^\ast(\tau^\ast)$, which opposes the slip and equals the capacity to rounding;
+  the second, of length $h - \tau^\ast$, starts at zero slip and either holds or slips the new
+  way at the capacity. Each part's impulse then has the sign of the slip at both its ends, so
+  the heat booked, $\Lambda$ times the mean slip, is never negative. Without the split, a step in which
+  the torques drove the slip through zero held one impulse through the reversal, and its booked
+  heat could be negative (the review's example: −0.04 J in one step) while the ledger still
+  closed, which is why conservation alone did not catch it. A step that starts locked is not
+  split: its slip is the rounding of the lock, not a slip. A split costs about 50 extra solves.
 - **Both ledgers close by construction.** Every torque is held through the step and acts on mean
   speeds, so each element's work in a step is its torque times its mean relative speed times
   $h$, exactly: the engine adds $hT_d\bar\omega_1$ to `driveWork`, $-hT_L\bar\omega_{\text{last}}$
   to `loadWork`, $hc\,\bar\omega_{\text{rel}}^2$ to `damperLoss` and $\Lambda\,\overline{\text{slip}}$
-  to `clutchLoss`. The impulses cancel in pairs in the momentum. Only rounding opens the ledgers.
-  (The clutch's loss in a step is positive whenever the slip keeps its sign through the step;
-  in the one step where an external torque reverses the slip it can be slightly negative, and
-  the ledger still closes.)
+  to `clutchLoss`, for each part of a split step. The impulses cancel in pairs in the momentum.
+  Only rounding opens the ledgers. Closing them is necessary, not sufficient: a wrong friction
+  law or an inaccurate trajectory can close both, so passivity and accuracy have claims of
+  their own.
 - **Order.** Second order where the motion is smooth, and exact under constant torques (a gear
-  pair, a slipping clutch). Undamped, each mode turns by exactly $2\arctan(\omega h/2)$ a step,
-  short of $\omega h$ by $(\omega h)^3/12$; damped, the twist's error after time $t$ is
-  $t\,h^2\varphi'''(t)/12$ to leading order, as for Vibration Lab. A run through a lock-up is
-  first order in the timing of the lock-up.
+  pair; a clutch slipping, locking, breaking away or reversing). Undamped, each mode turns by
+  exactly $2\arctan(\omega h/2)$ a step, short of $\omega h$ by $(\omega h)^3/12$; damped, the
+  twist's error after time $t$ is $t\,h^2\varphi'''(t)/12$ to leading order, as for Vibration
+  Lab. With springs, an event is placed where the discrete motion's slip reaches zero, which is
+  not claimed to be second order: the claims treat a run through a clutch event as first order
+  (the owner accepted at most one step of error in a lock-up's timing). `locked` and
+  `clutchTorque` (the mean over the last step) describe a step's end, so they show an event at
+  the end of the step that holds it.
+- **Inputs act at step boundaries.** A host's change of drive, load or engagement takes effect
+  at the next step and is held through it; a change faster than the step is not resolved.
 - **The timestep** is `stepsPerPeriod` steps a period of the fastest rate, capped at
   `maxTimestep`: $h = \min(h_{\max},\, 2\pi/(r\,N))$. The rate $r$ bounds the highest natural
   frequency from above, $r^2 = \sum k\,(g_a^2/M_A + g_b^2/M_B)$ over the springs (the trace of
   the stiffness over the inertia), or the same sum of the dampings, a bound on the fastest
   damping rate, whichever is larger; it is exact for one undamped spring. The damping is in it
   because the midpoint rule is A-stable but not L-stable (as in Vibration Lab). A scene without
-  springs steps at `maxTimestep`. The bound counts a slipping clutch as open, so a locked clutch
-  is resolved more finely than it needs.
+  springs steps at `maxTimestep`. The bound counts the clutch as open; locking it is a
+  constraint, which cannot raise the fastest frequency, so a locked clutch is resolved more
+  finely than it needs. A test checks the bound against the exact fastest frequency and damping
+  rate, computed independently, at all 768 corners of the params' ranges, clutch open and
+  locked: it is never below them and at most twice them. The midpoint rule is stable at any
+  step on these linear systems, so the bound sets the steps per period of the fastest mode, and
+  through it the accuracy; it does not by itself make a run accurate, which the claims check
+  where they check it.
 
 ## Units
 
@@ -140,14 +177,19 @@ quantity is an angular momentum.
 
 - **Linear springs and dampers**, with no backlash, stops or stiffening.
 - **Rigid, lossless gears**, with no backlash, tooth compliance or friction.
-- **A Coulomb clutch** with one friction limit for sticking and sliding, and no dependence on
-  slip speed or temperature.
+- **A Coulomb clutch** with one friction limit for sticking and sliding, scaled linearly by the
+  engagement, and no dependence on slip speed (no Stribeck or viscous part), temperature or wear
+  (the physics review's point 1; Modelica's `Rotational.Components.Clutch` shows the richer
+  characteristics left out).
 - **Constant torques within a step.** The drive, the load and the engagement are held through
   each step; the load acts in a fixed sense, not against the motion, so it is a torque a host
   sets (a road load that grows with speed is the host's to compute between steps).
 - **No tyre.** The wheel and the vehicle are one inertia; tyre and soil laws are out of the
   equations until an engine uses them (P5-D13).
 - **One clutch** at most per scene.
+- **Fixed, built-in topology and fixed ratios.** The five scenes are built in; the gear ratio,
+  the inertias and the stiffnesses cannot change during a run (changing them restarts it, so no
+  stored energy or momentum appears unaccounted).
 
 ## Inputs and envelope
 
@@ -163,9 +205,22 @@ The dampings, the clutch's capacity and the longest step also change in place, a
 hold through the change; the scene, the inertias, the stiffnesses, the gear ratio and the
 starting state start a new run.
 
-The engine runs at any params within their ranges, but its accuracy is checked only where the
-claims check it. The envelope sets `stepsPerPeriod` to 200 or more (its default), and its notes
-list what was checked; `diagnostics` reports `out-of-envelope` below it.
+Three levels, as the physics review asked (point 9):
+
+- **Permitted:** every param and input within its range. The engine runs and stays finite;
+  `diagnostics` reports `out-of-envelope` below 200 steps a period (the default) and
+  `ledger-drift` past either ledger's bound.
+- **Conservation-verified:** both ledgers close to rounding, and the clutch's heat never falls,
+  over random runs across every param's and input's whole range in every scene, with inputs
+  changed every 1 to 2,000 steps and steps per period from 20 to 10,000, and over 10⁶ steps at
+  three corners. These sample the ranges; they are not exhaustive. The rounding bounds are
+  engineering allowances measured over those runs, not mathematical bounds for any
+  conditioning.
+- **Accuracy-verified:** only the cases the claims run, listed in the manifest's envelope notes
+  and the claims below, at the resolutions named there. 200 steps a period is the envelope's
+  floor, not a promise of accuracy everywhere: the claims run at 200 (natural frequency, damped
+  twist, Chrono), 1,000 and 2,000 steps a period, and the errors they measure scale as
+  $(\omega h)^2$ in between.
 
 ## Ledgers
 
@@ -204,7 +259,14 @@ The vehicle launch uses a 0.2 kg·m² engine, a 0.02 kg·m² gearbox, a 135 kg·
 (1,500 kg on 0.3 m wheels) on a 10,000 N·m/rad driveshaft with 100 N·m·s/rad of damping, 150
 N·m of engine torque, 100 N·m of road load and the clutch at 70 % of 300 N·m. The engine's speed
 dips from 100 rad/s to about 43 rad/s while the clutch slips, then the locked line shuffles at
-about 2.8 Hz.
+2.78 Hz, $\sqrt{k_1\left(1/((J_1+J_2)n^2) + 1/J_3\right)}/2\pi$ (the review computed it
+independently; a test checks it). The values are illustrative, not calibrated to a vehicle: the
+14 : 1 is the combined reduction of first gear and the final drive, and 135 kg·m² is the
+vehicle's translational inertia referred to the wheels, $mr^2$, with no separate wheel inertia.
+The engine's torque is the same at every speed, so the preset has no combustion pulses and
+cannot stall: at low engine speed it keeps pulling where a real engine would bog down or stop.
+The SAE drivetrain vibration study the reviewer cited supports low-frequency shuffle as the
+phenomenon shown, not these numbers.
 
 ## Claims
 
@@ -213,16 +275,18 @@ Each claim is a test tagged `@claim:driveline/<id>`. Its measured error and tole
 error analysis written beside its test; [the build notes](../../docs/spikes/driveline.md) list
 the margins.
 
-| Class              | Claim               | Statement                                                                                                                      | Tolerance                                                                          |
-| ------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| Exact              | `gear-pair`         | A gear pair accelerates at α₁ = (T − T_L/n)/(J₁ + J₂/n²), with ω₂ = ω₁/n, at four ratios (step-down, step-up, loads, reversed) | N · 8u relative                                                                    |
-| Analytic           | `natural-frequency` | Rings at the analytic natural frequency: the two-inertia rig, both modes of the three-inertia rig, the locked engine line      | 1.01 × the midpoint rule's warp (ω − (2/h) atan(ωh/2)), + 10⁻¹² relative           |
-| Analytic           | `damped-twist`      | A twisted two-inertia rig follows the exact damped free decay of its reduced oscillator, under-, critically and over-damped    | 1.01 × max t h² \|φ‴\|/12, + n · 4u for rounding                                   |
-| Analytic limit     | `clutch-lockup`     | Under constant torques the clutch locks at t*, the speeds are exact slipping and locked, and the heat is eT_c\|ω₀\|t*/2        | one step in time; N · 8u of ω₀ in speed; eT_c a h²/2 in heat                       |
-| Conservation       | `energy-ledger`     | E − E₀ = driveWork + loadWork − damperLoss − clutchLoss over 50 random runs of 20,000 steps, and 10⁶ steps at three corners    | 16u of the turnover a step; 2 × 10⁻⁹ of it at 10⁶ steps                            |
-| Conservation       | `angular-momentum`  | With no external torque the momentum referred to shaft 1 stays put, and under torques its ledger closes, over random runs      | 16u of the momentum turnover a step                                                |
-| Convergence        | `second-order`      | Where the motion is smooth, the error falls as Δt² (100 → 800 steps a period): a damped driven rig, the line locked, slipping  | order 2 ± 0.01                                                                     |
-| Independent routes | `pychrono`          | Agrees with Project Chrono's traces of every preset, every shaft's speed and every spring's twist                              | Largest gap ≤ 1.1 × (largest engine + Chrono Richardson estimates) + 10⁻⁹ relative |
+| Class              | Claim               | Statement                                                                                                                                                                             | Tolerance                                                                          |
+| ------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Exact              | `gear-pair`         | A gear pair accelerates at α₁ = (T − T_L/n)/(J₁ + J₂/n²), with ω₂ = ω₁/n, at four ratios, turning both ways, with no acceleration at all; the load's work is −T_L ∫ω₂ dt              | N · 8u of \|ω₀\| + \|α\|t                                                          |
+| Exact              | `slip-events`       | Under constant torques the clutch locks, breaks away (at 1.001 of its capacity; held at 0.999) and reverses its slip, both signs, where the exact motion does, at h = 10⁻³ and 10⁻⁴ s | N · 16u of the largest speed; heat to N · 16u of the turnover                      |
+| Analytic           | `natural-frequency` | Rings at the analytic natural frequency: the two-inertia rig, both modes of the three-inertia rig, the locked engine line; at 1,000 and at the default 200 steps a period             | 1.01 × the midpoint rule's warp (ω − (2/h) atan(ωh/2)), + 10⁻¹² relative           |
+| Analytic           | `damped-twist`      | A twisted two-inertia rig follows the exact damped free decay of its reduced oscillator, under-, critically and over-damped, and at the default resolution                            | 1.01 × max t h² \|φ‴\|/12, + n · 4u for rounding                                   |
+| Analytic limit     | `clutch-lockup`     | Under constant torques the clutch locks at t*, the speeds are exact slipping and locked, and the heat is eT_c\|ω₀\|t*/2                                                               | one step in time; N · 8u of ω₀ in speed; eT_c a h²/2 in heat                       |
+| Conservation       | `clutch-passivity`  | The clutch's heat never falls in a step, over 280,000 steps: random params and inputs changed every 1 to 200 steps, engagement 0 to 1, and repeated stick-slip in the engine line     | 16u of \|Λ\| × the clutch's speeds (measured: 0)                                   |
+| Conservation       | `energy-ledger`     | E − E₀ = driveWork + loadWork − damperLoss − clutchLoss at every step of 50 random runs of 20,000 steps, and after 10⁶ steps at three corners                                         | 16u of the turnover a step; 2 × 10⁻⁹ of it at 10⁶ steps                            |
+| Conservation       | `angular-momentum`  | With no external torque the momentum referred to shaft 1 stays put, and under torques its ledger closes at every step, over random runs and through gears of both ratios both ways    | 16u of the momentum turnover a step                                                |
+| Convergence        | `second-order`      | Where the motion is smooth, the error falls as Δt² (100 → 800 steps a period): a damped driven rig, the line locked, slipping                                                         | order 2 ± 0.01                                                                     |
+| Independent routes | `pychrono`          | Agrees with Project Chrono's traces of every preset at 2,000 steps a period and at the defaults: every speed and twist, and the clutch's slip, torque, heat and lock-up time          | Largest gap ≤ 1.1 × (largest engine + Chrono Richardson estimates) + 10⁻⁹ relative |
 
 The `natural-frequency` and `damped-twist` claims are sharp, not only bounds: each test also
 checks that the error reaches 0.99 of the predicted size. The ledgers are also checked by the
@@ -241,10 +305,18 @@ from Chrono's own shaft elements (`ChShaft`, `ChShaftsTorsionSpring`, `ChShaftsG
 `ChShaftsClutch`). Without a clutch Chrono integrates with its trapezoidal rule, which on these
 linear systems is the same map as the engine's midpoint rule, so there the claim checks two
 implementations of one method. A clutch needs Chrono's complementarity solver and its
-first-order linearised implicit Euler, a different method from the engine's; both converge to the
-same motion, and the claim takes each one's error estimate at its own order (the engine's as
-first order in the scenes with a clutch, since a lock-up lands on a step's end). This is
-numerical verification against another code, not physical validation.
+first-order linearised implicit Euler, a different method from the engine's; both converge to
+the same motion, and the claim takes each one's error estimate at its own order (the engine's
+as first order in the scenes with a clutch, the safer choice). The 10 % on the Richardson
+estimates is an empirical allowance, not a proven bound. The scenes with a clutch are sampled
+every 2 ms so the lock-up is seen closely, and the claim compares the clutch's slip, the torque
+it passes, its heat (Chrono's summed from its own steps) and the lock-up time as well as the
+speeds. The recording also checks Chrono's constraints from its motion rather than trusting its
+solvers' tolerances: the gear's violation, the clutch's torque against its capacity while
+slipping and its slip once locked (Chrono's APGD solver reports no residual, and Newton's
+iterations in the trapezoidal cases sometimes reach their limit of 50 because a tolerance of
+10⁻¹⁴ is not always reachable; the residuals show what they reached). This is numerical
+verification against another code, not physical validation.
 
 ## Cost
 
@@ -259,9 +331,13 @@ where the scene has a clutch. `observe` takes 0.09–0.18 µs.
   planetary gear, a torque converter and motor curves; none is here yet.
 - **Constant torques.** No engine torque curve, no speed-dependent road load, no tyre slip: a
   host computes those between steps and sets the inputs.
-- **Lock-up timing is first order.** A lock-up lands on the end of a step, up to one step after
-  the exact time; the speeds after it are exact under constant torques, and the error in a run
-  with springs is first order in the step.
+- **Clutch events and the step's end.** A lock-up, breakaway or reversal is placed within the
+  step (exactly under constant torques), but `locked` and `clutchTorque` report a step's end, and
+  with springs the claims treat a run through an event as first order.
+- **No slip-speed, temperature or wear dependence in the clutch**, and no separate static and
+  kinetic friction (see Assumptions).
+- **Inputs change at step boundaries**, and a positive load always pushes the last shaft
+  backwards; a resisting load or a brake is the host's to compute.
 - **The timestep bound is conservative.** It counts every clutch as open and sums the springs'
   rates, so a scene with several stiff springs or a locked clutch takes more steps than its
   fastest mode needs.
@@ -284,5 +360,9 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 ## Physics review
 
 Pending. JRJune chose (2026-12-20) to review Driveline himself, with the PyChrono claim as
-the independent check P4-D11 asks for, and records the review here (ADR 0019). The reviewer's guide
-is [`docs/driveline-physics-review.md`](../../docs/driveline-physics-review.md).
+the independent check P4-D11 asks for, and records the review here (ADR 0019). His first
+review ([issue 91](https://github.com/jarojune/simulation-engine-repository/issues/91),
+2026-12-20) asked for changes before release: the clutch could book negative heat in a step that
+reversed its slip. The guide's "Changes after the first review" lists what changed in answer.
+The reviewer's guide is
+[`docs/driveline-physics-review.md`](../../docs/driveline-physics-review.md).

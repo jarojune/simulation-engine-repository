@@ -3,6 +3,7 @@ import { claim } from '@simengr/verify/conformance';
 import { testSeed } from '@simengr/verify/seeds';
 import { describe, expect, it } from 'vitest';
 import {
+  type DrivelineInputs,
   type DrivelineParams,
   type DrivelineState,
   SCENE,
@@ -113,16 +114,66 @@ function discreteFrequency(q: readonly number[], h: number): number {
   return (2 * Math.asin(Math.sqrt(num / den / 2))) / h;
 }
 
+/**
+ * The exact motion of two shafts joined by a Coulomb clutch of capacity C under constant drive
+ * T on shaft 1 and load T_L against shaft 2, from ω₁ = ω₀, ω₂ = 0: ω₁, ω₂ and the heat at
+ * time t. Piecewise uniformly accelerated. While slipping with sign σ, shaft 1 accelerates at
+ * (T − σC)/J₁ and shaft 2 at (σC − T_L)/J₂ until the slip reaches zero; there the clutch holds
+ * if the torque that locks it, (J₂ T + J₁ T_L)/(J₁ + J₂), is within C (both then accelerate at
+ * (T − T_L)/(J₁ + J₂)), and otherwise slips the way the free shafts would part.
+ */
+function exactClutch(
+  J1: number,
+  J2: number,
+  T: number,
+  TL: number,
+  C: number,
+  w0: number,
+  t: number,
+) {
+  let w1 = w0;
+  let w2 = 0;
+  let time = 0;
+  let heat = 0;
+  for (let phase = 0; phase < 4; phase++) {
+    const slip = w1 - w2;
+    if (slip === 0 && Math.abs((J2 * T + J1 * TL) / (J1 + J2)) <= C) {
+      const a = (T - TL) / (J1 + J2);
+      return { w1: w1 + a * (t - time), w2: w2 + a * (t - time), heat };
+    }
+    const sigma = slip !== 0 ? Math.sign(slip) : Math.sign(T / J1 + TL / J2);
+    const a1 = (T - sigma * C) / J1;
+    const a2 = (sigma * C - TL) / J2;
+    const r = a1 - a2;
+    let end = t;
+    if (slip !== 0 && sigma * r < 0) end = Math.min(t, time - slip / r);
+    const d = end - time;
+    heat += C * Math.abs(slip * d + (r * d * d) / 2);
+    w1 += a1 * d;
+    w2 += a2 * d;
+    time = end;
+    if (time >= t) break;
+    w2 = w1; // the slip has reached zero
+  }
+  return { w1, w2, heat };
+}
+
 describe('Driveline: claims', () => {
   it.for([
-    // [label, J1, J2, n, drive, load]
-    ['the gear-pair preset, 4 : 1', 0.5, 2, 4, 10, 0],
-    ['a step-up gear, 1 : 4, against a load', 1, 0.1, 0.25, 50, 30],
-    ['first gear to a car, 14 : 1, against a load', 0.2, 135, 14, 200, 1500],
-    ['a reversed torque, 2.5 : 1', 3, 7, 2.5, -40, 5],
+    // [label, J1, J2, n, drive, load, ω0]
+    ['the gear-pair preset, 4 : 1', 0.5, 2, 4, 10, 0, 0],
+    ['a step-up gear, 1 : 4, against a load', 1, 0.1, 0.25, 50, 30, 0],
+    ['first gear to a car, 14 : 1, against a load', 0.2, 135, 14, 200, 1500, 0],
+    ['a reversed torque, 2.5 : 1', 3, 7, 2.5, -40, 5, 0],
+    // The load acts in a fixed sense (physics review point 4, kept by the owner): against the
+    // last shaft's positive sense whichever way it turns, as a hill does.
+    ['a load larger than the drive, from rest: rolls backwards', 0.5, 2, 4, 10, 100, 0],
+    ['turning backwards against the load: the load does positive work', 0.5, 2, 4, 10, 20, -50],
+    ['turning forwards, load and drive balanced: no acceleration at all', 0.5, 2, 4, 10, 40, 30],
+    ['turning backwards, load and drive balanced: no acceleration at all', 0.5, 2, 4, 10, 40, -30],
   ] as const)(
-    'accelerates a gear pair at α₁ = (T − T_L/n) / (J₁ + J₂/n²), exactly: %s @claim:driveline/gear-pair',
-    ([, J1, J2, n, T, TL], ctx) => {
+    'accelerates a gear pair at α₁ = (T − T_L/n) / (J₁ + J₂/n²), exactly, whichever way it turns: %s @claim:driveline/gear-pair',
+    ([, J1, J2, n, T, TL, w0], ctx) => {
       const p = params({
         scene: SCENE.gearPair,
         J1,
@@ -130,34 +181,53 @@ describe('Driveline: claims', () => {
         gearRatio: n,
         driveTorque: T,
         loadTorque: TL,
-        omega0: 0,
+        omega0: w0,
       });
       const alpha = (T - TL / n) / (J1 + J2 / (n * n));
       const N = 1000;
+      const h = engine.timestep(p);
+      // The error is measured against the motion's own scale, |ω₀| + |α| t at the end, so
+      // that a case with no acceleration at all is measured as strictly as the others.
+      const scale = Math.abs(w0) + Math.abs(alpha) * N * h;
       let worst = 0;
       let ratio = 0;
+      let work = 0;
       run(p, N, (s) => {
         const w1 = speed(s, 0);
-        worst = Math.max(worst, Math.abs(w1 / s.t / alpha - 1));
-        ratio = Math.max(ratio, Math.abs(speed(s, 1) * n - w1) / Math.abs(w1));
+        worst = Math.max(worst, Math.abs(w1 - (w0 + alpha * s.t)) / scale);
+        ratio = Math.max(ratio, Math.abs(speed(s, 1) * n - w1) / scale);
+        // The load's work: −T_L ∫ ω₂ dt, ω₂ = (ω₀ + α t)/n, so positive while the output
+        // turns backwards against a positive load.
+        const exact = (-TL * (w0 * s.t + (alpha * s.t * s.t) / 2)) / n;
+        work = Math.max(work, Math.abs(s.loadWork - exact) / Math.max(s.turnover, 1e-300));
       });
       // Error analysis: under constant torques the midpoint rule integrates ω′ = α exactly, so
       // only rounding is left. Each step's solve rounds α h by a few units, and the running sum
-      // ω and the time t each gather at most one unit a step: N × 8u bounds the relative error.
+      // ω and the time t each gather at most one unit a step: N × 8u of the motion's scale
+      // bounds the error. The load's work is exact too, to N × 8u of the turnover.
       const tolerance = N * 8 * U;
       expect(ratio).toBeLessThan(8 * U);
-      claim(ctx, { measured: worst, tolerance, note: 'largest |ω₁ / (α t) − 1| over 1,000 steps' });
+      expect(work).toBeLessThan(tolerance);
+      if (w0 < 0 && TL > 0) expect(run(p, 10).loadWork).toBeGreaterThan(0);
+      claim(ctx, {
+        measured: worst,
+        tolerance,
+        note: 'largest |ω₁ − (ω₀ + α t)| over 1,000 steps, relative to |ω₀| + |α| t',
+      });
     },
   );
 
   it.for([
-    ['two-inertia rig', 'two'],
-    ['three-inertia rig, first mode', 'three-1'],
-    ['three-inertia rig, second mode', 'three-2'],
-    ['engine line, clutch locked, through the 14 : 1 gear', 'line'],
+    ['two-inertia rig', 'two', 1000],
+    ['three-inertia rig, first mode', 'three-1', 1000],
+    ['three-inertia rig, second mode', 'three-2', 1000],
+    ['engine line, clutch locked, through the 14 : 1 gear', 'line', 1000],
+    // The resolution a host gets without asking (physics review, issue 91).
+    ['two-inertia rig, at the default 200 steps a period', 'two', 200],
+    ['engine line, clutch locked, at the default 200 steps a period', 'line', 200],
   ] as const)(
     'rings at the analytic natural frequency within the midpoint rule’s predicted warp: %s @claim:driveline/natural-frequency',
-    ([, which], ctx) => {
+    ([, which, spp], ctx) => {
       let p: DrivelineParams;
       let omega: number;
       let setup: ((s: DrivelineState) => void) | undefined;
@@ -196,7 +266,7 @@ describe('Driveline: claims', () => {
           s.twist[1] = A * (v2 - v3);
         };
       }
-      p = { ...p, stepsPerPeriod: 1000 };
+      p = { ...p, stepsPerPeriod: spp };
       const h = engine.timestep(p);
       const n = Math.round((20 * 2 * Math.PI) / omega / h); // 20 periods
       const q: number[] = [];
@@ -220,18 +290,19 @@ describe('Driveline: claims', () => {
       claim(ctx, {
         measured: error / omega,
         tolerance: (1.01 * warp) / omega + 1e-12,
-        note: 'relative error of the frequency over 20 periods, 1,000 steps a period',
+        note: `relative error of the frequency over 20 periods, ${spp} steps a period`,
       });
     },
   );
 
   it.for([
-    ['underdamped (ζ = 0.05)', 0.05],
-    ['critically damped', 1],
-    ['overdamped (ζ = 2.5)', 2.5],
+    ['underdamped (ζ = 0.05)', 0.05, 1000],
+    ['critically damped', 1, 1000],
+    ['overdamped (ζ = 2.5)', 2.5, 1000],
+    ['underdamped (ζ = 0.05), at the default 200 steps a period', 0.05, 200],
   ] as const)(
     'releases a twisted two-inertia rig along the exact damped free decay, %s, within the midpoint rule’s predicted error @claim:driveline/damped-twist',
-    ([, zeta], ctx) => {
+    ([, zeta, spp], ctx) => {
       // The elastic mode of two free shafts is a single oscillator of the reduced inertia
       // J₁ J₂ / (J₁ + J₂) (zero momentum: the rigid mode stays at rest), so Vibration Lab's
       // free-decay claim carries over in rotation.
@@ -245,7 +316,7 @@ describe('Driveline: claims', () => {
         k1: k,
         c1: c,
         twist0: x0,
-        stepsPerPeriod: 1000,
+        stepsPerPeriod: spp,
       });
       const dt = engine.timestep(p);
       const n = Math.round((10 * 2 * Math.PI) / Math.sqrt(k / Jr) / dt); // 10 natural periods
@@ -328,20 +399,22 @@ describe('Driveline: claims', () => {
       });
       const s = run(p, N);
       // Error analysis: under constant torques the midpoint rule is exact, so the speeds while
-      // slipping are exact to rounding. The clutch locks at the end of the first step whose
-      // locking torque is within the capacity, the step in which the slip would cross zero,
-      // so the lock lands at most one step after t*. Once locked, the shared speed follows
-      // from the momentum, which every step changes by exactly (T − T_L) h, so it too is exact
-      // to rounding. Rounding: N × 8u of ω₀.
+      // slipping are exact to rounding. The step in which the slip reaches zero is split
+      // there (to the last bit of the time), so the lock lands at t* within the step that
+      // reports it first: tLock, the end of that step, is at most one step after t*. Once
+      // locked, the shared speed follows from the momentum, which every step changes by
+      // exactly (T − T_L) h, so it too is exact to rounding. Rounding: N × 8u of ω₀. (Before
+      // the physics review, issue 91, the lock landed on the end of the step; one step is
+      // still the bound the owner accepted, and `slip-events` checks the exact timing.)
       claim(ctx, { measured: tLock - tStar, tolerance: h, note: 'lock-up time less t*, s' });
       claim(ctx, {
         measured: Math.max(worstSlip, worstLocked),
         tolerance: N * 8 * U,
         note: 'largest speed error relative to ω₀, slipping and locked',
       });
-      // The heat: C |ω₀| t*/2 while the slip closes linearly. The engine's is exact but for
-      // the locking step, which holds the locking torque Λ*/h ≤ C instead of C for the part
-      // of the step after t*; it differs by at most C a h²/2.
+      // The heat: C |ω₀| t*/2 while the slip closes linearly. With the step split at t* the
+      // engine's is exact to rounding; the bound kept from before the split, C a h²/2 (the
+      // locking step holding Λ*/h ≤ C through the part of the step after t*), still holds.
       const heat = (C * Math.abs(w0) * tStar) / 2;
       claim(ctx, {
         measured: Math.abs(s.clutchLoss - heat),
@@ -350,6 +423,195 @@ describe('Driveline: claims', () => {
       });
     },
   );
+
+  it.for(
+    (
+      [
+        // [label, J1, J2, drive, load, capacity × engagement, ω0 of shaft 1, steps]
+        [
+          'the review’s counterexample: slip reverses and keeps slipping',
+          1,
+          1,
+          -700,
+          -700,
+          100,
+          1,
+          200,
+        ],
+        ['the same, mirrored: slip of the other sign', 1, 1, 700, 700, 100, -1, 200],
+        ['the drive hastens a lock-up', 1, 1, -300, 300, 100, 1, 200],
+        ['a lock-up within the first step', 1, 1, 0, 0, 100, 0.01, 50],
+        [
+          'breakaway from rest just past the capacity (holding torque 1.001 C)',
+          1,
+          3,
+          133.4666667,
+          0,
+          100,
+          0,
+          500,
+        ],
+        [
+          'held at rest just within the capacity (holding torque 0.999 C)',
+          1,
+          3,
+          133.2,
+          0,
+          100,
+          0,
+          500,
+        ],
+        ['clutch open: no torque, no heat', 0.5, 2, 10, -3, 0, 5, 200],
+      ] as const
+    ).flatMap(([label, ...rest]) =>
+      [1e-3, 1e-4].map((h) => [`${label}, h = ${h} s`, ...rest, h] as const),
+    ),
+  )(
+    'locks, breaks away and reverses its slip where the exact motion does, under constant torques: %s @claim:driveline/slip-events',
+    ([, J1, J2, T, TL, C, w0, N, h], ctx) => {
+      const p = params({
+        scene: SCENE.clutch,
+        J1,
+        J2,
+        driveTorque: T,
+        loadTorque: TL,
+        clutchCapacity: C === 0 ? 100 : C,
+        clutch: C === 0 ? 0 : 1,
+        omega0: w0,
+        maxTimestep: h,
+      });
+      expect(engine.timestep(p)).toBe(h);
+      // The exact motion is piecewise uniformly accelerated: see `exactClutch`. Its scale:
+      // the speeds' largest size over the run.
+      let scale = Math.abs(w0);
+      let worst = 0;
+      let heat = 0;
+      let heatScale = 0;
+      run(p, N, (s) => {
+        const e = exactClutch(J1, J2, T, TL, C, w0, s.t);
+        scale = Math.max(scale, Math.abs(e.w1), Math.abs(e.w2));
+        worst = Math.max(worst, Math.abs(speed(s, 0) - e.w1), Math.abs(speed(s, 1) - e.w2));
+        heat = Math.max(heat, Math.abs(s.clutchLoss - e.heat));
+        heatScale = Math.max(heatScale, s.turnover);
+      });
+      // Error analysis: between events the torques are constant and the midpoint rule is
+      // exact. The step in which the slip reaches zero is split where it does, found by
+      // bisection to the last bit of the time, so each event is placed to rounding of h and
+      // the speeds after it are exact to rounding. Rounding: N × 16u of the speeds' scale
+      // (each step rounds a few times, and the bisection's time a few more), and N × 16u of
+      // the turnover for the heat. The old method, which held one torque through the step,
+      // made −0.04 J of heat in the first step of the counterexample (issue 91).
+      claim(ctx, {
+        measured: worst / scale,
+        tolerance: N * 16 * U,
+        note: 'largest speed error over the run, relative to the largest speed',
+      });
+      expect(heat).toBeLessThanOrEqual(N * 16 * U * heatScale);
+      if (C === 0) expect(heat).toBe(0);
+    },
+  );
+
+  it('never makes negative heat: the clutch’s loss grows in every step, whatever the torques, engagement and step, through repeated stick-slip @claim:driveline/clutch-passivity', (ctx) => {
+    // Coulomb friction opposes the slip, so the heat it makes, ∫ T |slip| dt, never falls.
+    // The engine books Λ × (mean slip) for each part of a step; that is non-negative when Λ has
+    // the sign of the slip at both ends of the part, which splitting the step where the slip
+    // reaches zero ensures. Runs: both clutch scenes across every param's range, the inputs
+    // changed every 1, 3, 20 or 200 steps (engagement 0, 1, 10⁻⁶ or random; torques of both
+    // signs), and every step checked, with both ledgers.
+    const draw = createRng(testSeed(21));
+    const logU = (lo: number, hi: number) => lo * (hi / lo) ** draw.next();
+    const [energyLedger, momentumLedger] = engine.manifest.ledgers!;
+    let worst = 0;
+    let steps = 0;
+    let locks = 0;
+    let breaks = 0;
+    let signs = 0;
+    const check = (
+      p: DrivelineParams,
+      n: number,
+      inputs: (i: number) => DrivelineInputs | null,
+    ) => {
+      const rng = createRng(testSeed(22) + steps);
+      const s = engine.init(p, rng);
+      const dt = engine.timestep(p);
+      for (let i = 0; i < n; i++) {
+        const next = inputs(i);
+        if (next) engine.applyInputs!(s, next, p);
+        const q0 = s.clutchLoss;
+        const was = s.locked;
+        const a0 = Math.abs(speed(s, s.clutchA)) + Math.abs(speed(s, s.clutchB));
+        engine.step(s, p, dt, rng);
+        steps++;
+        if (s.locked !== was) {
+          if (s.locked) locks++;
+          else breaks++;
+        }
+        const slip = speed(s, s.clutchA) - speed(s, s.clutchB);
+        if (slip !== 0) signs |= slip > 0 ? 1 : 2;
+        // Rounding: Λ × mean slip is rounded to a few units of |Λ| × the speeds.
+        const a1 = Math.abs(speed(s, s.clutchA)) + Math.abs(speed(s, s.clutchB));
+        const size = Math.abs(s.clutchTorque * dt) * (a0 + a1);
+        const dq = s.clutchLoss - q0;
+        if (dq < 0) worst = Math.max(worst, -dq / size);
+        const o = engine.observe(s, p);
+        expect(Math.abs(o.balance)).toBeLessThanOrEqual(energyLedger!.tolerance.bound * o.turnover);
+        expect(Math.abs(o.momentumBalance)).toBeLessThanOrEqual(
+          momentumLedger!.tolerance.bound * o.momentumTurnover,
+        );
+      }
+    };
+    for (let r = 0; r < 120; r++) {
+      const p = params({
+        scene: r % 2 === 0 ? SCENE.clutch : SCENE.engineLine,
+        J1: logU(0.001, 1000),
+        J2: logU(0.001, 1000),
+        J3: logU(0.001, 1000),
+        k1: logU(1, 1e6),
+        c1: r % 4 === 1 ? 0 : 1000 * draw.next() ** 3,
+        gearRatio: logU(0.1, 20),
+        clutchCapacity: 2000 * draw.next(),
+        omega0: draw.uniform(-1000, 1000),
+        stepsPerPeriod: Math.round(20 * 500 ** draw.next()),
+        maxTimestep: logU(1e-5, 0.01),
+      });
+      const every = [1, 3, 20, 200][r % 4]!;
+      check(p, 2000, (i) =>
+        i % every === 0
+          ? {
+              driveTorque: draw.uniform(-1000, 1000),
+              loadTorque: draw.uniform(-5000, 5000),
+              clutch: [0, 1, 1e-6, draw.next()][(i / every) % 4]!,
+            }
+          : null,
+      );
+    }
+    // Repeated stick-slip: the engine line with the drive swinging past what the clutch can
+    // hold, every step, for 20 cycles.
+    const line = params({ ...engineLine(), clutchCapacity: 100, clutch: 1, omega0: 0, c1: 20 });
+    check(line, 40_000, (i) => ({
+      driveTorque: 600 * Math.sin((2 * Math.PI * i) / 2000),
+      loadTorque: 0,
+      clutch: 1,
+    }));
+    expect(steps).toBe(120 * 2000 + 40_000);
+    expect(locks).toBeGreaterThan(40);
+    expect(breaks).toBeGreaterThan(40);
+    expect(signs).toBe(3);
+    claim(ctx, {
+      measured: worst,
+      tolerance: 16 * U,
+      note: `largest fall of the clutch's heat in a step over ${steps} steps, relative to |Λ| × the speeds (${locks} lock-ups, ${breaks} breakaways); the method before issue 91 had 23,491 falls in 2 × 10⁶ such steps`,
+    });
+  });
+
+  /** A ledger's residual relative to its turnover; with no turnover it must be exactly 0. */
+  function relative(residual: number, turnover: number): number {
+    if (turnover === 0) {
+      expect(residual).toBe(0);
+      return 0;
+    }
+    return Math.abs(residual) / turnover;
+  }
 
   /** A random run's params, drawn across every param's whole range. */
   function randomParams(draw: ReturnType<typeof createRng>, r: number): DrivelineParams {
@@ -375,7 +637,12 @@ describe('Driveline: claims', () => {
     });
   }
 
-  /** Run random runs with inputs changing every 2,000 steps; the worst of each ledger. */
+  /**
+   * Run random runs with inputs changing every 2,000 steps; the worst of each ledger at any
+   * step of any run, relative to its turnover (a ledger with no turnover yet must be exactly
+   * closed). These sample the params' ranges; they are not exhaustive, and the steps per
+   * period drawn run from 20 to 1,000 (the 10⁶-step corners below go to 10,000).
+   */
   function randomRuns(runs: number, steps: number, seed: number, torques: boolean) {
     const draw = createRng(testSeed(seed));
     let energy = 0;
@@ -394,14 +661,15 @@ describe('Driveline: claims', () => {
           engine.applyInputs!(s, inputs, p);
         }
         engine.step(s, p, dt, rng);
+        const o = engine.observe(s, p);
+        energy = Math.max(energy, relative(o.balance, o.turnover));
+        momentum = Math.max(momentum, relative(o.momentumBalance, o.momentumTurnover));
       }
       const o = engine.observe(s, p);
       if (!torques) {
         expect(o.driveImpulse).toBe(0);
         expect(o.loadImpulse).toBe(0);
       }
-      energy = Math.max(energy, Math.abs(o.balance) / o.turnover);
-      momentum = Math.max(momentum, Math.abs(o.momentumBalance) / o.momentumTurnover);
     }
     return { energy, momentum };
   }
@@ -444,6 +712,42 @@ describe('Driveline: claims', () => {
       note: 'relative to the momentum turnover',
     });
   });
+
+  it.for([
+    // [label, n, drive, load, ω0]
+    ['reduction 14 : 1, drive forwards, load against', 14, 300, 1000, 50],
+    ['reduction 14 : 1, drive backwards, turning backwards', 14, -300, 200, -50],
+    ['step-up 1 : 4, drive forwards, load reversed', 0.25, 50, -30, 10],
+    ['step-up 1 : 4, drive backwards, turning backwards', 0.25, -50, 30, -10],
+  ] as const)(
+    'changes its angular momentum, referred to shaft 1, by exactly the external impulse through a gear, either ratio, either way: %s @claim:driveline/angular-momentum',
+    ([, n, T, TL, w0], ctx) => {
+      // Error analysis as above, every step: 16u a step of the momentum turnover. The referred
+      // momentum is Σ w J ω with w each shaft's static speed ratio to shaft 1 (1/n on the
+      // output), and the load's impulse enters through the same weight.
+      const STEPS = 10_000;
+      const p = params({
+        scene: SCENE.gearPair,
+        J1: 0.4,
+        J2: 3,
+        gearRatio: n,
+        driveTorque: T,
+        loadTorque: TL,
+        omega0: w0,
+      });
+      let worst = 0;
+      run(p, STEPS, (s) => {
+        const o = engine.observe(s, p);
+        worst = Math.max(worst, relative(o.momentumBalance, o.momentumTurnover));
+        expect(o.momentum).toBeCloseTo(0.4 * speed(s, 0) + (3 * speed(s, 1)) / n, 6);
+      });
+      claim(ctx, {
+        measured: worst,
+        tolerance: STEPS * 16 * U,
+        note: 'largest residual at any step, relative to the momentum turnover',
+      });
+    },
+  );
 
   it.for([
     [
