@@ -19,8 +19,9 @@
  * that value is within the capacity, and at the capacity against the slip otherwise (a
  * velocity-level time-stepping scheme in the manner of Moreau and of Stewart and Trinkle). A
  * step in which a slipping clutch's slip reaches zero is split where it does, so the clutch's
- * torque opposes the slip through each part and its heat never falls (physics review, issue
- * 91): a lock-up lands where the slip reaches zero, and a slip that reverses is resolved.
+ * torque opposes the slip through each part and its heat never falls beyond rounding (physics
+ * review, issue 91): a lock-up lands where the slip reaches zero, and a slip that reverses is
+ * resolved.
  *
  * Because every torque is held through the step and acts on mean speeds, each element's work
  * in a step is its torque times its mean relative speed times the step, exactly. Tallying the
@@ -158,6 +159,12 @@ export interface DrivelineState {
   readonly x: Float64Array;
   readonly y: Float64Array;
   readonly start: Float64Array;
+  /**
+   * The step length the buffers were last assembled for by `slipEvent`, and the locking
+   * impulse it found, so `advance` need not assemble the same step twice; NaN otherwise.
+   */
+  assembledFor: number;
+  assembledLock: number;
 }
 
 /** Observables; the optional ones exist only in the scenes that have the shaft, spring or clutch. */
@@ -627,6 +634,8 @@ function build(p: Readonly<DrivelineParams>): DrivelineState {
     x: new Float64Array(g.ng),
     y: new Float64Array(g.ng),
     start: new Float64Array(g.ng),
+    assembledFor: NaN,
+    assembledLock: NaN,
   };
 }
 
@@ -745,7 +754,13 @@ function slipEvent(s: DrivelineState, h: number): number {
   const s0 = slipOf(s, s.omega);
   if (s0 === 0 || capacityImpulse(s, h) === 0) return h;
   const sign = s0 > 0 ? 1 : -1;
-  if (sign * assemble(s, h) - capacityImpulse(s, h) >= 0) return h;
+  const lockAtH = assemble(s, h);
+  if (sign * lockAtH - capacityImpulse(s, h) >= 0) {
+    // No event: the buffers hold this very step, for `advance` to use.
+    s.assembledFor = h;
+    s.assembledLock = lockAtH;
+    return h;
+  }
   // g(τ) = sign Λ*(τ) − T τ is positive as τ → 0 and negative at h.
   let lo = 0;
   let hi = h;
@@ -767,7 +782,8 @@ function slipEvent(s: DrivelineState, h: number): number {
  */
 function advance(s: DrivelineState, h: number, lock: boolean): number {
   const n = s.ng;
-  const lockImpulse = assemble(s, h);
+  const lockImpulse = s.assembledFor === h ? s.assembledLock : assemble(s, h);
+  s.assembledFor = NaN;
   const x = s.x;
   const w0 = s.start;
   let impulse = 0;
@@ -897,8 +913,9 @@ export const driveline: EngineV2<
 
   step(s, _p, dt) {
     // A step in which a slipping clutch's slip reaches zero is split there, so the clutch's
-    // torque opposes the slip throughout each part and its loss is never negative (physics
-    // review, issue 91), and a lock-up lands where it happens. Every other step is one part.
+    // torque opposes the slip throughout each part and its loss is never negative beyond
+    // rounding (physics review, issue 91), and a lock-up lands where it happens. Every other
+    // step is one part.
     const tau = slipEvent(s, dt);
     let impulse: number;
     if (tau < dt) {

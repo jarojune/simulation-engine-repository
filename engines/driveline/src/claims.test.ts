@@ -539,7 +539,6 @@ describe('Driveline: claims', () => {
         if (next) engine.applyInputs!(s, next, p);
         const q0 = s.clutchLoss;
         const was = s.locked;
-        const a0 = Math.abs(speed(s, s.clutchA)) + Math.abs(speed(s, s.clutchB));
         engine.step(s, p, dt, rng);
         steps++;
         if (s.locked !== was) {
@@ -548,11 +547,20 @@ describe('Driveline: claims', () => {
         }
         const slip = speed(s, s.clutchA) - speed(s, s.clutchB);
         if (slip !== 0) signs |= slip > 0 ? 1 : 2;
-        // Rounding: Λ × mean slip is rounded to a few units of |Λ| × the speeds.
-        const a1 = Math.abs(speed(s, s.clutchA)) + Math.abs(speed(s, s.clutchB));
-        const size = Math.abs(s.clutchTorque * dt) * (a0 + a1);
+        // Rounding: a step that holds a lock books Λ × a mean slip that is the rounding of
+        // the lock, x + Λy (x the free end speeds, y the response to a unit impulse), so a few
+        // units of |Λ| times the speeds before the impulse, |ω_end| + |Λy| on each side, which
+        // can far exceed the speeds after it.
+        const L = Math.abs(s.clutchTorque * dt);
+        const before =
+          Math.abs(speed(s, s.clutchA)) +
+          Math.abs(speed(s, s.clutchB)) +
+          2 *
+            L *
+            (Math.abs(s.ratio[s.clutchA]! * s.y[s.group[s.clutchA]!]!) +
+              Math.abs(s.ratio[s.clutchB]! * s.y[s.group[s.clutchB]!]!));
         const dq = s.clutchLoss - q0;
-        if (dq < 0) worst = Math.max(worst, -dq / size);
+        if (dq < 0) worst = Math.max(worst, -dq / (L * before));
         const o = engine.observe(s, p);
         expect(Math.abs(o.balance)).toBeLessThanOrEqual(energyLedger!.tolerance.bound * o.turnover);
         expect(Math.abs(o.momentumBalance)).toBeLessThanOrEqual(
@@ -600,7 +608,7 @@ describe('Driveline: claims', () => {
     claim(ctx, {
       measured: worst,
       tolerance: 16 * U,
-      note: `largest fall of the clutch's heat in a step over ${steps} steps, relative to |Λ| × the speeds (${locks} lock-ups, ${breaks} breakaways); the method before issue 91 had 23,491 falls in 2 × 10⁶ such steps`,
+      note: `largest fall of the clutch's heat in a step over ${steps} steps, relative to |Λ| × the speeds before the impulse (${locks} lock-ups, ${breaks} breakaways); the method before issue 91 had 23,491 falls in 2 × 10⁶ such steps, up to the whole heat of the step`,
     });
   });
 
