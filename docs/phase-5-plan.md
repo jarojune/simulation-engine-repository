@@ -364,6 +364,17 @@ accepts it.
 guide's five further questions considered resolved. That accepts the declared failure rate of
 `convergence`. The [model card](../engines/pipe-network/MODEL.md) records it.
 
+**An input checker and a rounding floor (2026-12-21)**, from the [rattle
+exploration](exploration-rattle.md), section 5.3 ([notes](spikes/pipe-network-input-checker.md)).
+The rare `convergence` failures are rounding, not convergence: rounding in a nearly still pipe's
+flow, carried through a stiff pipe. The engine now measures that floor after each solve, warns
+(`rounding-floor`) when it exceeds 10 `tol` of the head range, and a new claim, `rounding-floor`,
+holds the error beyond it to `convergence`'s factor: 2.84 at most over 3 million random networks,
+where `convergence`'s measure reached 342. `checkNetwork` lists every structural problem before
+a run. No head, flow or golden trace changed. Open for the owner: whether `convergence` should be
+restated as `rounding-floor` states it, dropping its declared failure rate (recommended), and a
+physics review of the new claim and warning.
+
 Left: the full verification again on the release candidate, as the review asks, and the release,
 which waits for kernel 0.4.0 (P5-D3).
 

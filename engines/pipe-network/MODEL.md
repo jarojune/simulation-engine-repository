@@ -158,12 +158,22 @@ square of the junctions in `init`.
 `diagnostics` also reports:
 
 - `not-converged` (error): the last solve hit the iteration limit or a singular head system.
+- `rounding-floor` (warning, key `tol`): rounding leaves the heads further from a solution than
+  10 `tol` of the head range, so a smaller `tol` does not make them more accurate. The message
+  gives the floor in metres. None of the presets or benchmark networks is warned at the default
+  `tol`; at 10⁻¹², Net3 and the bridge are, and 1 random network in 250.
 - `junction-imbalance` (warning): a junction is out of balance by more than 10⁻⁹ m³/s plus 10⁻⁶
   of the flow through it. The result `imbalances` gives every junction's. The absolute part is
   there because a percentage means nothing where almost no water flows.
 - `negative-pressure` (warning): a junction's head is below its elevation.
 - `low-pressure` (warning): a junction's pressure head is below `servicePressure`. The host sets
   that threshold, because service standards differ; by default there is none.
+
+**`init` refuses a network no solve can handle**, listing every problem with a code and a JSON
+pointer: two nodes or two pipes with one id, a pipe whose end is no node or that starts and ends
+at the same node, and a junction that reaches no reservoir. Hosts can run the same check before a
+run with `checkNetwork`. Sizes are not checked there: a pipe narrow enough to overflow its head
+loss passes, and its solve ends in `not-converged`.
 
 **Demands are reported as met whatever the pressure.** The analysis is demand-driven: a solution
 with low or negative pressure still has `supply` equal to `demand`, though the real network would
@@ -209,7 +219,7 @@ reference README](reference/README.md) lists every change.
 
 Each claim is a test tagged `@claim:pipe-network/<id>`, in
 [`src/claims.test.ts`](src/claims.test.ts), [`src/friction.test.ts`](src/friction.test.ts) or
-[`src/robustness.test.ts`](src/robustness.test.ts). Its measured error and tolerance go to
+[`src/robustness.test.ts`](src/robustness.test.ts) or [`src/checker.test.ts`](src/checker.test.ts). Its measured error and tolerance go to
 `verification/verification.json`, which ships in the package.
 
 | Class              | Claim               | Statement                                                                                                                                                                                                    | Tolerance                                                        |
@@ -225,6 +235,7 @@ Each claim is a test tagged `@claim:pipe-network/<id>`, in
 | Conservation       | `flow-balance`      | Every junction balances, and the reservoirs supply the demand, from the results arrays, over 211 networks                                                                                                    | 10⁻¹³ of `flowRounding`                                          |
 | Conservation       | `head-balance`      | Every pipe loses the head between its ends, by a head loss computed independently, over the same networks                                                                                                    | `tol` of the head range                                          |
 | Convergence        | `convergence`       | At `tol` = 10⁻⁶, 10⁻⁸ and 10⁻¹⁰, every head within 10 `tol` of the head range of the solution at 10⁻¹², in ≤ 30 iterations, over 300 random networks. Typical, not a bound: declared to fail in 1 run in 300 | 10                                                               |
+| Convergence        | `rounding-floor`    | At `tol` = 10⁻⁶, 10⁻⁸ and 10⁻¹⁰, every head within 10 `tol` of the head range of the solution at 10⁻¹², beyond the two solves' rounding floors, over the six ill-conditioned and 300 random networks         | 10                                                               |
 | Convergence        | `ill-conditioned`   | The six worst-conditioned networks of 600,000 still converge, to 100 `tol` of the head range                                                                                                                 | 100                                                              |
 | Convergence        | `flow-accuracy`     | At each of the three `tol`, every flow within twice `maxFlowChange` of the solution at 10⁻¹², in m³/s, over 406 networks                                                                                     | 1 (ratio to that plus rounding)                                  |
 | Convergence        | `newton-rate`       | In a pipe whose flow vanishes, the flow shrinks by 1 − 1/n an iteration: 0.4600 or 0.5                                                                                                                       | 10⁻¹²                                                            |
@@ -306,6 +317,16 @@ How the tolerances were set:
 
 Classes that do not apply:
 
+- **`rounding-floor`.** The error `convergence` finds in rare networks is rounding, not
+  convergence: a nearly still pipe, with $P$ up to 9.3×10⁵ m²/s, turns rounding of its end heads
+  into junction imbalances of up to 10⁻¹⁰ m³/s, and a stiff pipe beyond it turns those into head.
+  The engine measures this floor after each solve that iterates, as $\max|A^{-1}e|$ over the
+  junctions, with $e$ the result `imbalances`. The reference solve at 10⁻¹² has a floor of its
+  own, so the claim allows both. Over 3 million random networks the largest error beyond the
+  floors was 2.84 `tol` of the head range, where `convergence`'s measure reached 342; the
+  factor 10 is `convergence`'s. Measured at the claim's seed: 0.87, 0.61 and 0.23. At 10⁻¹⁰ the
+  test also checks that the six ill-conditioned networks break 10 `tol` without the floors
+  ([notes](../../docs/spikes/pipe-network-input-checker.md)).
 - **Statistical.** The engine is deterministic; nothing is sampled.
 - **Reference data.** No measured flows or heads exist for these networks; the published
   results for Net1 to Net3 are EPANET's own, which `epanet` covers directly. The head-loss
@@ -334,14 +355,15 @@ numbers, read `results`, which are float64.
   steps of varying length wait for stage 2 (P5-D7).
 - No .inp reader in the engine (P5-D10): networks come as JSON. The dev-only converter in
   `tools/references/` reads .inp for the tests.
-- A junction cut off from every reservoir is refused by `init`.
 - The minimum-degree order costs the square of the junctions in `init`: networks of tens of
   thousands of junctions would take seconds to set up.
 - **The `convergence` factor is typical, not a bound.** Over 3 million random networks at `tol` =
   10⁻¹⁰, 31 had a head error above 10 `tol` of the head range, 39 at most. The errors found are
   at most 2.1×10⁻⁴ m, in a head range of 90 km. Ordinary speeds do not rule it out: one such
   network has none above 1.3 m/s. The claim declares that 1 run in 300 fails ([build
-  notes](../../docs/spikes/pipe-network.md), sections 11 and 12).
+  notes](../../docs/spikes/pipe-network.md), sections 11 and 12). These errors are rounding,
+  which the engine now measures: `rounding-floor` bounds the error beyond it, and the
+  `rounding-floor` warning names the solves where it is large.
 - **A `tol` below 10⁻¹⁰ does not buy accuracy in proportion.** Rounding sets a floor: at 10⁻¹²,
   0.15 % of random networks have an error above 10 `tol`, the worst 2000 `tol`, and the worst
   errors in metres are about those at 10⁻¹⁰. The claim covers 10⁻⁶, 10⁻⁸ and 10⁻¹⁰ only.
@@ -377,6 +399,10 @@ JRJune reviewed the changes in [pull request
 approved the review in the project's chat: "With the review comments addressed, the physics
 review can be marked as approved. The points needing engineers judgments are considered resolved,
 and all gaps are addressed with adjudication of the physics review comments."
+
+**Since the review:** the claim `rounding-floor` and the `rounding-floor` warning were added on
+2026-12-21 ([notes](../../docs/spikes/pipe-network-input-checker.md)). No number the engine
+reports changed, but neither has been reviewed.
 
 **Before the release**, the full verification must be run again on the release candidate, as the
 review asks.
