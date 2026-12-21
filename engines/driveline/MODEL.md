@@ -1,6 +1,7 @@
 # Driveline: model card
 
-`@simengr/driveline` 0.1.0 · engine contract 2 · physics review: **pending**
+`@simengr/driveline` 0.1.0 · engine contract 2 · physics review: **approved** (JRJune,
+2026-12-21, version 0.1.0)
 
 Driveline computes shafts that turn, joined by torsion springs with dampers, rigid gears and a
 friction clutch: the one-dimensional rotational dynamics of a drivetrain. It shows torsional
@@ -364,12 +365,17 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 
 ## Physics review
 
-Pending. JRJune chose (2026-12-20) to review Driveline himself, with the PyChrono claim as
-the independent check P4-D11 asks for, and records the review here (ADR 0019). His first
-review ([issue 91](https://github.com/jarojune/simulation-engine-repository/issues/91),
+**Reviewed:** 2026-12-21 · `@simengr/driveline` 0.1.0 (contract 2) · JRJune
+
+**Status: Approved.** The first review ([issue 91](https://github.com/jarojune/simulation-engine-repository/issues/91),
 2026-12-20) asked for changes before release: the clutch could book negative heat in a step that
-reversed its slip. The guide's "Changes after the first review" lists what changed in answer.
-JRJune agreed (2026-12-20) to two of those changes: lock-ups resolved within the step, and
-PSOR for Chrono's clutch scenes. His review of the changes as a whole is still to come.
-The reviewer's guide is
+reversed its slip. The other nine points were agreed, with notes asking for documentation and
+tests. Pull request 92 answered every point (the guide's "Changes after the first review"):
+the step is split where the slip reaches zero, and the claims `slip-events` and
+`clutch-passivity` were added. JRJune agreed (2026-12-20) to lock-ups resolved within the step
+and to PSOR for Chrono's clutch scenes. He then approved the physics review (2026-12-21, in the
+project thread): "All issues identified in initial review have been resolved."
+
+The independent check P4-D11 asks for, since drivetrain dynamics is outside the owner's field,
+is the `pychrono` claim against Project Chrono's shaft elements. The reviewer's guide is
 [`docs/driveline-physics-review.md`](../../docs/driveline-physics-review.md).

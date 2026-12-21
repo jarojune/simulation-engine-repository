@@ -79,8 +79,8 @@ phase 5 has started.**
   clutch lock-up and slip events, a clutch that never makes negative heat, energy and angular
   momentum ledgers and agreement with PyChrono traces of Chrono's own shaft elements
   ([build notes](docs/spikes/driveline.md)), a gallery page, and a
-  [reviewer's guide](docs/driveline-physics-review.md). The owner's physics review
-  (2026-12-20) asked for changes to the clutch, now made; his review of them is next.
+  [reviewer's guide](docs/driveline-physics-review.md). Its physics review is approved
+  (owner, 2026-12-21), after changes to the clutch, and its release waits for kernel 0.4.0.
 
 Every package is published on npm with provenance, from CI.
 
