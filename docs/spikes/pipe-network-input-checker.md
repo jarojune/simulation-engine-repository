@@ -291,8 +291,8 @@ What it shows:
    2026-12-21, as recommended), and qualified as empirical after the review (CR-02).
 2. **A warning, not a refusal.** The estimate changes with the inputs at every step, so it
    cannot be known before the run.
-3. **Review.** JRJune's review of pull request 95 asked for CR-01 to CR-07, answered here; the
-   restated claim and the warning stay pending review until he approves them. The approval of
-   2026-12-19 stands for the rest of the engine.
+3. **Review.** JRJune's review of pull request 95 asked for CR-01 to CR-07, answered here, and
+   he approved the restated claim and the warning on 2026-12-21. The approval of 2026-12-19
+   stands for the rest of the engine.
 4. **Later, not blocking:** a combined continuity and energy error estimator, and validation
    against measured data.

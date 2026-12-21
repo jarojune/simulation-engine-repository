@@ -412,12 +412,13 @@ and all gaps are addressed with adjudication of the physics review comments."
 
 The approval above covers the engine as reviewed on 2026-12-19, and stands.
 
-**Pending review (2026-12-21):** the restated `convergence` claim and the
-`continuity-correction` warning, added in [pull request
+**Second review (2026-12-21): approved.** The restated `convergence` claim, the
+`continuity-correction` warning and the input checker, added in [pull request
 95](https://github.com/jarojune/simulation-engine-repository/pull/95). JRJune's review of that
 pull request asked for seven changes (CR-01 to CR-07), answered there and in the
-[notes](../../docs/spikes/pipe-network-input-checker.md); both stay pending until he approves
-them. No head or flow the engine reports changed.
+[notes](../../docs/spikes/pipe-network-input-checker.md). JRJune asked in the project's chat (2026-12-21) to "Mark my physics review approval of the PR" once they were answered.
+No head or flow the engine reports changed. Left for later, not blocking: a combined continuity
+and energy error estimator, and validation against measured data.
 
 **Before the release**, the full verification must be run again on the release candidate, as the
 review asks.

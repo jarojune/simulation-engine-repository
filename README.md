@@ -75,7 +75,7 @@ phase 5 has started.**
   that draws the network, and a [reviewer's guide](docs/pipe-network-physics-review.md). Its
   physics review is approved (owner, 2026-12-19) and its release waits for kernel 0.4.0. An
   input checker and a `convergence` claim restated to allow for its continuity residual, made since
-  ([notes](docs/spikes/pipe-network-input-checker.md)), await review.
+  ([notes](docs/spikes/pipe-network-input-checker.md)), were approved too (owner, 2026-12-21).
   Step 6 is under way: `driveline` is built, private, with five built-in scenes (torsional rigs,
   a gear pair, a clutch, an engine line), ten claims, among them the natural frequencies,
   clutch lock-up and slip events, a clutch that never makes negative heat, energy and angular
