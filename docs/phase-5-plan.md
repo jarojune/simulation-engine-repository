@@ -396,12 +396,19 @@ replays bit for bit in Python. The engine calls no `Math` function that differs 
 JavaScript engines, so it should not need the leniency the other two engines have until exact
 maths. Golden traces, cost, the model card and a bibliography entry (`stewart-trinkle`) are
 done; JRJune checked its DOI, and `tasora-chrono`'s, against Crossref on 2026-12-20. JRJune
-merged it (pull request 88), accepting the two extra scenes and the early start. A second pull request adds the gallery page and the
-[reviewer's guide](driveline-physics-review.md), and the protocol serves the engine by id. Every
-preset's browser run replays bit for bit in Python, so Driveline is strict in CI's replay, the
-first phase 5 engine to be. Left: the physics review (the guide names the points for judgment;
-JRJune chose on 2026-12-20 to review it himself, and kept the load's fixed sense), and the
-release after kernel 0.4.0.
+merged it (pull request 88), accepting the two extra scenes and the early start. A second
+pull request adds the gallery page and the [reviewer's guide](driveline-physics-review.md), and
+the protocol serves the engine by id. Every preset's browser run replays bit for bit in Python,
+so Driveline is strict in CI's replay, the first phase 5 engine to be. JRJune chose on
+2026-12-20 to review it himself, and kept the load's fixed sense. His review (issue 91,
+2026-12-20) asked for changes before release: the clutch could make negative heat in a step
+that reversed its slip. A third pull request answers it: the step is split where the slip
+reaches zero, two claims are added (`slip-events`, `clutch-passivity`, ten in all), the
+Chrono traces are recorded at the default resolution too, with the clutch's slip, torque, heat
+and lock-up time, and the other nine points' notes are taken up (the guide's "Changes after the
+first review"; [build notes](spikes/driveline.md), section 7). JRJune agreed (2026-12-20) to
+lock-ups resolved within the step and to PSOR for Chrono's clutch scenes. Left: his review of
+those changes, and the release after kernel 0.4.0.
 
 ### Step 7: design ADRs toward kernel 1.0 (P5-D11, P5-D12)
 

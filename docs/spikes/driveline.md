@@ -173,3 +173,55 @@ replay, the first phase 5 engine to be.
    first checkpoint. The case now changes an inertia instead; the scene change is still covered
    by the conformance suite's own param round trips. The two tools should agree; left for a
    later change to `@simengr/verify`.
+
+## 7. After the physics review (issue 91, 2026-12-20)
+
+JRJune's review asked for changes before release (the guide's "Changes after the first review"
+lists them point by point). Measurements behind the answer:
+
+- **The negative heat, reproduced.** The review's example (J₁ = J₂ = 1 kg·m², h = 1 ms, ω = 1
+  and 0 rad/s, −700 N·m drive and load, 100 N·m capacity) gave −0.04 J of clutch heat in one step
+  under the old method, end slip −0.2 rad/s, both ledgers closed. Split at the slip's zero
+  (0.625 ms), it gives 0.0396875 J and −0.45 rad/s, the exact values.
+- **How often it happened.** 400 random runs of 5,000 steps (both clutch scenes, every param's
+  range, inputs every 1, 3, 20 or 200 steps, engagement 0, 1, 10⁻⁶ or random): the old method
+  made negative heat in 23,491 of 2 × 10⁶ steps, the new one in none. The energy ledger's worst
+  residual was the same for both, 6.5u a step of the turnover: the ledger could not see it.
+- **Rounding after a lock.** A lock leaves the slip at rounding, up to 1,862 units of the two
+  sides' speeds in those runs (the slip is a difference of group speeds through the ratios). A
+  step that starts locked is therefore not split: treating that rounding as a slip split almost
+  every locked step of the vehicle launch at a time near zero, changing the bits for nothing.
+- **Events placed within the step.** Splitting every step in which the slip reaches zero, not
+  only reversals, also puts each lock-up at its time; under constant torques the bare clutch is
+  then exact to rounding through every event (`slip-events`). Steps without an event compute the
+  same bits as before; the golden traces changed only from the step that holds a lock-up.
+- **Cost.** A split step bisects the crossing (about 50 extra assemblies of a 1 to 3 group
+  system); a slipping step without an event reuses the one assembly its check made. Measured
+  cost is in the manifest.
+- **The timestep bound against exact eigenvalues.** At all 768 corners (J₁, J₂, J₃, k₁, k₂, c₁,
+  c₂ and n at the ends of their ranges, three scenes with springs, the engine line open and
+  locked) the bound was never below the fastest frequency or damping rate, and at most 2.0 times
+  it (the damping rate enters unsquared, so two springs can double it; the frequency at most
+  √2).
+- **Chrono's solvers, checked from the motion.** Newton's iterations in the trapezoidal cases
+  reached their limit of 50 in some steps of the three-inertia rig and the gear pair (10⁻¹⁴ is
+  not always reachable), with the gear held to 8.6 × 10⁻¹⁰ rad/s on speeds up to 32 rad/s. With a
+  clutch, APGD left the engine line's gear violated by 7.1 × 10⁻³ rad/s at 2,000 steps a period
+  and 7.1 × 10⁻² rad/s at 200, unchanged at 50,000 iterations, and its torque while locked
+  wandered by hundreds of N·m between the two Chrono runs; PSOR and BB held the gear to
+  3 × 10⁻¹² rad/s. The script now uses PSOR: the gear holds to 4.9 × 10⁻¹⁰ (fine) and
+  4.9 × 10⁻¹¹ rad/s (default), the clutch never passes its capacity, and its shortfall while
+  slipping is 2.8 × 10⁻¹⁴ N·m. Recording takes 2 minutes instead of 25.
+- **Lock-up times.** Chrono's first lock-up, read within its step from the slip's rate: clutch
+  lock-up 0.4761905 s (t* = 0.4761905 s) at 2,000 steps a period and 0.4761875 s at 200; the
+  vehicle launch 0.011151 and 0.011149 s. The engine's first lock-up lands within the step
+  ending at 0.0112 s (fine) and 0.0117 s (default); it then slips again at 0.0401 s and locks for
+  good at 0.1616 s.
+- **Seed sweep, and the passivity claim's rounding scale.** The first 200-base sweep failed
+  `clutch-passivity` at 20 bases, every time by rounding: a step that holds a lock books Λ times
+  a mean slip that is the rounding of the lock, and the claim had measured it against |Λ| times
+  the clutch's speeds after the step, which can be near zero while the speeds before the impulse
+  are large (the engine line, the clutch's sides passing through rest). Measured against |Λ|
+  times the speeds before the impulse (|ω_end| + |Λy| a side), the worst at those bases was
+  0.78u, against the claim's 16u; the claim now uses that scale. The second sweep: see the
+  guide's claims table.

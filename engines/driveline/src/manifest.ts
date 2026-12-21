@@ -112,7 +112,8 @@ export const MANIFEST: EngineManifest = {
       dimension: ENERGY,
       unit: 'J',
       label: 'Work done by the load',
-      description: 'Negative while the load holds the last shaft back.',
+      description:
+        'Negative while the load holds the last shaft back; positive while a positive load turns it backwards, as a hill does.',
     },
     {
       key: 'damperLoss',
@@ -128,7 +129,8 @@ export const MANIFEST: EngineManifest = {
       dimension: ENERGY,
       unit: 'J',
       label: 'Energy lost in the clutch',
-      description: 'The clutch’s torque times its mean slip over each step, times the step.',
+      description:
+        'The clutch’s torque times its mean slip over each step (each part of a step split where the slip reaches zero), times the step; it never falls, beyond rounding.',
     },
     {
       key: 'turnover',
@@ -215,7 +217,8 @@ export const MANIFEST: EngineManifest = {
       default: 0,
       param: 'loadTorque',
       label: 'Load torque',
-      description: 'The torque against the last shaft; held through each step.',
+      description:
+        'The torque against the last shaft’s positive sense, whichever way it turns (a hill, not rolling resistance), the road load; held through each step. A load that opposes the motion is the host’s to set between steps.',
     },
     {
       key: 'clutch',
@@ -270,20 +273,20 @@ export const MANIFEST: EngineManifest = {
   envelope: {
     params: { stepsPerPeriod: { min: 200, max: 10_000 } },
     notes: [
-      'Verified at 200 steps a period of the fastest rate or more, the default.',
-      'Natural frequencies are checked against the analytic ones for the two-inertia rig (1 and 2 kg·m², 1,000 N·m/rad), both modes of the three-inertia rig (1, 0.5 and 2 kg·m²; 1,000 and 2,000 N·m/rad) and the locked engine line of the vehicle-launch preset, undamped, at 1,000 steps a period; the damped twist of the two-inertia rig against the exact free decay at ζ = 0.05, 1 and 2.5; second order at 100 to 800 steps a period on a damped driven three-inertia rig and the engine line locked and slipping.',
-      'The gear pair is checked at ratios 0.25, 2.5, 4 and 14; clutch lock-up at three sets of inertias, torques and capacities, turning both ways; agreement with Project Chrono at the five presets (2,000 steps a period, longest step 10⁻⁴ s). Other params are not checked point by point.',
-      'Both ledgers are checked over random runs across every param’s and input’s whole range, every scene (20,000 steps), and the energy ledger directly over 10⁶ steps at three corners: the engine line with the clutch slipping at small steps, a stiff undamped three-inertia rig with a reversing drive, and a gear pair against a load.',
+      'Permitted: every param within its range; the engine runs and stays finite at all of them, and diagnostics reports out-of-envelope below 200 steps a period. Conservation-verified: both ledgers close to rounding, and the clutch never makes negative heat, over random runs across every param’s and input’s whole range in every scene (inputs changed every 1 to 2,000 steps, steps per period drawn from 20 to 10,000) and over 10⁶ steps at three corners. These sample the ranges; they are not exhaustive. Accuracy-verified: only the cases below.',
+      'Natural frequencies are checked against the analytic ones for the two-inertia rig (1 and 2 kg·m², 1,000 N·m/rad), both modes of the three-inertia rig (1, 0.5 and 2 kg·m²; 1,000 and 2,000 N·m/rad) and the locked engine line of the vehicle-launch preset, undamped, at 1,000 steps a period, and the first and last also at the default 200; the damped twist of the two-inertia rig against the exact free decay at ζ = 0.05, 1 and 2.5 (and ζ = 0.05 at 200 steps a period); second order at 100 to 800 steps a period on a damped driven three-inertia rig and the engine line locked and slipping.',
+      'The gear pair is checked at ratios 0.25, 2.5, 4 and 14, turning both ways and with no acceleration; clutch lock-up at three sets of inertias, torques and capacities, turning both ways; the clutch’s events (lock-up, breakaway at 1.001 of its capacity, holding at 0.999, slip reversing, open) exactly, at steps of 10⁻³ and 10⁻⁴ s; agreement with Project Chrono at the five presets at 2,000 steps a period (longest step 10⁻⁴ s) and at the defaults (200, 10⁻³ s), including the clutch’s slip, torque, heat and lock-up time. Other params are not checked point by point.',
+      'The timestep bound is checked against the exact fastest frequency and damping rate at all 768 corners of the inertia, stiffness, damping and ratio ranges, with the clutch open and locked; it is never below them and at most twice them. It bounds stability and the steps per period of the fastest mode, not the accuracy of a run, which the cases above check.',
     ],
   },
   cost: {
     per: 'step',
-    ns: [34, 170],
+    ns: [51, 260],
     machine:
-      'Intel(R) Xeon(R) Processor @ 2.30GHz (4 logical CPUs), Linux 6.18.44-fc-v3140, Node v22.23.5',
-    measured: '2026-12-19',
+      'Intel(R) Xeon(R) Processor @ 2.10GHz (4 logical CPUs), Linux 6.18.44-fc-v3140, Node v22.23.5',
+    measured: '2026-12-20',
     notes:
-      'A Cholesky solve of one to three rigid groups a step, and a second solve where the scene has a clutch. observe 0.090–0.18 µs over the presets.',
+      'A Cholesky solve of one to three rigid groups a step, and a second solve where the scene has a clutch; a step in which the clutch locks, or its slip reverses, bisects the crossing (about 50 more solves). observe 0.086–0.25 µs over the presets. Three runs on this machine gave 213–240 ns for vehicle-launch, the same as the method before the split (240 ns).',
   },
   references: [
     {
