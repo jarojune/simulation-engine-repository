@@ -267,6 +267,10 @@ are described as sampling, not exhaustive. `gear-pair` measures against the moti
 rounding allowances are described as engineering allowances measured over the runs, not
 uniform mathematical bounds.
 
+**Outcome (2026-12-21).** JRJune reviewed these changes as resolving every issue the first
+review raised and approved the physics review (in the project thread): "All issues identified in
+initial review have been resolved." The model card's "Physics review" section records it.
+
 ## Running the claims yourself (optional)
 
 From a checkout of this repository, with Node 22 and pnpm 10:

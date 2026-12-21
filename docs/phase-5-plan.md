@@ -3,7 +3,7 @@
 **Status: accepted (2026-12-17); steps 0 (2026-12-17), 2, 3 and 4 (2026-12-18) done; steps
 1 and 5 under way (2026-12-18); step 5 passed its go/no-go, has
 its gallery page and has its physics review approved (2026-12-19); step 6 under way
-(2026-12-19).** JRJune accepted the plan by
+(2026-12-19), its physics review approved (2026-12-21).** JRJune accepted the plan by
 merging pull request 69, after answering its six questions on 2026-12-17 (section 7): P5-D2 as
 kernel 1.0 waiting for more engines, and the other five as recommended. Step 0, the
 [contract gap register](spikes/phase5-contract-gaps.md), is done; it corrected three names in
@@ -407,8 +407,8 @@ reaches zero, two claims are added (`slip-events`, `clutch-passivity`, ten in al
 Chrono traces are recorded at the default resolution too, with the clutch's slip, torque, heat
 and lock-up time, and the other nine points' notes are taken up (the guide's "Changes after the
 first review"; [build notes](spikes/driveline.md), section 7). JRJune agreed (2026-12-20) to
-lock-ups resolved within the step and to PSOR for Chrono's clutch scenes. Left: his review of
-those changes, and the release after kernel 0.4.0.
+lock-ups resolved within the step and to PSOR for Chrono's clutch scenes. He approved the physics
+review on 2026-12-21, all its issues resolved. Left: the release after kernel 0.4.0.
 
 ### Step 7: design ADRs toward kernel 1.0 (P5-D11, P5-D12)
 
