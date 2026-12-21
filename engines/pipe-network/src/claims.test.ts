@@ -22,10 +22,12 @@ import {
   type PipeNetworkInputs,
   indexNetwork,
   pipeNetwork,
+  continuityCorrection,
 } from './pipe-network.js';
 import {
   DEFAULT_TOL,
   U,
+  adjustedDiscrepancy,
   example,
   headLossOf,
   nodeHead,
@@ -186,30 +188,45 @@ describe('Pipe Network: conservation', () => {
 
 describe('Pipe Network: convergence', () => {
   const tolerances = [1e-6, 1e-8, 1e-10];
+  const illConditioned = (
+    JSON.parse(
+      readFileSync(new URL('../networks/ill-conditioned.json', import.meta.url), 'utf8'),
+    ) as { cases: { network: Network; inputs: Partial<PipeNetworkInputs> }[] }
+  ).cases;
   it.for(tolerances)(
-    'tol = %s: every head within 10 tol of the head range of the solution at 1e-12, in at most 30 iterations @claim:pipe-network/convergence',
+    'tol = %s: every head within 10 tol of the head range of the solution at 1e-12 plus both solves’ continuity correction estimates, in at most 30 iterations, on 306 networks (empirical) @claim:pipe-network/convergence',
     (tol, ctx) => {
       const rng = createRng(testSeed(3));
-      let worst = 0;
+      const cases = Array.from({ length: 300 }, () => ({
+        network: randomNetwork(rng),
+        inputs: { demandMultiplier: 3 * rng.next(), headShift: -10 + 20 * rng.next() },
+      }));
+      let adjusted = 0;
+      let raw = 0;
       let iterations = 0;
-      for (let i = 0; i < 300; i++) {
-        const net = randomNetwork(rng);
-        const inputs = { demandMultiplier: 3 * rng.next(), headShift: -10 + 20 * rng.next() };
-        const s = solve(net, inputs, tol);
-        const tight = solve(net, inputs, 1e-12);
+      for (const { network, inputs } of [...illConditioned, ...cases]) {
+        const s = solve(network, inputs, tol);
+        const tight = solve(network, inputs, 1e-12);
         iterations = Math.max(iterations, s.iterations, tight.iterations);
-        for (let k = 0; k < s.nj; k++)
-          worst = Math.max(worst, Math.abs(s.heads[k]! - tight.heads[k]!) / (tol * s.headRange));
+        // Each solve's heads carry the head correction its junction imbalances call for, mostly
+        // rounding, which no tol removes (docs/spikes/pipe-network-input-checker.md). The
+        // estimates are empirical; an unavailable one makes the measure infinite.
+        const estimates = [continuityCorrection(s), continuityCorrection(tight)];
+        const scale = tol * s.headRange;
+        for (let k = 0; k < s.nj; k++) {
+          const error = Math.abs(s.relHeads[k]! - tight.relHeads[k]!);
+          adjusted = Math.max(adjusted, adjustedDiscrepancy(error, estimates, scale));
+          raw = Math.max(raw, adjustedDiscrepancy(error, [], scale));
+        }
       }
       expect(iterations).toBeLessThanOrEqual(30);
-      // 10 is what these networks typically need, not a bound: about 1 in 100,000 of them needs
-      // more, so 1 run of 300 networks in 300 fails (issue 86, point 1). `ill-conditioned` keeps
-      // the worst found, and `flow-accuracy` gives a bound for the flows.
+      // At 1e-10 the six ill-conditioned networks break the factor 10 unless the estimates are
+      // allowed for: the raw and adjusted measures are reported apart.
+      if (tol === 1e-10) expect(raw).toBeGreaterThan(10);
       claim(ctx, {
-        measured: worst,
+        measured: adjusted,
         tolerance: 10,
-        statistical: { failureRate: 1 / 300 },
-        note: `largest head error over tol × head range, 300 random networks; at most ${iterations} iterations`,
+        note: `empirical, over these 306 networks: largest datum-relative head discrepancy less both continuity correction estimates, over tol × head range (raw, without them: ${raw.toPrecision(3)}); at most ${iterations} iterations`,
       });
     },
   );

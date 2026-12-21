@@ -132,3 +132,20 @@ export const nodeHead = (s: PipeNetworkState, k: number) =>
  */
 export const relHead = (s: PipeNetworkState, k: number) =>
   k < s.nj ? s.relHeads[k]! : s.relReservoirHead[k - s.nj]!;
+
+/**
+ * The convergence claim's adjusted measure: a head discrepancy less both solves' continuity
+ * correction estimates, over the scale `tol` × head range. Infinity when an estimate or the
+ * discrepancy is not finite, or when the scale is not positive and the discrepancy is not
+ * zero, so an unavailable estimate or an empty range can never pass the claim.
+ */
+export function adjustedDiscrepancy(
+  error: number,
+  estimates: readonly number[],
+  scale: number,
+): number {
+  if (!Number.isFinite(error) || !estimates.every((e) => Number.isFinite(e)))
+    return Number.POSITIVE_INFINITY;
+  if (!(scale > 0)) return error === 0 ? 0 : Number.POSITIVE_INFINITY;
+  return (error - estimates.reduce((a, b) => a + b, 0)) / scale;
+}

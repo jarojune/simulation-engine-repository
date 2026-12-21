@@ -174,6 +174,8 @@ export interface PipeNetworkState {
   readonly rhs: Float64Array;
   /** |ΔH| of each junction in the last iteration, m. */
   readonly headChange: Float64Array;
+  /** Scratch for `continuityCorrectionEstimate`, one entry a junction. */
+  readonly floorWork: Float64Array;
   // Reservoirs
   readonly baseHead: Float64Array;
   readonly reservoirHead: Float64Array;
@@ -206,6 +208,13 @@ export interface PipeNetworkState {
   flowRounding: number;
   headImbalance: number;
   headRange: number;
+  /**
+   * The continuity correction estimate of the last solve, m (`continuityCorrectionEstimate`).
+   * NaN when it is unavailable: the solve did not converge, or the estimate failed.
+   */
+  headCorrection: number;
+  /** The demand multiplier and head shift `headCorrection` was computed at. */
+  correctionInputs: [number, number];
   supply: number;
   minPressure: number;
 }
@@ -235,45 +244,79 @@ function lawOf(name: HeadLossLaw): number {
   return name === 'hazen-williams' ? LAW_HW : name === 'darcy-weisbach' ? LAW_DW : LAW_CM;
 }
 
+/** Why `checkNetwork` refuses a network: one code for each condition it checks. */
+export type NetworkProblemCode =
+  'duplicate-node' | 'duplicate-pipe' | 'unknown-node' | 'self-loop' | 'isolated-junction';
+
+/** One reason a network cannot be solved, with the element at fault. */
+export interface NetworkProblem {
+  readonly code: NetworkProblemCode;
+  /** JSON pointer to the element at fault, such as `/pipes/3/to` or `/junctions/7`. */
+  readonly path: string;
+  readonly message: string;
+}
+
 /**
- * Indexes a network and checks what its schema cannot: ids unique among nodes and among pipes,
- * pipes joining two different nodes that exist, and every junction connected to a reservoir
- * (otherwise the head system is singular). Throws with the element at fault.
+ * Checks what a network's schema cannot, before any solve (the input checker of
+ * docs/exploration-rattle.md, section 5.3), and returns every problem found, in the order of
+ * the conditions below; an empty list means the network is accepted. A network is refused when:
+ *
+ * 1. `duplicate-node`: two nodes (junctions and reservoirs together) share an id;
+ * 2. `duplicate-pipe`: two pipes share an id;
+ * 3. `unknown-node`: a pipe starts or ends at an id that is no node;
+ * 4. `self-loop`: a pipe starts and ends at the same node, so it carries no head difference;
+ * 5. `isolated-junction`: a junction reaches no reservoir through pipes, so nothing fixes its
+ *    head and the head system is singular. Checked only when 1 to 4 find nothing, since a
+ *    pipe they refuse joins nothing.
+ *
+ * Each condition leaves the network undefined or its head system singular for every input, so
+ * no network the checker refuses can be solved. It does not judge sizes: a pipe so narrow or so
+ * rough that its head-loss gradient overflows passes the schema and the checker, and its solve
+ * ends in `not-converged`, an error. The envelope's `out-of-envelope` warnings come long before.
  */
-export function indexNetwork(model: Network): {
-  readonly from: Int32Array;
-  readonly to: Int32Array;
-} {
+export function checkNetwork(model: Network): NetworkProblem[] {
+  const problems: NetworkProblem[] = [];
+  const refuse = (code: NetworkProblemCode, path: string, message: string) =>
+    problems.push({ code, path, message: `pipe-network: ${message}` });
   const nj = model.junctions.length;
   const nodes = new Map<string, number>();
-  const add = (id: string, k: number) => {
-    if (nodes.has(id)) throw new Error(`pipe-network: node id "${id}" is used twice`);
-    nodes.set(id, k);
+  const add = (id: string, k: number, path: string) => {
+    if (nodes.has(id)) refuse('duplicate-node', path, `node id "${id}" is used twice`);
+    else nodes.set(id, k);
   };
-  model.junctions.forEach((j, k) => add(j.id, k));
-  model.reservoirs.forEach((r, k) => add(r.id, nj + k));
+  model.junctions.forEach((j, k) => add(j.id, k, `/junctions/${k}/id`));
+  model.reservoirs.forEach((r, k) => add(r.id, nj + k, `/reservoirs/${k}/id`));
   const pipeIds = new Set<string>();
-  const from = new Int32Array(model.pipes.length);
-  const to = new Int32Array(model.pipes.length);
+  const ends: [number, number][] = [];
   model.pipes.forEach((p, k) => {
-    if (pipeIds.has(p.id)) throw new Error(`pipe-network: pipe id "${p.id}" is used twice`);
+    if (pipeIds.has(p.id))
+      refuse('duplicate-pipe', `/pipes/${k}/id`, `pipe id "${p.id}" is used twice`);
     pipeIds.add(p.id);
     const a = nodes.get(p.from);
     const b = nodes.get(p.to);
     if (a === undefined)
-      throw new Error(`pipe-network: pipe "${p.id}" starts at "${p.from}", which is not a node`);
+      refuse(
+        'unknown-node',
+        `/pipes/${k}/from`,
+        `pipe "${p.id}" starts at "${p.from}", which is not a node`,
+      );
     if (b === undefined)
-      throw new Error(`pipe-network: pipe "${p.id}" ends at "${p.to}", which is not a node`);
-    if (a === b) throw new Error(`pipe-network: pipe "${p.id}" starts and ends at "${p.from}"`);
-    from[k] = a;
-    to[k] = b;
+      refuse(
+        'unknown-node',
+        `/pipes/${k}/to`,
+        `pipe "${p.id}" ends at "${p.to}", which is not a node`,
+      );
+    if (a !== undefined && a === b)
+      refuse('self-loop', `/pipes/${k}`, `pipe "${p.id}" starts and ends at "${p.from}"`);
+    if (a !== undefined && b !== undefined) ends.push([a, b]);
   });
+  if (problems.length) return problems;
   // Every junction must reach a reservoir through pipes.
   const n = nj + model.reservoirs.length;
   const adjacency: number[][] = Array.from({ length: n }, () => []);
-  for (let k = 0; k < from.length; k++) {
-    adjacency[from[k]!]!.push(to[k]!);
-    adjacency[to[k]!]!.push(from[k]!);
+  for (const [a, b] of ends) {
+    adjacency[a]!.push(b);
+    adjacency[b]!.push(a);
   }
   const reached = new Uint8Array(n);
   const queue: number[] = [];
@@ -291,10 +334,32 @@ export function indexNetwork(model: Network): {
   }
   for (let k = 0; k < nj; k++)
     if (!reached[k])
-      throw new Error(
-        `pipe-network: junction "${model.junctions[k]!.id}" is not connected to any reservoir`,
+      refuse(
+        'isolated-junction',
+        `/junctions/${k}`,
+        `junction "${model.junctions[k]!.id}" is not connected to any reservoir`,
       );
-  return { from, to };
+  return problems;
+}
+
+/**
+ * Indexes a network that `checkNetwork` accepts: each pipe's start and end node. Throws with
+ * every problem `checkNetwork` finds, one a line, if it refuses the network.
+ */
+export function indexNetwork(model: Network): {
+  readonly from: Int32Array;
+  readonly to: Int32Array;
+} {
+  const problems = checkNetwork(model);
+  if (problems.length) throw new Error(problems.map((p) => p.message).join('\n'));
+  const nj = model.junctions.length;
+  const nodes = new Map<string, number>();
+  model.junctions.forEach((j, k) => nodes.set(j.id, k));
+  model.reservoirs.forEach((r, k) => nodes.set(r.id, nj + k));
+  return {
+    from: Int32Array.from(model.pipes, (p) => nodes.get(p.from)!),
+    to: Int32Array.from(model.pipes, (p) => nodes.get(p.to)!),
+  };
 }
 
 /**
@@ -384,6 +449,7 @@ function build(model: Network): PipeNetworkState {
     excess,
     rhs: new Float64Array(nj),
     headChange: new Float64Array(nj),
+    floorWork: new Float64Array(nj),
     baseHead,
     reservoirHead: Float64Array.from(baseHead),
     datum: baseHead[0]!,
@@ -404,6 +470,8 @@ function build(model: Network): PipeNetworkState {
     flowRounding: 0,
     headImbalance: 0,
     headRange: 0,
+    headCorrection: Number.NaN,
+    correctionInputs: [Number.NaN, Number.NaN],
     supply: 0,
     minPressure: 0,
   };
@@ -510,26 +578,17 @@ function balances(s: PipeNetworkState, tol: number): boolean {
 function iterate(s: PipeNetworkState): boolean {
   const { nj, np, from, to, p, y, flows, rhs, solver } = s;
   if (solver) {
-    const { diag, offDiag } = solver;
-    for (let i = 0; i < nj; i++) {
-      diag[i] = 0;
-      rhs[i] = s.excess[i]!; // inflow − outflow − demand, as EPANET's Xflow
-    }
+    for (let i = 0; i < nj; i++) rhs[i] = s.excess[i]!; // inflow − outflow − demand, as EPANET's Xflow
     for (let k = 0; k < np; k++) {
       const a = from[k]!;
       const b = to[k]!;
       const pk = p[k]!;
-      if (s.offIndex[k]! >= 0) offDiag[s.offIndex[k]!] = -pk;
-      if (a < nj) {
-        diag[a] = diag[a]! + pk;
-        rhs[a] = rhs[a]! + y[k]!;
-      } else if (b < nj) rhs[b] = rhs[b]! + pk * s.relReservoirHead[a - nj]!;
-      if (b < nj) {
-        diag[b] = diag[b]! + pk;
-        rhs[b] = rhs[b]! - y[k]!;
-      } else if (a < nj) rhs[a] = rhs[a]! + pk * s.relReservoirHead[b - nj]!;
+      if (a < nj) rhs[a] = rhs[a]! + y[k]!;
+      else if (b < nj) rhs[b] = rhs[b]! + pk * s.relReservoirHead[a - nj]!;
+      if (b < nj) rhs[b] = rhs[b]! - y[k]!;
+      else if (a < nj) rhs[a] = rhs[a]! + pk * s.relReservoirHead[b - nj]!;
     }
-    if (solver.factor() >= 0) return false;
+    if (!factorHeadSystem(s, solver)) return false;
     const { relHeads: heads, headChange } = s;
     for (let i = 0; i < nj; i++) headChange[i] = heads[i]!;
     solver.solve(rhs, heads);
@@ -542,6 +601,75 @@ function iterate(s: PipeNetworkState): boolean {
     s.flowChange[k] = Math.abs(dq);
   }
   return true;
+}
+
+/**
+ * Assembles the head system's matrix A from the current P (A_ii = Σ 1/h′ over the pipes at
+ * junction i, A_ij = −1/h′ for each pipe joining i and j) and factors it. False if singular.
+ */
+function factorHeadSystem(s: PipeNetworkState, solver: SparseCholesky): boolean {
+  const { nj, np, from, to, p } = s;
+  const { diag, offDiag } = solver;
+  for (let i = 0; i < nj; i++) diag[i] = 0;
+  for (let k = 0; k < np; k++) {
+    const a = from[k]!;
+    const b = to[k]!;
+    const pk = p[k]!;
+    if (s.offIndex[k]! >= 0) offDiag[s.offIndex[k]!] = -pk;
+    if (a < nj) diag[a] = diag[a]! + pk;
+    if (b < nj) diag[b] = diag[b]! + pk;
+  }
+  return solver.factor() < 0;
+}
+
+/**
+ * The continuity correction estimate, m: the largest change in a junction head that would
+ * remove the junctions' flow imbalances, to first order, through the head system at the
+ * current flows, ρ = max |A⁻¹e|, with A the linearised head matrix and e the result
+ * `imbalances`. NaN if the head system cannot be factored or the result is not finite: the
+ * estimate is then unavailable, and never a reason to believe the heads.
+ *
+ * It is an estimate, not a bound. It takes in only the continuity residual; the full
+ * linearised correction also carries the pipes' energy residual r, as B P r (B the incidence
+ * matrix, P the conductances), which the stopping rule holds to `tol` of the head range. In
+ * the networks studied the continuity part is mostly rounding: a nearly still pipe on EPANET's
+ * straight line has a P of up to 10⁶ m²/s, so rounding of its end heads moves its flow by up to
+ * 10⁻¹⁰ m³/s, and where that imbalance has to pass a stiff pipe (small P) the heads move by e/P.
+ * Over 3 million random networks the head discrepancy of a solve against one at 10⁻¹² stayed
+ * within 10 `tol` of the head range plus both solves' estimates
+ * (docs/spikes/pipe-network-input-checker.md), an empirical finding for that population. It
+ * costs one factorisation and one solve of the head system.
+ */
+function continuityCorrectionEstimate(s: PipeNetworkState): number {
+  const { solver, nj } = s;
+  if (!solver) return 0;
+  if (!factorHeadSystem(s, solver)) return Number.NaN;
+  solver.solve(s.excess, s.floorWork);
+  let rho = 0;
+  for (let i = 0; i < nj; i++) {
+    const x = Math.abs(s.floorWork[i]!);
+    if (!(x < Infinity)) return Number.NaN; // Infinity or NaN
+    if (x > rho) rho = x;
+  }
+  return rho;
+}
+
+/**
+ * Brings `headCorrection` up to date after a solve. The estimate depends on the flows (through
+ * A) and the imbalances (through the flows and the demands): it is kept only when the solve did
+ * not iterate and neither input changed, which leaves both as they were.
+ */
+function updateCorrection(s: PipeNetworkState, iterated: boolean): void {
+  if (s.status !== 1) {
+    s.headCorrection = Number.NaN;
+    s.correctionInputs[0] = Number.NaN;
+    return;
+  }
+  const [m, h] = s.correctionInputs;
+  if (!iterated && m === s.demandMultiplier && h === s.headShift) return;
+  s.headCorrection = continuityCorrectionEstimate(s);
+  s.correctionInputs[0] = s.demandMultiplier;
+  s.correctionInputs[1] = s.headShift;
 }
 
 /** Heads with the datum added, pressures, reservoir outflows, supply and the lowest pressure. */
@@ -584,6 +712,7 @@ function solve(s: PipeNetworkState, tol: number): void {
   if (status === 1 && !converged) status = 0;
   s.iterations = it;
   s.status = status;
+  updateCorrection(s, it > 0);
   finish(s);
 }
 
@@ -644,6 +773,19 @@ function snapshot(s: PipeNetworkState): Float32Array {
   }
   return out;
 }
+
+/**
+ * The convergence accuracy target, in `tol` of the head range: the factor of the claim
+ * `convergence`. `diagnostics` reports `continuity-correction` when the estimate exceeds it.
+ */
+export const CONVERGENCE_TARGET_FACTOR = 10;
+
+/**
+ * The last solve's continuity correction estimate, m (see `continuityCorrectionEstimate`): an
+ * empirical estimate of the head error left by the junction imbalances, mostly rounding, not a
+ * bound. NaN when unavailable.
+ */
+export const continuityCorrection = (s: PipeNetworkState): number => s.headCorrection;
 
 /**
  * When a junction's own flow balance is bad enough to report: an imbalance above 10⁻⁹ m³/s (a
@@ -718,6 +860,22 @@ function diagnostics(s: PipeNetworkState, p: PipeNetworkParams): Diagnostic[] {
       message: `the solve stopped after ${MAX_ITERATIONS} iterations with flow imbalance ${s.flowImbalance.toPrecision(3)} m³/s and head imbalance ${s.headImbalance.toPrecision(3)} m, above tol × their scales; heads and flows are not a solution`,
     });
   else if (s.nj > 0) {
+    const target = CONVERGENCE_TARGET_FACTOR * p.tol * s.headRange;
+    if (Number.isNaN(s.headCorrection))
+      out.push({
+        code: 'continuity-correction',
+        severity: 'warning',
+        key: 'tol',
+        message:
+          'the continuity correction estimate is unavailable (its head system could not be solved), so nothing is known of the head error the junction imbalances leave',
+      });
+    else if (s.headCorrection > target)
+      out.push({
+        code: 'continuity-correction',
+        severity: 'warning',
+        key: 'tol',
+        message: `estimated head correction from continuity imbalance (${s.headCorrection.toPrecision(2)} m) exceeds the convergence accuracy target (${target.toPrecision(2)} m, ${CONVERGENCE_TARGET_FACTOR} tol of the head range); reducing tol may not provide a corresponding improvement in accuracy`,
+      });
     const through = junctionThroughflow(s);
     const over = (i: number) =>
       Math.abs(s.excess[i]!) -
@@ -841,6 +999,9 @@ export const pipeNetwork: EngineV2<
     s.headImbalance = r.number();
     s.headRange = r.number();
     r.end();
+    // The continuity correction follows from the flows and imbalances, as the solve computed it.
+    coefficients(s);
+    updateCorrection(s, true);
     finish(s);
     return s;
   },
