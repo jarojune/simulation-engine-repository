@@ -8,7 +8,7 @@ no head, flow, iteration count or golden trace moves.
 ## 1. Why `convergence` fails
 
 `convergence` compares each head at `tol` with the head of a solve at 10⁻¹², and allows 10 `tol`
-of the head range. It is declared to fail in 1 run in 300, because about 1 random network in
+of the head range. Until this change it declared that 1 run in 300 fails, because about 1 random network in
 100,000 exceeds the factor ([build notes](pipe-network.md), section 11).
 
 The six networks of `networks/ill-conditioned.json` show the cause. In all six, the head
@@ -53,7 +53,7 @@ Floors at each `tol`, as a multiple of `tol` × head range:
 | Net2           | 2.0×10⁻⁸  | 1.6×10⁻⁶ | 1.0×10⁻⁴ | 1.0×10⁻² |
 | Net3           | 3.6×10⁻⁴  | 3.6×10⁻² | 3.6      | 460      |
 
-## 3. The claim `rounding-floor`
+## 3. `convergence`, restated
 
 With both floors allowed for, the head errors that break `convergence` disappear. Over 3 million
 random networks (`randomNetwork`, four seeds of 750,000, inputs drawn as `convergence` draws
@@ -65,12 +65,13 @@ them), the largest of (|H − H₁₀⁻¹²| − ρ − ρ₁₀⁻¹²) ÷ (`t
 | 10⁻⁸  | 1.94                                  | 0                               | 1.94              |
 | 10⁻¹⁰ | 342                                   | 31                              | 2.00              |
 
-The new claim `rounding-floor` states this, with the factor 10 of `convergence`, on the six
-ill-conditioned networks and 300 random ones at each of the three `tol`. Measured at its seed:
-0.87, 0.61 and 0.23 `tol` of the head range. It also checks that, at 10⁻¹⁰, the six
-ill-conditioned networks do break 10 `tol` without the floors, so the claim says something that
-`convergence` cannot. Unlike `convergence`, it has held on every network drawn, so it declares
-no failure rate.
+This was first added as a claim of its own, `rounding-floor`. JRJune chose (2026-12-21) to
+restate `convergence` this way instead and drop its declared failure rate, so `convergence` now
+holds the error beyond both floors to its factor of 10, on the six ill-conditioned networks and
+its 300 random ones (same seed). Measured at its seed: 1.32, 0.84 and 0.58 `tol` of the head
+range, as before, since its random networks have no floor to speak of. It also checks that, at
+10⁻¹⁰, the six ill-conditioned networks break 10 `tol` without the floors, so the floors are
+what make the factor hold.
 
 ## 4. The `rounding-floor` warning
 
@@ -88,8 +89,7 @@ message gives ρ in metres and the `tol` below which nothing is gained.
 No example or benchmark network is warned at the default `tol`; at 10⁻¹², Net3 and the bridge
 are. Of the 31 networks of 3 million that break `convergence` at 10⁻¹⁰, 14 are warned: in the
 others neither floor passes 10 `tol` alone, but the two together do. That is a fault of the
-claim's reference, the solve at 10⁻¹², which has a floor of its own, not of the solve under
-test.
+claim's old measure, against a reference with a floor of its own, not of the solve under test.
 
 The threshold is the claim's factor of 10, not 1, because at 1 the default network Net3 (3.6)
 would be warned at the default `tol`, though its heads are within 3×10⁻⁸ m of the exact ones.
@@ -131,15 +131,12 @@ the floor, 85 µs without, one run each on a 4-core cloud machine, so within the
 with unchanged inputs, which `pnpm cost:engine` measures, does no iteration and computes nothing
 new.
 
-## 7. For the owner
+## 7. Decisions and what is left
 
-1. **Restate `convergence` as `rounding-floor` states it?** Recommended: yes. `convergence`
-   would then hold the error beyond both floors to 10 `tol`, a statement that has held on 3
-   million networks, and would no longer declare that 1 run in 300 fails. `rounding-floor` would
-   then be folded into it. This changes a claim's statement, so it is the owner's call, and the
-   physics review would need to see it. Left unchanged here.
-2. **Warning, not refusal.** The floor depends on the inputs, which change at every step, so it
-   cannot be known before the run; and a network with a high floor still has heads good to a
-   micrometre or so. Recommended: keep it a warning, as built.
-3. **Physics review.** The new claim and the new diagnostic need a review of their own (ADR
-   0019), although no number the engine reports has changed.
+1. **`convergence` restated** to allow for both floors, with no failure rate (JRJune,
+   2026-12-21, as recommended).
+2. **A warning, not a refusal.** The floor changes with the inputs at every step, so it cannot
+   be known before the run, and a network with a high floor still has heads good to a
+   micrometre or so.
+3. **Physics review.** The restated claim and the new warning need a review (ADR 0019),
+   although no number the engine reports has changed.

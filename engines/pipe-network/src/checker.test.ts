@@ -7,13 +7,11 @@
  * surely as one refusing too little.
  *
  * The rounding floor is what a network allows once accepted: how far rounding leaves the heads
- * from a solution, whatever the tolerance. The claim `rounding-floor` shows that it accounts for
- * the head errors `convergence` finds in rare networks.
+ * from a solution, whatever the tolerance. The claim `convergence` allows for it.
  */
 
 import { readFileSync } from 'node:fs';
 import { createRng } from '@simengr/kernel';
-import { claim } from '@simengr/verify/conformance';
 import { testSeed } from '@simengr/verify/seeds';
 import { describe, expect, it } from 'vitest';
 import { randomNetwork } from './models.js';
@@ -216,37 +214,4 @@ describe('Pipe Network: the rounding floor', () => {
       expect(roundingFloor(back)).toBe(roundingFloor(s));
     }
   });
-
-  const tolerances = [1e-6, 1e-8, 1e-10];
-  it.for(tolerances)(
-    'tol = %s: every head within 10 tol of the head range of the solution at 1e-12, beyond the two solves’ rounding floors @claim:pipe-network/rounding-floor',
-    (tol, ctx) => {
-      const rng = createRng(testSeed(43));
-      const cases = Array.from({ length: 300 }, () => ({
-        network: randomNetwork(rng),
-        inputs: { demandMultiplier: 3 * rng.next(), headShift: -10 + 20 * rng.next() },
-      }));
-      let worst = 0;
-      let unexplained = 0;
-      for (const { network, inputs } of [...illConditioned, ...cases]) {
-        const s = solve(network, inputs, tol);
-        const tight = solve(network, inputs, 1e-12);
-        const floors = roundingFloor(s) + roundingFloor(tight);
-        const scale = tol * s.headRange;
-        for (let k = 0; k < s.nj; k++) {
-          const error = Math.abs(s.relHeads[k]! - tight.relHeads[k]!);
-          worst = Math.max(worst, (error - floors) / scale);
-          if (tol === 1e-10) unexplained = Math.max(unexplained, error / scale);
-        }
-      }
-      // At 1e-10 the six ill-conditioned networks break 10 tol without the floors (the
-      // `ill-conditioned` claim), so this claim says something `convergence` cannot.
-      if (tol === 1e-10) expect(unexplained).toBeGreaterThan(ROUNDING_FLOOR_FACTOR);
-      claim(ctx, {
-        measured: worst,
-        tolerance: ROUNDING_FLOOR_FACTOR,
-        note: 'largest head error less both rounding floors, over tol × head range; six ill-conditioned and 300 random networks',
-      });
-    },
-  );
 });

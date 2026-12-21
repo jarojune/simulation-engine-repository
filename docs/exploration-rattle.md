@@ -149,7 +149,8 @@ what a claim states, so it would need a physics review.
 
 **Tried on Pipe Network (2026-12-21).** The condition behind those networks is rounding, which
 depends on the flows and so cannot be checked before the solve; the engine measures it after
-each solve instead, warns when it is large, and a new claim bounds the error beyond it. The
+each solve instead, warns when it is large, and `convergence` now bounds the error beyond it,
+with no failure rate. The
 structural refusals were already there, and are now listed together before a run
 ([notes](spikes/pipe-network-input-checker.md)).
 

@@ -219,31 +219,30 @@ reference README](reference/README.md) lists every change.
 
 Each claim is a test tagged `@claim:pipe-network/<id>`, in
 [`src/claims.test.ts`](src/claims.test.ts), [`src/friction.test.ts`](src/friction.test.ts) or
-[`src/robustness.test.ts`](src/robustness.test.ts) or [`src/checker.test.ts`](src/checker.test.ts). Its measured error and tolerance go to
+[`src/robustness.test.ts`](src/robustness.test.ts). Its measured error and tolerance go to
 `verification/verification.json`, which ships in the package.
 
-| Class              | Claim               | Statement                                                                                                                                                                                                    | Tolerance                                                        |
-| ------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| Exact              | `one-junction`      | Single pipe under each law, with a minor loss; series; parallel; a junction between two reservoirs, at peak demand and reversed: the head and every flow match bisection of the exact equations              | 2 `tol` of the head range                                        |
-| Exact              | `bridge-symmetry`   | The balanced bridge's cross pipe carries no flow                                                                                                                                                             | 8u (1/h′)(\|H₂\| + \|H₃\|)                                       |
-| Exact              | `laminar`           | Laminar heads are Hagen–Poiseuille's, $h = 128\nu LQ/(\pi g D^4)$, with exact SI constants, at three viscosities                                                                                             | 0.1 %                                                            |
-| Exact              | `near-zero-flow`    | Each side of the RQTOL threshold, from 10⁻⁶ to 10⁶ times its flow and in both directions, the head loss is the formula's                                                                                     | 2 `tol`, relative                                                |
-| Exact              | `flow-reversal`     | Under each law, a flow that passes through zero and reverses matches bisection within 10⁻⁸ to 1 m of the turning point                                                                                       | 1 (ratio to the `flow-accuracy` bound plus bisection's rounding) |
-| Exact              | `contrast`          | In 300 random trees over the whole range of sizes, every head is the sum of its pipes' losses                                                                                                                | 1 (ratio to a bound: `tol` a pipe, plus the reported imbalances) |
-| Conservation       | `junction-balance`  | Every junction balances on its own flow, from the results arrays, over 415 networks                                                                                                                          | 10⁻⁹ m³/s + 10⁻⁶ of its through-flow                             |
-| Conservation       | `friction-networks` | As `head-balance`, over 300 random looped networks under each of Darcy–Weisbach (more than half of the pipes laminar, a tenth transitional) and Chezy–Manning, by laws written without this repository's     | 1.01 `tol` of the head range                                     |
-| Conservation       | `flow-balance`      | Every junction balances, and the reservoirs supply the demand, from the results arrays, over 211 networks                                                                                                    | 10⁻¹³ of `flowRounding`                                          |
-| Conservation       | `head-balance`      | Every pipe loses the head between its ends, by a head loss computed independently, over the same networks                                                                                                    | `tol` of the head range                                          |
-| Convergence        | `convergence`       | At `tol` = 10⁻⁶, 10⁻⁸ and 10⁻¹⁰, every head within 10 `tol` of the head range of the solution at 10⁻¹², in ≤ 30 iterations, over 300 random networks. Typical, not a bound: declared to fail in 1 run in 300 | 10                                                               |
-| Convergence        | `rounding-floor`    | At `tol` = 10⁻⁶, 10⁻⁸ and 10⁻¹⁰, every head within 10 `tol` of the head range of the solution at 10⁻¹², beyond the two solves' rounding floors, over the six ill-conditioned and 300 random networks         | 10                                                               |
-| Convergence        | `ill-conditioned`   | The six worst-conditioned networks of 600,000 still converge, to 100 `tol` of the head range                                                                                                                 | 100                                                              |
-| Convergence        | `flow-accuracy`     | At each of the three `tol`, every flow within twice `maxFlowChange` of the solution at 10⁻¹², in m³/s, over 406 networks                                                                                     | 1 (ratio to that plus rounding)                                  |
-| Convergence        | `newton-rate`       | In a pipe whose flow vanishes, the flow shrinks by 1 − 1/n an iteration: 0.4600 or 0.5                                                                                                                       | 10⁻¹²                                                            |
-| Independent routes | `darcy-weisbach`    | From Re 100 to 10⁷, at three viscosities and ε/D up to 0.05, every head is the loss of the law written independently                                                                                         | 10⁻⁹, relative                                                   |
-| Independent routes | `turbulent`         | Turbulent heads match Colebrook–White, with exact SI constants, for ε/D ≤ 0.01                                                                                                                               | 3.6 %                                                            |
-| Independent routes | `chezy-manning`     | Every head is the loss of the law written independently, and within 0.75 % of Manning's formula in SI                                                                                                        | 10⁻⁹, relative                                                   |
-| Independent routes | `epanet`            | Heads and flows match OWA-EPANET 2.2 on 45 cases: the six examples, two input changes, the modified Net1 to Net3, and 34 under the other two laws                                                            | 1 (ratio to the allowance)                                       |
-| Independent routes | `epanet-fill`       | The sparse factor of the head system has at most 10 % more entries than EPANET's, on every network with fill                                                                                                 | 1.1                                                              |
+| Class              | Claim               | Statement                                                                                                                                                                                                                | Tolerance                                                        |
+| ------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Exact              | `one-junction`      | Single pipe under each law, with a minor loss; series; parallel; a junction between two reservoirs, at peak demand and reversed: the head and every flow match bisection of the exact equations                          | 2 `tol` of the head range                                        |
+| Exact              | `bridge-symmetry`   | The balanced bridge's cross pipe carries no flow                                                                                                                                                                         | 8u (1/h′)(\|H₂\| + \|H₃\|)                                       |
+| Exact              | `laminar`           | Laminar heads are Hagen–Poiseuille's, $h = 128\nu LQ/(\pi g D^4)$, with exact SI constants, at three viscosities                                                                                                         | 0.1 %                                                            |
+| Exact              | `near-zero-flow`    | Each side of the RQTOL threshold, from 10⁻⁶ to 10⁶ times its flow and in both directions, the head loss is the formula's                                                                                                 | 2 `tol`, relative                                                |
+| Exact              | `flow-reversal`     | Under each law, a flow that passes through zero and reverses matches bisection within 10⁻⁸ to 1 m of the turning point                                                                                                   | 1 (ratio to the `flow-accuracy` bound plus bisection's rounding) |
+| Exact              | `contrast`          | In 300 random trees over the whole range of sizes, every head is the sum of its pipes' losses                                                                                                                            | 1 (ratio to a bound: `tol` a pipe, plus the reported imbalances) |
+| Conservation       | `junction-balance`  | Every junction balances on its own flow, from the results arrays, over 415 networks                                                                                                                                      | 10⁻⁹ m³/s + 10⁻⁶ of its through-flow                             |
+| Conservation       | `friction-networks` | As `head-balance`, over 300 random looped networks under each of Darcy–Weisbach (more than half of the pipes laminar, a tenth transitional) and Chezy–Manning, by laws written without this repository's                 | 1.01 `tol` of the head range                                     |
+| Conservation       | `flow-balance`      | Every junction balances, and the reservoirs supply the demand, from the results arrays, over 211 networks                                                                                                                | 10⁻¹³ of `flowRounding`                                          |
+| Conservation       | `head-balance`      | Every pipe loses the head between its ends, by a head loss computed independently, over the same networks                                                                                                                | `tol` of the head range                                          |
+| Convergence        | `convergence`       | At `tol` = 10⁻⁶, 10⁻⁸ and 10⁻¹⁰, every head within 10 `tol` of the head range of the solution at 10⁻¹², beyond the two solves' rounding floors, in ≤ 30 iterations, over the six ill-conditioned and 300 random networks | 10                                                               |
+| Convergence        | `ill-conditioned`   | The six worst-conditioned networks of 600,000 still converge, to 100 `tol` of the head range                                                                                                                             | 100                                                              |
+| Convergence        | `flow-accuracy`     | At each of the three `tol`, every flow within twice `maxFlowChange` of the solution at 10⁻¹², in m³/s, over 406 networks                                                                                                 | 1 (ratio to that plus rounding)                                  |
+| Convergence        | `newton-rate`       | In a pipe whose flow vanishes, the flow shrinks by 1 − 1/n an iteration: 0.4600 or 0.5                                                                                                                                   | 10⁻¹²                                                            |
+| Independent routes | `darcy-weisbach`    | From Re 100 to 10⁷, at three viscosities and ε/D up to 0.05, every head is the loss of the law written independently                                                                                                     | 10⁻⁹, relative                                                   |
+| Independent routes | `turbulent`         | Turbulent heads match Colebrook–White, with exact SI constants, for ε/D ≤ 0.01                                                                                                                                           | 3.6 %                                                            |
+| Independent routes | `chezy-manning`     | Every head is the loss of the law written independently, and within 0.75 % of Manning's formula in SI                                                                                                                    | 10⁻⁹, relative                                                   |
+| Independent routes | `epanet`            | Heads and flows match OWA-EPANET 2.2 on 45 cases: the six examples, two input changes, the modified Net1 to Net3, and 34 under the other two laws                                                                        | 1 (ratio to the allowance)                                       |
+| Independent routes | `epanet-fill`       | The sparse factor of the head system has at most 10 % more entries than EPANET's, on every network with fill                                                                                                             | 1.1                                                              |
 
 **Two kinds of evidence.** `epanet` and `epanet-fill` show agreement with EPANET: the engine
 ports its method and constants, so they would catch a mistake in the port, not one in EPANET.
@@ -310,23 +309,18 @@ How the tolerances were set:
   (+9 %), 177 against 169 on Net3 (+4.7 %), and the same on the loop and Net1. The margin of
   10 % is set from these; a larger factor costs only proportionally more time.
 - **`convergence`.** The stopping test bounds the residual, not the error; the error is the
-  residual times the network's conditioning. Over 1000 random networks the worst error was 1.08
-  `tol` of the head range, at `tol` 10⁻⁶. The tolerance of 10 is not a bound: 13 of 1.2 million
-  random networks exceeded it (known limitations). Flows are not claimed relative to $\sum|Q|$: a
-  pipe near zero flow has an error up to 1600 `tol` of it, again its large $P$.
-
-Classes that do not apply:
-
-- **`rounding-floor`.** The error `convergence` finds in rare networks is rounding, not
-  convergence: a nearly still pipe, with $P$ up to 9.3×10⁵ m²/s, turns rounding of its end heads
-  into junction imbalances of up to 10⁻¹⁰ m³/s, and a stiff pipe beyond it turns those into head.
-  The engine measures this floor after each solve that iterates, as $\max|A^{-1}e|$ over the
-  junctions, with $e$ the result `imbalances`. The reference solve at 10⁻¹² has a floor of its
-  own, so the claim allows both. Over 3 million random networks the largest error beyond the
-  floors was 2.84 `tol` of the head range, where `convergence`'s measure reached 342; the
-  factor 10 is `convergence`'s. Measured at the claim's seed: 0.87, 0.61 and 0.23. At 10⁻¹⁰ the
-  test also checks that the six ill-conditioned networks break 10 `tol` without the floors
-  ([notes](../../docs/spikes/pipe-network-input-checker.md)).
+  residual times the network's conditioning, plus rounding. The rounding is a floor no `tol`
+  can lower: a nearly still pipe, with $P$ up to 9.3×10⁵ m²/s, turns rounding of its end heads
+  into junction imbalances of up to 10⁻¹⁰ m³/s, and a stiff pipe beyond it turns those into
+  head. The engine measures this floor after each solve that iterates, as $\max|A^{-1}e|$ over
+  the junctions, with $e$ the result `imbalances`. The reference solve at 10⁻¹² has a floor of
+  its own, so the claim allows both. Over 3 million random networks the largest error beyond the
+  floors was 2.84 `tol` of the head range; without them it reached 342, and 31 networks passed
+  10, which is why the claim declared a failure rate of 1 run in 300 until 2026-12-21 (JRJune
+  chose to restate it). At 10⁻¹⁰ the test also checks that the six ill-conditioned networks
+  break 10 `tol` without the floors ([notes](../../docs/spikes/pipe-network-input-checker.md)).
+  Flows are not claimed relative to $\sum|Q|$: a pipe near zero flow has an error up to 1600
+  `tol` of it, again its large $P$.
 - **Statistical.** The engine is deterministic; nothing is sampled.
 - **Reference data.** No measured flows or heads exist for these networks; the published
   results for Net1 to Net3 are EPANET's own, which `epanet` covers directly. The head-loss
@@ -357,13 +351,13 @@ numbers, read `results`, which are float64.
   `tools/references/` reads .inp for the tests.
 - The minimum-degree order costs the square of the junctions in `init`: networks of tens of
   thousands of junctions would take seconds to set up.
-- **The `convergence` factor is typical, not a bound.** Over 3 million random networks at `tol` =
-  10⁻¹⁰, 31 had a head error above 10 `tol` of the head range, 39 at most. The errors found are
-  at most 2.1×10⁻⁴ m, in a head range of 90 km. Ordinary speeds do not rule it out: one such
-  network has none above 1.3 m/s. The claim declares that 1 run in 300 fails ([build
-  notes](../../docs/spikes/pipe-network.md), sections 11 and 12). These errors are rounding,
-  which the engine now measures: `rounding-floor` bounds the error beyond it, and the
-  `rounding-floor` warning names the solves where it is large.
+- **Rounding sets a floor under the heads.** Over 3 million random networks at `tol` = 10⁻¹⁰,
+  31 had a head error above 10 `tol` of the head range against the solve at 10⁻¹², 342 `tol`
+  at most and up to 2.1×10⁻⁴ m in a head range of 90 km. Ordinary speeds do not rule it out:
+  one such network has none above 1.3 m/s. All of it is rounding, within the two solves'
+  measured floors plus 2.84 `tol`, so `convergence` allows for the floors, and the
+  `rounding-floor` warning names a solve whose floor is large. The factor 10 rests on those
+  measurements, not on a proof ([notes](../../docs/spikes/pipe-network-input-checker.md)).
 - **A `tol` below 10⁻¹⁰ does not buy accuracy in proportion.** Rounding sets a floor: at 10⁻¹²,
   0.15 % of random networks have an error above 10 `tol`, the worst 2000 `tol`, and the worst
   errors in metres are about those at 10⁻¹⁰. The claim covers 10⁻⁶, 10⁻⁸ and 10⁻¹⁰ only.
@@ -400,9 +394,9 @@ approved the review in the project's chat: "With the review comments addressed, 
 review can be marked as approved. The points needing engineers judgments are considered resolved,
 and all gaps are addressed with adjudication of the physics review comments."
 
-**Since the review:** the claim `rounding-floor` and the `rounding-floor` warning were added on
-2026-12-21 ([notes](../../docs/spikes/pipe-network-input-checker.md)). No number the engine
-reports changed, but neither has been reviewed.
+**Since the review:** `convergence` was restated to allow for the rounding floor, and the
+`rounding-floor` warning added, on 2026-12-21 ([notes](../../docs/spikes/pipe-network-input-checker.md)). No number the engine
+reports changed, but neither change has been reviewed.
 
 **Before the release**, the full verification must be run again on the release candidate, as the
 review asks.

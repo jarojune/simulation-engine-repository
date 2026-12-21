@@ -627,7 +627,7 @@ function factorHeadSystem(s: PipeNetworkState, solver: SparseCholesky): boolean 
  * The flows balance only to rounding: a nearly still pipe on EPANET's straight line has a P of
  * up to 10⁶ m²/s, so rounding of its heads moves its flow by up to 10⁻¹⁰ m³/s. Where the water
  * has to pass a stiff pipe (small P) to carry that imbalance away, its head moves by e/P, and
- * no tolerance can make the heads more accurate than that. Over 1.2 million random networks the
+ * no tolerance can make the heads more accurate than that. Over 3 million random networks the
  * head error of a solve against one at 10⁻¹² never exceeded 10 `tol` of the head range by more
  * than the two solves' floors (docs/spikes/pipe-network-input-checker.md); `diagnostics`
  * reports `rounding-floor` when the floor alone exceeds 10 `tol` of the head range. It costs

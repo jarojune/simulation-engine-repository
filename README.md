@@ -69,12 +69,12 @@ phase 5 has started.**
   (Hazen–Williams, Darcy–Weisbach with EPANET's friction factor, Chezy–Manning, minor losses)
   are in `@simengr/equations`, in the registry and as EPANET 2.2's own forms, with ten claims,
   one of them against the EPANET manual's printed coefficients. Step 5 is under way and passed
-  its go/no-go: `pipe-network` is built, private, with twenty-one claims, among them heads and
+  its go/no-go: `pipe-network` is built, private, with twenty claims, among them heads and
   flows against OWA-EPANET 2.2 compiled at a pinned commit, on hand-built and random networks and
   modified versions of Net1 to Net3 ([build notes](docs/spikes/pipe-network.md)), a gallery page
   that draws the network, and a [reviewer's guide](docs/pipe-network-physics-review.md). Its
   physics review is approved (owner, 2026-12-19) and its release waits for kernel 0.4.0. An
-  input checker and a claim on its rounding floor, added since
+  input checker and a `convergence` claim restated to allow for rounding, made since
   ([notes](docs/spikes/pipe-network-input-checker.md)), await review.
   Step 6 is under way: `driveline` is built, private, with five built-in scenes (torsional rigs,
   a gear pair, a clutch, an engine line), ten claims, among them the natural frequencies,

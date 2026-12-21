@@ -22,6 +22,7 @@ import {
   type PipeNetworkInputs,
   indexNetwork,
   pipeNetwork,
+  roundingFloor,
 } from './pipe-network.js';
 import {
   DEFAULT_TOL,
@@ -186,30 +187,45 @@ describe('Pipe Network: conservation', () => {
 
 describe('Pipe Network: convergence', () => {
   const tolerances = [1e-6, 1e-8, 1e-10];
+  const illConditioned = (
+    JSON.parse(
+      readFileSync(new URL('../networks/ill-conditioned.json', import.meta.url), 'utf8'),
+    ) as { cases: { network: Network; inputs: Partial<PipeNetworkInputs> }[] }
+  ).cases;
   it.for(tolerances)(
-    'tol = %s: every head within 10 tol of the head range of the solution at 1e-12, in at most 30 iterations @claim:pipe-network/convergence',
+    'tol = %s: every head within 10 tol of the head range of the solution at 1e-12, beyond the two solves’ rounding floors, in at most 30 iterations @claim:pipe-network/convergence',
     (tol, ctx) => {
       const rng = createRng(testSeed(3));
+      const cases = Array.from({ length: 300 }, () => ({
+        network: randomNetwork(rng),
+        inputs: { demandMultiplier: 3 * rng.next(), headShift: -10 + 20 * rng.next() },
+      }));
       let worst = 0;
+      let unexplained = 0;
       let iterations = 0;
-      for (let i = 0; i < 300; i++) {
-        const net = randomNetwork(rng);
-        const inputs = { demandMultiplier: 3 * rng.next(), headShift: -10 + 20 * rng.next() };
-        const s = solve(net, inputs, tol);
-        const tight = solve(net, inputs, 1e-12);
+      for (const { network, inputs } of [...illConditioned, ...cases]) {
+        const s = solve(network, inputs, tol);
+        const tight = solve(network, inputs, 1e-12);
         iterations = Math.max(iterations, s.iterations, tight.iterations);
-        for (let k = 0; k < s.nj; k++)
-          worst = Math.max(worst, Math.abs(s.heads[k]! - tight.heads[k]!) / (tol * s.headRange));
+        // Rounding leaves each solve's heads up to its floor from a solution, whatever tol is
+        // (docs/spikes/pipe-network-input-checker.md); the error beyond both floors is the
+        // solve's own.
+        const floors = roundingFloor(s) + roundingFloor(tight);
+        const scale = tol * s.headRange;
+        for (let k = 0; k < s.nj; k++) {
+          const error = Math.abs(s.relHeads[k]! - tight.relHeads[k]!);
+          worst = Math.max(worst, (error - floors) / scale);
+          unexplained = Math.max(unexplained, error / scale);
+        }
       }
       expect(iterations).toBeLessThanOrEqual(30);
-      // 10 is what these networks typically need, not a bound: about 1 in 100,000 of them needs
-      // more, so 1 run of 300 networks in 300 fails (issue 86, point 1). `ill-conditioned` keeps
-      // the worst found, and `flow-accuracy` gives a bound for the flows.
+      // At 1e-10 the six ill-conditioned networks break 10 tol unless the floors are allowed
+      // for, so the floors are what makes the factor a bound.
+      if (tol === 1e-10) expect(unexplained).toBeGreaterThan(10);
       claim(ctx, {
         measured: worst,
         tolerance: 10,
-        statistical: { failureRate: 1 / 300 },
-        note: `largest head error over tol × head range, 300 random networks; at most ${iterations} iterations`,
+        note: `largest head error less both rounding floors, over tol × head range; six ill-conditioned and 300 random networks; at most ${iterations} iterations`,
       });
     },
   );
