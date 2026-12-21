@@ -1,7 +1,8 @@
 # Exploration: engine candidates from the Driveline roadmap
 
-- **Status:** exploration, not a plan. It has two questions for the owner (section 5). The
-  scores feed [the ranked list](exploration-candidate-ranking.md).
+- **Status:** exploration, not a plan. The owner answered its two questions on 2026-12-21
+  (section 5), each as recommended. The scores feed
+  [the ranked list](exploration-candidate-ranking.md).
 - **Date:** 2026-12-21
 - **Source:** the owner's "Driveline future development priorities" (an application-driven
   roadmap written after the 0.1.0 physics review, dated 2026-12-20; not checked in). Checked
@@ -133,11 +134,13 @@ The passive brake is the exception. It is small, it is the roadmap's first item,
 | Event timing, modal timestep     | Numerics inside Driveline; the roadmap waits for host profiling                         |
 | Measured-data validation         | A practice for every engine that predicts real machines, not an engine                  |
 
-## 5. Questions for the owner
+## 5. Answered questions
+
+Answered by the owner on 2026-12-21, each as recommended.
 
 1. **Should `driveline` stage 2 wait for a named product need, as the roadmap says, with the
    passive brake as the one exception?** Recommendation: yes. The brake is small, reusable and
-   needed by `vehicle-launch`; the rest has no host asking for it yet.
+   needed by `vehicle-launch`; the rest has no host asking for it yet. **Answered: yes.**
 2. **Should `torsional-modes` be designed alongside Beam, as the second user of a
    non-time-stepping result and a kernel eigensolver?** Recommendation: yes, when Beam starts;
-   neither needs to start in phase 5.
+   neither needs to start in phase 5. **Answered: yes.**

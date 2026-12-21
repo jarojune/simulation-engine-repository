@@ -6,7 +6,8 @@
   [their own exploration](exploration-five-candidates.md); those decisions stand. Epidemic
   spread is ranked since ADR 0025 (accepted 2026-12-16) widened the scope.
 - **Date:** 2026-12-16; four rows added on 2026-12-21 from the
-  [Driveline roadmap](exploration-driveline-roadmap.md), whose two questions are open.
+  [Driveline roadmap](exploration-driveline-roadmap.md), whose two questions the owner answered
+  the same day, as recommended.
 - **Combines:** [utility candidates](exploration-utility-candidates.md) (PR #58, merged
   2026-12-16), [Project Chrono](exploration-chrono.md) (2026-12-15, added with this document)
   [EPANET](exploration-epanet.md) (2026-12-12, owner's answers in its section 8) and
