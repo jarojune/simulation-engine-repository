@@ -5,7 +5,8 @@
   `pipe-network` starts alongside the pilot. Five more candidates were added the same day from
   [their own exploration](exploration-five-candidates.md); those decisions stand. Epidemic
   spread is ranked since ADR 0025 (accepted 2026-12-16) widened the scope.
-- **Date:** 2026-12-16
+- **Date:** 2026-12-16; four rows added on 2026-12-21 from the
+  [Driveline roadmap](exploration-driveline-roadmap.md), whose two questions are open.
 - **Combines:** [utility candidates](exploration-utility-candidates.md) (PR #58, merged
   2026-12-16), [Project Chrono](exploration-chrono.md) (2026-12-15, added with this document)
   [EPANET](exploration-epanet.md) (2026-12-12, owner's answers in its section 8) and
@@ -48,7 +49,8 @@ measured cost, an agreed tolerance or a confirmed reviewer yet.
 
 ## 2. The composite ranking
 
-Sources: **U** utility candidates, **Ch** Chrono, **Ep** EPANET, **F** five more candidates.
+Sources: **U** utility candidates, **Ch** Chrono, **Ep** EPANET, **F** five more candidates,
+**D** [the Driveline roadmap](exploration-driveline-roadmap.md).
 Tiers group equal totals.
 
 | Rank | Candidate (first release)                                       | Sources | V   | C   | E   | N   | U   | Total | Nearest engine here |
@@ -76,13 +78,17 @@ Tiers group equal totals.
 | 17=  | `shallow-channel`: flat-bed, wet 1D shallow water               | U       | 3   | 3   | 1   | 3   | 2   | 12    | —                   |
 | 19=  | `moist-air-zone`: one well-mixed zone, heat and moisture        | U       | 2   | 3   | 2   | 2   | 3   | 12    | Thermal Network     |
 | 19=  | `hot-water-storage`: stratified tank with draws and heater      | U       | 2   | 3   | 2   | 2   | 3   | 12    | Thermal Network     |
+| 19=  | `vehicle-launch`: driveline, tyre slip, vehicle mass, brake     | D       | 2   | 3   | 2   | 2   | 3   | 12    | `driveline`         |
 |      | **Tier 4**                                                      |         |     |     |     |     |     |       |                     |
-| 21   | `water-quality`: age, trace, one species, on given flows        | Ep      | 3   | 1   | 2   | 2   | 3   | 11    | —                   |
-| 22   | `beam`: Euler–Bernoulli beam, dynamics, statics and modes       | Ch      | 3   | 1   | 2   | 3   | 2   | 11    | Heat Grid (1D)      |
-| 23   | Peridynamics fracture (2D, bond-based)                          | Ch      | 2   | 3   | 1   | 3   | 2   | 11    | Particle Lab        |
-| 24   | `brownian-trap`: overdamped particles, free or trapped          | U       | 3   | 3   | 2   | 1   | 1   | 10    | Monte Carlo         |
-| 25   | `pipe-network` extended period: tanks, pumps, valves, controls  | U, Ep   | 3   | 1   | 1   | 2   | 3   | 10    | `pipe-network`      |
-| 26   | SPH fluid (2D, weakly compressible)                             | Ch      | 1   | 3   | 1   | 3   | 2   | 10    | —                   |
+| 22=  | `water-quality`: age, trace, one species, on given flows        | Ep      | 3   | 1   | 2   | 2   | 3   | 11    | —                   |
+| 22=  | `torsional-modes`: shaft-line modes and resonance screening     | D       | 3   | 1   | 2   | 2   | 3   | 11    | `driveline`         |
+| 24   | `beam`: Euler–Bernoulli beam, dynamics, statics and modes       | Ch      | 3   | 1   | 2   | 3   | 2   | 11    | Heat Grid (1D)      |
+| 25   | Peridynamics fracture (2D, bond-based)                          | Ch      | 2   | 3   | 1   | 3   | 2   | 11    | Particle Lab        |
+| 26   | `brownian-trap`: overdamped particles, free or trapped          | U       | 3   | 3   | 2   | 1   | 1   | 10    | Monte Carlo         |
+| 27=  | `pipe-network` extended period: tanks, pumps, valves, controls  | U, Ep   | 3   | 1   | 1   | 2   | 3   | 10    | `pipe-network`      |
+| 27=  | `driveline` stage 2: brake, maps, topology, clutches, shifts    | D       | 3   | 2   | 1   | 1   | 3   | 10    | `driveline`         |
+| 29   | `e-powertrain`: motor map, battery, heat, regeneration          | D       | 2   | 2   | 1   | 2   | 3   | 10    | `driveline`         |
+| 30   | SPH fluid (2D, weakly compressible)                             | Ch      | 1   | 3   | 1   | 3   | 2   | 10    | —                   |
 
 Why some scores are what they are:
 
@@ -105,6 +111,11 @@ Why some scores are what they are:
 - **`circuit-lab` scores C = 2** because the uses scored under U need circuits a host
   describes. **`ray-tracer` scores C = 1** for the same reason as Beam: its useful results come
   from one trace, not from time-stepping.
+- **The Driveline roadmap's rows** (source D) are scored in
+  [their own exploration](exploration-driveline-roadmap.md). `driveline` stage 2 is a minor
+  release of the existing engine, ranked like `pipe-network`'s extended period. `e-powertrain`
+  is ranked for comparison; that exploration recommends host-side coupling of smaller engines
+  instead of one engine.
 - **`epidemic-spread` is ranked but gated.** It is the first candidate outside physics.
   [ADR 0025](adr/0025-scope-beyond-physics.md), accepted on 2026-12-16, admits mechanistic
   models beyond physics, but only once `vibration-lab` has been admitted and the domain has its

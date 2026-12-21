@@ -105,7 +105,9 @@ Every package is published on npm with provenance, from CI.
   networks, and what they ask of the contract), [Project Chrono](docs/exploration-chrono.md)
   (mechanical engines), [utility candidates](docs/exploration-utility-candidates.md) (engines
   ranked by use), [five more candidates](docs/exploration-five-candidates.md) (controls,
-  kinetics, circuits, optics, epidemics), and
+  kinetics, circuits, optics, epidemics),
+  [the Driveline roadmap](docs/exploration-driveline-roadmap.md) (vehicle launch, torsional
+  modes, e-powertrain), and
   [one ranked list](docs/exploration-candidate-ranking.md) that combines them. A separate
   [exploration of Rattle](docs/exploration-rattle.md) looks at what Anthropic's verified ray
   tracer offers our verification.
