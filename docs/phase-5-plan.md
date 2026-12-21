@@ -364,15 +364,17 @@ accepts it.
 guide's five further questions considered resolved. That accepts the declared failure rate of
 `convergence`. The [model card](../engines/pipe-network/MODEL.md) records it.
 
-**An input checker and a rounding floor (2026-12-21)**, from the [rattle
+**An input checker and a continuity correction estimate (2026-12-21)**, from the [rattle
 exploration](exploration-rattle.md), section 5.3 ([notes](spikes/pipe-network-input-checker.md)).
-The rare `convergence` failures are rounding, not convergence: rounding in a nearly still pipe's
-flow, carried through a stiff pipe. The engine now measures that floor after each solve, warns
-(`rounding-floor`) when it exceeds 10 `tol` of the head range, and `convergence` now holds the
-error beyond both solves' floors to its factor of 10, with no declared failure rate (JRJune,
-2026-12-21): 2.84 at most over 3 million random networks, where the old measure reached 342.
-`checkNetwork` lists every structural problem before a run. No head, flow or golden trace
-changed. Left: a physics review of the restated claim and the warning.
+The rare `convergence` failures come from the continuity residual, mostly rounding in a nearly
+still pipe's flow carried through a stiff pipe, not from the stopping rule. The engine now
+estimates the head correction that residual calls for after each solve, warns
+(`continuity-correction`) when it exceeds 10 `tol` of the head range, and `convergence`, an
+empirical claim, now allows for both solves' estimates, with no declared failure rate (JRJune,
+2026-12-21). `checkNetwork` lists the structural problems it can assess before a run. No head,
+flow or golden trace changed. JRJune's review of pull request 95 asked for seven changes,
+answered in the notes, with a comparison against 60-digit solutions; the restated claim and the
+warning stay pending review.
 
 Left: the full verification again on the release candidate, as the review asks, and the release,
 which waits for kernel 0.4.0 (P5-D3).

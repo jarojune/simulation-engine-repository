@@ -22,11 +22,12 @@ import {
   type PipeNetworkInputs,
   indexNetwork,
   pipeNetwork,
-  roundingFloor,
+  continuityCorrection,
 } from './pipe-network.js';
 import {
   DEFAULT_TOL,
   U,
+  adjustedDiscrepancy,
   example,
   headLossOf,
   nodeHead,
@@ -193,39 +194,39 @@ describe('Pipe Network: convergence', () => {
     ) as { cases: { network: Network; inputs: Partial<PipeNetworkInputs> }[] }
   ).cases;
   it.for(tolerances)(
-    'tol = %s: every head within 10 tol of the head range of the solution at 1e-12, beyond the two solves’ rounding floors, in at most 30 iterations @claim:pipe-network/convergence',
+    'tol = %s: every head within 10 tol of the head range of the solution at 1e-12 plus both solves’ continuity correction estimates, in at most 30 iterations, on 306 networks (empirical) @claim:pipe-network/convergence',
     (tol, ctx) => {
       const rng = createRng(testSeed(3));
       const cases = Array.from({ length: 300 }, () => ({
         network: randomNetwork(rng),
         inputs: { demandMultiplier: 3 * rng.next(), headShift: -10 + 20 * rng.next() },
       }));
-      let worst = 0;
-      let unexplained = 0;
+      let adjusted = 0;
+      let raw = 0;
       let iterations = 0;
       for (const { network, inputs } of [...illConditioned, ...cases]) {
         const s = solve(network, inputs, tol);
         const tight = solve(network, inputs, 1e-12);
         iterations = Math.max(iterations, s.iterations, tight.iterations);
-        // Rounding leaves each solve's heads up to its floor from a solution, whatever tol is
-        // (docs/spikes/pipe-network-input-checker.md); the error beyond both floors is the
-        // solve's own.
-        const floors = roundingFloor(s) + roundingFloor(tight);
+        // Each solve's heads carry the head correction its junction imbalances call for, mostly
+        // rounding, which no tol removes (docs/spikes/pipe-network-input-checker.md). The
+        // estimates are empirical; an unavailable one makes the measure infinite.
+        const estimates = [continuityCorrection(s), continuityCorrection(tight)];
         const scale = tol * s.headRange;
         for (let k = 0; k < s.nj; k++) {
           const error = Math.abs(s.relHeads[k]! - tight.relHeads[k]!);
-          worst = Math.max(worst, (error - floors) / scale);
-          unexplained = Math.max(unexplained, error / scale);
+          adjusted = Math.max(adjusted, adjustedDiscrepancy(error, estimates, scale));
+          raw = Math.max(raw, adjustedDiscrepancy(error, [], scale));
         }
       }
       expect(iterations).toBeLessThanOrEqual(30);
-      // At 1e-10 the six ill-conditioned networks break 10 tol unless the floors are allowed
-      // for, so the floors are what makes the factor a bound.
-      if (tol === 1e-10) expect(unexplained).toBeGreaterThan(10);
+      // At 1e-10 the six ill-conditioned networks break the factor 10 unless the estimates are
+      // allowed for: the raw and adjusted measures are reported apart.
+      if (tol === 1e-10) expect(raw).toBeGreaterThan(10);
       claim(ctx, {
-        measured: worst,
+        measured: adjusted,
         tolerance: 10,
-        note: `largest head error less both rounding floors, over tol × head range; six ill-conditioned and 300 random networks; at most ${iterations} iterations`,
+        note: `empirical, over these 306 networks: largest datum-relative head discrepancy less both continuity correction estimates, over tol × head range (raw, without them: ${raw.toPrecision(3)}); at most ${iterations} iterations`,
       });
     },
   );

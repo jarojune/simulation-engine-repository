@@ -174,7 +174,7 @@ export interface PipeNetworkState {
   readonly rhs: Float64Array;
   /** |ΔH| of each junction in the last iteration, m. */
   readonly headChange: Float64Array;
-  /** Scratch for `headRoundingFloor`, one entry a junction. */
+  /** Scratch for `continuityCorrectionEstimate`, one entry a junction. */
   readonly floorWork: Float64Array;
   // Reservoirs
   readonly baseHead: Float64Array;
@@ -209,10 +209,12 @@ export interface PipeNetworkState {
   headImbalance: number;
   headRange: number;
   /**
-   * The last solve's rounding floor, m: how far the junction heads are from balancing the flows
-   * as rounded (`headRoundingFloor`). NaN when the last solve did not converge.
+   * The continuity correction estimate of the last solve, m (`continuityCorrectionEstimate`).
+   * NaN when it is unavailable: the solve did not converge, or the estimate failed.
    */
-  headFloor: number;
+  headCorrection: number;
+  /** The demand multiplier and head shift `headCorrection` was computed at. */
+  correctionInputs: [number, number];
   supply: number;
   minPressure: number;
 }
@@ -468,7 +470,8 @@ function build(model: Network): PipeNetworkState {
     flowRounding: 0,
     headImbalance: 0,
     headRange: 0,
-    headFloor: Number.NaN,
+    headCorrection: Number.NaN,
+    correctionInputs: [Number.NaN, Number.NaN],
     supply: 0,
     minPressure: 0,
   };
@@ -620,27 +623,53 @@ function factorHeadSystem(s: PipeNetworkState, solver: SparseCholesky): boolean 
 }
 
 /**
- * How far rounding leaves the junction heads from a solution, m: the largest head change that
- * would balance, through the head system at the current flows, the junction imbalances the
- * last update of the flows left (|A⁻¹ e|, with e the result `imbalances`).
+ * The continuity correction estimate, m: the largest change in a junction head that would
+ * remove the junctions' flow imbalances, to first order, through the head system at the
+ * current flows, ρ = max |A⁻¹e|, with A the linearised head matrix and e the result
+ * `imbalances`. NaN if the head system cannot be factored or the result is not finite: the
+ * estimate is then unavailable, and never a reason to believe the heads.
  *
- * The flows balance only to rounding: a nearly still pipe on EPANET's straight line has a P of
- * up to 10⁶ m²/s, so rounding of its heads moves its flow by up to 10⁻¹⁰ m³/s. Where the water
- * has to pass a stiff pipe (small P) to carry that imbalance away, its head moves by e/P, and
- * no tolerance can make the heads more accurate than that. Over 3 million random networks the
- * head error of a solve against one at 10⁻¹² never exceeded 10 `tol` of the head range by more
- * than the two solves' floors (docs/spikes/pipe-network-input-checker.md); `diagnostics`
- * reports `rounding-floor` when the floor alone exceeds 10 `tol` of the head range. It costs
- * one factorisation and one solve of the head system, once for each solve that iterates.
+ * It is an estimate, not a bound. It takes in only the continuity residual; the full
+ * linearised correction also carries the pipes' energy residual r, as B P r (B the incidence
+ * matrix, P the conductances), which the stopping rule holds to `tol` of the head range. In
+ * the networks studied the continuity part is mostly rounding: a nearly still pipe on EPANET's
+ * straight line has a P of up to 10⁶ m²/s, so rounding of its end heads moves its flow by up to
+ * 10⁻¹⁰ m³/s, and where that imbalance has to pass a stiff pipe (small P) the heads move by e/P.
+ * Over 3 million random networks the head discrepancy of a solve against one at 10⁻¹² stayed
+ * within 10 `tol` of the head range plus both solves' estimates
+ * (docs/spikes/pipe-network-input-checker.md), an empirical finding for that population. It
+ * costs one factorisation and one solve of the head system.
  */
-function headRoundingFloor(s: PipeNetworkState): number {
+function continuityCorrectionEstimate(s: PipeNetworkState): number {
   const { solver, nj } = s;
   if (!solver) return 0;
-  if (!factorHeadSystem(s, solver)) return Number.POSITIVE_INFINITY;
+  if (!factorHeadSystem(s, solver)) return Number.NaN;
   solver.solve(s.excess, s.floorWork);
-  let floor = 0;
-  for (let i = 0; i < nj; i++) floor = Math.max(floor, Math.abs(s.floorWork[i]!));
-  return floor;
+  let rho = 0;
+  for (let i = 0; i < nj; i++) {
+    const x = Math.abs(s.floorWork[i]!);
+    if (!(x < Infinity)) return Number.NaN; // Infinity or NaN
+    if (x > rho) rho = x;
+  }
+  return rho;
+}
+
+/**
+ * Brings `headCorrection` up to date after a solve. The estimate depends on the flows (through
+ * A) and the imbalances (through the flows and the demands): it is kept only when the solve did
+ * not iterate and neither input changed, which leaves both as they were.
+ */
+function updateCorrection(s: PipeNetworkState, iterated: boolean): void {
+  if (s.status !== 1) {
+    s.headCorrection = Number.NaN;
+    s.correctionInputs[0] = Number.NaN;
+    return;
+  }
+  const [m, h] = s.correctionInputs;
+  if (!iterated && m === s.demandMultiplier && h === s.headShift) return;
+  s.headCorrection = continuityCorrectionEstimate(s);
+  s.correctionInputs[0] = s.demandMultiplier;
+  s.correctionInputs[1] = s.headShift;
 }
 
 /** Heads with the datum added, pressures, reservoir outflows, supply and the lowest pressure. */
@@ -681,11 +710,9 @@ function solve(s: PipeNetworkState, tol: number): void {
     converged = balances(s, tol);
   }
   if (status === 1 && !converged) status = 0;
-  // The floor changes only when the flows do: a step whose inputs did not change keeps it.
-  if (status !== 1) s.headFloor = Number.NaN;
-  else if (it > 0 || Number.isNaN(s.headFloor)) s.headFloor = headRoundingFloor(s);
   s.iterations = it;
   s.status = status;
+  updateCorrection(s, it > 0);
   finish(s);
 }
 
@@ -748,13 +775,17 @@ function snapshot(s: PipeNetworkState): Float32Array {
 }
 
 /**
- * `diagnostics` reports `rounding-floor` when the rounding floor of the heads exceeds this many
- * `tol` of the head range: the factor the claim `convergence` holds the head error to.
+ * The convergence accuracy target, in `tol` of the head range: the factor of the claim
+ * `convergence`. `diagnostics` reports `continuity-correction` when the estimate exceeds it.
  */
-export const ROUNDING_FLOOR_FACTOR = 10;
+export const CONVERGENCE_TARGET_FACTOR = 10;
 
-/** The last solve's rounding floor of the heads, m (see `headRoundingFloor`); NaN if it failed. */
-export const roundingFloor = (s: PipeNetworkState): number => s.headFloor;
+/**
+ * The last solve's continuity correction estimate, m (see `continuityCorrectionEstimate`): an
+ * empirical estimate of the head error left by the junction imbalances, mostly rounding, not a
+ * bound. NaN when unavailable.
+ */
+export const continuityCorrection = (s: PipeNetworkState): number => s.headCorrection;
 
 /**
  * When a junction's own flow balance is bad enough to report: an imbalance above 10⁻⁹ m³/s (a
@@ -829,12 +860,21 @@ function diagnostics(s: PipeNetworkState, p: PipeNetworkParams): Diagnostic[] {
       message: `the solve stopped after ${MAX_ITERATIONS} iterations with flow imbalance ${s.flowImbalance.toPrecision(3)} m³/s and head imbalance ${s.headImbalance.toPrecision(3)} m, above tol × their scales; heads and flows are not a solution`,
     });
   else if (s.nj > 0) {
-    if (s.headFloor > ROUNDING_FLOOR_FACTOR * p.tol * s.headRange)
+    const target = CONVERGENCE_TARGET_FACTOR * p.tol * s.headRange;
+    if (Number.isNaN(s.headCorrection))
       out.push({
-        code: 'rounding-floor',
+        code: 'continuity-correction',
         severity: 'warning',
         key: 'tol',
-        message: `rounding limits the heads to about ${s.headFloor.toPrecision(2)} m, more than ${ROUNDING_FLOOR_FACTOR} tol of the head range (${(ROUNDING_FLOOR_FACTOR * p.tol * s.headRange).toPrecision(2)} m); a tol below about ${(s.headFloor / (ROUNDING_FLOOR_FACTOR * s.headRange)).toPrecision(2)} makes them no more accurate`,
+        message:
+          'the continuity correction estimate is unavailable (its head system could not be solved), so nothing is known of the head error the junction imbalances leave',
+      });
+    else if (s.headCorrection > target)
+      out.push({
+        code: 'continuity-correction',
+        severity: 'warning',
+        key: 'tol',
+        message: `estimated head correction from continuity imbalance (${s.headCorrection.toPrecision(2)} m) exceeds the convergence accuracy target (${target.toPrecision(2)} m, ${CONVERGENCE_TARGET_FACTOR} tol of the head range); reducing tol may not provide a corresponding improvement in accuracy`,
       });
     const through = junctionThroughflow(s);
     const over = (i: number) =>
@@ -959,9 +999,9 @@ export const pipeNetwork: EngineV2<
     s.headImbalance = r.number();
     s.headRange = r.number();
     r.end();
-    // The rounding floor follows from the flows and imbalances, as the solve computed it.
+    // The continuity correction follows from the flows and imbalances, as the solve computed it.
     coefficients(s);
-    if (s.status === 1) s.headFloor = headRoundingFloor(s);
+    updateCorrection(s, true);
     finish(s);
     return s;
   },

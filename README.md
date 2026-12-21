@@ -74,7 +74,7 @@ phase 5 has started.**
   modified versions of Net1 to Net3 ([build notes](docs/spikes/pipe-network.md)), a gallery page
   that draws the network, and a [reviewer's guide](docs/pipe-network-physics-review.md). Its
   physics review is approved (owner, 2026-12-19) and its release waits for kernel 0.4.0. An
-  input checker and a `convergence` claim restated to allow for rounding, made since
+  input checker and a `convergence` claim restated to allow for its continuity residual, made since
   ([notes](docs/spikes/pipe-network-input-checker.md)), await review.
   Step 6 is under way: `driveline` is built, private, with five built-in scenes (torsional rigs,
   a gear pair, a clutch, an engine line), ten claims, among them the natural frequencies,

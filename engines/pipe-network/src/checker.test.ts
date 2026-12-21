@@ -1,17 +1,19 @@
 /**
- * Pipe Network's input checker and rounding floor (docs/exploration-rattle.md, section 5.3).
+ * Pipe Network's input checker and continuity correction estimate (docs/exploration-rattle.md,
+ * section 5.3).
  *
  * `checkNetwork` refuses, before any solve, the networks no solve can handle. As Rattle's
  * `tests/flaws` do for its scene checker, each refusal is tested with the reason it must give
  * and beside a near miss that it must accept, so that a checker refusing too much fails as
  * surely as one refusing too little.
  *
- * The rounding floor is what a network allows once accepted: how far rounding leaves the heads
- * from a solution, whatever the tolerance. The claim `convergence` allows for it.
+ * The continuity correction estimate is the head change that would remove, to first order, the
+ * junction imbalances a solve leaves: in the networks studied, mostly rounding. It is an
+ * empirical estimate, not a bound; the claim `convergence` allows for it.
  */
 
 import { readFileSync } from 'node:fs';
-import { createRng } from '@simengr/kernel';
+import { createRng, prepareModel } from '@simengr/kernel';
 import { testSeed } from '@simengr/verify/seeds';
 import { describe, expect, it } from 'vitest';
 import { randomNetwork } from './models.js';
@@ -20,12 +22,13 @@ import {
   type NetworkProblemCode,
   type PipeNetworkInputs,
   type PipeNetworkParams,
-  ROUNDING_FLOOR_FACTOR,
+  type PipeNetworkState,
+  CONVERGENCE_TARGET_FACTOR,
   checkNetwork,
+  continuityCorrection,
   pipeNetwork,
-  roundingFloor,
 } from './pipe-network.js';
-import { example, solve } from './test-support.js';
+import { adjustedDiscrepancy, example, solve } from './test-support.js';
 
 const base = example('loop');
 
@@ -177,29 +180,79 @@ describe('Pipe Network: the input checker', () => {
   });
 });
 
-describe('Pipe Network: the rounding floor', () => {
+describe('Pipe Network: the continuity correction estimate', () => {
   const params = (tol: number): PipeNetworkParams => ({ tol, servicePressure: 0 });
-  const floorWarning = (net: Network, tol: number) => {
-    const s = solve(net, {}, tol);
-    return pipeNetwork.diagnostics!(s, params(tol)).filter((d) => d.code === 'rounding-floor');
-  };
+  const warnings = (s: PipeNetworkState, tol: number) =>
+    pipeNetwork.diagnostics!(s, params(tol)).filter((d) => d.code === 'continuity-correction');
 
-  it('is reported where it passes 10 tol of the head range, and not before', () => {
-    // Net3 at the default tol: its floor is 3.6 tol of the range, within the factor.
-    expect(floorWarning(benchmark('net3'), 1e-10)).toEqual([]);
-    // At 10⁻¹² it is 460 tol, and the bridge's 34 tol: a smaller tol buys nothing there.
+  /** max |A⁻¹e| by dense Gaussian elimination, from the state's P and imbalances alone. */
+  function denseEstimate(s: PipeNetworkState): number {
+    const n = s.nj;
+    const a = Array.from({ length: n }, () => new Float64Array(n + 1));
+    for (let k = 0; k < s.np; k++) {
+      const i = s.from[k]!;
+      const j = s.to[k]!;
+      const pk = s.p[k]!;
+      if (i < n) a[i]![i]! += pk;
+      if (j < n) a[j]![j]! += pk;
+      if (i < n && j < n) {
+        a[i]![j]! -= pk;
+        a[j]![i]! -= pk;
+      }
+    }
+    for (let i = 0; i < n; i++) a[i]![n] = s.excess[i]!;
+    for (let c = 0; c < n; c++) {
+      let piv = c;
+      for (let r = c + 1; r < n; r++) if (Math.abs(a[r]![c]!) > Math.abs(a[piv]![c]!)) piv = r;
+      [a[c], a[piv]] = [a[piv]!, a[c]!];
+      for (let r = c + 1; r < n; r++) {
+        const f = a[r]![c]! / a[c]![c]!;
+        for (let k = c; k <= n; k++) a[r]![k]! -= f * a[c]![k]!;
+      }
+    }
+    const x = new Float64Array(n);
+    for (let r = n - 1; r >= 0; r--) {
+      let sum = a[r]![n]!;
+      for (let k = r + 1; k < n; k++) sum -= a[r]![k]! * x[k]!;
+      x[r] = sum / a[r]![r]!;
+    }
+    return x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  }
+
+  it('is reported, in metres against the target, where it passes 10 tol of the head range', () => {
+    // Net3 at the default tol: its estimate is 3.6 tol of the range, within the target.
+    expect(warnings(solve(benchmark('net3')), 1e-10)).toEqual([]);
+    // At 10⁻¹² it is 460 tol, and the bridge's 34 tol.
     for (const net of [benchmark('net3'), example('bridge')]) {
-      const [warning, ...rest] = floorWarning(net, 1e-12);
+      const s = solve(net, {}, 1e-12);
+      const target = CONVERGENCE_TARGET_FACTOR * 1e-12 * s.headRange;
+      expect(continuityCorrection(s)).toBeGreaterThan(target);
+      const [warning, ...rest] = warnings(s, 1e-12);
       expect(rest).toEqual([]);
       expect(warning).toMatchObject({ severity: 'warning', key: 'tol' });
-      const s = solve(net, {}, 1e-12);
-      expect(roundingFloor(s)).toBeGreaterThan(ROUNDING_FLOOR_FACTOR * 1e-12 * s.headRange);
+      expect(warning!.message).toContain(`(${continuityCorrection(s).toPrecision(2)} m)`);
+      expect(warning!.message).toContain(`(${target.toPrecision(2)} m,`);
+      expect(warning!.message).toContain('may not provide a corresponding improvement');
     }
-    // A network whose single path has no rounding to carry has no floor at all.
-    expect(roundingFloor(solve(example('single-pipe'), {}, 1e-12))).toBe(0);
+    // A single path carries no imbalance: the estimate is 0.
+    expect(continuityCorrection(solve(example('single-pipe'), {}, 1e-12))).toBe(0);
   });
 
-  it('survives save and restore exactly, as the solve computed it', () => {
+  it('agrees with a dense solve of the same system', () => {
+    for (const net of [
+      benchmark('net3'),
+      example('bridge'),
+      ...illConditioned.map((c) => c.network),
+    ]) {
+      const s = solve(net, {}, 1e-12);
+      expect(continuityCorrection(s)).toBeCloseTo(denseEstimate(s), 12);
+      expect(Math.abs(continuityCorrection(s) - denseEstimate(s))).toBeLessThanOrEqual(
+        1e-6 * denseEstimate(s),
+      );
+    }
+  });
+
+  it('survives save and restore exactly, and is kept while nothing changes', () => {
     for (const net of [benchmark('net3'), ...illConditioned.map((c) => c.network)]) {
       const p = params(1e-12);
       const rng = createRng(1);
@@ -207,11 +260,80 @@ describe('Pipe Network: the rounding floor', () => {
       pipeNetwork.applyInputs!(s, { demandMultiplier: 1.7, headShift: 3 }, p);
       pipeNetwork.step(s, p, 3600, rng);
       const back = pipeNetwork.restore!(pipeNetwork.save!(s, p), p, net);
-      expect(roundingFloor(back)).toBe(roundingFloor(s));
-      // A step with the inputs unchanged does not iterate, and keeps the floor.
+      expect(continuityCorrection(back)).toBe(continuityCorrection(s));
+      // A step with the inputs unchanged does not iterate, and keeps the estimate.
       pipeNetwork.step(back, p, 3600, rng);
       expect(back.iterations).toBe(0);
-      expect(roundingFloor(back)).toBe(roundingFloor(s));
+      expect(continuityCorrection(back)).toBe(continuityCorrection(s));
     }
+  });
+
+  it('is computed afresh after a demand change the solve accepts with no iteration (CR-04)', () => {
+    const net = benchmark('net3');
+    const p = params(1e-10);
+    const rng = createRng(1);
+    const s = pipeNetwork.init(p, rng, net);
+    const before = continuityCorrection(s);
+    const excess = Float64Array.from(s.excess);
+    // A change so small that the balances still hold, yet one that moves every imbalance.
+    pipeNetwork.applyInputs!(s, { demandMultiplier: 1 + 1e-9, headShift: 0 }, p);
+    pipeNetwork.step(s, p, 3600, rng);
+    expect(s.iterations).toBe(0);
+    expect(Array.from(s.excess).some((e, i) => e !== excess[i])).toBe(true);
+    expect(continuityCorrection(s)).not.toBe(before);
+    expect(continuityCorrection(s)).toBeCloseTo(denseEstimate(s), 12);
+    const back = pipeNetwork.restore!(pipeNetwork.save!(s, p), p, net);
+    expect(continuityCorrection(back)).toBe(continuityCorrection(s));
+  });
+
+  it('when unavailable, says so, and cannot pass the convergence measure (CR-05)', () => {
+    const p = params(1e-10);
+    const net = example('loop');
+    const rng = createRng(1);
+    const s = pipeNetwork.init(p, rng, net);
+    // A state whose head system cannot be solved, though it claims a converged solve.
+    s.flows[0] = Number.NaN;
+    const broken = pipeNetwork.restore!(pipeNetwork.save!(s, p), p, net);
+    expect(broken.status).toBe(1);
+    expect(continuityCorrection(broken)).toBeNaN();
+    const [warning, ...rest] = warnings(broken, 1e-10);
+    expect(rest).toEqual([]);
+    expect(warning!.message).toContain('unavailable');
+    for (const bad of [Number.NaN, Number.POSITIVE_INFINITY])
+      expect(adjustedDiscrepancy(1e-6, [bad, 0], 1e-8)).toBe(Number.POSITIVE_INFINITY);
+    expect(adjustedDiscrepancy(Number.NaN, [0, 0], 1e-8)).toBe(Number.POSITIVE_INFINITY);
+    // A solve that does not converge has no estimate, and stays an error.
+    pipeNetwork.step(s, p, 3600, rng);
+    expect(s.status).not.toBe(1);
+    expect(continuityCorrection(s)).toBeNaN();
+    expect(pipeNetwork.diagnostics!(s, p).map((d) => [d.code, d.severity])).toContainEqual([
+      'not-converged',
+      'error',
+    ]);
+  });
+
+  it('handles a zero head range and a network with no junction', () => {
+    // No demand and one reservoir: every head is the reservoir's and nothing flows.
+    const still = solve(example('loop'), { demandMultiplier: 0 });
+    expect(still.headRange).toBe(0);
+    expect(continuityCorrection(still)).toBe(0);
+    expect(warnings(still, 1e-10)).toEqual([]);
+    expect(adjustedDiscrepancy(0, [0, 0], 0)).toBe(0);
+    expect(adjustedDiscrepancy(1e-15, [0, 0], 0)).toBe(Number.POSITIVE_INFINITY);
+    // The schema asks for a junction; without one the engine has no head system to estimate.
+    const bare: Network = {
+      headLoss: 'hazen-williams',
+      junctions: [],
+      reservoirs: [
+        { id: 'A', head: 50 },
+        { id: 'B', head: 40 },
+      ],
+      pipes: [{ id: 'P', from: 'A', to: 'B', length: 100, diameter: 0.2, roughness: 120 }],
+    };
+    expect(() => prepareModel(pipeNetwork.manifest, bare)).toThrow();
+    const s = pipeNetwork.init(params(1e-10), createRng(1), bare);
+    expect(s.status).toBe(1);
+    expect(continuityCorrection(s)).toBe(0);
+    expect(warnings(s, 1e-10)).toEqual([]);
   });
 });

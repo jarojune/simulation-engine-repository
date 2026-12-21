@@ -147,11 +147,11 @@ to any engine whose setup is a graph or a geometry.
 **Cost.** Medium, and only worth it where an engine has known degenerate inputs. It changes
 what a claim states, so it would need a physics review.
 
-**Tried on Pipe Network (2026-12-21).** The condition behind those networks is rounding, which
-depends on the flows and so cannot be checked before the solve; the engine measures it after
-each solve instead, warns when it is large, and `convergence` now bounds the error beyond it,
-with no failure rate. The
-structural refusals were already there, and are now listed together before a run
+**Tried on Pipe Network (2026-12-21).** The condition behind those networks is the continuity
+residual, mostly rounding, which depends on the flows and so cannot be checked before the solve.
+The engine estimates its effect after each solve instead, as an empirical estimate rather than a
+proven bound, warns when it is large, and `convergence` allows for it. The structural refusals
+were already there, and are now listed together before a run
 ([notes](spikes/pipe-network-input-checker.md)).
 
 ### 5.4 Tolerances from an error budget
