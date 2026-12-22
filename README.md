@@ -85,7 +85,7 @@ phase 5 has started.**
   (owner, 2026-12-21), after changes to the clutch, and its release waits for kernel 0.4.0.
 - **Phase 6, the contract's open gaps (proposed).** The [plan](docs/phase-6-plan.md) proposes
   `beam`, `torsional-modes` and `pipe-network` stage 2, then the owner's decision on kernel 1.0.
-  It waits for the owner's answers.
+  The owner chose that goal (2026-12-22); five smaller questions are open.
 
 Every package is published on npm with provenance, from CI.
 
