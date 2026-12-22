@@ -1,6 +1,6 @@
 # ADR 0030: Coupled engines meet at a shared interval, and a coupling carries its own evidence
 
-- **Status:** proposed on 2026-12-22, for the owner. The owner decided on 2026-12-17 that
+- **Status:** accepted by the owner on 2026-12-22, as revised that day. The owner had decided on 2026-12-17 that
   coupling is a host's work with no contract change (P5-D12, concept E9); this record settles
   how. It was revised the same day after a
   [review](https://github.com/jarojune/simulation-engine-repository/pull/97#issuecomment-7960913781)
@@ -289,8 +289,8 @@ principles the framework relies on. All are taken up:
 | 8. Save and restore                | "Saved runs", tried in the spike and required before a coupling ships                                       |
 | Levels of evidence stay distinct   | "Evidence, kept apart". Applications and physical validation are the host's; this repository claims neither |
 
-## Question for the owner
+## Answered question
 
 1. **Accept this record as revised, including H as a shared interval rather than a shared
    timestep?** Recommendation: yes. It keeps your decision (host-side, no contract change). The
-   review adds real work to each coupling that ships, and none before one is needed.
+   review adds real work to each coupling that ships, and none before one is needed. **Answered (2026-12-22): yes, as revised.**

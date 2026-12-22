@@ -1,6 +1,6 @@
 # Steps of varying length and coupling: the spike (phase 5, step 7)
 
-**Status: written 2026-12-22**, with the pull request that proposes
+**Status: written 2026-12-22**, with the pull request that brought
 [ADR 0029](../adr/0029-steps-of-varying-length.md) and
 [ADR 0030](../adr/0030-coupling-engines-in-the-runtime.md). It is throwaway code in
 `tools/phase5-step7/`; nothing in a package or an engine changed. Run on Node 22.24.0, on a cloud

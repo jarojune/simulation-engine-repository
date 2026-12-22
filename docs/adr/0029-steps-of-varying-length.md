@@ -1,6 +1,6 @@
 # ADR 0029: A step always covers its dt, and an engine may say when a shorter one lands on an event
 
-- **Status:** proposed on 2026-12-22, for the owner. The owner accepted the direction with
+- **Status:** accepted by the owner on 2026-12-22, as revised that day. The owner had accepted the direction with
   P5-D11 (2026-12-17) and P6-D4 (2026-12-22); this record settles the details. It was revised the
   same day after a [review](https://github.com/jarojune/simulation-engine-repository/pull/97#issuecomment-7960878716)
   by the agent working on the simulation framework that will use the engines, which the owner
@@ -9,7 +9,7 @@
 - **Implements:** [phase 5 plan](../phase-5-plan.md), step 7 (P5-D11); gap G9 in the
   [gap register](../spikes/phase5-contract-gaps.md); criterion 4 of
   [ADR 0015](0015-kernel-1-0-criteria.md)
-- **Amends:** [ADR 0011](0011-engine-contract-v2.md) (contract v2), by addition, once accepted
+- **Amends:** [ADR 0011](0011-engine-contract-v2.md) (contract v2), by addition
 - **Evidence:** [the step 7 spike](../spikes/phase5-step7.md)
 
 ## Context
@@ -250,8 +250,8 @@ principles the framework relies on. All are taken up, one of them in part:
 | Requested and achieved time, for provenance | Returned by `advance` and `cover`, and in every sweep row                                                                                             |
 | Regression tests                            | "Checks"                                                                                                                                              |
 
-## Question for the owner
+## Answered question
 
 1. **Accept this record as revised?** Recommendation: yes. The one point the review did not ask
    for is `simengr-run/2`: today's readers ignore a field they do not know, so only a new format
-   makes them refuse a run they would step wrongly.
+   makes them refuse a run they would step wrongly. **Answered (2026-12-22): yes, as revised.**
