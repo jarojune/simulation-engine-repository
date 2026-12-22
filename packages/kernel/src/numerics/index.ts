@@ -7,3 +7,4 @@ export * from './special.js';
 export * from './diff.js';
 export * from './interp.js';
 export * from './linalg.js';
+export * from './eigen.js';

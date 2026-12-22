@@ -87,9 +87,12 @@ phase 5 has started.**
   [ADR 0029](docs/adr/0029-steps-of-varying-length.md) and
   [ADR 0030](docs/adr/0030-coupling-engines-in-the-runtime.md) are accepted (2026-12-22),
   tried first in a [spike](docs/spikes/phase5-step7.md).
-- **Phase 6, the contract's open gaps (planned).** The [plan](docs/phase-6-plan.md) is accepted
+- **Phase 6, the contract's open gaps (under way).** The [plan](docs/phase-6-plan.md) is accepted
   (2026-12-22): `beam`, `torsional-modes` and `pipe-network` stage 2, then the owner's decision on
-  kernel 1.0. No step has started.
+  kernel 1.0. Step 0 is done: the outside software each engine will be compared with is
+  [confirmed](docs/spikes/phase6-references.md). Step 2 is under way: the kernel's numerics have an
+  eigensolver for natural frequencies and mode shapes (unreleased;
+  [build notes](docs/spikes/eigensolver.md)).
 
 Every package is published on npm with provenance, from CI.
 

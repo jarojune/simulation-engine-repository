@@ -1,6 +1,7 @@
 # Phase 6 plan: close the contract's open gaps
 
-**Status: accepted (2026-12-22); no step started.** JRJune answered the plan's six questions on
+**Status: accepted (2026-12-22); step 0 done, step 2 under way** (the eigensolver is built; `steady`
+and the new quantities are left). JRJune answered the plan's six questions on
 2026-12-22, each as recommended (section 7), and accepts its other decisions by merging pull
 request 96.
 
@@ -107,6 +108,13 @@ gate; 5, 6 and 7 after phase 5's step 7 and releases; 8 and 9 last.
 
 ### Step 0: references and baseline
 
+**Done (2026-12-22):** [what was confirmed](spikes/phase6-references.md). The two open points below
+are answered there, and the findings are in the gap register (section 6). In short: ROSS's gear pair
+is a mesh spring, and imposing the ratio on its matrices gives the rigid-teeth frequencies to 10⁻¹²;
+`pychrono.fea` has the Euler–Bernoulli elements and gives their matrices, exact in stiffness but with
+lumped mass; ROSS's shaft element is the consistent-mass beam, so it is the reference for `beam`'s
+frequencies; and EPANET rounds event times to the nearest second, with two exceptions.
+
 - Confirm each reference before an engine relies on it. Checked while writing this plan
   (2026-12-22):
   - **ROSS 3.2.0** installs from PyPI under Apache-2.0. For two disks (1 and 2 kg·m²) on a 1 m
@@ -130,6 +138,9 @@ gate; 5, 6 and 7 after phase 5's step 7 and releases; 8 and 9 last.
 
 ### Step 2: kernel additions for modes (P6-D3)
 
+- **Built (2026-12-22):** `generalizedEigen` and `symmetricEigen` in the kernel's numerics
+  ([build notes](spikes/eigensolver.md)). They carry a stated `resolution`, which on a fine beam limits
+  the low modes: keep `beam` to about 32 elements.
 - The eigensolver: reduce K φ = ω² M φ with the kernel's dense Cholesky, then cyclic Jacobi,
   which `driveline`'s envelope test already uses as test code. Tests: matrices with known
   eigenvalues, repeated eigenvalues, a singular K (a free shaft line turns as a whole at ω = 0),
