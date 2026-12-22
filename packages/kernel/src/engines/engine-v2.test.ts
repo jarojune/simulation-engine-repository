@@ -573,6 +573,48 @@ describe('checkManifest', () => {
     expect(checkManifest(engine)).toEqual([problem]);
   });
 
+  it('a steady engine: accepts one, and refuses what needs time to pass (ADR 0031)', () => {
+    const steady = (over: Partial<EngineManifest>) => {
+      const { cumulative: _c, measure: _m, ...rest } = cooling;
+      return checkManifest({
+        ...rest,
+        manifest: {
+          ...manifest,
+          steady: true,
+          observables: [{ key: 'T', quantity: 'T', kind: 'instant' }],
+          ledgers: [],
+          ...over,
+        },
+      } as typeof cooling);
+    };
+    expect(steady({})).toEqual([]);
+    expect(steady({ steady: false as unknown as true })).toEqual([
+      'steady is not true: omit it for an engine that runs in time',
+    ]);
+    expect(steady({ timeUnit: 'sweep' })).toEqual([
+      'steady: timeUnit names a unit of time it does not have',
+    ]);
+    expect(
+      steady({ observables: [{ key: 'T', quantity: 'T', kind: 'instant', se: true }] }),
+    ).toEqual(['steady: observable "T" has se, but there is nothing to average']);
+    expect(steady({ observables: [{ key: 'Q', quantity: 'Q', kind: 'cumulative' }] })).toContain(
+      'steady: observable "Q" is cumulative, which needs time to pass',
+    );
+    expect(
+      steady({
+        ledgers: [
+          {
+            id: 'x',
+            equation: 'x = 0',
+            residual: 'T',
+            flows: [],
+            tolerance: { class: 'order', order: 2, bound: 1 },
+          },
+        ],
+      }),
+    ).toEqual(['steady: ledger "x" is of class order, but no timestep sets its residual']);
+  });
+
   it('accepts the phase 3 additions when they are consistent', () => {
     const engine = variant({
       manifest: {

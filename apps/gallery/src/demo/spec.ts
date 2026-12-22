@@ -62,13 +62,18 @@ export interface DemoSpec {
   readonly title: string;
   /** What one step is, for the speed control: 'step', or the manifest's `timeUnit`. */
   readonly stepName: string;
+  /**
+   * The engine is steady (ADR 0031): the demo steps it once after each change, and shows no play
+   * button, speed, time or strip charts.
+   */
+  readonly steady: boolean;
   readonly presets: readonly Preset[];
   readonly params: readonly Control[];
   readonly inputs: readonly Control[];
   /** Actions that take no arguments, as buttons. */
   readonly actions: readonly { readonly name: string; readonly label: string }[];
   readonly readouts: readonly Readout[];
-  /** Observables the strip charts follow, at most `MAX_CHARTS`. */
+  /** Observables the strip charts follow, at most `MAX_CHARTS`; none for a steady engine. */
   readonly charts: readonly Readout[];
   readonly grids: readonly Grid[];
   /** The network in the snapshot, if it holds one (network.ts). */
@@ -149,10 +154,13 @@ export function demoSpec(engine: DemoEngine): DemoSpec {
       se: o.se === true,
     }));
   const withSe = readouts.filter((r) => r.se);
-  const charts = (withSe.length ? withSe : readouts.filter((r) => r.kind !== 'cumulative')).slice(
-    0,
-    MAX_CHARTS,
-  );
+  const steady = m.steady === true;
+  const charts = steady
+    ? []
+    : (withSe.length ? withSe : readouts.filter((r) => r.kind !== 'cumulative')).slice(
+        0,
+        MAX_CHARTS,
+      );
 
   const grids: Grid[] = (m.snapshot?.arrays ?? [])
     .filter((a) => Array.isArray(a.count) && a.count.length === 2 && (a.fields?.length ?? 1) === 1)
@@ -165,6 +173,7 @@ export function demoSpec(engine: DemoEngine): DemoSpec {
     id: engine.id,
     title: engine.title,
     stepName: m.timeUnit ?? 'step',
+    steady,
     presets: m.presets ?? [],
     params: Object.entries(params)
       .filter(([k]) => !mirrored.has(k))

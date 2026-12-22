@@ -263,6 +263,13 @@ export interface EngineManifest {
    * host's `advance(n)` then means n of these. Omitted: seconds.
    */
   readonly timeUnit?: string;
+  /**
+   * Time means nothing to this engine (P6-D3, ADR 0031): a step evaluates it for the params,
+   * inputs and model in effect, and repeating the step with those unchanged changes nothing but
+   * `t`, bit for bit, whatever its `dt`. A host then takes one step after each change, offers no
+   * play button, and averages nothing. Omitted: the engine runs in time.
+   */
+  readonly steady?: true;
 }
 
 /**

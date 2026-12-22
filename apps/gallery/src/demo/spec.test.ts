@@ -32,9 +32,19 @@ describe('live demo spec', () => {
     expect(spec.readouts.map((r) => r.key)).toEqual(
       m.observables.filter((o) => o.key !== 't').map((o) => o.key),
     );
-    expect(spec.charts.length).toBeGreaterThan(0);
+    if (!spec.steady) expect(spec.charts.length).toBeGreaterThan(0);
     expect(spec.charts.length).toBeLessThanOrEqual(MAX_CHARTS);
     expect(spec.presets.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('a steady engine: no strip charts, the same controls and readouts (ADR 0031)', () => {
+    const pipes = ENGINES['pipe-network']!;
+    const inTime = demoSpec(pipes);
+    const steady = demoSpec({ ...pipes, manifest: { ...pipes.manifest, steady: true } });
+    expect([inTime.steady, steady.steady]).toEqual([false, true]);
+    expect(steady.charts).toEqual([]);
+    expect(steady.readouts).toEqual(inTime.readouts);
+    expect(steady.inputs.map((c) => c.key)).toEqual(inTime.inputs.map((c) => c.key));
   });
 
   it('pictures the snapshot arrays that are grids, and only those', () => {

@@ -18,6 +18,7 @@ import {
   checkSaveRestore,
   checkSnapshotNeutrality,
   checkSnapshots,
+  checkSteady,
 } from './checks.js';
 import { type GoldenFile, checkGolden } from './golden.js';
 import { suiteName } from './names.js';
@@ -158,6 +159,11 @@ export function conformance(engine: AnyEngineV2, options: ConformanceOptions): v
         expect(checkIdempotentInputs(engine, random)).toEqual([]);
       },
     );
+    // Registered only for a steady engine, so that other engines' records do not change.
+    if (m.steady)
+      it('steady: repeating a step changes nothing but t (ADR 0031)', opts, () => {
+        expect(checkSteady(engine, random)).toEqual([]);
+      });
     it.skipIf(!m.ledgers?.length)('ledgers: close over random runs in the envelope', opts, () => {
       expect(checkLedgers(engine, random)).toEqual([]);
     });

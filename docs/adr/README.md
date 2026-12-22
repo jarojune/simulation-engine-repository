@@ -35,3 +35,4 @@ never edited to change a decision: a later record supersedes them.
 | [0028](0028-solver-ledger-class.md)             | A ledger may close to an iterative solver's tolerance                                           | accepted 2026-12-18; amends 0011                     |
 | [0029](0029-steps-of-varying-length.md)         | A step always covers its dt; an engine may offer a shorter one that lands on an event           | accepted 2026-12-22; amends 0011                     |
 | [0030](0030-coupling-engines-in-the-runtime.md) | Coupled engines meet at a shared interval, and a coupling carries its own evidence              | accepted 2026-12-22                                  |
+| [0031](0031-steady-engines.md)                  | A manifest may say that time means nothing to its engine                                        | proposed; would amend 0011                           |

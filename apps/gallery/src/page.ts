@@ -206,6 +206,8 @@ export interface EnginePage {
   readonly contract: string;
   readonly description?: string;
   readonly model: string;
+  /** Time means nothing to the engine (ADR 0031). */
+  readonly steady: boolean;
   readonly license?: string;
   readonly published: boolean;
   readonly links: { readonly source: string; readonly modelCard: string; readonly npm: string };
@@ -509,6 +511,7 @@ export function buildEnginePage(src: EngineSources): EnginePage {
     contract: manifest.contract,
     ...(src.pkg.description !== undefined && { description: src.pkg.description }),
     model: manifest.model,
+    steady: manifest.steady === true,
     ...(src.pkg.license !== undefined && { license: src.pkg.license }),
     published: src.pkg.private !== true,
     links: {

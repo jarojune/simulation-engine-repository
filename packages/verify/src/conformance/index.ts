@@ -18,6 +18,7 @@ export {
   checkSnapshotNeutrality,
   checkSnapshots,
   checkSaveRestore,
+  checkSteady,
   type RandomRuns,
   type RoundTripExemptions,
 } from './checks.js';
