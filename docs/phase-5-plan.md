@@ -433,16 +433,18 @@ review on 2026-12-21, all its issues resolved. Left: the release after kernel 0.
   the owner wants proof beyond paper, a spike couples two existing engines through inputs and
   observables, without changing either.
 
-**Progress (2026-12-22).** Both ADRs are proposed, for the owner:
-[ADR 0029](adr/0029-steps-of-varying-length.md) and
-[ADR 0030](adr/0030-coupling-engines-in-the-runtime.md). The [spike](spikes/phase5-step7.md) ran
-a toy tank with a pump, a level switch and a demand pattern through the driver, run records and
-the protocol, and all nine engines unchanged beside it. It also coupled Driveline and Vibration
-Lab through the inputs and observables they already have. ADR 0029 keeps P5-D11's `maxStep` and
-follows phase 6's four constraints (phase 6 plan, step 5). It adds `cover`, which ends a run
-exactly on a time the host names. ADR 0030 keeps P5-D12 and refines one phrase: engines share an
-exchange interval, not a timestep. Building either is phase 6's work or later. Step 7 is done when
-the owner accepts the two records.
+**Progress (2026-12-22).** Both ADRs are proposed, for the owner: [ADR
+0029](adr/0029-steps-of-varying-length.md) and [ADR
+0030](adr/0030-coupling-engines-in-the-runtime.md). The [spike](spikes/phase5-step7.md) ran a toy
+tank with a pump, a level switch and a demand pattern through the driver, run records and the
+protocol, and all nine engines unchanged beside it. It also coupled Driveline and Vibration Lab
+through the inputs and observables they already have. ADR 0029 keeps P5-D11's `maxStep` and follows
+phase 6's four constraints (phase 6 plan, step 5). It adds `cover`, which ends a run exactly on a
+time the host names. ADR 0030 keeps P5-D12 and refines one phrase: engines share an exchange
+interval, not a timestep. Both were revised the same day after a review by the agent working on the
+simulation framework that will use the engines: ADR 0029 now defines the time reached, and a named
+stepping policy in records; ADR 0030 asks each coupling for its own evidence. Building either is
+phase 6's work or later. Step 7 is done when the owner accepts the two records.
 
 ### Step 8: gate check and write-up
 

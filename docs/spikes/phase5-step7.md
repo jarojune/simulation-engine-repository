@@ -11,6 +11,10 @@ pnpm exec tsx tools/phase5-step7/step-lengths.ts
 pnpm exec tsx tools/phase5-step7/coupling.ts
 ```
 
+The agent working on the simulation framework that will use the engines reviewed both ADRs the same
+day. The prototype was changed to match the revised ADR 0029, and sections 2.1, 2.2 and 3.1 were
+added; every number here is from the revised code.
+
 **What it found, in short.** Both designs work as additions. Four details came from running them,
 not from paper: the shortest step needs a floor, `advance` must not ask an engine about a step it
 may not take, a value passed at a seam should be the one for the middle of the interval, and a
@@ -24,7 +28,7 @@ seam must refuse an input the driver would clamp.
   its orifice the tank has an exact answer; with it, the method is first order.
 - **`landing.ts`**: the driver's part. It wraps an engine so that each step has the length ADR
   0029 gives it. `EngineDriver`, run records, `replay` and `ProtocolServer` run unmodified. The
-  host's limit on a step goes through an action, since records log actions already; the ADR
+  length the host chose goes through an action, since records log actions already; the ADR
   gives it an event of its own.
 - **`coupling.ts`**: Driveline's two-inertia rig drives Vibration Lab's mass as a rack and
   pinion, through a spring. The host loop reads `omega2` and `velocity` and sets `loadTorque` and
@@ -47,9 +51,8 @@ The closed form and the engine do the same arithmetic between events, so the exa
 event times shows that steps land where they should, not that the method is accurate.
 
 **The floor.** A host that stops one part in 10¹⁵ short of each event leaves the engine a step too
-short to change `t`. Without a floor, 398 of 400 steps were like that and the run never reached
-its first event. With a floor of 10⁻⁹ of the timestep, the same 400 steps passed 139 events and
-the ledger closed to 3.6 × 10⁻¹² m³.
+short to matter. Without a floor, 394 of 400 steps were like that and the run passed 3 events.
+With a floor of 10⁻⁹ of the timestep it passed 150, and the ledger closed to 1.0 × 10⁻¹¹ m³.
 
 **Asking without stepping.** On `pipe-network`, applying new inputs without stepping changed
 `demand` straight away. Solving for them and then changing the inputs again left all eight flows
@@ -67,6 +70,51 @@ step a random 0.01 to 1 of the engine's timestep:
 
 The last two always do at least one whole sweep or hop, whatever `dt` says, so their steps cannot
 be shortened.
+
+### 2.1 The time reached
+
+20,000 requests, `advance` and `cover` chosen at random, from 10⁻⁸ s to 3,600 s, a fifth of them
+within 10⁻¹² of 3,600 s. Three engines were given the same requests:
+
+| Engine, timestep        | Steps      | Time reported by `cover`, against the time requested | Engine's own `t`, relative |
+| ----------------------- | ---------- | ---------------------------------------------------- | -------------------------- |
+| Tank, 3,600 s           | 15,287     | The same double, every time                          | 3.4 × 10⁻¹⁵                |
+| Tank, 700 s             | 33,004     | The same double, every time                          | 5.0 × 10⁻¹⁵                |
+| Vibration Lab, 0.7854 s | 21,546,340 | The same double, every time                          | 2.6 × 10⁻¹⁰                |
+
+All three reported the same times as each other, up to 1.7 × 10⁷ s, and no step was longer than
+the timestep. The last column is why the driver reports the time achieved itself: 2.6 × 10⁻¹⁰ of
+that run is 4 ms.
+
+### 2.2 When time cannot move
+
+**Long runs.** The tank with a 1 s step, started late, for 20,000 steps:
+
+| Started at | Steps that left the clock unmoved, with a floor of 10⁻⁹ of the step alone | With the floor of 4 units in the last place as well |
+| ---------- | ------------------------------------------------------------------------- | --------------------------------------------------- |
+| 10⁶ s      | 0                                                                         | 0                                                   |
+| 10⁹ s      | 90                                                                        | 0                                                   |
+| 10¹² s     | 154                                                                       | 0                                                   |
+| 10¹⁶ s     | 10,123                                                                    | 10,000                                              |
+
+At 10¹⁶ s the numbers near `t` are 2 s apart, so a 1 s step cannot be counted. There `cover`
+refuses to start. The runs above used `tick`, which takes the steps it is told to.
+
+**Dense events.** A level switch with almost no gap between on and off, asked to cover a day:
+
+| Gap    | Result                                                     |
+| ------ | ---------------------------------------------------------- |
+| 10⁻² m | Reached, 1,526 steps                                       |
+| 10⁻⁴ m | Reached, 151,214 steps                                     |
+| 10⁻⁶ m | Stopped after 10,000 steps, at 37.5 s, 5 ms of computing   |
+| 10⁻⁹ m | Stopped after 10,000 steps, at 0.0375 s, 5 ms of computing |
+
+The volume ledger stayed closed to 4 × 10⁻¹⁰ m³ in all four.
+
+**Today's readers.** The protocol server accepts `advance` with `"exact": true` and ignores it: it
+reached 0.00942 s when asked for 0.01. It answers `unknown-op` to `cover`. The run record check
+accepts an unknown field in `simengr-run/1` and refuses `simengr-run/2`. `simengr sweep`'s reader
+refuses a file with `end`.
 
 ## 3. Coupling two engines
 
@@ -91,18 +139,41 @@ work done on the mass.
 - **Each engine's own ledgers saw nothing wrong** (2 × 10⁻¹³ of turnover in every run). Only a
   ledger at the seam shows the first scheme's fault, which is why ADR 0030 requires one.
 - **What is handed over as an amount closes exactly.** The impulse Driveline reports matches the
-  one the seam sent to 4 × 10⁻¹⁶ N·m·s.
+  one the seam sent to 4 × 10⁻¹⁶ N·m·s, and the two engines ended every interval at the same
+  double.
 - **Clamping would have hidden the first scheme's growth.** Vibration Lab's force input stops at
   10 N. The spike checks for it and stops.
 - **Each side replays alone.** Recorded as ordinary runs (H = 1 ms, 5 s), both match bit for bit
-  without the other. Records are 837 kB and 762 kB: 167 and 152 bytes per exchange.
+  without the other. Records are 847 kB and 767 kB: 169 and 153 bytes per exchange.
 - **What the engines lack.** Driveline reports no shaft angle, so the seam adds up the speed.
   Thermal Network has no inputs at all, so the concept's example of coupling it to Heat Grid
   cannot be built yet.
+
+### 3.1 The coupled run as a whole
+
+- **Rerun and restored.** The whole run repeats bit for bit. Saved as JSON after 1,234 of 5,000
+  intervals and restored in new drivers, it carried on with the same speeds, positions, stretch
+  and residual for the other 3,766.
+- **The ledger near zero.** In the first interval nothing has crossed the seam and the residual is
+  already above zero, so a relative residual is infinite, against the net work or the turnover.
+  Over the run, the worst residual is a good measure in joules and falls as H²:
+
+| H      | Worst residual | Share of the turnover at the end (0.28 J) |
+| ------ | -------------- | ----------------------------------------- |
+| 2 ms   | 3.7 × 10⁻⁶ J   | 1.3 × 10⁻⁵                                |
+| 1 ms   | 9.3 × 10⁻⁷ J   | 3.3 × 10⁻⁶                                |
+| 0.5 ms | 2.3 × 10⁻⁷ J   | 8.3 × 10⁻⁷                                |
+
+- **How long an interval holds.** The seam's own frequency, from its stiffness and the two sides'
+  inertias, is ω = 28 rad/s. Over 30 s, with the force from the middle, the worst residual was
+  7 % of the largest work passed at ωH = 0.25, 41 % at 0.5 and 150 % at 1. At 1.5 and above the
+  force left its range within a second.
 
 ## 4. Not tried
 
 - An engine whose events depend on an iterative solve. Phase 6, step 6 (`pipe-network` stage 2) is
   the real test, with its go/no-go.
 - Arrays across a seam (phase 6, step 7), and repeating an interval until both sides agree.
-- Save and restore in the middle of a coupled run.
+- A coupling with a nonlinear law, a discontinuity or an engine with events. The second order
+  measured here is for a linear system without events.
+- A failure inside an interval, and the coupled record's format.

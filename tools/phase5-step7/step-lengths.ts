@@ -5,6 +5,7 @@
 
 import { builtInEngines } from '../../packages/protocol/src/engines.js';
 import { ProtocolServer } from '../../packages/protocol/src/server.js';
+import { readSweepFile } from '../../packages/protocol/src/sweep.js';
 import {
   clampParams,
   createRng,
@@ -12,14 +13,19 @@ import {
   exampleModel,
 } from '../../packages/kernel/src/index.js';
 import type { EngineV2 } from '../../packages/kernel/src/index.js';
-import { EngineDriver, replay } from '../../packages/runtime/src/index.js';
+import { EngineDriver, checkRunRecord, replay } from '../../packages/runtime/src/index.js';
 import type { AnyEngine, Frame, RunRecord } from '../../packages/runtime/src/index.js';
 import { allowedResidual } from '../../packages/verify/src/conformance/checks.js';
 import { eventTank } from './event-tank.js';
-import { Clock, landing } from './landing.js';
+import { Clock, FLOOR, FLOOR_ULPS, landing, shortest, ulp } from './landing.js';
 
 const tank = eventTank as unknown as AnyEngine;
 const DAY = 86_400;
+interface Reply {
+  ok: boolean;
+  result?: { run?: string; obs?: Record<string, number> };
+  error?: unknown;
+}
 const say = (...x: unknown[]) => console.log(...x);
 const same = (a: object, b: object) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -28,7 +34,7 @@ function covered(engine: AnyEngine, params: Record<string, number>, time: number
   const landed = landing(engine);
   const driver = new EngineDriver(landed.engine, params);
   const clock = new Clock(driver, landed);
-  const frame = clock.cover(time);
+  const { frame } = clock.cover(time);
   return { frame, lengths: landed.lengths };
 }
 
@@ -125,7 +131,7 @@ say('\n4. A host asks for a day');
   say(`   the driver as it is, advance(86400): t = ${plain.advance(DAY).obs.t}`);
   const la = landing(tank);
   const ca = new Clock(new EngineDriver(la.engine), la);
-  say(`   counting time, advance(86400): t = ${ca.advance(DAY).obs.t}`);
+  say(`   counting time, advance(86400): t = ${ca.advance(DAY).frame.obs.t}`);
   say(`   cover(86400): t = ${covered(tank, {}, DAY).frame.obs.t}`);
   const rng = createRng(11);
   let differ = 0;
@@ -163,13 +169,13 @@ say('\n5. Run records, replay and the protocol');
     d.setInputs({ demandMultiplier: rng.uniform(0, 2) });
     const x = rng.uniform(10, 15_000);
     time += x;
-    f = c.cover(x);
+    f = c.cover(x).frame;
   }
   const record = JSON.parse(JSON.stringify(d.record())) as RunRecord;
   say(
     `   60 covers of random length with changing inputs: ${record.steps} steps, t − asked = ` +
       `${(f.obs.t! - time).toExponential(1)} s of ${time.toFixed(0)}; ` +
-      `${record.events.filter((e) => e.type === 'action').length} limits logged`,
+      `${record.events.filter((e) => e.type === 'action').length} step lengths logged`,
   );
   const r = replay(landing(tank).engine, record);
   say(`   replay: matched ${r.matched}, ${r.compared} checkpoints`);
@@ -186,21 +192,22 @@ say('\n5. Run records, replay and the protocol');
 }
 
 say('\n6. Slivers: a host stops a hair before each event');
-for (const floor of [0, 1e-9]) {
-  const l = landing(tank, floor);
+for (const share of [0, 1e-9]) {
+  const l = landing(tank, { share, ulps: 0 });
   const d = new EngineDriver(l.engine);
   let short = 0;
   const m = (eventTank as unknown as { maxStep(s: unknown, p: unknown): number }).maxStep;
   const state = () => (d as unknown as { state: unknown }).state;
   for (let i = 0; i < 400; i++) {
     const tau = m(state(), d.params);
-    if (tau < d.timestep && tau > 0) d.dispatch('limitStep', [tau * (1 - 1e-15)]);
+    if (tau < d.timestep && tau > shortest(d.timestep, l.time.hi))
+      d.dispatch('setNextStep', [tau * (1 - 1e-15)]);
     d.tick(1, false);
     if (l.lengths.at(-1)! < 1e-6 * d.timestep) short++;
   }
   const o = d.tick(0, false).obs;
   say(
-    `   floor ${floor}: ${short} of 400 steps under 1e-6 of the timestep, shortest ` +
+    `   floor ${share}: ${short} of 400 steps under 1e-6 of the timestep, shortest ` +
       `${Math.min(...l.lengths).toExponential(1)} s, ledger ${o.balance!.toExponential(1)}, events ${o.events}`,
   );
 }
@@ -278,4 +285,123 @@ say('\n8. Why `advance` must not apply inputs or ask before it knows it will ste
     `   a solve that is then not stepped: ${bits} of ${fa.length} later flows differ, by up to ` +
       `${worst.toExponential(1)} relative`,
   );
+}
+
+say('\n9. The time reached: 20,000 requests of random length, cover and advance mixed');
+{
+  const vib = builtInEngines['vibration-lab']!;
+  const cases: [string, AnyEngine, Record<string, number>][] = [
+    ['tank, 3600 s', tank, { leak: 0.002 }],
+    ['tank, 700 s', tank, { leak: 0.002, dt: 700 }],
+    ['vibration-lab', vib, { stepsPerPeriod: 20, driveFrequency: 0.1, k: 1, m: 10 }],
+  ];
+  const ends: number[][] = [];
+  for (const [name, engine, params] of cases) {
+    const l = landing(engine);
+    const d = new EngineDriver(l.engine, params);
+    const c = new Clock(d, l);
+    const rng = createRng(23);
+    const plan = createRng(29);
+    const end: number[] = [];
+    let missed = 0;
+    let apart = 0;
+    let engineT = 0;
+    for (let i = 0; i < 20_000; i++) {
+      // Requests come in all sizes, some a hair off a whole number of 3600 s.
+      const u = plan.next();
+      const x =
+        u < 0.2
+          ? 3600 * (1 + 1e-13 * plan.uniform(-9, 9))
+          : u < 0.3
+            ? 1e-7 * plan.next()
+            : plan.uniform(0, 300);
+      if (rng.next() < 0.5) c.advance(x);
+      else {
+        const p = c.cover(x);
+        if (!p.reached) missed++;
+        apart = Math.max(apart, Math.abs(p.achieved - p.requested) / ulp(p.requested));
+        engineT = Math.max(engineT, Math.abs(p.frame.obs.t! / p.requested - 1));
+        end.push(p.requested);
+      }
+    }
+    ends.push(end);
+    let shortestStep = Infinity;
+    for (const h of l.lengths) shortestStep = Math.min(shortestStep, h);
+    say(
+      `   ${name.padEnd(14)} dt ${d.timestep.toPrecision(4)} s, ${l.lengths.length} steps to ${end.at(-1)!.toFixed(0)} s: ` +
+        `${missed} missed; covered against asked ${apart} ulp at most; engine's own t ${engineT.toExponential(1)} relative; ` +
+        `longest step ${(Math.max(...l.lengths.slice(0, 50_000)) / d.timestep).toFixed(12)} dt, shortest ${shortestStep.toExponential(1)} s`,
+    );
+  }
+  say(
+    `   the times reported are the same doubles for all three: ${same(ends[0]!, ends[1]!) && same(ends[1]!, ends[2]!)}`,
+  );
+}
+
+say('\n10. Long runs: the tank with a 1 s step, started late, 20,000 steps');
+for (const start of [1e6, 1e9, 1e12, 1e16])
+  for (const ulps of [0, FLOOR_ULPS]) {
+    const period = 7200.1;
+    const params = { dt: 1, period, pump: 1, demand: 0.5, low: 1, high: 1.4 };
+    const from = Math.floor(start / period);
+    const late = {
+      ...tank,
+      init: (p: Record<string, number>, r: never) => ({
+        ...(tank.init(p, r) as object),
+        t: from * period,
+        k: from,
+      }),
+    } as unknown as AnyEngine;
+    const l = landing(late, { share: FLOOR, ulps });
+    const d = new EngineDriver(l.engine, params);
+    l.time.add(from * period);
+    let stuck = 0;
+    for (let i = 0; i < 20_000; i++) {
+      const before = l.time.hi;
+      d.tick(1, false);
+      if (l.time.hi === before) stuck++;
+    }
+    const o = d.tick(0, false).obs;
+    say(
+      `   t from ${start.toExponential(0)} s, floor of ${ulps} ulp: ${stuck} steps did not move the clock; ` +
+        `covered ${l.lengths.reduce((a, b) => a + b, 0).toFixed(0)} s, ${o.events} events, ledger ${o.balance!.toExponential(1)} m³`,
+    );
+  }
+
+say('\n11. Events too dense to follow: a level switch with almost no gap');
+for (const gap of [1e-2, 1e-4, 1e-6, 1e-9]) {
+  const l = landing(tank);
+  const d = new EngineDriver(l.engine, { low: 2, high: 2 + gap, level0: 2, demand: 0.02 });
+  const from = performance.now();
+  const p = new Clock(d, l).cover(DAY);
+  say(
+    `   gap ${gap} m: reached ${p.reached}, ${p.achieved.toPrecision(6)} of ${p.requested} s in ` +
+      `${l.lengths.length} steps, ${(performance.now() - from).toFixed(0)} ms, ledger ${p.frame.obs.balance!.toExponential(1)} m³`,
+  );
+}
+
+say('\n12. What today’s readers do with what is new');
+{
+  const server = new ProtocolServer(builtInEngines);
+  const ask = (x: object) => JSON.parse(server.handleLine(JSON.stringify(x))) as Reply;
+  const { run } = ask({ op: 'open', engine: 'vibration-lab' }).result as { run: string };
+  const flag = ask({ op: 'advance', run, time: 0.01, exact: true });
+  say(`   advance with "exact": true: ok ${flag.ok}, t = ${flag.result!.obs!.t} (asked for 0.01)`);
+  say(`   a cover operation: ${JSON.stringify(ask({ op: 'cover', run, time: 0.01 }).error)}`);
+  const d = new EngineDriver(builtInEngines['vibration-lab']!);
+  d.startRecording();
+  d.tick(3);
+  const rec = d.record();
+  const v1 = { ...rec, stepping: 'events/1' };
+  say(`   simengr-run/1 with an extra "stepping": problems ${JSON.stringify(checkRunRecord(v1))}`);
+  say(
+    `   simengr-run/2: problems ${JSON.stringify(checkRunRecord({ ...v1, format: 'simengr-run/2' }))}`,
+  );
+  let refused = '';
+  try {
+    readSweepFile({ engine: 'heat-grid', seeds: [1], until: { time: 1, end: 'exact' } });
+  } catch (e) {
+    refused = (e as Error).message;
+  }
+  say(`   a sweep file with "end": "exact": ${refused || 'accepted'}`);
 }

@@ -15,7 +15,7 @@
 import { driveline } from '../../engines/driveline/src/driveline.js';
 import { vibrationLab } from '../../engines/vibration-lab/src/vibration-lab.js';
 import { EngineDriver, replay } from '../../packages/runtime/src/index.js';
-import type { AnyEngine, Frame } from '../../packages/runtime/src/index.js';
+import type { AnyEngine, Frame, SavedRun } from '../../packages/runtime/src/index.js';
 import { Clock, landing } from './landing.js';
 
 const say = (...x: unknown[]) => console.log(...x);
@@ -62,20 +62,47 @@ function reference(end: number): { x: number; omega2: number } {
   return { x: y[3]!, omega2: y[2]! };
 }
 
-function run(H: number, scheme: Scheme, end = END, record = false) {
+/** A coupled run stopped at an exchange: everything needed to carry on. */
+interface Saved {
+  readonly interval: number;
+  readonly runs: readonly [SavedRun, SavedRun];
+  readonly clocks: readonly [number[], number[]];
+  /** The seam's own numbers. */
+  readonly delta: number;
+}
+
+function run(H: number, scheme: Scheme, end = END, record = false, from?: Saved, stop = Infinity) {
   const la = landing(driveline as unknown as AnyEngine);
   const lb = landing(vibrationLab as unknown as AnyEngine);
   const a = new Clock(new EngineDriver(la.engine, LINE), la);
   const b = new Clock(new EngineDriver(lb.engine, MASS), lb);
   if (record) for (const c of [a, b]) c.driver.startRecording({ every: 1000 });
+  if (from) {
+    [a, b].forEach((c, i) => {
+      c.driver.restore(from.runs[i]!);
+      c.restore(from.clocks[i]!);
+    });
+  }
+  const trace: number[] = [];
+  let saved: Saved | undefined;
+  let turnover = 0;
+  let share = 0;
+  let netShare = 0;
   let fa: Frame = a.driver.tick(0, false);
   let fb: Frame = b.driver.tick(0, false);
-  let delta = 0;
+  let delta = from?.delta ?? 0;
   let impulse = 0;
   let worst = 0;
   let scale = 0;
   const n = Math.round(end / H);
-  for (let i = 0; i < n; i++) {
+  for (let i = from?.interval ?? 0; i < n; i++) {
+    if (i === stop)
+      saved = {
+        interval: i,
+        runs: [a.driver.save(), b.driver.save()],
+        clocks: [a.save(), b.save()],
+        delta,
+      };
     const rate = R * fa.obs.omega2! - fb.obs.velocity!;
     const force = K * (delta + scheme.at * H * rate);
     a.driver.setInputs({ loadTorque: R * force });
@@ -87,18 +114,42 @@ function run(H: number, scheme: Scheme, end = END, record = false) {
       );
     impulse += R * force * H;
     const w0 = fa.obs.omega2!;
+    const work0 = [fa.obs.loadWork!, fb.obs.inputWork!];
     const x0 = fb.obs.x!;
-    fa = a.cover(H);
-    fb = b.cover(H);
+    const pa = a.cover(H);
+    const pb = b.cover(H);
+    if (!pa.reached || !pb.reached || pa.requested !== pb.requested)
+      throw new Error(`the engines did not meet at ${pa.requested} s`);
+    fa = pa.frame;
+    fb = pb.frame;
     // The shaft's angle is not an observable, so the seam integrates its speed.
     delta += (R * H * (w0 + fa.obs.omega2!)) / 2 - (fb.obs.x! - x0);
     // The seam's ledger, from each engine's own running totals: what the shaft gave up, what
     // the mass took, and what the teeth hold.
     const seam = fa.obs.loadWork! + fb.obs.inputWork! + 0.5 * K * delta * delta;
     worst = Math.max(worst, Math.abs(seam));
+    // Everything that crossed the seam, either way, on either side: never falls back to zero.
+    turnover += Math.abs(fa.obs.loadWork! - work0[0]!) + Math.abs(fb.obs.inputWork! - work0[1]!);
+    share = Math.max(share, Math.abs(seam) / turnover);
+    const net = Math.abs(fb.obs.inputWork!);
+    netShare = Math.max(netShare, Math.abs(seam) / net);
+    trace.push(fa.obs.omega2!, fb.obs.x!, delta, seam);
     scale = Math.max(scale, Math.abs(fb.obs.inputWork!));
   }
-  return { fa, fb, a, b, la, lb, impulse, seam: worst / scale };
+  return {
+    fa,
+    fb,
+    a,
+    b,
+    impulse,
+    seam: worst / scale,
+    trace,
+    saved,
+    turnover,
+    share,
+    netShare,
+    worst,
+  };
 }
 
 const own = [
@@ -151,5 +202,50 @@ say('\nEach side recorded as an ordinary run, replayed alone, without the other'
       `   ${name.padEnd(14)} ${rec.steps} steps, ${rec.events.length} events, ` +
         `${(bytes / 1e3).toFixed(0)} kB (${(bytes / (END / 1e-3)).toFixed(0)} bytes per exchange); matched ${back.matched}`,
     );
+  }
+}
+
+say(
+  '\nThe whole coupled run, rerun and restored (H 1 ms, 5 s; ω₂, x, stretch and residual compared)',
+);
+{
+  const equal = (x: number[], y: number[]) =>
+    x.length === y.length && x.every((v, i) => Object.is(v, y[i]));
+  const whole = run(1e-3, SCHEMES[1]!, END, false, undefined, 1234);
+  say(`   rerun from the start: identical ${equal(whole.trace, run(1e-3, SCHEMES[1]!).trace)}`);
+  const saved = JSON.parse(
+    JSON.stringify(whole.saved, (_k, v: unknown) => (v instanceof Float64Array ? [...v] : v)),
+  ) as Saved;
+  const runs = saved.runs.map((x) => ({ ...x, state: Float64Array.from(x.state) }));
+  const back = { ...saved, runs: runs as unknown as Saved['runs'] };
+  const rest = run(1e-3, SCHEMES[1]!, END, false, back);
+  say(
+    `   saved as JSON after 1234 intervals, restored in new drivers: identical ` +
+      `${equal(whole.trace.slice(4 * 1234), rest.trace)} over the other ${rest.trace.length / 4}`,
+  );
+}
+
+say('\nThe seam ledger near zero transfer, and scaled by turnover');
+for (const H of [2e-3, 1e-3, 5e-4]) {
+  const r = run(H, SCHEMES[1]!);
+  say(
+    `   H ${(H * 1e3).toFixed(2)} ms: worst residual ${r.worst.toExponential(1)} J, against the net work so far ` +
+      `${r.netShare.toExponential(1)} at worst, against the turnover so far ${r.share.toExponential(1)} at worst ` +
+      `and ${(r.worst / r.turnover).toExponential(1)} at the end (${r.turnover.toFixed(2)} J)`,
+  );
+}
+
+say('\nHow long an interval holds (30 s, force from the middle; ω of the seam from its stiffness)');
+{
+  const w = Math.sqrt(K * (1 / MASS.m + (R * R) / LINE.J2));
+  for (const wh of [0.25, 0.5, 1, 1.5, 1.9, 2.1, 2.5]) {
+    let what: string;
+    try {
+      const r = run(wh / w, SCHEMES[1]!, 30);
+      what = `ran; worst residual ${r.worst.toExponential(1)} J, ${r.seam.toExponential(1)} of the work passed`;
+    } catch (e) {
+      what = `stopped, ${(e as Error).message}`;
+    }
+    say(`   ωH ${wh}: ${what}`);
   }
 }
