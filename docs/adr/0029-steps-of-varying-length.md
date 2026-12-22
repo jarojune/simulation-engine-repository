@@ -1,7 +1,8 @@
 # ADR 0029: A step always covers its dt, and an engine may say when a shorter one lands on an event
 
-- **Status:** accepted by the owner on 2026-12-22, as revised that day. The owner had accepted the direction with
-  P5-D11 (2026-12-17) and P6-D4 (2026-12-22); this record settles the details. It was revised the
+- **Status:** accepted by the owner on 2026-12-22, as revised that day. The owner had
+  accepted the direction with P5-D11 (2026-12-17) and P6-D4 (2026-12-22); this
+  record settles the details. It was revised the
   same day after a [review](https://github.com/jarojune/simulation-engine-repository/pull/97#issuecomment-7960878716)
   by the agent working on the simulation framework that will use the engines, which the owner
   asked to have considered. The last section but one says what changed.

@@ -85,8 +85,8 @@ phase 5 has started.**
   (owner, 2026-12-21), after changes to the clutch, and its release waits for kernel 0.4.0.
   Step 7, the designs for steps of varying length and for coupling engines, is done:
   [ADR 0029](docs/adr/0029-steps-of-varying-length.md) and
-  [ADR 0030](docs/adr/0030-coupling-engines-in-the-runtime.md) are accepted (2026-12-22), tried first in a
-  [spike](docs/spikes/phase5-step7.md).
+  [ADR 0030](docs/adr/0030-coupling-engines-in-the-runtime.md) are accepted (2026-12-22),
+  tried first in a [spike](docs/spikes/phase5-step7.md).
 - **Phase 6, the contract's open gaps (planned).** The [plan](docs/phase-6-plan.md) is accepted
   (2026-12-22): `beam`, `torsional-modes` and `pipe-network` stage 2, then the owner's decision on
   kernel 1.0. No step has started.
