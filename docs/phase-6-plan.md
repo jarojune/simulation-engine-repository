@@ -195,6 +195,9 @@ Phase 5's step 7 decides the design. These constraints go to it:
    averages are already weighted by the time between frames, so they hold.
 4. **Nothing moves for fixed-step engines**: golden traces, run records and frames are identical.
 
+[ADR 0029](adr/0029-steps-of-varying-length.md) (accepted 2026-12-22) answers them, and lists the
+tests the build must bring.
+
 Build it in the kernel, verify (a toy event engine as fixture, run with and without `maxStep`),
 the runtime, the protocol and the Python client.
 

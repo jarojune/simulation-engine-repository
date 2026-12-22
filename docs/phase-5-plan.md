@@ -1,9 +1,10 @@
 # Phase 5 plan: new engines
 
-**Status: accepted (2026-12-17); steps 0 (2026-12-17), 2, 3 and 4 (2026-12-18) done; steps
-1 and 5 under way (2026-12-18); step 5 passed its go/no-go, has
+**Status: accepted (2026-12-17); steps 0 (2026-12-17), 2, 3 and 4 (2026-12-18) and 7 (2026-12-22)
+done; steps 1 and 5 under way (2026-12-18); step 5 passed its go/no-go, has
 its gallery page and has its physics review approved (2026-12-19); step 6 under way
-(2026-12-19), its physics review approved (2026-12-21).** JRJune accepted the plan by
+(2026-12-19), its physics review approved (2026-12-21).**
+JRJune accepted the plan by
 merging pull request 69, after answering its six questions on 2026-12-17 (section 7): P5-D2 as
 kernel 1.0 waiting for more engines, and the other five as recommended. Step 0, the
 [contract gap register](spikes/phase5-contract-gaps.md), is done; it corrected three names in
@@ -431,6 +432,19 @@ review on 2026-12-21, all its issues resolved. Left: the release after kernel 0.
 - Coupling: the ADR deciding E9, with a sketch of the runtime's coupler and the seam ledger. If
   the owner wants proof beyond paper, a spike couples two existing engines through inputs and
   observables, without changing either.
+
+**Done (2026-12-22).** JRJune accepted both ADRs, as revised: [ADR
+0029](adr/0029-steps-of-varying-length.md) and [ADR
+0030](adr/0030-coupling-engines-in-the-runtime.md). The [spike](spikes/phase5-step7.md) ran a toy
+tank with a pump, a level switch and a demand pattern through the driver, run records and the
+protocol, and all nine engines unchanged beside it. It also coupled Driveline and Vibration Lab
+through the inputs and observables they already have. ADR 0029 keeps P5-D11's `maxStep` and follows
+phase 6's four constraints (phase 6 plan, step 5). It adds `cover`, which ends a run exactly on a
+time the host names. ADR 0030 keeps P5-D12 and refines one phrase: engines share an exchange
+interval, not a timestep. Both were revised the same day after a review by the agent working on the
+simulation framework that will use the engines: ADR 0029 now defines the time reached, and a named
+stepping policy in records; ADR 0030 asks each coupling for its own evidence. Building either is
+phase 6's work or later.
 
 ### Step 8: gate check and write-up
 

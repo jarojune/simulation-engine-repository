@@ -8,7 +8,8 @@
   2026-12-14 (see the amendment for the gallery). Amended by
   [ADR 0027](0027-model-input-and-results.md) (structured model input, per-element results) and
   [ADR 0028](0028-solver-ledger-class.md) (the `solver` ledger class), both accepted on
-  2026-12-18.
+  2026-12-18, and by [ADR 0029](0029-steps-of-varying-length.md) (`maxStep`, and any shorter `dt`),
+  accepted on 2026-12-22.
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 1
 
