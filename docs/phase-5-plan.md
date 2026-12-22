@@ -1,7 +1,7 @@
 # Phase 5 plan: new engines
 
-**Status: accepted (2026-12-17); steps 0 (2026-12-17), 2, 3 and 4 (2026-12-18) and 7 (2026-12-22) done; steps
-1 and 5 under way (2026-12-18); step 5 passed its go/no-go, has
+**Status: accepted (2026-12-17); steps 0 (2026-12-17), 2, 3 and 4 (2026-12-18) and 7 (2026-12-22)
+done; steps 1 and 5 under way (2026-12-18); step 5 passed its go/no-go, has
 its gallery page and has its physics review approved (2026-12-19); step 6 under way
 (2026-12-19), its physics review approved (2026-12-21).**
 JRJune accepted the plan by
