@@ -83,9 +83,9 @@ phase 5 has started.**
   ([build notes](docs/spikes/driveline.md)), a gallery page, and a
   [reviewer's guide](docs/driveline-physics-review.md). Its physics review is approved
   (owner, 2026-12-21), after changes to the clutch, and its release waits for kernel 0.4.0.
-- **Phase 6, the contract's open gaps (proposed).** The [plan](docs/phase-6-plan.md) proposes
-  `beam`, `torsional-modes` and `pipe-network` stage 2, then the owner's decision on kernel 1.0.
-  The owner chose that goal (2026-12-22); five smaller questions are open.
+- **Phase 6, the contract's open gaps (planned).** The [plan](docs/phase-6-plan.md) is accepted
+  (2026-12-22): `beam`, `torsional-modes` and `pipe-network` stage 2, then the owner's decision on
+  kernel 1.0. No step has started.
 
 Every package is published on npm with provenance, from CI.
 
@@ -97,7 +97,7 @@ Every package is published on npm with provenance, from CI.
   - [phase 3 plan](docs/phase-3-plan.md) and [gate write-up](docs/spikes/phase3.md);
   - [phase 4 plan](docs/phase-4-plan.md), accepted;
   - [phase 5 plan](docs/phase-5-plan.md), accepted: new engines;
-  - [phase 6 plan](docs/phase-6-plan.md), proposed: close the contract's open gaps.
+  - [phase 6 plan](docs/phase-6-plan.md), accepted: close the contract's open gaps.
 - [Engine gallery](apps/gallery/README.md): a static site with one page per engine, generated
   from its manifest and verification record, with a live demo of each engine in a Web Worker.
   It is deployed to Cloudflare Pages from CI ([deploy](docs/deploy.md)).

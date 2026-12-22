@@ -1,8 +1,8 @@
 # Phase 6 plan: close the contract's open gaps
 
-**Status: proposed (2026-12-22); its goal is decided.** JRJune chose what the phase is for the same
-day: close the contract's gaps, then decide on kernel 1.0 (P6-D1). Five questions are still open
-in section 7.
+**Status: accepted (2026-12-22); no step started.** JRJune answered the plan's six questions on
+2026-12-22, each as recommended (section 7), and accepts its other decisions by merging pull
+request 96.
 
 **Goal.** Build the engines that the contract has only been checked against on paper, then let the
 owner decide on kernel 1.0 with evidence. `beam` and `torsional-modes` give results that do not
@@ -79,23 +79,23 @@ Package dependencies keep their shape. Both new engines depend on the kernel onl
 
 ## 2. Decisions to record as ADRs
 
-"Owner" marks a question in section 7. The others are the plan's proposal, accepted or changed
+"Decided" marks the owner's answers in section 7. The others are the plan's proposal, accepted
 with it.
 
 | #      | Decision                           | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Input       |
 | ------ | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | P6-D1  | What phase 6 is for                | **Decided (JRJune, 2026-12-22): close the contract's gaps** with `beam`, `torsional-modes` and `pipe-network` stage 2, then decide on 1.0. They rank 24, 22 and 27 of 30 in the [ranking](exploration-candidate-ranking.md), mostly because it marks an engine down for needing a contract change. Here that is the reason to build them.                                                                                                                                                | **decided** |
-| P6-D2  | Starting before phase 5 closes     | Steps 0, 2, 3 and 4 may start once the plan is accepted. New engines stay `"private": true`. `pipe-network` stage 2 waits until 0.1.0 is on npm, so that the release candidate the owner asked to have re-verified stays still. Nothing is released before phase 5's engines.                                                                                                                                                                                                            | Owner       |
+| P6-D2  | Starting before phase 5 closes     | Steps 0, 2, 3 and 4 may start once the plan is accepted. New engines stay `"private": true`. `pipe-network` stage 2 waits until 0.1.0 is on npm, so that the release candidate the owner asked to have re-verified stays still. Nothing is released before phase 5's engines.                                                                                                                                                                                                            | **decided** |
 | P6-D3  | Results that are not in time (G11) | Follow P5-D7: a step evaluates the engine for the current inputs. Frequencies and mode shapes are computed in `init` or `reconfigure` and reported through `results`. Add one optional manifest field, `steady: true`: repeating a step with unchanged inputs changes nothing but `t`. The conformance suite checks that, and the gallery shows such an engine without a play button. No `solve` entry point.                                                                            | proposal    |
 | P6-D4  | Steps of varying length (G9)       | Phase 5's step 7 writes the ADR. This plan adds four constraints (section 3, step 5), the main one being that `step(dt)` always covers `dt`, splitting itself at events if it must, as `driveline`'s clutch does. `maxStep` then only lets a host land on the events. A host that ignores it still gets a correct run, which makes it a true addition.                                                                                                                                   | proposal    |
 | P6-D5  | `beam`'s first release             | One uniform beam, set by params: flexural rigidity, mass per length, length, element count, supports (cantilever, simply supported, fixed at both ends) and light damping. Live inputs: a point load and a uniform load. Cubic Hermite elements; average-acceleration Newmark in time, which keeps the energy ledger at rounding for a linear beam. No shear deformation, axial load, large deflection or host-described frames.                                                         | proposal    |
 | P6-D6  | `torsional-modes`' first release   | The shaft line is structured model input (ADR 0027): inertias, torsional springs, gear ratios and excitation orders. Live input: running speed. Damping is one modal ratio. Straight lines and gear pairs only; no branches, planetary sets or measured maps.                                                                                                                                                                                                                            | proposal    |
-| P6-D7  | `pipe-network` stage 2's scope     | Cylindrical tanks; pumps with a head curve and a speed; patterns for demand, reservoir head and pump speed; open, closed and check-valve pipes; and simple controls on tank level or time. That is enough to run EPANET's Net1, Net2 and Net3 with their hydraulics unmodified. Valves, rules, emitters, pressure-driven demand, energy pricing, tank volume curves and water quality wait. Per-element changes during a run are actions with args, which run records already log (G10). | Owner       |
+| P6-D7  | `pipe-network` stage 2's scope     | Cylindrical tanks; pumps with a head curve and a speed; patterns for demand, reservoir head and pump speed; open, closed and check-valve pipes; and simple controls on tank level or time. That is enough to run EPANET's Net1, Net2 and Net3 with their hydraulics unmodified. Valves, rules, emitters, pressure-driven demand, energy pricing, tank volume curves and water quality wait. Per-element changes during a run are actions with args, which run records already log (G10). | **decided** |
 | P6-D8  | Event times against EPANET         | The engine puts an event at the time its equations give. EPANET keeps time in whole seconds (step 0 confirms how it rounds). The claim allows for that difference with a stated bound per tank, rather than copying the rounding.                                                                                                                                                                                                                                                        | proposal    |
 | P6-D9  | References                         | `torsional-modes`: ROSS (Apache-2.0). `beam`: PyChrono's finite elements for deflection and motion. PyChrono's packages have no Python module for modal analysis, so frequencies come from the exact roots and, if step 0 finds a way, from Chrono's matrices. `pipe-network`: OWA-EPANET 2.2 at the pinned commit.                                                                                                                                                                      | proposal    |
 | P6-D10 | Array coupling (G12)               | A spike, not an engine: a throwaway tracer on `pipe-network`'s flows, handed over by the host at each step. `water-quality` is a candidate for the next phase, and 1.0 does not wait for it if the spike needs only additions.                                                                                                                                                                                                                                                           | proposal    |
-| P6-D11 | When kernel 1.0 is decided         | At this phase's gate, on a release ADR. The plan commits to the evidence, not to the answer. A yes means a release of every package, since each one's kernel range ends below 1.0.0 (ADR 0010).                                                                                                                                                                                                                                                                                          | Owner       |
-| P6-D12 | Engines after this phase           | `control-loop` and `batch-reactor`, the two left in the ranking's tier 1, are the first candidates for phase 7, with `water-quality`.                                                                                                                                                                                                                                                                                                                                                    | Owner       |
+| P6-D11 | When kernel 1.0 is decided         | At this phase's gate, on a release ADR. The plan commits to the evidence, not to the answer. A yes means a release of every package, since each one's kernel range ends below 1.0.0 (ADR 0010).                                                                                                                                                                                                                                                                                          | **decided** |
+| P6-D12 | Engines after this phase           | `control-loop` and `batch-reactor`, the two left in the ranking's tier 1, are the first candidates for phase 7, with `water-quality` (EPANET stage 4) and `pipe-network` stage 3 (valves, and anything stage 2's go/no-go defers). Stage 3 is planned once stage 2 has passed its physics review; it comes sooner if a host needs valves.                                                                                                                                                | **decided** |
 | P6-D13 | Releases                           | As P5-D14: each engine when its admission is complete, kernel additions as minors before the engine that needs them.                                                                                                                                                                                                                                                                                                                                                                     | proposal    |
 
 ---
@@ -269,7 +269,8 @@ the runtime, the protocol and the Python client.
 
 - Every other candidate in the ranking, including `control-loop`, `batch-reactor`,
   `heat-exchanger`, `detention-basin` and `tracer-channel` (P6-D12).
-- EPANET stages 3 to 5 (valves, water quality, rules) and the published `.inp` reader.
+- EPANET stages 3 to 5 (valves, water quality, rules) and the published `.inp` reader. Stages 3
+  and 4 are phase 7 candidates (P6-D12).
 - `driveline` stage 2, and its passive brake, which waits for `vehicle-launch` or a host.
 - A published coupler, and the `water-quality` engine.
 - Frames, trusses, plates and 2D finite elements.
@@ -277,7 +278,7 @@ the runtime, the protocol and the Python client.
 
 ---
 
-## 7. Questions for the owner
+## 7. Questions for the owner (all answered, 2026-12-22)
 
 1. **P6-D1, what is phase 6 for?** Recommendation: close the contract's gaps, then decide on 1.0.
    The alternatives:
@@ -291,18 +292,20 @@ the runtime, the protocol and the Python client.
    **Answered (2026-12-22): close the contract's gaps, then decide on 1.0.**
 
 2. **P6-D2, overlap.** May steps 0, 2, 3 and 4 start before phase 5's releases, with nothing
-   released ahead of them? Recommendation: yes.
+   released ahead of them? Recommendation: yes. **Answered (2026-12-22): yes.**
 3. **P6-D7, stage 2's scope.** Are tanks, pumps, patterns, link status and simple controls the
    right cut, with valves and rules later? Recommendation: yes. It is the smallest set that runs
-   Net1, Net2 and Net3 with their hydraulics unmodified.
+   Net1, Net2 and Net3 with their hydraulics unmodified. **Answered (2026-12-22): yes.**
 4. **P6-D11, kernel 1.0.** Should the decision come at this phase's gate? Recommendation: yes, on
-   the release ADR, with either answer open.
+   the release ADR, with either answer open. **Answered (2026-12-22): yes.**
 5. **P6-D12, what follows.** Are `control-loop`, `batch-reactor` and `water-quality` the first
-   candidates for phase 7? Recommendation: yes; nothing depends on it now.
+   candidates for phase 7? Recommendation: yes; nothing depends on it now. **Answered
+   (2026-12-22): yes, with `pipe-network` stage 3 added.**
 6. **Reviewers.** Will the owner review `beam` and `torsional-modes` personally, as for phase 5's
-   engines? Recommendation: decide per engine when its reviewer's guide is ready.
+   engines? Recommendation: decide per engine when its reviewer's guide is ready. **Answered
+   (2026-12-22): decide per engine.**
 
-The other decisions are the plan's proposal; the owner accepts or changes them with the plan.
+The other decisions are the plan's proposal; the owner accepts them with the plan.
 
 ## Sources
 
