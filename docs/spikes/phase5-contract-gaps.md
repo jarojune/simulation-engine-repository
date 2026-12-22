@@ -155,3 +155,22 @@ size and cost, not the contract's shape.
 
 Criterion 6 cannot be ticked yet, and P5-D2 already says so: G9, G11 and G12's array coupling
 are argued, not proven.
+
+---
+
+## 6. Findings from phase 6
+
+Added 2026-12-22, from step 0 of the [phase 6 plan](../phase-6-plan.md). No new gap; two of the
+argued ones have more to them than section 3 says.
+
+- **G9, steps of varying length: two places count steps, not time.** A sweep that runs for a `time`
+  turns it into a number of fixed steps (`packages/runtime/src/sweep.ts`), and the driver's `advance`
+  counts whole steps the same way. With shortened steps both would end early. Phase 6's step 5 asks
+  for elapsed time in both (its third constraint).
+- **G9, event times against EPANET.** EPANET moves a tank event to the nearest second, or up to 1 s
+  early, and can miss the moment a fast tank empties ([references](phase6-references.md), section 3).
+  An engine that puts events at their exact time needs that allowance in its comparison, not a
+  change to the contract.
+- **G11, results not in time.** The eigensolver that `beam` and `torsional-modes` need is built
+  ([build notes](eigensolver.md)) and fits `init` and `reconfigure`: about 1 ms for a beam of 16
+  elements. The gap stays argued until an engine reports modes through `results`.

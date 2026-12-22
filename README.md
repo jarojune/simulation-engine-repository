@@ -83,9 +83,12 @@ phase 5 has started.**
   ([build notes](docs/spikes/driveline.md)), a gallery page, and a
   [reviewer's guide](docs/driveline-physics-review.md). Its physics review is approved
   (owner, 2026-12-21), after changes to the clutch, and its release waits for kernel 0.4.0.
-- **Phase 6, the contract's open gaps (planned).** The [plan](docs/phase-6-plan.md) is accepted
+- **Phase 6, the contract's open gaps (under way).** The [plan](docs/phase-6-plan.md) is accepted
   (2026-12-22): `beam`, `torsional-modes` and `pipe-network` stage 2, then the owner's decision on
-  kernel 1.0. No step has started.
+  kernel 1.0. Step 0 is done: the outside software each engine will be compared with is
+  [confirmed](docs/spikes/phase6-references.md). Step 2 is under way: the kernel's numerics have an
+  eigensolver for natural frequencies and mode shapes (unreleased;
+  [build notes](docs/spikes/eigensolver.md)).
 
 Every package is published on npm with provenance, from CI.
 
