@@ -15,7 +15,7 @@ never edited to change a decision: a later record supersedes them.
 | [0008](0008-facade-in-thermo-explore.md)        | `@thermo/core` stays as a facade over the packages                                              | accepted                                             |
 | [0009](0009-git-history.md)                     | Moved files keep their git history                                                              | accepted                                             |
 | [0010](0010-kernel-peer-range.md)               | Equations and verify accept any 0.x kernel from 0.1.0                                           | accepted                                             |
-| [0011](0011-engine-contract-v2.md)              | Engine contract v2 extends v1 with a manifest of plain data                                     | accepted; amended by 0027, 0028 and 0029             |
+| [0011](0011-engine-contract-v2.md)              | Engine contract v2 extends v1 with a manifest of plain data                                     | accepted; amended by 0027, 0028, 0029 and 0031       |
 | [0012](0012-snapshot-layouts.md)                | Snapshot layouts are declared as data, and one decoder reads them all                           | accepted                                             |
 | [0013](0013-conformance-suite.md)               | The conformance suite is a Node-only entry point of @simengr/verify                             | accepted                                             |
 | [0014](0014-gallery.md)                         | The gallery is a static site built from manifests, on Cloudflare Pages                          | accepted; amended 2026-12-15                         |
@@ -35,3 +35,4 @@ never edited to change a decision: a later record supersedes them.
 | [0028](0028-solver-ledger-class.md)             | A ledger may close to an iterative solver's tolerance                                           | accepted 2026-12-18; amends 0011                     |
 | [0029](0029-steps-of-varying-length.md)         | A step always covers its dt; an engine may offer a shorter one that lands on an event           | accepted 2026-12-22; amends 0011                     |
 | [0030](0030-coupling-engines-in-the-runtime.md) | Coupled engines meet at a shared interval, and a coupling carries its own evidence              | accepted 2026-12-22                                  |
+| [0031](0031-steady-engines.md)                  | A manifest may say that time means nothing to its engine                                        | accepted 2026-12-22; amends 0011                     |

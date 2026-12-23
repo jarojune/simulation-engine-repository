@@ -416,6 +416,35 @@ export const ctors = defineQuantity({
   typical: [1e-6, 1e4],
 });
 
+// Beams (phase 6, step 2): what `beam` is described by. Each is one number for the section, so an
+// engine needs neither its shape nor its material.
+
+export const EI = defineQuantity({
+  id: 'EI',
+  symbol: 'EI',
+  name: 'Flexural rigidity',
+  dimension: dim({ kg: 1, m: 3, s: -2 }),
+  siUnit: 'N·m²',
+  displayUnits: ['N·m²', 'kN·m²'],
+  kind: 'intensive',
+  description:
+    'Bending moment a beam carries per unit of curvature: Young’s modulus times the second moment of area, M = EI κ.',
+  typical: [1e-3, 1e10],
+});
+
+export const rhoA = defineQuantity({
+  id: 'rhoA',
+  symbol: '\\rho A',
+  name: 'Mass per unit length',
+  dimension: dim({ kg: 1, m: -1 }),
+  siUnit: 'kg/m',
+  displayUnits: ['kg/m', 'g/m'],
+  kind: 'intensive',
+  description:
+    'Mass of a beam, shaft or string per unit of its length: density times the area of its section.',
+  typical: [1e-3, 1e4],
+});
+
 // Pipe hydraulics (phase 5, step 4): the head-loss laws of full pipes that `pipe-network`
 // solves with. Head and head loss are lengths, as in hydraulics; the registry gives them their
 // own id so that a manifest can say which length it means.

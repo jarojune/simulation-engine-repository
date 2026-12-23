@@ -15,7 +15,8 @@ import ts from 'typescript';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { ENGINE_PACKAGES } from './engines.ts';
 import { buildEnginePage } from './page.ts';
-import { SESSION_STEPS } from './snippets.ts';
+import { ENGINES } from './demo/engines.ts';
+import { SESSION_STEPS, snippets } from './snippets.ts';
 import { readEngineSources } from './sources.ts';
 
 const CACHE = join(import.meta.dirname, '..', '.cache', 'snippets');
@@ -35,6 +36,19 @@ const batchFiles = pages.map((page) => {
   writeFileSync(file, page.useIt.batch);
   return [page, file] as const;
 });
+
+// No published engine is steady yet (ADR 0031), so Pipe Network stands in for one: a step solves
+// for the inputs in effect, whatever its length.
+const pipes = ENGINES['pipe-network']!;
+const steadySnippets = snippets(
+  { ...pipes, manifest: { ...pipes.manifest, steady: true } },
+  '@simengr/pipe-network',
+  'pipeNetwork',
+  pipes.manifest.presets![0]!,
+);
+const steadyFiles = { direct: join(CACHE, 'steady.ts'), batch: join(CACHE, 'steady-batch.ts') };
+writeFileSync(steadyFiles.direct, steadySnippets.direct);
+writeFileSync(steadyFiles.batch, steadySnippets.batch);
 
 const tsx = pathToFileURL(createRequire(import.meta.url).resolve('tsx')).href;
 const cli = fileURLToPath(new URL('../../../packages/protocol/src/cli.ts', import.meta.url));
@@ -96,7 +110,7 @@ describe('Use it snippets', () => {
   it('type-check against the real packages', () => {
     expect(
       typeErrors(
-        [...files, ...batchFiles].map(([, f]) => f),
+        [...[...files, ...batchFiles].map(([, f]) => f), ...Object.values(steadyFiles)],
         ['lib.es2023.d.ts'],
         ['node'],
       ),
@@ -119,6 +133,21 @@ describe('Use it snippets', () => {
         [],
       ),
     ).toEqual([]);
+  });
+
+  it('a steady engine: one step, no warm-up, and nothing to play (ADR 0031)', async () => {
+    expect(steadySnippets.direct).not.toContain('for (');
+    expect(steadySnippets.worker.page).toContain('host.step(1);');
+    expect(steadySnippets.worker.page).not.toContain('host.play()');
+    expect(steadySnippets.batch).not.toContain('warmup');
+    expect(steadySnippets.protocol.session).toContain('"op":"step","n":1}');
+    const [value, diagnostics] = await printed(steadyFiles.direct);
+    expect(Number.isFinite(value)).toBe(true);
+    expect(diagnostics).toEqual([]);
+    const [csv] = await printed(steadyFiles.batch);
+    const spec = JSON.parse(steadySnippets.protocol.spec) as { grid?: Record<string, number[]> };
+    const runs = Object.values(spec.grid ?? {}).reduce((n, v) => n * v.length, 1);
+    expect((csv as string).trimEnd().split('\n')).toHaveLength(1 + runs);
   });
 
   it.each(files.map(([page, file]) => [page.id, file] as const))(
@@ -176,7 +205,7 @@ describe('Use it snippets', () => {
           .map((_, i) => [i + 1, true]),
       );
       const record = replies.find((x) => x.id === 5)!.result!.record as { steps: number };
-      expect(record.steps).toBe(SESSION_STEPS);
+      expect(record.steps).toBe(page.steady ? 1 : SESSION_STEPS);
       const dir = join(CACHE, `${id}-protocol`);
       mkdirSync(dir, { recursive: true });
       writeFileSync(join(dir, `${id}-run.json`), JSON.stringify(record));

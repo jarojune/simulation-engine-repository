@@ -93,7 +93,8 @@ const FLOAT32_EPSILON = 2 ** -23;
 /**
  * The first observable that differs between two runs, or a snapshot difference. With `rel`,
  * values may differ by that much relative (snapshot elements by one float32 rounding more);
- * without, they must be bit-identical.
+ * without, they must be bit-identical. `ignore` names observables to leave out, and
+ * `ignoreHeader` snapshot elements by index.
  */
 function difference(
   engine: AnyEngine,
@@ -101,6 +102,7 @@ function difference(
   b: { state: unknown; params: Values },
   rel = 0,
   ignore: ReadonlySet<string> = new Set(),
+  ignoreHeader: ReadonlySet<number> = new Set(),
 ): string | undefined {
   const oa = observe(engine, a.state, a.params);
   const ob = observe(engine, b.state, b.params);
@@ -113,7 +115,7 @@ function difference(
     if (sa.length !== sb.length) return `snapshot lengths ${sa.length} and ${sb.length}`;
     const relSnap = rel === 0 ? 0 : rel + FLOAT32_EPSILON;
     for (let i = 0; i < sa.length; i++)
-      if (!close(sa[i], sb[i], relSnap))
+      if (!ignoreHeader.has(i) && !close(sa[i], sb[i], relSnap))
         return `snapshot element ${i} is ${sa[i]} against ${sb[i]}`;
   }
   return resultsDifference(results(engine, a.state), results(engine, b.state), rel);
@@ -890,6 +892,55 @@ export function checkModels(engine: AnyEngineV2, steps: number, seed: number): s
       );
     } catch (err) {
       problems.add(`a run fails: ${(err as Error).message}`, where);
+    }
+  }
+  return problems.list();
+}
+
+/**
+ * A steady engine (ADR 0031): once a step has evaluated it for some inputs, stepping again with
+ * those inputs changes nothing but `t`, bit for bit, and neither does the length of the step.
+ * Two runs take the same inputs; one steps once, the other goes on stepping, by the engine's
+ * timestep and by half of it in turn. Then both change to new inputs, and again. No step may
+ * draw from the generator: its result would be one of many.
+ */
+export function checkSteady(engine: AnyEngineV2, opts: RandomRuns): string[] {
+  if (!engine.manifest.steady) return [];
+  const problems = new Problems();
+  const rng = createRng(opts.seed >>> 0);
+  const time = new Set(['t']);
+  const header = engine.manifest.snapshot?.header ?? [];
+  const timeInHeader = new Set(header.flatMap((f, i) => (f.key === 't' ? [i] : [])));
+  for (let r = 0; r < opts.runs; r++) {
+    const seed = opts.seed + r;
+    const p = sampleParams(engine, rng);
+    const inputs = [sampleInputs(engine, rng), sampleInputs(engine, rng)];
+    const model = drawModel(engine, rng, opts);
+    const once = start(engine, p, seed, model);
+    const often = start(engine, p, seed, model);
+    const drawn = JSON.stringify(once.rng.state());
+    const dt = engine.timestep(p);
+    for (const x of inputs) {
+      const step = (run: Live, by: number) => {
+        engine.applyInputs?.(run.state, x, p);
+        engine.step(run.state, p, by, run.rng);
+      };
+      step(once, dt);
+      step(often, dt);
+      for (let i = 0; i < opts.steps; i++) step(often, i % 2 ? dt : dt / 2);
+      step(often, dt / 2); // so that the last step is a half one, whatever opts.steps is
+      const where = `seed ${seed}, params ${fmt(p)}, inputs ${fmt(x)}${fmtModel(model)}`;
+      const diff = difference(
+        engine,
+        { state: often.state, params: p },
+        { state: once.state, params: p },
+        0,
+        time,
+        timeInHeader,
+      );
+      if (diff) problems.add(`steady: repeating a step changes the result: ${diff}`, where);
+      if (JSON.stringify(often.rng.state()) !== drawn)
+        problems.add('steady: a step draws from the random generator', where);
     }
   }
   return problems.list();

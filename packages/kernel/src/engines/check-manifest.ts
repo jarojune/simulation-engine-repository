@@ -34,6 +34,21 @@ export function checkManifest(engine: EngineV2<any, any, any, any, any>): string
   if (!m.model.trim()) out.push('model is empty');
   if (m.timeUnit !== undefined && !m.timeUnit.trim()) out.push('timeUnit is empty');
 
+  // Steady engines (ADR 0031): nothing they declare may need time to pass.
+  if (m.steady !== undefined) {
+    if (m.steady !== true) out.push('steady is not true: omit it for an engine that runs in time');
+    if (m.timeUnit !== undefined)
+      out.push('steady: timeUnit names a unit of time it does not have');
+    for (const o of m.observables) {
+      if (o.kind !== 'instant')
+        out.push(`steady: observable "${o.key}" is ${o.kind}, which needs time to pass`);
+      if (o.se) out.push(`steady: observable "${o.key}" has se, but there is nothing to average`);
+    }
+    for (const l of m.ledgers ?? [])
+      if (l.tolerance.class === 'order')
+        out.push(`steady: ledger "${l.id}" is of class order, but no timestep sets its residual`);
+  }
+
   const measures = (where: string, x: Measures) => {
     if (x.quantity !== undefined) {
       if (!getQuantity(x.quantity)) out.push(`${where}: unknown quantity "${x.quantity}"`);

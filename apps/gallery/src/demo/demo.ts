@@ -155,7 +155,10 @@ class Demo {
       this.linkSoon();
     });
     const resetButton = el('button', { type: 'button' }, 'Reset');
-    resetButton.addEventListener('click', () => this.restart(() => this.sim.reset()));
+    resetButton.addEventListener('click', () => {
+      this.restart(() => this.sim.reset());
+      this.evaluate();
+    });
 
     const speed = el('select', { 'aria-label': `${this.spec.stepName}s per frame` });
     for (const n of SPEEDS)
@@ -175,6 +178,7 @@ class Demo {
       const b = el('button', { type: 'button', title: a.name }, a.label);
       b.addEventListener('click', () => {
         this.sim.dispatch(a.name);
+        this.evaluate();
         this.linkSoon();
       });
       return b;
@@ -189,10 +193,9 @@ class Demo {
     const toolbar = el(
       'div',
       { class: 'demo-toolbar' },
-      this.playButton,
-      stepButton,
+      ...(this.spec.steady ? [] : [this.playButton, stepButton]),
       resetButton,
-      speed,
+      ...(this.spec.steady ? [] : [speed]),
       el('label', {}, 'Preset ', this.presetSelect),
     );
     const actionBar = actions.length
@@ -201,9 +204,19 @@ class Demo {
 
     const controls = el('div', { class: 'demo-controls' });
     if (this.spec.inputs.length)
-      controls.append(this.controlGroup('Live inputs', 'applied between steps', this.spec.inputs));
+      controls.append(
+        this.controlGroup(
+          'Live inputs',
+          this.spec.steady ? 'a change is evaluated at once' : 'applied between steps',
+          this.spec.inputs,
+        ),
+      );
     controls.append(
-      this.controlGroup('Params', 'a change restarts the averages', this.spec.params),
+      this.controlGroup(
+        'Params',
+        this.spec.steady ? 'a change is evaluated at once' : 'a change restarts the averages',
+        this.spec.params,
+      ),
     );
 
     this.grid = this.spec.grids.length ? new GridPicture(this.spec) : null;
@@ -293,6 +306,11 @@ class Demo {
     );
   }
 
+  /** A steady engine takes one step after each change, which evaluates it (ADR 0031). */
+  private evaluate(): void {
+    if (this.spec.steady) this.sim.step(1);
+  }
+
   /** Start a fresh recording around a change that starts the run over (a preset, a reset). */
   private restart(change: () => void): void {
     this.sim.stopRecording();
@@ -312,6 +330,11 @@ class Demo {
     }, LINK_SOON_MS);
   }
 
+  /** A number of steps in words: '1 step', '1,200 sweeps'. */
+  private stepCount(steps: number): string {
+    return `${steps.toLocaleString('en-GB')} ${this.spec.stepName}${steps === 1 ? '' : 's'}`;
+  }
+
   /** The run so far, in the URL's fragment, unless it is too long for a link. */
   private async updateLink(): Promise<void> {
     if (this.replaying) return;
@@ -329,7 +352,7 @@ class Demo {
       this.linkNote.textContent = 'This run is too long for a link: download its run record.';
     } else {
       url.hash = `${LINK_KEY}=${encoded}`;
-      this.linkNote.textContent = `The link holds this run: ${record.steps.toLocaleString('en-GB')} ${this.spec.stepName}s.`;
+      this.linkNote.textContent = `The link holds this run: ${this.stepCount(record.steps)}.`;
     }
     history.replaceState(history.state, '', url);
   }
@@ -407,7 +430,7 @@ class Demo {
 
     this.sim.pause();
     this.playButton.textContent = 'Play';
-    this.report('ok', `Replaying ${record.steps.toLocaleString('en-GB')} ${this.spec.stepName}s…`);
+    this.report('ok', `Replaying ${this.stepCount(record.steps)}…`);
     try {
       const result = await this.sim.replay(record);
       this.epoch = -1;
@@ -420,7 +443,7 @@ class Demo {
       if (result.matched)
         this.report(
           'ok',
-          `Replayed ${record.steps.toLocaleString('en-GB')} ${this.spec.stepName}s from ${source}: all ${checkpoints} match bit for bit. The run carries on from here.`,
+          `Replayed ${this.stepCount(record.steps)} from ${source}: all ${checkpoints} match bit for bit. The run carries on from here.`,
         );
       else {
         const d = result.difference!;
@@ -494,6 +517,7 @@ class Demo {
     const si = c.options ? shown : c.fromDisplay(shown);
     if (c.target === 'param') this.sim.setParams({ [c.key]: si });
     else this.sim.setInputs({ [c.key]: si });
+    this.evaluate();
     this.syncFields();
     this.linkSoon();
   }
@@ -506,6 +530,7 @@ class Demo {
       this.sim.setParams(clampParams(this.engine.params, params));
       this.sim.reset();
     });
+    this.evaluate();
     this.syncFields();
   }
 
@@ -629,11 +654,12 @@ class Demo {
   private showText(frame: Frame, stats: SimStats, values: Values): void {
     const t = frame.obs.t;
     const time = t === undefined ? '' : this.timeText(t);
+    const { steady } = this.spec;
     this.status.textContent = [
-      time,
+      steady ? '' : time,
       `${stats.mode === 'worker' ? 'in a Web Worker' : 'on the main thread'}`,
-      stats.fps > 0 ? `${Math.round(stats.fps)} frames/s` : '',
-      `${stats.steps} ${this.spec.stepName}s/frame`,
+      !steady && stats.fps > 0 ? `${Math.round(stats.fps)} frames/s` : '',
+      steady ? '' : `${stats.steps} ${this.spec.stepName}s/frame`,
       `seed ${frame.seed}`,
     ]
       .filter(Boolean)

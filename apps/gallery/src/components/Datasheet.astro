@@ -9,6 +9,14 @@ const { page } = Astro.props;
 
 <section aria-labelledby="datasheet">
   <h2 id="datasheet">Datasheet</h2>
+  {
+    page.steady && (
+      <p>
+        <strong>Steady:</strong> one <code>step</code> evaluates the engine for the params and
+        inputs in effect, and repeating it changes nothing but <code>t</code>.
+      </p>
+    )
+  }
 
   <h3 id="presets">Presets</h3>
   <p>Named starting points: overrides of the default params. The conformance suite runs each.</p>

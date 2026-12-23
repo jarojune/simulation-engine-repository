@@ -9,12 +9,23 @@ const { page } = Astro.props;
 
 <section aria-labelledby="demo">
   <h2 id="demo">Live demo</h2>
-  <p>
-    The engine itself, running in your browser in a Web Worker through{' '}
-    <code>@simengr/runtime</code>’s <code>SimHost</code>. The controls, readouts and charts come
-    from its manifest; error bars are block-averaged standard errors from the runtime’s{' '}
-    <code>Averages</code>, which restart when anything changes.
-  </p>
+  {
+    page.steady ? (
+      <p>
+        The engine itself, running in your browser in a Web Worker through{' '}
+        <code>@simengr/runtime</code>’s <code>SimHost</code>. The controls and readouts come from
+        its manifest. Time means nothing to this engine, so there is nothing to play: each change
+        is evaluated at once.
+      </p>
+    ) : (
+      <p>
+        The engine itself, running in your browser in a Web Worker through{' '}
+        <code>@simengr/runtime</code>’s <code>SimHost</code>. The controls, readouts and charts
+        come from its manifest; error bars are block-averaged standard errors from the runtime’s{' '}
+        <code>Averages</code>, which restart when anything changes.
+      </p>
+    )
+  }
   <p>
     Every run is recorded from its last preset or reset: once you use the demo, the page’s
     address holds the run record, so the link reproduces the run, step for step. Download the

@@ -125,16 +125,22 @@ export function snippets(
   const inputs = m.inputs ?? [];
   const hasInputs = inputs.length > 0 && typeof engine.applyInputs === 'function';
   const inputsLit = `{ ${inputs.map((i) => `${prop(i.key)}: ${lit(i.default)}`).join(', ')} }`;
-  const loop = hasInputs
+  const loop = m.steady
     ? [
-        `// Live inputs, applied before each step without a fresh init (their defaults here).`,
-        `const inputs = ${inputsLit};`,
-        `for (let i = 0; i < 100; i++) {`,
-        `  ${e}.applyInputs!(state, inputs, params);`,
-        `  ${e}.step(state, params, dt, rng);`,
-        `}`,
+        `// Time means nothing to this engine: one step evaluates it.`,
+        ...(hasInputs ? [`${e}.applyInputs!(state, ${inputsLit}, params);`] : []),
+        `${e}.step(state, params, dt, rng);`,
       ]
-    : [`for (let i = 0; i < 100; i++) ${e}.step(state, params, dt, rng);`];
+    : hasInputs
+      ? [
+          `// Live inputs, applied before each step without a fresh init (their defaults here).`,
+          `const inputs = ${inputsLit};`,
+          `for (let i = 0; i < 100; i++) {`,
+          `  ${e}.applyInputs!(state, inputs, params);`,
+          `  ${e}.step(state, params, dt, rng);`,
+          `}`,
+        ]
+      : [`for (let i = 0; i < 100; i++) ${e}.step(state, params, dt, rng);`];
 
   const head = headlineObservable(engine);
   const unit = unitOf(head);
@@ -158,7 +164,7 @@ export function snippets(
           `const state = ${e}.init(params, rng, model);`,
         ]
       : [`const state = ${e}.init(params, rng);`]),
-    `const dt = ${e}.timestep(params); // ${m.timeUnit ? `1 ${m.timeUnit}` : 's'}`,
+    `const dt = ${e}.timestep(params); // ${m.steady ? 'any value will do' : m.timeUnit ? `1 ${m.timeUnit}` : 's'}`,
     ...loop,
     ``,
     `const obs = ${e}.observe(state, params);`,
@@ -187,7 +193,9 @@ export function snippets(
       `    new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module' }),`,
       `});`,
       `host.subscribe((frame) => console.log(${access('frame.obs', head.key)})); // ${headComment}`,
-      `host.play(); // one tick per animation frame; host.pause(), host.setParams({ … })`,
+      m.steady
+        ? `host.step(1); // again after each change, such as host.setParams({ … })`
+        : `host.play(); // one tick per animation frame; host.pause(), host.setParams({ … })`,
       ``,
     ].join('\n'),
   };
@@ -195,6 +203,9 @@ export function snippets(
   // A sweep over the preset: one param over three values, if it has one, and three seeds.
   const swept = sweepParam(engine, preset);
   const fixed = Object.entries(preset.params);
+  // A steady engine needs one step a run, no warm-up and no second seed.
+  const seeds: readonly number[] = m.steady ? [1] : SWEEP_SEEDS;
+  const sweepSteps = m.steady ? 1 : SWEEP_STEPS;
   const sweepFields = (style: 'ts' | 'json') => {
     const key = (k: string) => (style === 'ts' ? prop(k) : JSON.stringify(k));
     const num = (x: number) => (style === 'ts' ? lit(x) : JSON.stringify(x));
@@ -205,22 +216,24 @@ export function snippets(
     return [
       ...(fixed.length ? [[key('params'), obj(fixed.map(([k, v]) => [k, num(v)]))]] : []),
       ...(swept ? [[key('grid'), obj([[swept.key, list(swept.values.map(num))]])]] : []),
-      [key('seeds'), list(SWEEP_SEEDS.map(num))],
-      [key('warmup'), obj([['steps', num(SWEEP_WARMUP)]])],
-      [key('until'), obj([['steps', num(SWEEP_STEPS)]])],
+      [key('seeds'), list(seeds.map(num))],
+      ...(m.steady ? [] : [[key('warmup'), obj([['steps', num(SWEEP_WARMUP)]])]]),
+      [key('until'), obj([['steps', num(sweepSteps)]])],
       [key('observables'), list([str(head.key)])],
     ] as [string, string][];
   };
   const what = swept
-    ? `${swept.key} over ${swept.values.length} values, each with ${SWEEP_SEEDS.length} seeds`
-    : `${SWEEP_SEEDS.length} seeds`;
+    ? `${swept.key} over ${swept.values.length} values${m.steady ? '' : `, each with ${seeds.length} seeds`}`
+    : `${seeds.length} seed${seeds.length === 1 ? '' : 's'}`;
   const unitSteps = m.timeUnit ? `${m.timeUnit}s` : 'steps';
   const batch = [
     `import { sweep, sweepToCSV } from '@simengr/runtime';`,
     `import { ${e} } from '${packageName}';`,
     ``,
     `// The "${preset.id}" preset: ${what}.`,
-    `// Each run warms up for ${SWEEP_WARMUP} ${unitSteps}, then averages ${head.key} over ${SWEEP_STEPS} more.`,
+    m.steady
+      ? `// Each run is one step, which evaluates the engine.`
+      : `// Each run warms up for ${SWEEP_WARMUP} ${unitSteps}, then averages ${head.key} over ${sweepSteps} more.`,
     `const table = sweep(${e}, {`,
     ...sweepFields('ts').map(([k, v]) => `  ${k}: ${v},`),
     `});`,
@@ -250,7 +263,7 @@ export function snippets(
   const session = [
     `{"id":1,"op":"open","engine":${JSON.stringify(engine.id)},"preset":${JSON.stringify(preset.id)},"seed":1}`,
     `{"id":2,${run},"op":"record","mode":"start","every":100}`,
-    `{"id":3,${run},"op":"step","n":${SESSION_STEPS}}`,
+    `{"id":3,${run},"op":"step","n":${m.steady ? 1 : SESSION_STEPS}}`,
     `{"id":4,${run},"op":"observe"}`,
     `{"id":5,${run},"op":"record","mode":"stop"}`,
     `{"id":6,${run},"op":"close"}`,

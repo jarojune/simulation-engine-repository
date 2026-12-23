@@ -87,6 +87,8 @@ One call with vectors, on beams: 0.9 ms for 32 degrees of freedom (16 elements),
 44 ms for 128. It grows a little faster than n³. That is fine for `init`, and for a slider that calls
 `reconfigure` up to about 32 elements.
 
-## 6. Left in step 2
+## 6. The rest of step 2
 
-The ADR and code for `steady` (P6-D3), and the quantities flexural rigidity and mass per length.
+Built after the eigensolver, also on 2026-12-22: `steady` ([ADR 0031](../adr/0031-steady-engines.md),
+accepted), and the quantities flexural rigidity (`EI`, N·m²) and mass per unit length (`rhoA`,
+kg/m).
