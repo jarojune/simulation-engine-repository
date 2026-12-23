@@ -1,7 +1,7 @@
 # ADR 0031: A manifest may say that time means nothing to its engine
 
-- **Status:** proposed. The owner accepted the direction with P6-D3 (the phase 6 plan, accepted
-  on 2026-12-22); this record settles the details.
+- **Status:** accepted by the owner on 2026-12-22, as written. The owner had accepted the direction
+  with P6-D3 (the phase 6 plan, accepted the same day); this record settles the details.
 - **Date:** 2026-12-22
 - **Implements:** [phase 6 plan](../phase-6-plan.md), step 2 (P6-D3); part of gap G11 in the
   [gap register](../spikes/phase5-contract-gaps.md)
@@ -97,7 +97,8 @@ do, or leaves the count out.
 - **A `kind` field with several values.** Only this one distinction has a use today. A field that
   is `true` or absent can sit beside another later.
 
-## Open question
+## Answered question
 
 1. **Accept this record as written?** Recommendation: yes. It adds one optional field, changes no
-   existing engine, and `torsional-modes` (step 4) needs it.
+   existing engine, and `torsional-modes` (step 4) needs it. **Answered (2026-12-22): yes, as
+   written.**

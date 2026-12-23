@@ -93,7 +93,7 @@ phase 5 has started.**
   [confirmed](docs/spikes/phase6-references.md). Step 2 is done, unreleased: the kernel's
   numerics have an eigensolver for natural frequencies and mode shapes
   ([build notes](docs/spikes/eigensolver.md)), and an engine can declare that time means nothing to
-  it ([ADR 0031](docs/adr/0031-steady-engines.md), proposed). `beam` is next.
+  it ([ADR 0031](docs/adr/0031-steady-engines.md), accepted). `beam` is next.
 
 Every package is published on npm with provenance, from CI.
 

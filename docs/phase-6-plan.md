@@ -1,7 +1,7 @@
 # Phase 6 plan: close the contract's open gaps
 
-**Status: accepted (2026-12-22); steps 0 and 2 done** (`steady` is built to a
-proposed record, [ADR 0031](adr/0031-steady-engines.md), which waits for the owner). JRJune answered the plan's six questions on
+**Status: accepted (2026-12-22); steps 0 and 2 done** (`steady` is built, and
+[ADR 0031](adr/0031-steady-engines.md) is accepted). JRJune answered the plan's six questions on
 2026-12-22, each as recommended (section 7), and accepts its other decisions by merging pull
 request 96.
 
@@ -141,7 +141,7 @@ frequencies; and EPANET rounds event times to the nearest second, with two excep
 - **Built (2026-12-22):** `generalizedEigen` and `symmetricEigen` in the kernel's numerics
   ([build notes](spikes/eigensolver.md)). They carry a stated `resolution`, which on a fine beam limits
   the low modes: keep `beam` to about 32 elements. Also `steady`
-  ([ADR 0031](adr/0031-steady-engines.md), proposed) in the manifest, `checkManifest`, the
+  ([ADR 0031](adr/0031-steady-engines.md), accepted) in the manifest, `checkManifest`, the
   conformance suite and the gallery, and the quantities `EI` and `rhoA`. Step 2 is done. No
   engine is marked steady yet; `torsional-modes` will be the first.
 - The eigensolver: reduce K φ = ω² M φ with the kernel's dense Cholesky, then cyclic Jacobi,

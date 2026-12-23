@@ -90,5 +90,5 @@ One call with vectors, on beams: 0.9 ms for 32 degrees of freedom (16 elements),
 ## 6. The rest of step 2
 
 Built after the eigensolver, also on 2026-12-22: `steady` ([ADR 0031](../adr/0031-steady-engines.md),
-proposed), and the quantities flexural rigidity (`EI`, N·m²) and mass per unit length (`rhoA`,
+accepted), and the quantities flexural rigidity (`EI`, N·m²) and mass per unit length (`rhoA`,
 kg/m).

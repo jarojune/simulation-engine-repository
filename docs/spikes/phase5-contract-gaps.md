@@ -177,5 +177,5 @@ argued ones have more to them than section 3 says.
 - **G11, results not in time.** The eigensolver that `beam` and `torsional-modes` need is built
   ([build notes](eigensolver.md)) and fits `init` and `reconfigure`: about 1 ms for a beam of 16
   elements. An engine can now declare that time means nothing to it (`steady`,
-  [ADR 0031](../adr/0031-steady-engines.md), proposed), and the gallery then shows it without a play
+  [ADR 0031](../adr/0031-steady-engines.md), accepted), and the gallery then shows it without a play
   button. The gap stays argued until an engine reports modes through `results`.
