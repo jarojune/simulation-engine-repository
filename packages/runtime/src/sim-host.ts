@@ -113,6 +113,11 @@ type Request =
   | { kind: 'record'; resolve(r: RunRecord): void; reject(e: Error): void }
   | { kind: 'save'; resolve(s: SavedRun): void; reject(e: Error): void }
   | {
+      kind: 'results';
+      resolve(r: Record<string, Float64Array> | null): void;
+      reject(e: Error): void;
+    }
+  | {
       kind: 'replay';
       record: RunRecord;
       resolve(r: ReplayResult): void;
@@ -220,6 +225,7 @@ export class SimHost {
     try {
       if (req.kind === 'record') req.resolve(this.driver!.record());
       else if (req.kind === 'save') req.resolve(this.driver!.save());
+      else if (req.kind === 'results') req.resolve(this.driver!.results());
       else {
         const { result, driver } = replayRun(this.engine, req.record);
         this.driver = driver;
@@ -260,11 +266,17 @@ export class SimHost {
 
   private onWorkerMessage(msg: FromWorker): void {
     if (this.destroyed) return;
-    if (msg.type === 'record' || msg.type === 'saved' || msg.type === 'replayed') {
+    if (
+      msg.type === 'record' ||
+      msg.type === 'saved' ||
+      msg.type === 'results' ||
+      msg.type === 'replayed'
+    ) {
       const req = this.requests.get(msg.id);
       this.requests.delete(msg.id);
       if (req?.kind === 'record' && msg.type === 'record') req.resolve(msg.record);
       else if (req?.kind === 'save' && msg.type === 'saved') req.resolve(msg.saved);
+      else if (req?.kind === 'results' && msg.type === 'results') req.resolve(msg.results);
       else if (req?.kind === 'replay' && msg.type === 'replayed') {
         this.replayed(msg.params, msg.inputs, msg.seed, req.record.every, msg.model);
         req.resolve(msg.result);
@@ -464,6 +476,15 @@ export class SimHost {
   /** Save the run (P4-D3), after every command sent before this call, as `EngineDriver.save`. */
   save(): Promise<SavedRun> {
     return new Promise((resolve, reject) => this.request({ kind: 'save', resolve, reject }));
+  }
+
+  /**
+   * The engine's per-element results (ADR 0027), after every command sent before this call, as
+   * `EngineDriver.results`: copies, or null for an engine without `results`. Steps asked for
+   * while a tick was in flight, and not yet sent, are not in them.
+   */
+  results(): Promise<Record<string, Float64Array> | null> {
+    return new Promise((resolve, reject) => this.request({ kind: 'results', resolve, reject }));
   }
 
   /**
