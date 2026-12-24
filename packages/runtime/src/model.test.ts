@@ -1,14 +1,17 @@
 // Structured models in the runtime (ADR 0027): the driver, saved runs, run records, replay,
 // SimHost's worker messages and sweeps, on the tanks fixture.
 
-import { checkManifest } from '@simengr/kernel';
+import { checkManifest, type JsonValue } from '@simengr/kernel';
 import { describe, expect, it } from 'vitest';
-import { EngineDriver, createDriver } from './driver.js';
+import { type AnyEngine, EngineDriver, createDriver } from './driver.js';
 import { tanks, tanksManifest } from './fixtures/tanks.js';
+import { walkers } from './fixtures/walkers.js';
 import { createWorkerEndpoint, type FromWorker } from './protocol.js';
 import { replay } from './replay.js';
 import { checkRunRecord, parseRunRecord } from './run-record.js';
+import { SimHost } from './sim-host.js';
 import { sweep } from './sweep.js';
+import { InProcessWorker, ManualScheduler } from './test-utils.js';
 
 const three = tanksManifest.modelInput!.examples[1]!.model;
 const custom = {
@@ -34,8 +37,7 @@ describe('a driver with a model', () => {
     );
   });
 
-  it('refuses a model for an engine that takes none', async () => {
-    const { walkers } = await import('./fixtures/walkers.js');
+  it('refuses a model for an engine that takes none', () => {
     expect(() => new EngineDriver(walkers, {}, 1, { tanks: [] })).toThrow(
       'walkers takes no model, but one was given',
     );
@@ -129,5 +131,82 @@ describe('the worker endpoint and sweeps', () => {
     const one = sweep(tanks, { ...spec, model: undefined });
     expect(table.rows[0]!.final.total).not.toEqual(one.rows[0]!.final.total);
     expect(() => sweep(tanks, { ...spec, model: { tanks: [] } })).toThrow(/fewer than 1 items/);
+  });
+});
+
+describe('SimHost.results (ADR 0027)', () => {
+  const modes = ['worker', 'main'] as const;
+
+  function start(engine: AnyEngine, mode: 'worker' | 'main', model?: JsonValue) {
+    let worker = null as InProcessWorker | null;
+    const host = new SimHost({
+      engine,
+      mode,
+      scheduler: new ManualScheduler(),
+      createWorker: () => (worker = new InProcessWorker({ [engine.id]: engine })),
+      ...(model === undefined ? {} : { model }),
+    });
+    return { host, worker };
+  }
+
+  it.for(modes)('gives what the driver gives, after the commands before it (%s)', async (mode) => {
+    const { host, worker } = start(tanks, mode, custom);
+    const driver = createDriver(tanks, { model: custom });
+    host.setInputs({ inflow: 0.2 });
+    worker?.deliver();
+    driver.setInputs({ inflow: 0.2 });
+    const before = host.results();
+    host.step(10);
+    const after = host.results();
+    worker?.deliver();
+    expect(await before).toEqual(driver.results());
+    driver.tick(10);
+    expect(await after).toEqual(driver.results());
+    expect((await before)!.levels).not.toEqual((await after)!.levels);
+    expect(host.stats.mode).toBe(mode);
+
+    // The arrays are the caller's own: writing to them leaves the run alone.
+    (await after)!.levels!.fill(0);
+    const again = host.results();
+    worker?.deliver();
+    expect(await again).toEqual(driver.results());
+    host.destroy();
+  });
+
+  it.for(modes)('gives null for an engine without results (%s)', async (mode) => {
+    const { host, worker } = start(walkers, mode);
+    const asked = host.results();
+    worker?.deliver();
+    expect(await asked).toBeNull();
+    host.destroy();
+  });
+
+  it.for(modes)(
+    'rejects with the error an engine throws, and the run carries on (%s)',
+    async (mode) => {
+      const broken: AnyEngine = Object.assign({}, tanks, {
+        results: () => {
+          throw new Error('no levels today');
+        },
+      });
+      const { host, worker } = start(broken, mode);
+      const asked = host.results();
+      worker?.deliver();
+      await expect(asked).rejects.toThrow('no levels today');
+      host.step(3);
+      worker?.deliver();
+      expect(host.lastFrame!.steps).toBe(3);
+      host.destroy();
+    },
+  );
+
+  it('is answered on the main thread if the worker fails first, and rejects once destroyed', async () => {
+    const { host, worker } = start(tanks, 'worker', custom);
+    const asked = host.results();
+    worker!.onerror!(new Error('worker crashed'));
+    expect(host.stats.mode).toBe('main');
+    expect(await asked).toEqual({ levels: Float64Array.of(4, 8) });
+    host.destroy();
+    await expect(host.results()).rejects.toThrow('destroyed');
   });
 });

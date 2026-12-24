@@ -22,6 +22,8 @@ export type ToWorker =
   | { type: 'record'; id: number }
   /** Reply with the saved run (P4-D3), as `{ type: 'saved', id }`. */
   | { type: 'save'; id: number }
+  /** Reply with the per-element results (ADR 0027), as `{ type: 'results', id }`. */
+  | { type: 'results'; id: number }
   | { type: 'restore'; saved: SavedRun }
   /**
    * Replace the run with a replay of `record` (P4-D2) and reply with the comparison, as
@@ -33,6 +35,8 @@ export type FromWorker =
   | { type: 'frame'; frame: Frame; sentAt: number }
   | { type: 'record'; id: number; record: RunRecord }
   | { type: 'saved'; id: number; saved: SavedRun }
+  /** The engine's results now, or null for an engine without `results`. */
+  | { type: 'results'; id: number; results: Record<string, Float64Array> | null }
   /** The replay's comparison, and the run's params, inputs and seed at its end. */
   | {
       type: 'replayed';
@@ -46,7 +50,7 @@ export type FromWorker =
     }
   /**
    * `fatal`: the worker cannot run the engine at all (it does not serve that id). `id`: the
-   * request (`record`, `save`, `replay`) that failed.
+   * request (`record`, `save`, `results`, `replay`) that failed.
    */
   | { type: 'error'; message: string; fatal?: boolean; id?: number };
 
@@ -106,6 +110,16 @@ export function createWorkerEndpoint(
           try {
             const saved = driver.save();
             post({ type: 'saved', id: msg.id, saved }, [saved.state.buffer as ArrayBuffer]);
+          } catch (err) {
+            post({ type: 'error', message: messageOf(err), id: msg.id }, []);
+          }
+          break;
+        case 'results':
+          try {
+            // The driver's results are copies, so their buffers can be handed over.
+            const results = driver.results();
+            const buffers = Object.values(results ?? {}).map((a) => a.buffer as ArrayBuffer);
+            post({ type: 'results', id: msg.id, results }, buffers);
           } catch (err) {
             post({ type: 'error', message: messageOf(err), id: msg.id }, []);
           }
