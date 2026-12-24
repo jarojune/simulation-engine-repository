@@ -19,7 +19,8 @@ published.
 - `src/demo/`: the live demo on every page (P3-D11). `spec.ts` derives the controls, readouts,
   strip charts and grid pictures from the manifest; `demo.ts` draws them and drives the engine
   through `@simengr/runtime`'s `SimHost`; `network.ts` finds a network in a snapshot and lays it
-  out, and `network-picture.ts` draws it; `worker.ts` is the one Web Worker, serving every
+  out, and `network-picture.ts` draws it; `span.ts` and `span-picture.ts` do the same for a beam and
+  its mode shapes; `worker.ts` is the one Web Worker, serving every
   engine.
   `run-link.ts` puts the demo's run record in its URL (`#run=`, raw DEFLATE in base64url) and
   reads one back from a link, a paste or a file (phase 4, step 6).

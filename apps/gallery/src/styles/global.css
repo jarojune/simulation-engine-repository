@@ -437,6 +437,61 @@ dl.cost dd {
 .demo-network-tables td.num {
   font-variant-numeric: tabular-nums;
 }
+.demo-span {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
+.demo-span path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+.demo-span .demo-span-axis {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.demo-span .demo-span-other {
+  stroke-dasharray: 6 5;
+}
+.demo-span .demo-span-member {
+  stroke: var(--series-1);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.demo-span .demo-span-dots {
+  stroke: var(--bg);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.demo-span .demo-span-point {
+  stroke: var(--fg);
+  stroke-width: 2.5;
+}
+.demo-span-label {
+  fill: var(--fg);
+  stroke: var(--bg);
+  stroke-width: 4;
+  paint-order: stroke;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 40rem) {
+  .demo-span-label {
+    font-size: 20px;
+  }
+}
+.demo-span-choice {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.85rem;
+}
+.demo-span-caption {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
 .demo-legend {
   display: flex;
   align-items: center;

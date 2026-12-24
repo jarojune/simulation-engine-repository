@@ -16,6 +16,7 @@ import {
 } from '@simengr/kernel';
 import { paramDisplay, unitOf } from '../format.ts';
 import { type Network, networkOf } from './network.ts';
+import { type Span, spanOf } from './span.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any engine, whatever its type parameters
 export type DemoEngine = EngineV2<any, any, any, any, any>;
@@ -78,6 +79,8 @@ export interface DemoSpec {
   readonly grids: readonly Grid[];
   /** The network in the snapshot, if it holds one (network.ts). */
   readonly network: Network | null;
+  /** The span in the snapshot, if it holds one (span.ts). */
+  readonly span: Span | null;
 }
 
 /** Strip charts per page: one per observable, since their units differ. */
@@ -153,7 +156,10 @@ export function demoSpec(engine: DemoEngine): DemoSpec {
       kind: o.kind,
       se: o.se === true,
     }));
-  const withSe = readouts.filter((r) => r.se);
+  const span = spanOf(m);
+  // A drawn span moves, so its deflection and velocity are followed before the averages.
+  const moving = readouts.filter((r) => span?.motion.some((f) => f.key === r.key));
+  const withSe = [...moving, ...readouts.filter((r) => r.se && !moving.includes(r))];
   const steady = m.steady === true;
   const charts = steady
     ? []
@@ -188,6 +194,7 @@ export function demoSpec(engine: DemoEngine): DemoSpec {
     charts,
     grids,
     network: networkOf(m),
+    span,
   };
 }
 

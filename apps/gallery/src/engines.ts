@@ -3,6 +3,7 @@
  * from the package itself (page.ts). A test checks that every package in engines/ is listed.
  */
 
+import * as beam from '@simengr/beam';
 import * as driveline from '@simengr/driveline';
 import * as heatGrid from '@simengr/heat-grid';
 import * as monteCarlo from '@simengr/monte-carlo';
@@ -26,4 +27,5 @@ export const ENGINE_PACKAGES: readonly {
   { packageName: '@simengr/vibration-lab', module: vibrationLab },
   { packageName: '@simengr/pipe-network', module: pipeNetwork },
   { packageName: '@simengr/driveline', module: driveline },
+  { packageName: '@simengr/beam', module: beam },
 ];

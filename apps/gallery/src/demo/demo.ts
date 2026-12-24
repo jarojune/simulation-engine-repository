@@ -2,7 +2,7 @@
  * The live demo on an engine page (P3-D11): the engine runs in the gallery's Web Worker through
  * SimHost, with controls from its params and inputs, its presets and button actions, readouts
  * with error bars from the runtime's `Averages`, strip charts, and a picture of any snapshot
- * array that is a grid, or of the network a snapshot holds. Everything comes from the engine
+ * array that is a grid, or of the network or the span (a beam) a snapshot holds. Everything comes from the engine
  * (spec.ts); nothing here names one.
  *
  * The run is recorded (P4-D2) from the last preset or reset: the page's URL holds the run
@@ -29,6 +29,7 @@ import {
   decodeValues,
 } from '@simengr/runtime';
 import { NetworkPicture } from './network-picture.ts';
+import { SpanPicture } from './span-picture.ts';
 import { LINK_KEY, MAX_LINK_CHARS, encodeRunLink, linkPayload, readRunRecord } from './run-link.ts';
 import {
   type Control,
@@ -51,6 +52,7 @@ const LOAD: Readonly<Record<string, () => Promise<DemoEngine>>> = {
   'vibration-lab': () => import('@simengr/vibration-lab').then((m) => m.vibrationLab),
   'pipe-network': () => import('@simengr/pipe-network').then((m) => m.pipeNetwork),
   driveline: () => import('@simengr/driveline').then((m) => m.driveline),
+  beam: () => import('@simengr/beam').then((m) => m.beam),
 };
 
 export const DEMO_ENGINES: readonly string[] = Object.keys(LOAD);
@@ -117,6 +119,7 @@ class Demo {
   private readonly charts: StripChart[];
   private readonly grid: GridPicture | null;
   private readonly network: NetworkPicture | null;
+  private readonly span: SpanPicture | null;
   private readonly playButton: HTMLButtonElement;
   private readonly status: HTMLElement;
   private readonly diagnostics: HTMLElement;
@@ -221,6 +224,7 @@ class Demo {
 
     this.grid = this.spec.grids.length ? new GridPicture(this.spec) : null;
     this.network = this.spec.network ? new NetworkPicture(this.spec.network, rampColour) : null;
+    this.span = this.spec.span ? new SpanPicture(this.spec.span) : null;
     this.charts = this.spec.charts.map(
       (r) => new StripChart(r.label, r.unit, (t) => this.timeText(t)),
     );
@@ -240,7 +244,7 @@ class Demo {
         el(
           'div',
           { class: 'demo-view' },
-          ...[this.grid, this.network].flatMap((p) => (p ? [p.root] : [])),
+          ...[this.grid, this.network, this.span].flatMap((p) => (p ? [p.root] : [])),
           charts,
         ),
         controls,
@@ -623,16 +627,18 @@ class Demo {
     if (frame.epoch !== this.epoch) {
       this.epoch = frame.epoch;
       for (const c of this.charts) c.clear();
+      this.span?.rescale();
     }
     this.averages.push(frame);
     const values: Values = { ...frame.obs, ...frame.measured };
     const t = frame.obs.t ?? frame.seq;
     this.spec.charts.forEach((r, i) => this.charts[i]!.push(t, values[r.key]));
-    if (frame.snapshot && (this.grid || this.network)) {
+    if (frame.snapshot && (this.grid || this.network || this.span)) {
       try {
         const snap = decodeSnapshot(this.engine.manifest.snapshot!, frame.snapshot);
         this.grid?.draw(snap);
         this.network?.draw(snap.arrays, this.sim.model);
+        this.span?.draw(snap, this.sim.params.loadPosition);
       } catch {
         // A snapshot that does not decode leaves the last picture.
       }

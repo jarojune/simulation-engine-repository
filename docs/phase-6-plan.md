@@ -2,7 +2,7 @@
 
 **Status: accepted (2026-12-22); steps 0 and 2 done** (`steady` is built, and
 [ADR 0031](adr/0031-steady-engines.md) is accepted)**; step 3 under way** (`beam` is built and passed
-its go/no-go; its gallery page and physics review are left). JRJune answered the plan's six questions on
+its go/no-go, with a gallery page and a reviewer's guide; its physics review is left). JRJune answered the plan's six questions on
 2026-12-22, each as recommended (section 7), and accepts its other decisions by merging pull
 request 96.
 
@@ -177,8 +177,13 @@ frequencies; and EPANET rounds event times to the nearest second, with two excep
 and recorded traces from PyChrono and ROSS ([build notes](spikes/beam.md)). The go/no-go is a go: the
 driver, a run record and the protocol give deflection and modes with no special case. A worker gives
 them through the snapshot, in float32, because `SimHost` has no `results()`; adding one is proposed to
-the owner. Left: the gallery page with the reviewer's guide, the physics review, and the release, which
-waits for phase 5's engines.
+the owner.
+
+**Second part built (2026-12-24):** the gallery page, which draws the beam from the snapshot (its
+motion, static deflection, supports and loads, or one of its six mode shapes, picked by frequency), and
+the [reviewer's guide](beam-physics-review.md). The drawing serves any engine whose snapshot has the
+same fields ([authoring guide](engine-authoring.md), section 11). Left: the physics review, once the
+owner says who reviews, and the release, which waits for phase 5's engines.
 
 ### Step 4: `torsional-modes`
 

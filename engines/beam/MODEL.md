@@ -211,5 +211,5 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 
 ## Physics review
 
-**Status: pending.** No review has been made. The reviewer's guide comes with the gallery page, in the
-next part of step 3; who reviews is the owner's to decide when it is ready (phase 6 plan, section 7).
+**Status: pending.** No review has been made. The [reviewer's guide](../../docs/beam-physics-review.md)
+is ready; who reviews is the owner's to decide (phase 6 plan, section 7).

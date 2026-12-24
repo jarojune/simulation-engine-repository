@@ -38,6 +38,9 @@ importers:
 
   apps/gallery:
     dependencies:
+      '@simengr/beam':
+        specifier: workspace:*
+        version: link:../../engines/beam
       '@simengr/driveline':
         specifier: workspace:*
         version: link:../../engines/driveline
