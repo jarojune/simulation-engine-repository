@@ -167,7 +167,7 @@ export const REFERENCES = {
     edition: '6th',
     publisher: 'Pearson, Hoboken',
     needsChecking:
-      'the chapters Vibration Lab (ch. 2 and 3) and Driveline (ch. 5 and 6) cite, and the edition details, have not been checked against the book',
+      'the chapters Vibration Lab (ch. 2 and 3), Driveline (ch. 5 and 6) and Beam (ch. 8 and 12) cite, and the edition details, have not been checked against the book',
   },
   'tasora-chrono': {
     kind: 'article',
@@ -189,6 +189,36 @@ export const REFERENCES = {
     volume: '9611',
     pages: '19–49',
     doi: '10.1007/978-3-319-40361-8_2',
+  },
+  'newmark-1959': {
+    kind: 'article',
+    authors: ['N. M. Newmark'],
+    year: 1959,
+    title: 'A Method of Computation for Structural Dynamics',
+    journal: 'Journal of the Engineering Mechanics Division',
+    volume: '85',
+    pages: '67–94',
+    doi: '10.1061/JMCEA3.0000098',
+    needsChecking:
+      'the paper has not been read: Beam cites it for the method, whose average-acceleration form and energy balance its model card derives',
+  },
+  'timbo-ross': {
+    kind: 'article',
+    authors: [
+      'R. Timbó',
+      'R. Martins',
+      'G. Bachmann',
+      'F. Rangel',
+      'J. Mota',
+      'J. Valério',
+      'T. G. Ritto',
+    ],
+    year: 2020,
+    title: 'ROSS - Rotordynamic Open Source Software',
+    journal: 'Journal of Open Source Software',
+    volume: '5',
+    pages: '2120',
+    doi: '10.21105/joss.02120',
   },
   'stewart-trinkle': {
     kind: 'article',

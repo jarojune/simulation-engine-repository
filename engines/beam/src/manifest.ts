@@ -1,0 +1,277 @@
+/**
+ * Beam's manifest (contract v2): what the engine observes, the ledger it keeps, where its claims
+ * were verified, what a step costs, and the sources behind it. Plain data, with no functions, so
+ * it serialises to JSON: the gallery renders it and hosts read it.
+ */
+
+import type { EngineManifest } from '@simengr/kernel';
+
+const ENERGY = { m: 2, kg: 1, s: -2 } as const;
+const LENGTH = { dimension: { m: 1 }, unit: 'm' } as const;
+const SPEED = { dimension: { m: 1, s: -1 }, unit: 'm/s' } as const;
+
+export const MANIFEST: EngineManifest = {
+  id: 'beam',
+  version: '0.1.0',
+  contract: '2',
+  model:
+    'A uniform Euler–Bernoulli beam: cubic Hermite finite elements, average-acceleration Newmark in time, with static deflection, natural frequencies and mode shapes',
+  observables: [
+    {
+      key: 'deflection',
+      kind: 'instant',
+      ...LENGTH,
+      label: 'Deflection at the point load',
+      description: 'Where the point load acts, positive the way a positive load pushes.',
+    },
+    {
+      key: 'staticDeflection',
+      kind: 'instant',
+      ...LENGTH,
+      label: 'Static deflection at the point load',
+      description: 'Where that point would come to rest under the loads in effect.',
+    },
+    {
+      key: 'maxDeflection',
+      kind: 'instant',
+      ...LENGTH,
+      label: 'Largest deflection',
+      description: 'The largest deflection at any node, in size.',
+    },
+    {
+      key: 'velocity',
+      kind: 'instant',
+      ...SPEED,
+      label: 'Velocity at the point load',
+    },
+    { key: 't', kind: 'instant', quantity: 't', label: 'Time' },
+    {
+      key: 'omega1',
+      kind: 'instant',
+      quantity: 'omega',
+      label: 'First natural frequency',
+      description:
+        'Of the undamped finite element model, as an angular frequency. The first six are in the result `frequencies`.',
+    },
+    {
+      key: 'E',
+      kind: 'instant',
+      quantity: 'E',
+      se: true,
+      label: 'Mechanical energy',
+      description: 'Kinetic energy plus the strain energy of bending.',
+    },
+    { key: 'kinetic', kind: 'instant', dimension: ENERGY, unit: 'J', label: 'Kinetic energy' },
+    { key: 'strain', kind: 'instant', dimension: ENERGY, unit: 'J', label: 'Strain energy' },
+    { key: 'E0', kind: 'instant', dimension: ENERGY, unit: 'J', label: 'Energy at the start' },
+    {
+      key: 'pointWork',
+      kind: 'cumulative',
+      dimension: ENERGY,
+      unit: 'J',
+      label: 'Work done by the point load',
+      description: 'The load times the movement of the point it acts on, summed over the steps.',
+    },
+    {
+      key: 'uniformWork',
+      kind: 'cumulative',
+      dimension: ENERGY,
+      unit: 'J',
+      label: 'Work done by the uniform load',
+      description: 'The load times the area the beam sweeps, summed over the steps.',
+    },
+    {
+      key: 'dissipated',
+      kind: 'cumulative',
+      dimension: ENERGY,
+      unit: 'J',
+      label: 'Energy dissipated',
+      description: 'By the damping since the start.',
+    },
+    {
+      key: 'turnover',
+      kind: 'cumulative',
+      dimension: ENERGY,
+      unit: 'J',
+      label: 'Energy turned over',
+      description:
+        'The energy at the start plus the size of every transfer since: the scale of the ledger’s rounding.',
+    },
+    {
+      key: 'balance',
+      kind: 'instant',
+      dimension: ENERGY,
+      unit: 'J',
+      label: 'Energy ledger residual',
+      description: 'E − E0 − pointWork − uniformWork + dissipated: zero up to rounding.',
+    },
+  ],
+  results: [
+    {
+      key: 'positions',
+      ...LENGTH,
+      label: 'Node position',
+      description: 'From the left end; elements + 1 nodes, equally spaced.',
+    },
+    { key: 'deflections', ...LENGTH, label: 'Deflection', description: 'At each node.' },
+    {
+      key: 'slopes',
+      dimension: {},
+      label: 'Slope',
+      description: 'dw/dx at each node: a small angle, in radians.',
+    },
+    { key: 'velocities', ...SPEED, label: 'Velocity', description: 'At each node.' },
+    {
+      key: 'staticDeflections',
+      ...LENGTH,
+      label: 'Static deflection',
+      description: 'At each node, under the loads in effect.',
+    },
+    {
+      key: 'frequencies',
+      quantity: 'omega',
+      label: 'Natural frequency',
+      description: 'The lowest six, undamped, in increasing order, as angular frequencies.',
+    },
+    {
+      key: 'modeShapes',
+      dimension: {},
+      label: 'Mode shape',
+      description:
+        'The deflection at each node in each of the six modes, one mode after another: mode k (from 0) at node i is element k × (elements + 1) + i. The largest nodal deflection of a mode is 1 in size.',
+    },
+  ],
+  inputs: [
+    {
+      key: 'pointLoad',
+      quantity: 'F',
+      min: -1000,
+      max: 1000,
+      default: 0,
+      param: 'pointLoad',
+      label: 'Point load',
+      description:
+        'A force across the beam at the param `loadPosition`, held through each step. Positive the way positive deflection points.',
+    },
+    {
+      key: 'uniformLoad',
+      quantity: 'qload',
+      min: -1000,
+      max: 1000,
+      default: 0,
+      param: 'uniformLoad',
+      label: 'Uniform load',
+      description: 'A force per unit length over the whole beam, held through each step.',
+    },
+  ],
+  ledgers: [
+    {
+      id: 'energy',
+      equation: 'E − E₀ = pointWork + uniformWork − dissipated',
+      residual: 'balance',
+      flows: ['pointWork', 'uniformWork', 'dissipated'],
+      tolerance: { class: 'rounding', bound: 1e-11, scale: 'turnover' },
+    },
+  ],
+  snapshot: {
+    type: 'float32',
+    header: [
+      { key: 't', quantity: 't' },
+      { key: 'nodes', dimension: {}, description: 'Number of nodes: elements + 1.' },
+      { key: 'pointLoad', quantity: 'F' },
+      { key: 'uniformLoad', quantity: 'qload' },
+      { key: 'deflection', ...LENGTH, description: 'At the point load.' },
+      { key: 'staticDeflection', ...LENGTH, description: 'At the point load.' },
+    ],
+    arrays: [
+      {
+        key: 'frequencies',
+        count: 6,
+        description: 'The lowest six natural frequencies, rad/s.',
+      },
+      {
+        key: 'beam',
+        count: ['nodes'],
+        fields: [
+          'position',
+          'deflection',
+          'velocity',
+          'staticDeflection',
+          'mode1',
+          'mode2',
+          'mode3',
+          'mode4',
+          'mode5',
+          'mode6',
+        ],
+        description:
+          'Each node’s position (m), deflection (m), velocity (m/s), static deflection (m) and deflection in the first six modes, each mode’s largest being 1.',
+      },
+    ],
+  },
+  envelope: {
+    params: { stepsPerPeriod: { min: 200, max: 10_000 } },
+    notes: [
+      'Static deflections, natural frequencies and mode shapes are checked against exact solutions for all three supports at 8, 16 and 32 elements, and frequencies against ROSS for two steel shafts. EI, ρA and L only scale the results, so one beam stands for all.',
+      'The motion is checked against the exact series for a sudden load at midspan on simple supports (no damping, 10,000 steps a period), against Project Chrono at the three presets (200 steps a period), and by the order of its convergence. Other settings are not checked point by point.',
+      'At 200 steps a period a mode of angular frequency ω swings slow by the factor 1 − (ωh)²/12: 0.008 % for the first mode, 2.5 % for a cantilever’s third.',
+      'Small deflections only: `diagnostics` reports `large-deflection` when the beam bends, or would rest, more than a tenth of its length from straight. A cantilever’s linear deflection is then 1 % too large.',
+      'The energy ledger is checked over random runs across every param’s and input’s whole range (2,000 steps), and was measured over 10⁶ steps at six settings.',
+    ],
+  },
+  cost: {
+    per: 'element',
+    ns: [44, 81],
+    machine:
+      'Intel(R) Xeon(R) Processor @ 2.30GHz (4 logical CPUs), Linux 6.18.44-fc-v5705, Node v22.24.0',
+    measured: '2026-12-24',
+    notes:
+      'The range covers two sets of measurements. init finds the modes: 0.2 ms with 8 elements, 0.8 ms with 16, 5 ms with 32. observe 0.32–0.66 µs, snapshot 3.6–4.3 µs, over the presets.',
+  },
+  references: [
+    {
+      key: 'rao-vibrations',
+      locator: 'ch. 8 and 12',
+      supports:
+        'the lateral vibration of beams, its frequency equations and mode shapes, and the beam finite element',
+    },
+    {
+      key: 'newmark-1959',
+      locator: 'the paper as a whole',
+      supports: 'the time integration, with γ = 1/2 and β = 1/4 (average acceleration)',
+    },
+    {
+      key: 'tasora-chrono',
+      locator: 'the paper as a whole',
+      supports: 'Project Chrono, whose traces the `pychrono` claim compares against',
+    },
+    {
+      key: 'timbo-ross',
+      locator: 'the paper as a whole',
+      supports: 'ROSS, whose beam matrices the `ross` claim compares against',
+    },
+  ],
+  presets: [
+    {
+      id: 'released-cantilever',
+      label: 'Released cantilever',
+      description:
+        'A steel strip (1 m × 50 mm × 10 mm) held at one end, bent by 20 N at its tip and let go: it rings at 8.4 Hz and dies away.',
+      params: { preload: 20 },
+    },
+    {
+      id: 'sudden-load',
+      label: 'Sudden load at midspan',
+      description:
+        'The same strip on two simple supports, with 100 N put on its middle at once: it swings to nearly twice the static deflection, then settles on it.',
+      params: { supports: 1, loadPosition: 0.5, pointLoad: 100, dampingRatio: 0.02 },
+    },
+    {
+      id: 'uniform-load-fixed-ends',
+      label: 'Uniform load, fixed ends',
+      description:
+        'Held at both ends under 500 N/m, heavily damped, so that it comes to rest within about ten swings.',
+      params: { supports: 2, loadPosition: 0.5, uniformLoad: 500, dampingRatio: 0.1 },
+    },
+  ],
+};
