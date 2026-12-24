@@ -98,29 +98,26 @@ The recorded traces use 0. The differences that remain, over the peak:
 
 **ROSS** agrees to rounding on 18 shafts, as step 0 expected of the same element.
 
-## 5. Go/no-go for G11: go, with one gap
+## 5. Go/no-go for G11: go
 
 The plan asks that a host read deflection and modes from the driver, a worker, a run record and the
 protocol without a special case. `packages/protocol/src/beam.test.ts` does it, with code that would
 serve any engine:
 
-| Host                        | How it reads them                                  | Result                           |
-| --------------------------- | -------------------------------------------------- | -------------------------------- |
-| Driver                      | `driver.results()`, also before the first step     | float64                          |
-| Run record                  | replay it, then `driver.results()`                 | float64, bit for bit             |
-| Protocol                    | the `results` operation                            | float64, number for number       |
-| Worker (`SimHost`)          | the snapshot in each frame, by the declared layout | float32                          |
-| Worker, in double precision | `host.save()`, restored into a driver beside it    | float64, bit for bit, roundabout |
+| Host               | How it reads them                              | Result                     |
+| ------------------ | ---------------------------------------------- | -------------------------- |
+| Driver             | `driver.results()`, also before the first step | float64                    |
+| Run record         | replay it, then `driver.results()`             | float64, bit for bit       |
+| Protocol           | the `results` operation                        | float64, number for number |
+| Worker (`SimHost`) | `await host.results()`                         | float64, bit for bit       |
+| Worker, each frame | the snapshot, by the declared layout           | float32                    |
 
-**The gap: `SimHost` has no `results()`.** The driver and the protocol have one; a page whose engine runs in
-a worker does not. It affects Pipe Network as much as Beam, and nothing about results that are not in
-time. Beam carries its modes in the snapshot, which is enough to draw them, so this does not stop the
-gallery page.
-
-**Recommendation (for the owner):** add `SimHost.results()`, a request answered after the commands before
-it, as `save()` and `record()` are. It is an addition to the runtime and changes nothing in the contract.
-The design in P6-D3 stands: `init` and `reconfigure` find the modes, `results` reports them, and no
-`solve` entry point is needed.
+**The gap this found, now closed.** When Beam was built, `SimHost` had no `results()`: a page whose
+engine ran in a worker had only the snapshot. That affected Pipe Network as much as Beam, and nothing
+about results that are not in time. Pull request 101 added the call, answered after the commands before
+it, as `save()` and `record()` are; the owner merged it on 2026-12-24. It is an addition to the runtime
+and changes nothing in the contract. The design in P6-D3 stands: `init` and `reconfigure` find the
+modes, `results` reports them, and no `solve` entry point is needed.
 
 ## 6. What the guide and tools turned up
 
@@ -129,7 +126,8 @@ The design in P6-D3 stands: `init` and `reconfigure` find the modes, `results` r
 2. A param that shares its unit but not its meaning with a registry quantity has nowhere to say so: a
    `ParamSpec` has a quantity or nothing. Hence `qload`.
 
-## 7. Left for the next part of step 3
+## 7. The second part of step 3
 
-The gallery page (the beam drawn from the snapshot, with a mode picker), the reviewer's guide, and the
-physics review. The release waits for phase 5's engines (P6-D2).
+The gallery page (2026-12-24) draws the beam from the snapshot, with a mode picker, and the
+[reviewer's guide](../beam-physics-review.md) is written. Left: the physics review, and the release,
+which waits for phase 5's engines (P6-D2).

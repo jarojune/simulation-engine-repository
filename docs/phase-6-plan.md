@@ -175,9 +175,9 @@ frequencies; and EPANET rounds event times to the nearest second, with two excep
 
 **First part built (2026-12-24):** the engine, private, with twelve claims, golden traces, a model card
 and recorded traces from PyChrono and ROSS ([build notes](spikes/beam.md)). The go/no-go is a go: the
-driver, a run record and the protocol give deflection and modes with no special case. A worker gives
-them through the snapshot, in float32, because `SimHost` has no `results()`; adding one is proposed to
-the owner.
+driver, a run record and the protocol give deflection and modes with no special case. A worker gave
+them only through the snapshot, in float32, so `SimHost.results()` was added to the runtime (pull
+request 101, merged 2026-12-24).
 
 **Second part built (2026-12-24):** the gallery page, which draws the beam from the snapshot (its
 motion, static deflection, supports and loads, or one of its six mode shapes, picked by frequency), and

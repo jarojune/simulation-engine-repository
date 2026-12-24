@@ -99,7 +99,7 @@ describe('Beam through every host (gap G11)', () => {
     expect(ok({ op: 'results', run }).results).toEqual(expected);
   });
 
-  it('a worker’s frames carry them in the snapshot, in float32, and its saved run in full', async () => {
+  it('a worker gives the same results through SimHost, and carries them in its frames in float32', async () => {
     const host = new SimHost({
       engine: beam,
       params,
@@ -118,10 +118,11 @@ describe('Beam through every host (gap G11)', () => {
       await after(() => host.step(50));
       await after(() => host.setInputs(loads));
       const frame = await after(() => host.step(50));
-      const saved = await host.save();
+      const results = await host.results();
       expect(host.stats.mode).toBe('worker'); // no silent fall-back to the main thread
 
       const expected = reference().results()!;
+      expect(results).toEqual(expected);
       const { arrays } = decodeSnapshot(beam.manifest.snapshot!, frame.snapshot!);
       expect(arrays.frequencies).toEqual(Float32Array.from(expected.frequencies!));
       const fields = beam.manifest.snapshot!.arrays!.find((a) => a.key === 'beam')!.fields!;
@@ -133,12 +134,6 @@ describe('Beam through every host (gap G11)', () => {
       expect(column('mode2')).toEqual(
         Float32Array.from(expected.modeShapes!.subarray(nodes, 2 * nodes)),
       );
-
-      // SimHost has no call for `results`. A host that needs them in double precision saves the
-      // run and restores it beside itself.
-      const here = new EngineDriver(beam);
-      here.restore(saved);
-      expect(here.results()).toEqual(expected);
     } finally {
       host.destroy();
     }
