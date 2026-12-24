@@ -212,4 +212,4 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 ## Physics review
 
 **Status: pending.** No review has been made. The [reviewer's guide](../../docs/beam-physics-review.md)
-is ready; who reviews is the owner's to decide (phase 6 plan, section 7).
+is ready, and JRJune chose (2026-12-24) to do the review himself.

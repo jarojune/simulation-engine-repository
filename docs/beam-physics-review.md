@@ -12,16 +12,12 @@ release, the pull request and this guide will say so.
 
 ## Who reviews
 
-**Open: the owner decides, now that this guide is ready** (phase 6 plan, section 7, question 6).
 Beams are structural mechanics, outside the thermal physics the owner reviewed in phases 2 and 3.
 P4-D11 (an amendment to ADR 0019) asks for a named outside specialist where one is available, chosen
 by the owner, with the owner accepting the outcome. JRJune reviewed Vibration Lab, Pipe Network and
-Driveline himself.
-
-**Recommendation:** the same route, the owner reviewing with the outside codes as the independent
-check. The model is textbook linear beam theory, close to Vibration Lab's, and it already carries
-the independent-routes claims P4-D11 requires, against Project Chrono and ROSS. An outside
-structural engineer would add most on points 1, 2 and 4 below.
+Driveline himself. Beam's model is textbook linear beam theory, close to Vibration Lab's, and it
+carries the independent-routes claims P4-D11 requires, against Project Chrono and ROSS. **JRJune chose
+(2026-12-24) to review Beam himself**, by the same route, with those claims as the independent check.
 
 ## What the sign-off covers
 

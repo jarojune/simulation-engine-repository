@@ -182,8 +182,8 @@ request 101, merged 2026-12-24).
 **Second part built (2026-12-24):** the gallery page, which draws the beam from the snapshot (its
 motion, static deflection, supports and loads, or one of its six mode shapes, picked by frequency), and
 the [reviewer's guide](beam-physics-review.md). The drawing serves any engine whose snapshot has the
-same fields ([authoring guide](engine-authoring.md), section 11). Left: the physics review, once the
-owner says who reviews, and the release, which waits for phase 5's engines.
+same fields ([authoring guide](engine-authoring.md), section 11). Left: the physics review, which
+JRJune does himself, and the release, which waits for phase 5's engines.
 
 ### Step 4: `torsional-modes`
 
@@ -333,7 +333,7 @@ the runtime, the protocol and the Python client.
    (2026-12-22): yes, with `pipe-network` stage 3 added.**
 6. **Reviewers.** Will the owner review `beam` and `torsional-modes` personally, as for phase 5's
    engines? Recommendation: decide per engine when its reviewer's guide is ready. **Answered
-   (2026-12-22): decide per engine.**
+   (2026-12-22): decide per engine.** For `beam`, JRJune chose (2026-12-24) to review it himself.
 
 The other decisions are the plan's proposal; the owner accepts them with the plan.
 
