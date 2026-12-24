@@ -59,6 +59,10 @@ replaces the run with a replay of a record, resolves with the comparison, and ca
 the record's last step, recording on (the gallery's demo opens shared runs this way);
 `replayRun` does the same for a driver.
 
+An engine's per-element results, such as every pipe's flow, are not in the frames. Ask for them
+with `EngineDriver.results()`, or with `await host.results()` in a page, wherever the engine
+runs. Both give copies, or null for an engine that has none.
+
 **In a worker**, for interactive pages. The page writes a small worker module that serves
 the engines it runs, so it bundles only those:
 
