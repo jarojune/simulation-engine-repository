@@ -1,0 +1,49 @@
+{
+  "name": "@simengr/beam",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Beam: a uniform beam in bending, its motion under live loads, static deflection, natural frequencies and mode shapes; a contract v2 engine with its verification evidence.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jarojune/simulation-engine-repository.git",
+    "directory": "engines/beam"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/beam.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "verification",
+    "MODEL.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/beam.d.ts",
+        "import": "./dist/beam.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run && tsx ../../tools/verification.ts",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@simengr/kernel": "workspace:>=0.3.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@simengr/kernel": "workspace:*",
+    "@simengr/verify": "workspace:*",
+    "vitest": "^5.1.2"
+  }
+}

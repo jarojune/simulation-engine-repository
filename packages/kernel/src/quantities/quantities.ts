@@ -445,6 +445,19 @@ export const rhoA = defineQuantity({
   typical: [1e-3, 1e4],
 });
 
+export const qload = defineQuantity({
+  id: 'qload',
+  symbol: 'q',
+  name: 'Load per unit length',
+  dimension: dim({ kg: 1, s: -2 }),
+  siUnit: 'N/m',
+  displayUnits: ['N/m', 'kN/m'],
+  kind: 'intensive',
+  description:
+    'Force spread along a beam, per unit of its length: its own weight, snow or a row of boxes. Not a stiffness, which has the same unit.',
+  typical: [1e-1, 1e5],
+});
+
 // Pipe hydraulics (phase 5, step 4): the head-loss laws of full pipes that `pipe-network`
 // solves with. Head and head loss are lengths, as in hydraulics; the registry gives them their
 // own id so that a manifest can say which length it means.

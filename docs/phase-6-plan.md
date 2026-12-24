@@ -1,7 +1,8 @@
 # Phase 6 plan: close the contract's open gaps
 
 **Status: accepted (2026-12-22); steps 0 and 2 done** (`steady` is built, and
-[ADR 0031](adr/0031-steady-engines.md) is accepted). JRJune answered the plan's six questions on
+[ADR 0031](adr/0031-steady-engines.md) is accepted)**; step 3 under way** (`beam` is built and passed
+its go/no-go; its gallery page and physics review are left). JRJune answered the plan's six questions on
 2026-12-22, each as recommended (section 7), and accepts its other decisions by merging pull
 request 96.
 
@@ -171,6 +172,13 @@ frequencies; and EPANET rounds event times to the nearest second, with two excep
   and take the design back to P6-D3.
 - Gallery page (the beam drawn from the snapshot, with a mode picker), model card, physics review,
   release.
+
+**First part built (2026-12-24):** the engine, private, with twelve claims, golden traces, a model card
+and recorded traces from PyChrono and ROSS ([build notes](spikes/beam.md)). The go/no-go is a go: the
+driver, a run record and the protocol give deflection and modes with no special case. A worker gives
+them through the snapshot, in float32, because `SimHost` has no `results()`; adding one is proposed to
+the owner. Left: the gallery page with the reviewer's guide, the physics review, and the release, which
+waits for phase 5's engines.
 
 ### Step 4: `torsional-modes`
 

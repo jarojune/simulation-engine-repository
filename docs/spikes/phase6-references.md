@@ -78,6 +78,10 @@ run). What they hold:
 | Artificial rotary inertia, factor 1/500  | Frequencies converge to the wrong value: the first 0.5 % low, the third 7 % low, however many elements       | `SetArtificialJyyJzzFactor(1e-6)`              |
 | Stiffness-proportional damping of 0.01 s | After a sudden tip load the motion is off by 20 % of its peak within two periods, on the script's cantilever | `SetRayleighDamping(0)`, or the engine's value |
 
+**Correction (2026-12-24, step 3):** set the rotary inertia factor to 0, not 10⁻⁶. At 10⁻⁶ it still
+moved Beam's traces by up to 5 × 10⁻⁵ of the peak, far more than Chrono's other errors; zero works
+([build notes](beam.md), section 4).
+
 With both set, a cantilever's tip after a sudden load, over two periods at 400 steps each:
 
 | Chrono with                      | Against the trapezoidal rule on its own matrices | Against consistent mass |
