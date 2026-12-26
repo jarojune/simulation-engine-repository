@@ -61,6 +61,7 @@ describe('live demo spec', () => {
       'vibration-lab': [],
       'pipe-network': [],
       driveline: [],
+      beam: [],
     });
   });
 
@@ -69,6 +70,19 @@ describe('live demo spec', () => {
       .filter(([, e]) => demoSpec(e).network)
       .map(([id]) => id);
     expect(networks).toEqual(['pipe-network']);
+  });
+
+  it('draws the spans snapshots hold, and only those, and charts their motion first', () => {
+    const spans = Object.entries(ENGINES)
+      .filter(([, e]) => demoSpec(e).span)
+      .map(([id]) => id);
+    expect(spans).toEqual(['beam']);
+    expect(demoSpec(ENGINES.beam!).charts.map((c) => c.key)).toEqual([
+      'deflection',
+      'staticDeflection',
+      'velocity',
+      'E',
+    ]);
   });
 
   it('gives a preset the model it names, the first example without one, or none', () => {

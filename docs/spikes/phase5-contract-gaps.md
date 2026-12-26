@@ -180,8 +180,7 @@ argued ones have more to them than section 3 says.
   [ADR 0031](../adr/0031-steady-engines.md), accepted), and the gallery then shows it without a play
   button. The gap stays argued until an engine reports modes through `results`.
 - **G11, built (2026-12-24).** `beam` does: a host reads its static deflection, frequencies and mode
-  shapes through the driver, a replayed run record and the protocol, in double precision and with no
-  special case ([build notes](beam.md), section 5). A page whose engine runs in a worker gets them from
-  the snapshot, in float32, because `SimHost` has no `results()`. Adding one is an addition to the
-  runtime, proposed to the owner. The gap closes when `torsional-modes` shows an engine without any
+  shapes through the driver, a worker, a replayed run record and the protocol, in double precision and
+  with no special case ([build notes](beam.md), section 5). Reading them from a worker took one
+  addition to the runtime, `SimHost.results()`, and none to the contract. The gap closes when `torsional-modes` shows an engine without any
   motion.

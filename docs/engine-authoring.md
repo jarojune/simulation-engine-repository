@@ -181,7 +181,7 @@ languages can read it.
 | `observables` | Every key `observe` and `measure` return. Each has a `quantity` id or a `dimension`; `keyIsQuantity: false` where the key only shares an id; `se: true` where hosts average it; `nanWhen` if it can be NaN.                                                                                                                                                                                                                                                            |
 | `inputs`      | Numbers a host changes between steps. An input that is also a param names it in `param`, with the same range, and must give the same bits as `reconfigure` to that value.                                                                                                                                                                                                                                                                                              |
 | `ledgers`     | Each conserved total: a residual observable, the cumulative observables for its flows, and a tolerance of class `rounding` or `order`, with a bound in SI or relative to a `scale` observable. The scale must bound every term of the ledger in every run: the starting energy is zero for a run from rest, so Vibration Lab scales by its turnover. Measure the bound again over random runs; the template's does not carry over.                                     |
-| `snapshot`    | The layout of the `float32` buffer: header fields, then arrays. The gallery draws an array as a grid when its `count` is two header fields and each record is one number, and a network from a pair of arrays (section 11).                                                                                                                                                                                                                                            |
+| `snapshot`    | The layout of the `float32` buffer: header fields, then arrays. The gallery draws an array as a grid when its `count` is two header fields and each record is one number, and a network or a span from arrays with certain fields (section 11).                                                                                                                                                                                                                        |
 | `envelope`    | Where the claims were verified. Often narrower than the param ranges. `diagnostics` flags runs outside it.                                                                                                                                                                                                                                                                                                                                                             |
 | `cost`        | Measured nanoseconds per unit of work, the machine and the date. From the spike, then from `pnpm cost:engine <id>`, which prints the block (section 5, below).                                                                                                                                                                                                                                                                                                         |
 | `references`  | At least two keys from `bibliography/references.ts`, each with a `locator` and what it `supports`.                                                                                                                                                                                                                                                                                                                                                                     |
@@ -357,7 +357,7 @@ replays them in Python through `simengr serve`, so add the engine to `builtInEng
 
 The live demo is generated too: controls from the params and inputs, readouts and charts from
 the observables (the charts follow the first four that are not cumulative, so list those worth
-watching first), buttons from the actions, and grids and networks from the snapshot. Build the
+watching first), buttons from the actions, and grids, networks and spans from the snapshot. Build the
 gallery and run its browser tests (`pnpm test:browser`) before asking for review.
 
 **A network** is drawn from two snapshot arrays: one whose `fields` include `x` and `y` (the
@@ -367,6 +367,14 @@ node fields colour the nodes, and the first other link field sets the width of t
 way its arrow points. Give these fields the keys of the engine's `results` where they match, and
 they take their labels and units. Names come from the model: its list of items with `id`, `from`
 and `to`, in the links' order. Pipe Network is the example.
+
+**A span** (a beam) is drawn from one snapshot array whose `fields` include `position` and
+`deflection`, with at least 8 nodes, evenly spaced. `staticDeflection` adds a dashed line where it
+would rest. `mode1`, `mode2` and so on, with an array `frequencies` of as many numbers in rad/s, add a
+mode picker; the supports are read from the first mode. The header fields `pointLoad` (N) and
+`uniformLoad` (N/m), and the param `loadPosition` (a fraction of the length), draw the loads. The
+observables with the same keys as the array's fields come first in the strip charts. Fields take their
+labels and units from the `results` of the same name in the plural. Beam is the example.
 
 **An engine with a model input** gets its presets' example models in the demo, a table of the
 examples on its datasheet, and a "Use it" snippet that starts from the first example, so the

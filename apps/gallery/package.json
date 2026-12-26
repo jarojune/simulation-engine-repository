@@ -13,6 +13,7 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
+    "@simengr/beam": "workspace:*",
     "@simengr/heat-grid": "workspace:*",
     "@simengr/kernel": "workspace:*",
     "@simengr/monte-carlo": "workspace:*",

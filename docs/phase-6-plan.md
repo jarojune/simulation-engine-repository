@@ -2,7 +2,7 @@
 
 **Status: accepted (2026-12-22); steps 0 and 2 done** (`steady` is built, and
 [ADR 0031](adr/0031-steady-engines.md) is accepted)**; step 3 under way** (`beam` is built and passed
-its go/no-go; its gallery page and physics review are left). JRJune answered the plan's six questions on
+its go/no-go, with a gallery page and a reviewer's guide; its physics review is left). JRJune answered the plan's six questions on
 2026-12-22, each as recommended (section 7), and accepts its other decisions by merging pull
 request 96.
 
@@ -175,10 +175,15 @@ frequencies; and EPANET rounds event times to the nearest second, with two excep
 
 **First part built (2026-12-24):** the engine, private, with twelve claims, golden traces, a model card
 and recorded traces from PyChrono and ROSS ([build notes](spikes/beam.md)). The go/no-go is a go: the
-driver, a run record and the protocol give deflection and modes with no special case. A worker gives
-them through the snapshot, in float32, because `SimHost` has no `results()`; adding one is proposed to
-the owner. Left: the gallery page with the reviewer's guide, the physics review, and the release, which
-waits for phase 5's engines.
+driver, a run record and the protocol give deflection and modes with no special case. A worker gave
+them only through the snapshot, in float32, so `SimHost.results()` was added to the runtime (pull
+request 101, merged 2026-12-24).
+
+**Second part built (2026-12-24):** the gallery page, which draws the beam from the snapshot (its
+motion, static deflection, supports and loads, or one of its six mode shapes, picked by frequency), and
+the [reviewer's guide](beam-physics-review.md). The drawing serves any engine whose snapshot has the
+same fields ([authoring guide](engine-authoring.md), section 11). Left: the physics review, which
+JRJune does himself, and the release, which waits for phase 5's engines.
 
 ### Step 4: `torsional-modes`
 
@@ -328,7 +333,7 @@ the runtime, the protocol and the Python client.
    (2026-12-22): yes, with `pipe-network` stage 3 added.**
 6. **Reviewers.** Will the owner review `beam` and `torsional-modes` personally, as for phase 5's
    engines? Recommendation: decide per engine when its reviewer's guide is ready. **Answered
-   (2026-12-22): decide per engine.**
+   (2026-12-22): decide per engine.** For `beam`, JRJune chose (2026-12-24) to review it himself.
 
 The other decisions are the plan's proposal; the owner accepts them with the plan.
 
