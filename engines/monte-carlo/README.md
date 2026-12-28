@@ -31,8 +31,8 @@ monteCarlo.diagnostics!(s, p); // [] inside the verified envelope
 npm install @simengr/monte-carlo @simengr/kernel
 ```
 
-It takes `@simengr/kernel` 0.3.0 or any later 0.x release as a peer dependency: its manifest
-uses the contract additions of kernel 0.3.0. Its page in the
+It takes `@simengr/kernel` 0.4.0 or any later 0.x release as a peer dependency, for its
+exact maths. Its page in the
 [engine gallery](https://simengr-gallery.pages.dev/monte-carlo/) shows the same
 datasheet, the verification record and a live demo.
 

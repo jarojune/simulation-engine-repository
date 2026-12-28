@@ -1,6 +1,6 @@
 {
   "name": "@simengr/quanta-exchange",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Quanta Exchange: two Einstein solids sharing energy quanta, or a small solid against a reservoir, or the Ehrenfest urn; entropy as counting.",
   "license": "MIT",
   "repository": {
@@ -38,8 +38,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
-    "@simengr/equations": "workspace:>=0.1.1 <1.0.0",
-    "@simengr/kernel": "workspace:>=0.3.0 <1.0.0"
+    "@simengr/equations": "workspace:>=0.2.0 <1.0.0",
+    "@simengr/kernel": "workspace:>=0.4.0 <1.0.0"
   },
   "devDependencies": {
     "@simengr/equations": "workspace:*",

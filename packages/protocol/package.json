@@ -1,7 +1,6 @@
 {
   "name": "@simengr/protocol",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "The simengr command-line tool and its JSON protocol: drive any @simengr engine from another program or language over newline-delimited JSON on stdio, replay run records and run batch sweeps in parallel. Node only.",
   "license": "MIT",
   "repository": {
@@ -44,7 +43,6 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@simengr/beam": "workspace:^",
     "@simengr/heat-grid": "workspace:^",
     "@simengr/kernel": "workspace:^",
     "@simengr/monte-carlo": "workspace:^",
@@ -58,6 +56,7 @@
     "@simengr/vibration-lab": "workspace:^"
   },
   "devDependencies": {
+    "@simengr/beam": "workspace:*",
     "@simengr/verify": "workspace:*",
     "@types/node": "^22.20.7",
     "tsx": "^4.23.15",

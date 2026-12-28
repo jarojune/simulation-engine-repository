@@ -39,7 +39,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
-    "@simengr/kernel": "workspace:>=0.3.0 <1.0.0"
+    "@simengr/kernel": "workspace:>=0.4.0 <1.0.0"
   },
   "devDependencies": {
     "@simengr/kernel": "workspace:*",

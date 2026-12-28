@@ -34,68 +34,66 @@ uses them.
   bars. thermo-explore installs all of them from npm. The 200-seed sweep passes, and so
   do 14 nightly random-seed runs in a row ([results](docs/spikes/phase3.md)).
 - **Phase 4, hosts beyond the browser (under way).** Run records, batch sweeps, a CLI and JSON
-  protocol, and a first program outside thermo-explore. Done so far: exact maths (steps 0 and 1,
-  unreleased): the kernel computes `exp`, `log`, `pow`, `sin` and their kin itself, so every engine
-  gives the same bits in Chromium and in Node, and the owner confirmed the numbers (2026-12-28);
-  save and restore (step 2): every engine writes its state as numbers and restores it, the driver
-  saves the generator beside it, and the conformance suite checks that a restored run continues bit
-  for bit; run records in `@simengr/runtime` (step 3, unreleased): a run as JSON that replays bit
-  for bit, recorded the same in a worker as on the main thread; batch sweeps in `@simengr/runtime`
-  (step 4, unreleased); `@simengr/protocol` (step 5, unreleased): the `simengr` CLI, which drives
-  any engine over JSON on stdio ([specification](docs/protocol.md)), replays run records and runs
-  sweeps in parallel; the gallery (step 6): each demo's link holds its run record, which downloads,
-  and a record pasted, opened or linked replays in place, and "Use it" shows batch and protocol
-  snippets; a Python client for the protocol (step 7, [`clients/python`](clients/python/README.md)):
-  its `replay.py` replays the gallery's run records through `simengr serve`, bit for bit in CI for
-  every engine; and the tools for new engines (step 7b): `pnpm new-engine`, `pnpm golden:record`,
-  `pnpm cost:engine` and `pnpm seed-sweep:engine`. Every decision of the plan is accepted. Left: the
-  release (step 8), thermo-explore (step 9) and the gate (step 10).
+  protocol, and a first program outside thermo-explore. Done so far: exact maths (steps 0 and 1):
+  the kernel computes `exp`, `log`, `pow`, `sin` and their kin itself, so every engine gives the
+  same bits in Chromium and in Node, and the owner confirmed the numbers (2026-12-28); save and
+  restore (step 2): every engine writes its state as numbers and restores it, the driver saves the
+  generator beside it, and the conformance suite checks that a restored run continues bit for bit;
+  run records in `@simengr/runtime` (step 3): a run as JSON that replays bit for bit, recorded the
+  same in a worker as on the main thread; batch sweeps in `@simengr/runtime` (step 4);
+  `@simengr/protocol` (step 5): the `simengr` CLI, which drives any engine over JSON on stdio
+  ([specification](docs/protocol.md)), replays run records and runs sweeps in parallel; the gallery
+  (step 6): each demo's link holds its run record, which downloads, and a record pasted, opened or
+  linked replays in place, and "Use it" shows batch and protocol snippets; a Python client for the
+  protocol (step 7, [`clients/python`](clients/python/README.md)): its `replay.py` replays the
+  gallery's run records through `simengr serve`, bit for bit in CI for every engine; and the tools
+  for new engines (step 7b): `pnpm new-engine`, `pnpm golden:record`, `pnpm cost:engine` and `pnpm
+seed-sweep:engine`. Every decision of the plan is accepted. The release (step 8) is prepared:
+  kernel 0.4.0 and thirteen other packages, among them `simengr` and phase 5's three engines
+  ([checks](docs/spikes/phase4-release.md)). Left: thermo-explore (step 9) and the gate (step 10).
 - **Phase 5, new engines (under way).** The [plan](docs/phase-5-plan.md) is accepted:
   `vibration-lab` as the admission pilot, `pipe-network` (EPANET stage 1) alongside it, then
   `driveline`, with the contract additions they need. Kernel 1.0 waits for more engines (owner,
-  2026-12-17). Step 0, the [contract gap register](docs/spikes/phase5-contract-gaps.md), is
-  done. Step 1 is under way: `vibration-lab` is built, private, with its claims, golden traces
-  and an independent-routes claim against PyChrono traces
-  ([build notes](docs/spikes/vibration-lab.md)), a gallery page, and a
-  [reviewer's guide](docs/vibration-lab-physics-review.md); its physics review is approved
-  (owner, 2026-12-18) and its release waits for kernel 0.4.0. Step 2, the contract additions, is done (unreleased):
-  structured model input, per-element results and a ledger class for iterative solvers, in the
-  kernel, verify, the runtime (driver, saved runs, run records, sweeps), the protocol and the
-  Python client, with [ADR 0027](docs/adr/0027-model-input-and-results.md) and
-  [ADR 0028](docs/adr/0028-solver-ledger-class.md) accepted (2026-12-18). Step 3, the sparse
-  Cholesky solver in the kernel's numerics, is done (unreleased;
-  [build notes](docs/spikes/sparse-solver.md)). Step 4 is done (unreleased): the head-loss laws
-  (Hazen–Williams, Darcy–Weisbach with EPANET's friction factor, Chezy–Manning, minor losses)
-  are in `@simengr/equations`, in the registry and as EPANET 2.2's own forms, with ten claims,
-  one of them against the EPANET manual's printed coefficients. Step 5 is under way and passed
-  its go/no-go: `pipe-network` is built, private, with twenty claims, among them heads and
-  flows against OWA-EPANET 2.2 compiled at a pinned commit, on hand-built and random networks and
-  modified versions of Net1 to Net3 ([build notes](docs/spikes/pipe-network.md)), a gallery page
-  that draws the network, and a [reviewer's guide](docs/pipe-network-physics-review.md). Its
-  physics review is approved (owner, 2026-12-19) and its release waits for kernel 0.4.0. An
-  input checker and a `convergence` claim restated to allow for its continuity residual, made since
-  ([notes](docs/spikes/pipe-network-input-checker.md)), were approved too (owner, 2026-12-21).
-  Step 6 is under way: `driveline` is built, private, with five built-in scenes (torsional rigs,
-  a gear pair, a clutch, an engine line), ten claims, among them the natural frequencies,
-  clutch lock-up and slip events, a clutch that never makes negative heat, energy and angular
-  momentum ledgers and agreement with PyChrono traces of Chrono's own shaft elements
-  ([build notes](docs/spikes/driveline.md)), a gallery page, and a
-  [reviewer's guide](docs/driveline-physics-review.md). Its physics review is approved
-  (owner, 2026-12-21), after changes to the clutch, and its release waits for kernel 0.4.0.
-  Step 7, the designs for steps of varying length and for coupling engines, is done:
-  [ADR 0029](docs/adr/0029-steps-of-varying-length.md) and
-  [ADR 0030](docs/adr/0030-coupling-engines-in-the-runtime.md) are accepted (2026-12-22),
-  tried first in a [spike](docs/spikes/phase5-step7.md).
+  2026-12-17). Step 0, the [contract gap register](docs/spikes/phase5-contract-gaps.md), is done.
+  Step 1: `vibration-lab` is built, with its claims, golden traces and an independent-routes claim
+  against PyChrono traces ([build notes](docs/spikes/vibration-lab.md)), a gallery page, and a
+  [reviewer's guide](docs/vibration-lab-physics-review.md); its physics review is approved (owner,
+  2026-12-18). Step 2, the contract additions, is done: structured model input, per-element results
+  and a ledger class for iterative solvers, in the kernel, verify, the runtime (driver, saved runs,
+  run records, sweeps), the protocol and the Python client, with [ADR
+  0027](docs/adr/0027-model-input-and-results.md) and [ADR
+  0028](docs/adr/0028-solver-ledger-class.md) accepted (2026-12-18). Step 3, the sparse Cholesky
+  solver in the kernel's numerics, is done ([build notes](docs/spikes/sparse-solver.md)). Step 4 is
+  done: the head-loss laws (Hazen–Williams, Darcy–Weisbach with EPANET's friction factor,
+  Chezy–Manning, minor losses) are in `@simengr/equations`, in the registry and as EPANET 2.2's own
+  forms, with ten claims, one of them against the EPANET manual's printed coefficients. Step 5
+  passed its go/no-go: `pipe-network` is built, with twenty claims, among them heads and flows
+  against OWA-EPANET 2.2 compiled at a pinned commit, on hand-built and random networks and modified
+  versions of Net1 to Net3 ([build notes](docs/spikes/pipe-network.md)), a gallery page that draws
+  the network, and a [reviewer's guide](docs/pipe-network-physics-review.md). Its physics review is
+  approved (owner, 2026-12-19). An input checker and a `convergence` claim restated to allow for its
+  continuity residual, made since ([notes](docs/spikes/pipe-network-input-checker.md)), were
+  approved too (owner, 2026-12-21). Step 6: `driveline` is built, with five built-in scenes
+  (torsional rigs, a gear pair, a clutch, an engine line), ten claims, among them the natural
+  frequencies, clutch lock-up and slip events, a clutch that never makes negative heat, energy and
+  angular momentum ledgers and agreement with PyChrono traces of Chrono's own shaft elements ([build
+  notes](docs/spikes/driveline.md)), a gallery page, and a [reviewer's
+  guide](docs/driveline-physics-review.md). Its physics review is approved (owner, 2026-12-21),
+  after changes to the clutch. All three engines are in the kernel 0.4.0 release, at 0.1.0. Step 7,
+  the designs for steps of varying length and for coupling engines, is done: [ADR
+  0029](docs/adr/0029-steps-of-varying-length.md) and [ADR
+  0030](docs/adr/0030-coupling-engines-in-the-runtime.md) are accepted (2026-12-22), tried first in
+  a [spike](docs/spikes/phase5-step7.md).
 - **Phase 6, the contract's open gaps (under way).** The [plan](docs/phase-6-plan.md) is accepted
   (2026-12-22): `beam`, `torsional-modes` and `pipe-network` stage 2, then the owner's decision on
   kernel 1.0. Step 0 is done: the outside software each engine will be compared with is
-  [confirmed](docs/spikes/phase6-references.md). Step 2 is done, unreleased: the kernel's
-  numerics have an eigensolver for natural frequencies and mode shapes
-  ([build notes](docs/spikes/eigensolver.md)), and an engine can declare that time means nothing to
-  it ([ADR 0031](docs/adr/0031-steady-engines.md), accepted). Step 3 is under way: `beam` is built,
-  private, with twelve claims, among them exact static deflections, natural frequencies and mode
-  shapes, and agreement with ROSS and PyChrono ([build notes](docs/spikes/beam.md)). A host reads its
-  modes without a special case, which was the step's go/no-go. It has a gallery page, which draws the beam
+  [confirmed](docs/spikes/phase6-references.md). Step 2 is done: the kernel's numerics have an
+  eigensolver for natural frequencies and mode shapes ([build notes](docs/spikes/eigensolver.md)),
+  and an engine can declare that time means nothing to it ([ADR
+  0031](docs/adr/0031-steady-engines.md), accepted). Step 3 is under way: `beam` is built, private,
+  with twelve claims, among them exact static deflections, natural frequencies and mode shapes, and
+  agreement with ROSS and PyChrono ([build notes](docs/spikes/beam.md)). A host reads its modes
+  without a special case, which was the step's go/no-go. It has a gallery page, which draws the beam
   and its mode shapes, and a [reviewer's guide](docs/beam-physics-review.md); its physics review is
   next.
 
@@ -163,21 +161,21 @@ npm install --save-dev @simengr/verify
 
 | Package                    | Contents                                                                                                        | Version | Phase |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------- | ------- | ----- |
-| `@simengr/kernel`          | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG                       | 0.3.0   | 1     |
-| `@simengr/equations`       | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid, pipe head loss …)      | 0.1.1   | 1     |
-| `@simengr/verify`          | Contract checks, the conformance suite, claim and seed helpers (dev dependency)                                 | 0.3.0   | 1     |
-| `@simengr/heat-grid`       | 2D finite-volume heat conduction with materials, boundaries and energy ledgers                                  | 0.1.2   | 2     |
-| `@simengr/thermal-network` | Lumped thermal bodies joined by conductances                                                                    | 0.1.2   | 2     |
-| `@simengr/particle-lab`    | Molecular dynamics of disks (WCA or Lennard-Jones), walls, gravity, two pressure routes                         | 0.1.2   | 3     |
-| `@simengr/piston-lab`      | A gas under a moving piston: work and heat ledgers, a partition, Maxwell's demon                                | 0.1.2   | 3     |
-| `@simengr/quanta-exchange` | Einstein solids exchanging quanta, the Ehrenfest urn, a solid against a reservoir                               | 0.1.2   | 3     |
-| `@simengr/monte-carlo`     | Metropolis sampling of the 2D Ising model and a paramagnet                                                      | 0.1.2   | 3     |
-| `@simengr/runtime`         | Engine driver, `runUntil`, the Web Worker host, the `Estimator` (error bars)                                    | 0.1.0   | 3     |
+| `@simengr/kernel`          | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG                       | 0.4.0   | 1     |
+| `@simengr/equations`       | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid, pipe head loss …)      | 0.2.0   | 1     |
+| `@simengr/verify`          | Contract checks, the conformance suite, claim and seed helpers (dev dependency)                                 | 0.4.0   | 1     |
+| `@simengr/heat-grid`       | 2D finite-volume heat conduction with materials, boundaries and energy ledgers                                  | 0.2.0   | 2     |
+| `@simengr/thermal-network` | Lumped thermal bodies joined by conductances                                                                    | 0.2.0   | 2     |
+| `@simengr/particle-lab`    | Molecular dynamics of disks (WCA or Lennard-Jones), walls, gravity, two pressure routes                         | 0.2.0   | 3     |
+| `@simengr/piston-lab`      | A gas under a moving piston: work and heat ledgers, a partition, Maxwell's demon                                | 0.2.0   | 3     |
+| `@simengr/quanta-exchange` | Einstein solids exchanging quanta, the Ehrenfest urn, a solid against a reservoir                               | 0.2.0   | 3     |
+| `@simengr/monte-carlo`     | Metropolis sampling of the 2D Ising model and a paramagnet                                                      | 0.2.0   | 3     |
+| `@simengr/runtime`         | Engine driver, `runUntil`, the Web Worker host, the `Estimator` (error bars)                                    | 0.2.0   | 3     |
 | `@simengr/runtime` (adds)  | Batch sweeps (`sweep`) and run records (`record()` / `replay()`), built, unreleased                             | planned | 4     |
-| `@simengr/protocol`        | The `simengr` CLI and a JSON protocol over stdio, so other languages can drive an engine, built, unreleased     | planned | 4     |
-| `@simengr/vibration-lab`   | A driven mass–spring–damper: free decay, resonance, an energy ledger; built, private until kernel 0.4.0         | planned | 5     |
-| `@simengr/pipe-network`    | Steady flows and heads in water pipe networks, EPANET stage 1; built, private until kernel 0.4.0                | planned | 5     |
-| `@simengr/driveline`       | Shafts, torsion springs, gears and a friction clutch: rigs, lock-up, vehicle launch; built, private             | planned | 5     |
+| `@simengr/protocol`        | The `simengr` CLI and a JSON protocol over stdio, so other languages can drive an engine                        | 0.1.0   | 4     |
+| `@simengr/vibration-lab`   | A driven mass–spring–damper: free decay, resonance, an energy ledger                                            | 0.1.0   | 5     |
+| `@simengr/pipe-network`    | Steady flows and heads in water pipe networks, EPANET stage 1                                                   | 0.1.0   | 5     |
+| `@simengr/driveline`       | Shafts, torsion springs, gears and a friction clutch: rigs, lock-up, vehicle launch                             | 0.1.0   | 5     |
 | `@simengr/beam`            | A beam in bending: motion under live loads, static deflection, natural frequencies, mode shapes; built, private | planned | 6     |
 
 ## Principles

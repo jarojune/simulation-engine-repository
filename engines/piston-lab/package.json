@@ -1,6 +1,6 @@
 {
   "name": "@simengr/piston-lab",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Piston Lab: a 2D gas of soft disks in a cylinder under a moving piston, with an optional partition, thermal walls and an energy ledger (ΔE = Q + W).",
   "license": "MIT",
   "repository": {
@@ -38,8 +38,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
-    "@simengr/equations": "workspace:>=0.1.1 <1.0.0",
-    "@simengr/kernel": "workspace:>=0.3.0 <1.0.0"
+    "@simengr/equations": "workspace:>=0.2.0 <1.0.0",
+    "@simengr/kernel": "workspace:>=0.4.0 <1.0.0"
   },
   "devDependencies": {
     "@simengr/equations": "workspace:*",

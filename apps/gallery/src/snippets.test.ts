@@ -53,6 +53,20 @@ writeFileSync(steadyFiles.batch, steadySnippets.batch);
 const tsx = pathToFileURL(createRequire(import.meta.url).resolve('tsx')).href;
 const cli = fileURLToPath(new URL('../../../packages/protocol/src/cli.ts', import.meta.url));
 
+/**
+ * Engines the CLI does not have built in, because they are private until their first release.
+ * Their snippets run with `--engine <source>` added.
+ */
+const PRIVATE_ENGINES: readonly string[] = ['beam'];
+const withEngine = (id: string, args: readonly string[]): string[] =>
+  PRIVATE_ENGINES.includes(id)
+    ? [
+        ...args,
+        '--engine',
+        fileURLToPath(new URL(`../../../engines/${id}/src/${id}.ts`, import.meta.url)),
+      ]
+    : [...args];
+
 /** `simengr <args>`, from source, with `input` on stdin, in `cwd`. */
 function simengr(args: readonly string[], input = '', cwd = CACHE) {
   const r = spawnSync(process.execPath, ['--import', tsx, cli, ...args], {
@@ -182,7 +196,7 @@ describe('Use it snippets', () => {
       const command = page.useIt.protocol.commands
         .split('\n')
         .find((l) => l.startsWith('npx simengr sweep'))!;
-      const r = simengr(command.split(' ').slice(2), '', dir);
+      const r = simengr(withEngine(id, command.split(' ').slice(2)), '', dir);
       expect(r.stderr).toBe('');
       expect(r.status).toBe(0);
       expect(r.stdout).toBe(csv);
@@ -192,7 +206,7 @@ describe('Use it snippets', () => {
   it.for(pages.map((page) => [page.id, page] as const))(
     '%s: the protocol session runs, and its run record replays with `simengr replay`',
     ([id, page]) => {
-      const r = simengr(['serve'], page.useIt.protocol.session);
+      const r = simengr(withEngine(id, ['serve']), page.useIt.protocol.session);
       expect(r.status).toBe(0);
       const replies = r.stdout
         .trimEnd()
@@ -212,7 +226,7 @@ describe('Use it snippets', () => {
       const command = page.useIt.protocol.commands
         .split('\n')
         .find((l) => l.startsWith('npx simengr replay'))!;
-      const replayed = simengr(command.split(' ').slice(2), '', dir);
+      const replayed = simengr(withEngine(id, command.split(' ').slice(2)), '', dir);
       expect(replayed.stderr).toBe('');
       expect(replayed.status, replayed.stdout).toBe(0);
     },

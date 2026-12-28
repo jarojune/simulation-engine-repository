@@ -110,7 +110,7 @@ In `package.json`, as generated:
   `"provenance": true`.
 - `files` lists `dist`, `verification`, `MODEL.md` and `CHANGELOG.md`.
 - `@simengr/kernel` (and `@simengr/equations`, if the engine uses it) are **peer
-  dependencies**, with a range such as `workspace:>=0.3.0 <1.0.0`, and dev dependencies as
+  dependencies**, with a range such as `workspace:>=0.4.0 <1.0.0`, and dev dependencies as
   `workspace:*`, beside `@simengr/verify` and `vitest`. Nothing else. Add equations by hand if
   the engine needs it.
 - The `test` script is `vitest run && tsx ../../tools/verification.ts`, which writes the

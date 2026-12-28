@@ -1,7 +1,6 @@
 {
   "name": "@simengr/pipe-network",
   "version": "0.1.0",
-  "private": true,
   "description": "Pipe Network: steady-state hydraulics of water networks (EPANET stage 1), solved by the global gradient algorithm, with evidence against OWA-EPANET.",
   "license": "MIT",
   "repository": {
@@ -39,8 +38,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
-    "@simengr/equations": "workspace:>=0.1.1 <1.0.0",
-    "@simengr/kernel": "workspace:>=0.3.0 <1.0.0"
+    "@simengr/equations": "workspace:>=0.2.0 <1.0.0",
+    "@simengr/kernel": "workspace:>=0.4.0 <1.0.0"
   },
   "devDependencies": {
     "@simengr/equations": "workspace:*",

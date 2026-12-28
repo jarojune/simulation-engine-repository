@@ -1,6 +1,7 @@
 # Phase 4 plan: hosts beyond the browser
 
-**Status: accepted (2026-12-17); steps 0 to 7 and 7b done; steps 8 to 10 are left.**
+**Status: accepted (2026-12-17); steps 0 to 7 and 7b done; step 8, the release, prepared
+(2026-12-28); steps 9 and 10 are left.**
 JRJune accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17,
 so every decision in section 2 is now decided. Before that, the status was: proposed; the owner's
 four questions answered (2026-12-15). JRJune concurred with all four recommendations in section 7 on
@@ -499,6 +500,28 @@ tools only read engines, and the six engines' golden traces are untouched. May s
 
 - Changesets for every package that changed, the protocol made public, the release PR merged
   by the owner, and the packages checked from npm as in phase 3.
+
+**Prepared (2026-12-28); merging the step's pull request publishes it.** The
+[release checks](spikes/phase4-release.md) list every version, what was tested and the trial of
+the packed tarballs in thermo-explore.
+
+- **Phase 5's three engines go with it.** JRJune chose (2026-12-28) to publish Vibration Lab, Pipe
+  Network and Driveline at 0.1.0 in the same release, rather than after it (P5-D3). Beam stays
+  private until its physics review.
+- **Versions.** Changesets for the ten packages already on npm, all minor, run through
+  `pnpm version-packages` in this pull request, as in phases 2 and 3: kernel and verify 0.4.0,
+  equations and runtime 0.2.0, and the six engines 0.2.0 (P4-D9), each changelog naming the claims
+  re-verified. The three engines and `@simengr/protocol` lose `private` and get a hand-written
+  0.1.0 changelog.
+- **Ranges.** Every kernel peer range now starts at 0.4.0, and every equations range at 0.2.0, so
+  that an installed engine always has the exact maths.
+- **The command serves nine engines** (amendment to [ADR 0026](adr/0026-protocol-package.md)).
+- **First publication.** Four packages are not on npm yet, so this release needs the short-lived
+  `NPM_TOKEN` of [ADR 0001](adr/0001-npm-scope-and-registry.md)'s amendment. Before merging, the
+  owner saves it as a repository secret. After the release, the owner sets up trusted publishing
+  for the four, deletes the token, and a follow-up pull request stops passing it.
+
+Left for this step: the merge, then the check of the packages installed from npm.
 
 ### Step 9: thermo-explore
 

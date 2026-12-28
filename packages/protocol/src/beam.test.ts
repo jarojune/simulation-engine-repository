@@ -22,7 +22,6 @@ import {
 } from '@simengr/runtime';
 import { testSeed } from '@simengr/verify/seeds';
 import { describe, expect, it } from 'vitest';
-import { builtInEngines } from './engines.js';
 import { ProtocolServer } from './server.js';
 
 const params = { supports: 1, loadPosition: 0.5, elements: 12 };
@@ -80,7 +79,7 @@ describe('Beam through every host (gap G11)', () => {
   });
 
   it('the protocol gives the same results, number for number', () => {
-    const server = new ProtocolServer(builtInEngines);
+    const server = new ProtocolServer({ beam }); /* private, so not built in */
     const ok = (req: Record<string, unknown>) => {
       const reply = JSON.parse(server.handleLine(JSON.stringify(req))) as {
         ok: boolean;

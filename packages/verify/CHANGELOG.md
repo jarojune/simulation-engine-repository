@@ -1,5 +1,26 @@
 # @simengr/verify
 
+## 0.4.0
+
+### Minor Changes
+
+- Conformance checks for the contract's additions, and a steadier allocation check (phases 4 to 6).
+
+  - **Save and restore** (`checkSaveRestore`): a run saved at a random step and restored continues
+    bit for bit, at the suite's cases and at 20 random runs inside the envelope.
+  - **Models and results** (`checkModels`, `checkResults`): an engine with `modelInput` runs at
+    each example model and refuses one that fails its schema; results have the lengths their model
+    gives and allocate nothing. Random runs draw a model from the examples, or from a generator
+    passed as `conformance(engine, { models })`. Golden traces hash results for engines that have
+    them.
+  - **Steady engines** (`checkSteady`): repeating a step changes nothing but the time.
+  - **Allocation**: a step whose first reading is over the budget passes only after three readings
+    in a row within it, and otherwise fails on the median. Late compilation no longer fails a step
+    that allocates nothing. The 32-byte budget is unchanged.
+  - Random params and the statistics use the kernel's exact maths.
+
+  Needs kernel 0.4.0.
+
 ## 0.3.0
 
 ### Minor Changes
