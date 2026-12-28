@@ -42,7 +42,7 @@ export interface SymmetricEigen {
   readonly resolution: number;
 }
 
-const EPS = 2 ** -52;
+const EPS = Number.EPSILON;
 /** Quadratic convergence needs about 5 to 10 sweeps; more than this means something is wrong. */
 const MAX_SWEEPS = 50;
 /** Components at least this fraction of the largest count as ties for it (`canonicalBasis`). */

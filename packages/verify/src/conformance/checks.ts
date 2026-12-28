@@ -10,6 +10,7 @@ import {
   createRng,
   decodeSnapshot,
   defaultParams,
+  exact,
   resultLengths,
   rngFromState,
 } from '@simengr/kernel';
@@ -88,7 +89,7 @@ function close(a: number | undefined, b: number | undefined, rel: number): boole
 }
 
 /** One float32 rounding, relative: snapshots of values that differ by rounding may differ by it. */
-const FLOAT32_EPSILON = 2 ** -23;
+const FLOAT32_EPSILON = exact.pow(2, -23);
 
 /**
  * The first observable that differs between two runs, or a snapshot difference. With `rel`,
@@ -616,7 +617,7 @@ export function checkLedgers(engine: AnyEngineV2, opts: RandomRuns): string[] {
       const { residual: r1, allowed } = full.last.get(l.id)!;
       const r2 = half.last.get(l.id)!.residual;
       // Only meaningful when the residual is well above rounding.
-      if (r1 > 1e-3 * allowed && r2 > r1 * 2 ** -t.order * 1.5)
+      if (r1 > 1e-3 * allowed && r2 > r1 * exact.pow(2, -t.order) * 1.5)
         problems.add(
           `ledger "${l.id}" does not shrink as dt^${t.order}: |${l.residual}| is ${r1.toExponential(3)} at dt and ${r2.toExponential(3)} at dt/2`,
           where,

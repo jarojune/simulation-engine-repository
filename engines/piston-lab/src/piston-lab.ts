@@ -36,6 +36,7 @@ import {
   ARGON,
   StateReader,
   envelopeDiagnostics,
+  exact,
   expectSize,
   packState,
   reducedUnits,
@@ -474,7 +475,7 @@ function chamberEntropy(s: PistonLabState): number {
   let S = 0;
   for (const side of [-1, 1]) {
     const { k, count } = kinetic(s, 0, s.n, side);
-    if (count > 0) S += count * (Math.log(k / count) + Math.log(area / count));
+    if (count > 0) S += count * (exact.log(k / count) + exact.log(area / count));
   }
   return S;
 }
@@ -506,7 +507,7 @@ function recordHit(s: PistonLabState, x: number, y: number, dp: number): void {
 
 /** Flux-weighted normal speed leaving a wall at temperature T (see the Particle Lab). */
 function emitNormal(rng: Rng, T: number, m: number): number {
-  return Math.sqrt((-2 * T * Math.log(1 - rng.next())) / m);
+  return Math.sqrt((-2 * T * exact.log(1 - rng.next())) / m);
 }
 
 /**

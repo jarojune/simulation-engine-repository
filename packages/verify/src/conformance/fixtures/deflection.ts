@@ -4,7 +4,7 @@
  * `t`, which is in the snapshot's header too, records that a step was taken.
  */
 
-import { StateReader, envelopeDiagnostics, packState } from '@simengr/kernel';
+import { StateReader, envelopeDiagnostics, exact, packState } from '@simengr/kernel';
 import type { EngineManifest, EngineV2, ParamSchema } from '@simengr/kernel';
 
 export interface DeflectionParams extends Record<string, number> {
@@ -47,16 +47,16 @@ export const deflection: EngineV2<DeflectionParams, DeflectionInputs, Deflection
   title: 'Deflection',
   params: deflectionParams,
   manifest: deflectionManifest,
-  init: (p) => ({ F: 10, tip: (10 * p.L ** 3) / (3 * p.EI), t: 0 }),
+  init: (p) => ({ F: 10, tip: (10 * exact.pow(p.L, 3)) / (3 * p.EI), t: 0 }),
   timestep: () => 1,
   step(s, p, dt) {
-    s.tip = (s.F * p.L ** 3) / (3 * p.EI);
+    s.tip = (s.F * exact.pow(p.L, 3)) / (3 * p.EI);
     s.t += dt;
   },
   observe: (s) => ({ t: s.t, tip: s.tip }),
   snapshot: (s) => Float32Array.of(s.tip, s.t),
   reconfigure(s, _prev, next) {
-    s.tip = (s.F * next.L ** 3) / (3 * next.EI);
+    s.tip = (s.F * exact.pow(next.L, 3)) / (3 * next.EI);
     return true;
   },
   applyInputs(s, inputs) {

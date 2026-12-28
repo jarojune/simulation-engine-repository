@@ -20,7 +20,7 @@
 
 import type { EngineV2, ParamSchema } from '@simengr/kernel';
 import { lnMultiplicity, sharedQuanta } from '@simengr/equations/models/einstein-solid';
-import { StateReader, expectSize, lnBinomial, packState } from '@simengr/kernel';
+import { StateReader, exact, expectSize, lnBinomial, packState } from '@simengr/kernel';
 import { k_B as K_B } from '@simengr/kernel/constants';
 import { QUANTA_EXCHANGE_MANIFEST } from './manifest.js';
 
@@ -213,14 +213,14 @@ const params: ParamSchema<QuantaExchangeParams> = {
  * finite-difference temperature.
  */
 export function einsteinTemperature(N: number, q: number, eps: number): number {
-  return q > 0 ? eps / (k_B * Math.log1p(N / q)) : 0;
+  return q > 0 ? eps / (k_B * exact.log1p(N / q)) : 0;
 }
 
 function equilibrium(s: QuantaExchangeState) {
   if (s.mode === QUANTA_MODES.urn) {
     const N = s.NA;
     const dist = new Float64Array(N + 1);
-    for (let k = 0; k <= N; k++) dist[k] = Math.exp(lnBinomial(N, k) - N * Math.LN2);
+    for (let k = 0; k <= N; k++) dist[k] = exact.exp(lnBinomial(N, k) - N * Math.LN2);
     s.dist = dist;
     s.mostProbable = Math.floor(N / 2);
     s.lnOmegaMax = lnBinomial(N, s.mostProbable);

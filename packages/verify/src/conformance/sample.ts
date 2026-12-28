@@ -1,12 +1,12 @@
 /** Random params, inputs and models inside an engine's envelope, from a seeded generator. */
 
-import { clampInputs, clampParams, isEngineV2 } from '@simengr/kernel';
+import { clampInputs, clampParams, exact, isEngineV2 } from '@simengr/kernel';
 import type { EnvelopeRange, JsonValue, ParamSpec, Rng } from '@simengr/kernel';
 import type { AnyEngine, Values } from './run.js';
 
 function draw(rng: Rng, lo: number, hi: number, log: boolean): number {
   if (lo === hi) return lo;
-  if (log && lo > 0) return Math.exp(rng.uniform(Math.log(lo), Math.log(hi)));
+  if (log && lo > 0) return exact.exp(rng.uniform(exact.log(lo), exact.log(hi)));
   return rng.uniform(lo, hi);
 }
 

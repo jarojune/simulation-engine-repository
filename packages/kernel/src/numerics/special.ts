@@ -1,5 +1,7 @@
 /** Special functions. */
 
+import * as exact from './exact.js';
+
 // Lanczos approximation (g = 7, n = 9), accurate to ~1e-15 relative.
 const LANCZOS = [
   0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
@@ -11,13 +13,13 @@ const LANCZOS = [
 export function lnGamma(x: number): number {
   if (x < 0.5) {
     // reflection formula
-    return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lnGamma(1 - x);
+    return exact.log(Math.PI / Math.abs(exact.sin(Math.PI * x))) - lnGamma(1 - x);
   }
   x -= 1;
   let a = LANCZOS[0]!;
   const t = x + 7.5;
   for (let i = 1; i < 9; i++) a += LANCZOS[i]! / (x + i);
-  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+  return 0.5 * exact.log(2 * Math.PI) + (x + 0.5) * exact.log(t) - t + exact.log(a);
 }
 
 /** ln(n!) for n ≥ 0 (exact summation for small n). */
@@ -26,7 +28,7 @@ export function lnFactorial(n: number): number {
     throw new RangeError(`lnFactorial needs a non-negative integer, got ${n}`);
   if (n < 20) {
     let s = 0;
-    for (let i = 2; i <= n; i++) s += Math.log(i);
+    for (let i = 2; i <= n; i++) s += exact.log(i);
     return s;
   }
   return lnGamma(n + 1);
@@ -81,7 +83,7 @@ function erfcLarge(x: number): number {
     f *= delta;
     if (Math.abs(delta - 1) < 1e-16) break;
   }
-  return Math.exp(-x * x) / (Math.sqrt(Math.PI) * f);
+  return exact.exp(-x * x) / (Math.sqrt(Math.PI) * f);
 }
 
 /**
@@ -91,7 +93,7 @@ function erfcLarge(x: number): number {
 export function gammaQ(a: number, x: number): number {
   if (!(a > 0) || x < 0) throw new RangeError(`gammaQ needs a > 0 and x ≥ 0, got ${a}, ${x}`);
   if (x === 0) return 1;
-  const lnPre = a * Math.log(x) - x - lnGamma(a);
+  const lnPre = a * exact.log(x) - x - lnGamma(a);
   if (x < a + 1) {
     let term = 1 / a;
     let sum = term;
@@ -100,7 +102,7 @@ export function gammaQ(a: number, x: number): number {
       sum += term;
       if (Math.abs(term) < Math.abs(sum) * 1e-16) break;
     }
-    return Math.max(0, 1 - sum * Math.exp(lnPre));
+    return Math.max(0, 1 - sum * exact.exp(lnPre));
   }
   const tiny = 1e-300;
   let b = x + 1 - a;
@@ -119,5 +121,5 @@ export function gammaQ(a: number, x: number): number {
     h *= delta;
     if (Math.abs(delta - 1) < 1e-16) break;
   }
-  return Math.min(1, Math.exp(lnPre) * h);
+  return Math.min(1, exact.exp(lnPre) * h);
 }

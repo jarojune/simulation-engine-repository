@@ -7,6 +7,7 @@
  * and demands drawn inside the envelope. Every junction draws water, so water always flows.
  */
 
+import { exact } from '@simengr/kernel';
 import type { JsonValue, Rng } from '@simengr/kernel';
 import type { HeadLossLaw, Network, Pipe } from './network.js';
 
@@ -14,7 +15,7 @@ const LAWS: readonly HeadLossLaw[] = ['hazen-williams', 'darcy-weisbach', 'chezy
 
 function roughness(law: HeadLossLaw, u: number): number {
   if (law === 'hazen-williams') return 80 + 70 * u; // C
-  if (law === 'darcy-weisbach') return 1e-5 * Math.pow(500, u); // ε, 0.01 to 5 mm
+  if (law === 'darcy-weisbach') return 1e-5 * exact.pow(500, u); // ε, 0.01 to 5 mm
   return 0.009 + 0.011 * u; // n
 }
 

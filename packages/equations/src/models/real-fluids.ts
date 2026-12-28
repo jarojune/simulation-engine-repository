@@ -22,7 +22,7 @@
  */
 
 import { R134A_TABLE, WATER_TABLE, type FluidTableData } from './data/fluid-tables.js';
-import { brent } from '@simengr/kernel';
+import { brent, exact } from '@simengr/kernel';
 import { hermite, hermite2 } from '@simengr/kernel';
 
 export type FluidId = 'water' | 'r134a';
@@ -64,8 +64,8 @@ function prepare(data: FluidTableData, id: FluidId): Fluid {
     M: data.M,
     Tmin: T[T.length - 1]!,
     Tmax: T[0]!,
-    Pmin: Math.exp(data.lnP[0]!),
-    Pmax: Math.exp(data.lnP[data.lnP.length - 1]!),
+    Pmin: exact.exp(data.lnP[0]!),
+    Pmax: exact.exp(data.lnP[data.lnP.length - 1]!),
     dTmax: data.dTmax,
     data,
     u,
@@ -106,7 +106,7 @@ function checkT(f: Fluid, T: number): void {
 /** Saturation pressure at T, Pa. */
 export function saturationPressure(f: Fluid, T: number): number {
   checkT(f, T);
-  return Math.exp(hermite(f.invT, f.data.sat.lnP, 1 / T));
+  return exact.exp(hermite(f.invT, f.data.sat.lnP, 1 / T));
 }
 
 /** Saturated liquid and vapour properties at T. */
@@ -117,19 +117,19 @@ export function saturation(f: Fluid, T: number): SaturationState {
   const x = 1 / T;
   return {
     T,
-    P: Math.exp(hermite(f.invT, s.lnP, x)),
+    P: exact.exp(hermite(f.invT, s.lnP, x)),
     hf: hermite(f.u, s.hf, u),
     hg: hermite(f.u, s.hg, u),
     sf: hermite(f.u, s.sf, u),
     sg: hermite(f.u, s.sg, u),
-    vf: Math.exp(hermite(f.invT, s.lnvf, x)),
-    vg: Math.exp(hermite(f.invT, s.lnvg, x)),
+    vf: exact.exp(hermite(f.invT, s.lnvf, x)),
+    vg: exact.exp(hermite(f.invT, s.lnvg, x)),
   };
 }
 
 /** Saturation temperature at P, K (inverts the ln P table). */
 export function saturationTemperature(f: Fluid, P: number): number {
-  const lnP = Math.log(P);
+  const lnP = exact.log(P);
   const lnPs = f.data.sat.lnP;
   if (!(lnP <= lnPs[0]! + 1e-12 && lnP >= lnPs[lnPs.length - 1]! - 1e-12))
     throw new RangeError(`${f.name}: pressure ${P} Pa outside the saturation table`);
@@ -153,7 +153,7 @@ function checkP(f: Fluid, P: number): void {
 }
 
 function wOf(f: Fluid, dT: number): number {
-  return Math.cbrt(Math.max(0, dT) / f.dTmax);
+  return exact.cbrt(Math.max(0, dT) / f.dTmax);
 }
 
 /** Enthalpy and entropy of vapour at P with superheat dT = T − T_sat(P) ≥ 0. */
@@ -161,7 +161,7 @@ export function vapourBySuperheat(f: Fluid, P: number, dT: number): { h: number;
   checkP(f, P);
   if (dT > f.dTmax * (1 + 1e-9))
     throw new RangeError(`${f.name}: superheat ${dT} K beyond the table's ${f.dTmax} K`);
-  const lnP = Math.log(P);
+  const lnP = exact.log(P);
   const w = wOf(f, dT);
   return {
     h: hermite2(f.data.lnP, f.w, f.data.h, lnP, w),

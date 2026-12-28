@@ -7,6 +7,7 @@
  * CODATA 2022 recommended value.
  */
 
+import * as exact from '../numerics/exact.js';
 import { type Dimension, DIM, dim } from '../units/dimension.js';
 import { brent } from '../numerics/roots.js';
 
@@ -112,8 +113,8 @@ export const sigma_SB = defineConstant({
   symbol: '\\sigma',
   name: 'Stefan–Boltzmann constant',
   value:
-    (2 * Math.pow(Math.PI, 5) * Math.pow(k_B.value, 4)) /
-    (15 * Math.pow(h.value, 3) * c.value ** 2),
+    (2 * exact.pow(Math.PI, 5) * exact.pow(k_B.value, 4)) /
+    (15 * exact.pow(h.value, 3) * c.value ** 2),
   dimension: dim({ kg: 1, s: -3, K: -4 }),
   siUnit: 'W/(m²·K⁴)',
   status: 'derived',
@@ -124,7 +125,7 @@ export const sigma_SB = defineConstant({
  * Wien's displacement constant b = hc / (k_B x), where x solves x = 5(1 − e^{−x}),
  * the condition for the peak of the Planck spectrum in wavelength. Found numerically.
  */
-const wienX = brent((x) => 5 * (1 - Math.exp(-x)) - x, 4, 6, { tol: 1e-15 }).root;
+const wienX = brent((x) => 5 * (1 - exact.exp(-x)) - x, 4, 6, { tol: 1e-15 }).root;
 
 export const b_Wien = defineConstant({
   id: 'b_Wien',

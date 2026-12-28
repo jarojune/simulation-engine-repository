@@ -24,7 +24,7 @@
  * convection with coefficient h to air at T₀ (half cell and film in series).
  */
 
-import { StateReader, envelopeDiagnostics, expectSize, packState } from '@simengr/kernel';
+import { StateReader, envelopeDiagnostics, exact, expectSize, packState } from '@simengr/kernel';
 import type { Diagnostic, EngineV2, ParamSchema } from '@simengr/kernel';
 import { HEAT_GRID_MANIFEST, HEAVY_SUBSTEPS } from './manifest.js';
 
@@ -380,7 +380,7 @@ function freeEnergy(s: HeatGridState): number {
 function freeEntropy(s: HeatGridState): number {
   let S = 0;
   for (let c = 0; c < s.T.length; c++)
-    if (s.kind[c] === CELL.free) S += s.C[c]! * Math.log(s.T[c]!);
+    if (s.kind[c] === CELL.free) S += s.C[c]! * exact.log(s.T[c]!);
   return S;
 }
 

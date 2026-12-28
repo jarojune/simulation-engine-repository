@@ -1,5 +1,7 @@
 /** Root finding. */
 
+import * as exact from './exact.js';
+
 export interface RootOptions {
   /** Absolute tolerance on x (a relative term is added automatically). */
   tol?: number;
@@ -143,16 +145,16 @@ export function invertMonotonic(
   lo: number,
   hi: number,
 ): number {
-  let a = Math.log(lo);
-  let b = Math.log(hi);
+  let a = exact.log(lo);
+  let b = exact.log(hi);
   const increasing = f(hi) >= f(lo);
   for (let i = 0; i < 200; i++) {
     const m = 0.5 * (a + b);
-    const below = f(Math.exp(m)) < target;
+    const below = f(exact.exp(m)) < target;
     if (below === increasing) a = m;
     else b = m;
   }
-  return Math.exp(0.5 * (a + b));
+  return exact.exp(0.5 * (a + b));
 }
 
 /**
@@ -172,13 +174,13 @@ export function cubicRealRoots(c3: number, c2: number, c1: number, c0: number): 
   let roots: number[];
   if (disc > 0) {
     const s = Math.sqrt(disc);
-    roots = [Math.cbrt(-q / 2 + s) + Math.cbrt(-q / 2 - s) - a / 3];
+    roots = [exact.cbrt(-q / 2 + s) + exact.cbrt(-q / 2 - s) - a / 3];
   } else if (p === 0) {
     roots = [-a / 3];
   } else {
     const r = 2 * Math.sqrt(-p / 3);
-    const phi = Math.acos(Math.max(-1, Math.min(1, (3 * q) / (p * r))));
-    roots = [0, 1, 2].map((k) => r * Math.cos((phi - 2 * Math.PI * k) / 3) - a / 3);
+    const phi = exact.acos(Math.max(-1, Math.min(1, (3 * q) / (p * r))));
+    roots = [0, 1, 2].map((k) => r * exact.cos((phi - 2 * Math.PI * k) / 3) - a / 3);
   }
   const f = (x: number) => ((c3 * x + c2) * x + c1) * x + c0;
   const df = (x: number) => (3 * c3 * x + 2 * c2) * x + c1;

@@ -38,6 +38,8 @@
  * P. K. Swamee and A. K. Jain, J. Hydraul. Div. ASCE 102 (1976) 657.
  */
 
+import { exact } from '@simengr/kernel';
+
 /** Metres per foot, as EPANET converts lengths (EPANET 2.2 `types.h`, `MperFT`). */
 export const EPANET_M_PER_FT = 0.3048;
 /** Cubic metres per cubic foot, as EPANET converts flows (`M3perFT3`); 0.3048³ is 0.028316847. */
@@ -63,7 +65,7 @@ const RE_SCALE = (FT * FT * FT) / FT3;
 /** −2 / ln 10: turns ln into −2 log₁₀ (EPANET's `A9`). */
 const A9 = -2 / Math.LN10;
 /** Swamee–Jain's 5.74 / Re^0.9 at Re = 4000 (EPANET's `AB`). */
-const AB = 5.74 / Math.pow(TURBULENT_REYNOLDS, 0.9);
+const AB = 5.74 / exact.pow(TURBULENT_REYNOLDS, 0.9);
 /** −0.9 × 2 × 2 / ln 10 × AB (EPANET's `AC = AA * AB`). */
 const AC = ((-2 * 0.9 * 2) / Math.LN10) * AB;
 
@@ -79,8 +81,10 @@ const AC = ((-2 * 0.9 * 2) / Math.LN10) * AB;
  */
 export function hazenWilliamsResistance(length: number, diameter: number, c: number): number {
   const rUS =
-    (4.727 * (length / FT)) / Math.pow(c, HAZEN_WILLIAMS_EXPONENT) / Math.pow(diameter / FT, 4.871);
-  return (FT * rUS) / Math.pow(FT3, HAZEN_WILLIAMS_EXPONENT);
+    (4.727 * (length / FT)) /
+    exact.pow(c, HAZEN_WILLIAMS_EXPONENT) /
+    exact.pow(diameter / FT, 4.871);
+  return (FT * rUS) / exact.pow(FT3, HAZEN_WILLIAMS_EXPONENT);
 }
 
 /**
@@ -108,7 +112,7 @@ export function darcyWeisbachResistance(length: number, diameter: number): numbe
 export function chezyManningResistance(length: number, diameter: number, n: number): number {
   const d = diameter / FT;
   const a = (4 * n) / (1.49 * Math.PI * d * d);
-  const rUS = a * a * Math.pow(d / 4, -1.333) * (length / FT);
+  const rUS = a * a * exact.pow(d / 4, -1.333) * (length / FT);
   return (FT * rUS) / (FT3 * FT3);
 }
 
@@ -147,16 +151,16 @@ export function laminarFrictionFactorSlope(re: number): number {
 
 /** Swamee–Jain: f = 0.25 / log₁₀²(ε/(3.7 D) + 5.74/Re^0.9), as EPANET evaluates it. */
 export function swameeJainFrictionFactor(re: number, relativeRoughness: number): number {
-  const y1 = 5.74 / Math.pow(re, 0.9);
-  const y3 = A9 * Math.log(relativeRoughness / 3.7 + y1);
+  const y1 = 5.74 / exact.pow(re, 0.9);
+  const y3 = A9 * exact.log(relativeRoughness / 3.7 + y1);
   return 1 / (y3 * y3);
 }
 
 /** df/dRe of Swamee–Jain: 1.8 f y₁ A₉ / (y₂ y₃ Re), EPANET's `dfdq` per unit Re. */
 export function swameeJainFrictionFactorSlope(re: number, relativeRoughness: number): number {
-  const y1 = 5.74 / Math.pow(re, 0.9);
+  const y1 = 5.74 / exact.pow(re, 0.9);
   const y2 = relativeRoughness / 3.7 + y1;
-  const y3 = A9 * Math.log(y2);
+  const y3 = A9 * exact.log(y2);
   const f = 1 / (y3 * y3);
   return (1.8 * f * y1 * A9) / y2 / y3 / re;
 }
@@ -167,7 +171,7 @@ export function swameeJainFrictionFactorSlope(re: number, relativeRoughness: num
  */
 function dunlop(re: number, relativeRoughness: number, slope: boolean): number {
   const y2 = relativeRoughness / 3.7 + AB;
-  const y3 = A9 * Math.log(y2);
+  const y3 = A9 * exact.log(y2);
   const fa = 1 / (y3 * y3);
   const fb = (2 + AC / (y2 * y3)) * fa;
   const r = re / LAMINAR_REYNOLDS;
@@ -220,7 +224,7 @@ export function frictionFactorSlope(re: number, relativeRoughness: number): numb
  * minor losses (e = 2).
  */
 export function powerLawHeadLoss(flow: number, resistance: number, exponent: number): number {
-  return resistance * flow * Math.pow(Math.abs(flow), exponent - 1);
+  return resistance * flow * exact.pow(Math.abs(flow), exponent - 1);
 }
 
 /** dh/dQ of a power law: e r |Q|^(e−1). Zero at Q = 0 for e > 1. */
@@ -229,7 +233,7 @@ export function powerLawHeadLossGradient(
   resistance: number,
   exponent: number,
 ): number {
-  return exponent * resistance * Math.pow(Math.abs(flow), exponent - 1);
+  return exponent * resistance * exact.pow(Math.abs(flow), exponent - 1);
 }
 
 /**

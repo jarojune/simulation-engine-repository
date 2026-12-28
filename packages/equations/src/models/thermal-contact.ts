@@ -3,7 +3,7 @@
  * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { integrateRK45 } from '@simengr/kernel';
+import { exact, integrateRK45 } from '@simengr/kernel';
 
 export interface Body {
   /** Heat capacity, J/K (constant). */
@@ -36,7 +36,7 @@ export function equilibrationEntropy(bodies: readonly Body[]): {
   total: number;
 } {
   const Tf = equilibriumTemperature(bodies);
-  const perBody = bodies.map((b) => b.C * Math.log(Tf / b.T));
+  const perBody = bodies.map((b) => b.C * exact.log(Tf / b.T));
   return { perBody, total: perBody.reduce((s, x) => s + x, 0) };
 }
 

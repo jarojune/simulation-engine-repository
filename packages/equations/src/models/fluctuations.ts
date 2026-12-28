@@ -20,7 +20,7 @@
  */
 
 import type { Rng } from '@simengr/kernel';
-import { erf } from '@simengr/kernel';
+import { erf, exact } from '@simengr/kernel';
 
 export type TrapProtocolKind = 'stiffness' | 'drag';
 
@@ -63,7 +63,7 @@ export function trapAt(p: TrapProtocol, s: number): { k: number; c: number } {
 
 /** ΔF of the forward protocol: (kT/2) ln(k1/k0) for a stiffness change, 0 for a drag. */
 export function trapFreeEnergy(p: TrapProtocol, kT = 1): number {
-  return p.kind === 'stiffness' ? 0.5 * kT * Math.log(p.k1 / p.k0) : 0;
+  return p.kind === 'stiffness' ? 0.5 * kT * exact.log(p.k1 / p.k0) : 0;
 }
 
 /** Simulate `runs` independent applications of the protocol and return their works. */
@@ -80,7 +80,7 @@ export function trapWork(p: TrapProtocol, rng: Rng, options: WorkOptions = {}): 
     const { k, c } = lam(i);
     ks[i] = k;
     cs[i] = c;
-    const a = Math.exp((-k * dt) / gamma);
+    const a = exact.exp((-k * dt) / gamma);
     decay[i] = a;
     noise[i] = Math.sqrt((kT / k) * (1 - a * a));
   }
@@ -112,8 +112,8 @@ export function logMeanExp(a: ArrayLike<number>): number {
   let max = -Infinity;
   for (let i = 0; i < a.length; i++) max = Math.max(max, a[i]!);
   let sum = 0;
-  for (let i = 0; i < a.length; i++) sum += Math.exp(a[i]! - max);
-  return max + Math.log(sum / a.length);
+  for (let i = 0; i < a.length; i++) sum += exact.exp(a[i]! - max);
+  return max + exact.log(sum / a.length);
 }
 
 /** Jarzynski's estimate of ΔF from sampled works: −kT ln⟨e^{−W/kT}⟩. */
@@ -150,7 +150,7 @@ export function dragWorkStats(
 ): { mean: number; variance: number } {
   const k = p.k0;
   const delta = p.distance / steps;
-  const a = Math.exp((-k * p.duration) / steps / gamma);
+  const a = exact.exp((-k * p.duration) / steps / gamma);
   let lag = 0; // ⟨x − c⟩ just before a jump
   let mean = 0;
   for (let i = 0; i < steps; i++) {
@@ -174,7 +174,7 @@ export function dragMeanWorkContinuous(
   const v = distance / duration;
   return (
     gamma * v * v * duration -
-    ((gamma * gamma * v * v) / k) * (1 - Math.exp((-k * duration) / gamma))
+    ((gamma * gamma * v * v) / k) * (1 - exact.exp((-k * duration) / gamma))
   );
 }
 
@@ -194,7 +194,7 @@ export function quenchWorkDensity(W: number, k0: number, k1: number, kT = 1): nu
   const scale = (0.5 * (k1 - k0) * kT) / k0; // W = scale·χ²₁
   const y = W / scale;
   if (!(y > 0)) return 0;
-  return Math.exp(-y / 2) / Math.sqrt(2 * Math.PI * y) / Math.abs(scale);
+  return exact.exp(-y / 2) / Math.sqrt(2 * Math.PI * y) / Math.abs(scale);
 }
 
 /** Histogram of values on fixed bins: counts per unit width, normalised to unit area. */

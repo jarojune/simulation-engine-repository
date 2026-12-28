@@ -63,8 +63,10 @@ const cases: RunCase[] = [
 ];
 
 describe('Particle Lab: golden traces', () => {
-  it('were recorded from thermo-explore before the move', () => {
-    expect(golden.source).toBe('jarojune/thermo-explore@4dedd6c1c75c4b9faed997da6634cddcd248bac8');
+  // thermo-explore's baseline until the kernel's exact maths, which moved the three traces that
+  // take `equalSpeeds` (sin and cos); the other 39 are the baseline's (phase 4, step 1).
+  it('were recorded from this repository, over the runs of the baseline before the move', () => {
+    expect(golden.source).toMatch(/^jarojune\/simulation-engine-repository@[0-9a-f]{40}$/);
     expect(golden.traces).toHaveLength(42);
   });
 });

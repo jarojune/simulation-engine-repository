@@ -17,7 +17,7 @@
  * Entropy needs no tally: with constant C, ΔS_i = C_i ln(T_i / T_i0) exactly.
  */
 
-import { StateReader, packState } from '@simengr/kernel';
+import { StateReader, exact, packState } from '@simengr/kernel';
 import type { Diagnostic, EngineV2, ParamSchema } from '@simengr/kernel';
 import { THERMAL_NETWORK_MANIFEST } from './manifest.js';
 
@@ -348,9 +348,9 @@ export const thermalNetwork: EngineV2<
 
   observe(s) {
     const { T, T0, C } = s;
-    const dSA = C[0]! * Math.log(T[0]! / T0[0]!);
-    const dSB = C[1]! * Math.log(T[1]! / T0[1]!);
-    const dSC = C[2]! * Math.log(T[2]! / T0[2]!);
+    const dSA = C[0]! * exact.log(T[0]! / T0[0]!);
+    const dSB = C[1]! * exact.log(T[1]! / T0[1]!);
+    const dSC = C[2]! * exact.log(T[2]! / T0[2]!);
     const mask = componentOfA(s);
     let cT = 0,
       cSum = 0;

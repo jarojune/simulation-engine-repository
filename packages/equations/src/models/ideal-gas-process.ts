@@ -6,6 +6,7 @@
  * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
+import { exact } from '@simengr/kernel';
 import { R } from '@simengr/kernel/constants';
 
 export interface GasState {
@@ -54,7 +55,7 @@ export function stateFromTVn(T: number, V: number, n: number): GasState {
 }
 
 function entropyChange(gas: Gas, a: GasState, b: GasState): number {
-  return a.n * molarCv(gas) * Math.log(b.T / a.T) + a.n * R.value * Math.log(b.V / a.V);
+  return a.n * molarCv(gas) * exact.log(b.T / a.T) + a.n * R.value * exact.log(b.V / a.V);
 }
 
 /** Constant volume, to temperature T2. */
@@ -90,15 +91,15 @@ export function isobaric(gas: Gas, s: GasState, V2: number): Leg {
 /** Constant temperature, to volume V2. */
 export function isothermal(_gas: Gas, s: GasState, V2: number): Leg {
   const to = stateFromTVn(s.T, V2, s.n);
-  const W = -s.n * R.value * s.T * Math.log(V2 / s.V);
+  const W = -s.n * R.value * s.T * exact.log(V2 / s.V);
   return {
     kind: 'isothermal',
     from: s,
     to,
-    Q: s.n * R.value * s.T * Math.log(V2 / s.V),
+    Q: s.n * R.value * s.T * exact.log(V2 / s.V),
     W,
     dU: 0,
-    dS: s.n * R.value * Math.log(V2 / s.V),
+    dS: s.n * R.value * exact.log(V2 / s.V),
     pressureAt: (V) => (s.n * R.value * s.T) / V,
   };
 }
@@ -106,7 +107,7 @@ export function isothermal(_gas: Gas, s: GasState, V2: number): Leg {
 /** No heat exchanged (reversible), to volume V2. */
 export function adiabatic(gas: Gas, s: GasState, V2: number): Leg {
   const g = gammaOf(gas);
-  const P2 = s.P * Math.pow(s.V / V2, g);
+  const P2 = s.P * exact.pow(s.V / V2, g);
   const to = stateFromPVn(P2, V2, s.n);
   return {
     kind: 'adiabatic',
@@ -117,7 +118,7 @@ export function adiabatic(gas: Gas, s: GasState, V2: number): Leg {
     W: (P2 * V2 - s.P * s.V) / (g - 1),
     dU: s.n * molarCv(gas) * (to.T - s.T),
     dS: 0,
-    pressureAt: (V) => s.P * Math.pow(s.V / V, g),
+    pressureAt: (V) => s.P * exact.pow(s.V / V, g),
   };
 }
 
@@ -182,9 +183,9 @@ export function carnotCycle(
   const g = gammaOf(gas);
   const a = stateFromTVn(Th, V1, n);
   const l1 = isothermal(gas, a, V2);
-  const V3 = V2 * Math.pow(Th / Tc, 1 / (g - 1));
+  const V3 = V2 * exact.pow(Th / Tc, 1 / (g - 1));
   const l2 = adiabatic(gas, l1.to, V3);
-  const V4 = V1 * Math.pow(Th / Tc, 1 / (g - 1));
+  const V4 = V1 * exact.pow(Th / Tc, 1 / (g - 1));
   const l3 = isothermal(gas, l2.to, V4);
   const l4 = adiabatic(gas, l3.to, V1);
   return [l1, l2, l3, l4];
@@ -239,9 +240,9 @@ export function braytonCycle(
 ): Leg[] {
   const g = gammaOf(gas);
   const a = stateFromTVn(T1, V1, n);
-  const l1 = adiabatic(gas, a, V1 * Math.pow(rp, -1 / g));
+  const l1 = adiabatic(gas, a, V1 * exact.pow(rp, -1 / g));
   const l2 = isobaric(gas, l1.to, (l1.to.V * T3) / l1.to.T);
-  const l3 = adiabatic(gas, l2.to, l2.to.V * Math.pow(rp, 1 / g));
+  const l3 = adiabatic(gas, l2.to, l2.to.V * exact.pow(rp, 1 / g));
   const l4 = isobaric(gas, l3.to, V1);
   return [l1, l2, l3, l4];
 }
@@ -312,7 +313,7 @@ export function reverseCycle(gas: Gas, legs: readonly Leg[]): Leg[] {
 
 /** Entropy of state s relative to ref (same amount of gas): nC_V ln(T/T₀) + nR ln(V/V₀). */
 export function entropyRelative(gas: Gas, s: GasState, ref: GasState): number {
-  return s.n * molarCv(gas) * Math.log(s.T / ref.T) + s.n * R.value * Math.log(s.V / ref.V);
+  return s.n * molarCv(gas) * exact.log(s.T / ref.T) + s.n * R.value * exact.log(s.V / ref.V);
 }
 
 export interface PathPoint {
@@ -336,7 +337,7 @@ export function sampleLeg(gas: Gas, leg: Leg, ref: GasState, samples = 48): Path
     if (leg.kind === 'isochoric') {
       s = stateFromTVn(from.T + u * (to.T - from.T), from.V, from.n);
     } else {
-      const V = from.V * Math.pow(to.V / from.V, u);
+      const V = from.V * exact.pow(to.V / from.V, u);
       s = stateFromPVn(leg.pressureAt!(V), V, from.n);
     }
     const S = leg.kind === 'adiabatic' ? sAdiabat : entropyRelative(gas, s, ref);

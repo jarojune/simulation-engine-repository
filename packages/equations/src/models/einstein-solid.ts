@@ -4,7 +4,7 @@
  * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { binomialBig, lnBinomial } from '@simengr/kernel';
+import { binomialBig, exact, lnBinomial } from '@simengr/kernel';
 
 /** Multiplicity Ω(N, q) = C(q + N − 1, q), exactly. */
 export function multiplicity(N: number, q: number): bigint {
@@ -36,7 +36,7 @@ export function sharedQuanta(NA: number, NB: number, q: number): SharedDistribut
     lnOmegaTotal.push(lnMultiplicity(NA, k) + lnMultiplicity(NB, q - k));
   }
   const max = Math.max(...lnOmegaTotal);
-  const w = lnOmegaTotal.map((x) => Math.exp(x - max));
+  const w = lnOmegaTotal.map((x) => exact.exp(x - max));
   const Z = w.reduce((s, x) => s + x, 0);
   const probability = w.map((x) => x / Z);
   return { qA, probability, lnOmegaTotal, mostProbable: lnOmegaTotal.indexOf(max) };
@@ -56,10 +56,10 @@ export interface EinsteinPerOscillator {
 export function einsteinProperties(t: number): EinsteinPerOscillator {
   if (t <= 0) return { energy: 0, heatCapacity: 0, entropy: 0 };
   const x = 1 / t;
-  const em1 = Math.expm1(x); // e^x − 1
+  const em1 = exact.expm1(x); // e^x − 1
   const energy = 1 / em1;
   // x² eˣ / (eˣ − 1)², written to avoid overflow for large x
-  const heatCapacity = x > 700 ? 0 : (x * x * Math.exp(x)) / (em1 * em1);
-  const entropy = x / em1 - Math.log1p(-Math.exp(-x));
+  const heatCapacity = x > 700 ? 0 : (x * x * exact.exp(x)) / (em1 * em1);
+  const entropy = x / em1 - exact.log1p(-exact.exp(-x));
   return { energy, heatCapacity, entropy };
 }

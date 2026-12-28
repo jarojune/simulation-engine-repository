@@ -18,7 +18,7 @@
  */
 
 import { R as R_CONST } from '@simengr/kernel/constants';
-import { brent, cubicRealRoots } from '@simengr/kernel';
+import { brent, cubicRealRoots, exact } from '@simengr/kernel';
 import { adaptiveSimpson } from '@simengr/kernel';
 
 const R = R_CONST.value;
@@ -105,7 +105,7 @@ export function spinodal(
 
 /** ∫ p dv along the isotherm t, from v1 to v2. */
 export function reducedWork(v1: number, v2: number, t: number): number {
-  return ((8 * t) / 3) * Math.log((3 * v2 - 1) / (3 * v1 - 1)) + 3 / v2 - 3 / v1;
+  return ((8 * t) / 3) * exact.log((3 * v2 - 1) / (3 * v1 - 1)) + 3 / v2 - 3 / v1;
 }
 
 export interface Coexistence {
@@ -154,7 +154,7 @@ export function coexistence(t: number): Coexistence {
     p: root,
     vLiquid,
     vGas,
-    latent: t * Math.log((3 * vGas - 1) / (3 * vLiquid - 1)),
+    latent: t * exact.log((3 * vGas - 1) / (3 * vLiquid - 1)),
   };
   if (coexistCache.size > 2000) coexistCache.clear();
   coexistCache.set(t, out);
@@ -164,7 +164,7 @@ export function coexistence(t: number): Coexistence {
 /** Saturation temperature (reduced) at reduced pressure 0 < p < 1: inverse of coexistence(t).p. */
 export function saturationTemperature(p: number): number {
   if (!(p > 0 && p < 1)) throw new RangeError(`saturationTemperature needs 0 < p < 1, got ${p}`);
-  const f = (t: number) => Math.log(coexistence(t).p / p);
+  const f = (t: number) => exact.log(coexistence(t).p / p);
   return brent(f, 0.2, 1 - 1e-9, { tol: 1e-14 }).root;
 }
 
@@ -175,7 +175,7 @@ export function saturationTemperature(p: number): number {
  * Here 4t is U's thermal part c_V R T = (3/2) R T, since R T_c = (8/3) P_c V_c.
  */
 export function reducedHelmholtz(v: number, t: number): number {
-  return 4 * t - 4 * t * Math.log(t) - 3 / v - ((8 * t) / 3) * Math.log(3 * v - 1);
+  return 4 * t - 4 * t * exact.log(t) - 3 / v - ((8 * t) / 3) * exact.log(3 * v - 1);
 }
 
 /** Molar Gibbs free energy g = f + p v, in units of P_c V_c. */
@@ -185,7 +185,7 @@ export function reducedGibbs(v: number, t: number): number {
 
 /** Molar entropy s = −∂f/∂t, in units of P_c V_c / T_c (up to a constant). */
 export function reducedEntropy(v: number, t: number): number {
-  return 4 * Math.log(t) + (8 / 3) * Math.log(3 * v - 1);
+  return 4 * exact.log(t) + (8 / 3) * exact.log(3 * v - 1);
 }
 
 /**
@@ -262,7 +262,7 @@ export function vdwBoyleTemperature(a: number, b: number): number {
 export function ljPotential(r: number, rc = Infinity): number {
   if (r >= rc) return 0;
   const lj = (x: number) => {
-    const i6 = 1 / x ** 6;
+    const i6 = 1 / exact.pow(x, 6);
     return 4 * i6 * (i6 - 1);
   };
   return Number.isFinite(rc) ? lj(r) - lj(rc) : lj(r);
@@ -274,11 +274,11 @@ export function ljPotential(r: number, rc = Infinity): number {
  * Negative below the Boyle temperature, where attraction wins.
  */
 export function ljSecondVirial(Tstar: number, dims: 2 | 3, rc = Infinity): number {
-  const mayer = (r: number) => Math.exp(-ljPotential(r, rc) / Tstar) - 1;
+  const mayer = (r: number) => exact.exp(-ljPotential(r, rc) / Tstar) - 1;
   const w = dims === 2 ? (r: number) => r : (r: number) => r * r;
   const pref = dims === 2 ? -Math.PI : -2 * Math.PI;
   // Below 0.5σ the Mayer function is −1 to machine precision at any sensible T*.
-  const core = dims === 2 ? 0.125 : 0.5 ** 3 / 3;
+  const core = dims === 2 ? 0.125 : exact.pow(0.5, 3) / 3;
   const upper = Math.min(rc, 12);
   let integral = -core;
   for (const [a, b] of [
@@ -292,7 +292,8 @@ export function ljSecondVirial(Tstar: number, dims: 2 | 3, rc = Infinity): numbe
   }
   // Tail beyond 12σ: e^{−u/kT} − 1 ≈ −u/kT ≈ 4r⁻⁶/T*.
   if (!Number.isFinite(rc)) {
-    integral += dims === 2 ? 4 / (Tstar * 4 * 12 ** 4) : 4 / (Tstar * 3 * 12 ** 3);
+    integral +=
+      dims === 2 ? 4 / (Tstar * 4 * exact.pow(12, 4)) : 4 / (Tstar * 3 * exact.pow(12, 3));
   }
   return pref * integral;
 }
@@ -323,7 +324,7 @@ export function fluidPressure(m: FluidModel, T: number, V: number): number {
 
 /** Molar entropy S(T, V) = R[c_V ln(T/T₀) + ln((V − b)/(V₀ − b))]. */
 export function fluidEntropy(m: FluidModel, T: number, V: number): number {
-  return R * (m.cv * Math.log(T / REFERENCE.T0) + Math.log((V - m.b) / (REFERENCE.V0 - m.b)));
+  return R * (m.cv * exact.log(T / REFERENCE.T0) + exact.log((V - m.b) / (REFERENCE.V0 - m.b)));
 }
 
 /** Molar internal energy U(T, V) = c_V R T − a/V. */
@@ -333,7 +334,7 @@ export function fluidEnergy(m: FluidModel, T: number, V: number): number {
 
 /** Temperature from entropy and volume: the inverse of fluidEntropy. */
 export function fluidTemperature(m: FluidModel, S: number, V: number): number {
-  return REFERENCE.T0 * Math.exp((S / R - Math.log((V - m.b) / (REFERENCE.V0 - m.b))) / m.cv);
+  return REFERENCE.T0 * exact.exp((S / R - exact.log((V - m.b) / (REFERENCE.V0 - m.b))) / m.cv);
 }
 
 /** The four potentials of one mole at (T, V): U, H = U + PV, F = U − TS, G = H − TS. */
@@ -462,5 +463,5 @@ export function legendre(
  * U(S) = (3/2) nR T₀ e^{2S/(3nR)} (S = 0 at T₀). Convex, with slope ∂U/∂S = T.
  */
 export function idealGasEnergyOfEntropy(S: number, n = 1, T0 = REFERENCE.T0): number {
-  return 1.5 * n * R * T0 * Math.exp((2 * S) / (3 * n * R));
+  return 1.5 * n * R * T0 * exact.exp((2 * S) / (3 * n * R));
 }

@@ -5,6 +5,8 @@
  * pressure = { kg: 1, m: -1, s: -2 }. Internally it is normalised to a fixed-order tuple.
  */
 
+import * as exact from '../numerics/exact.js';
+
 export const BASE_UNITS = ['m', 'kg', 's', 'K', 'mol', 'A', 'cd'] as const;
 export type BaseUnit = (typeof BASE_UNITS)[number];
 
@@ -79,7 +81,7 @@ export function dimensionScale(a: Dimension, scales: readonly number[]): number 
   let f = 1;
   for (let i = 0; i < BASE_UNITS.length; i++) {
     const e = a[i]!;
-    if (e !== 0) f *= Math.pow(scales[i]!, e);
+    if (e !== 0) f *= exact.pow(scales[i]!, e);
   }
   return f;
 }

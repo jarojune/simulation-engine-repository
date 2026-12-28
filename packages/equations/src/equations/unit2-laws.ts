@@ -4,7 +4,7 @@
  * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { defineEquation } from '@simengr/kernel';
+import { defineEquation, exact } from '@simengr/kernel';
 import { lnGamma } from '@simengr/kernel';
 
 const INDEPENDENT = 'Computed independently from the SI defining constants';
@@ -14,14 +14,14 @@ const lnOmegaEinstein = (q: number, N: number) => lnGamma(q + N) - lnGamma(q + 1
 
 /** Solve an increasing function f(x) = target for x in [lo, hi] by bisection in log space. */
 function invertIncreasing(f: (x: number) => number, target: number, lo: number, hi: number) {
-  let a = Math.log(lo),
-    b = Math.log(hi);
+  let a = exact.log(lo),
+    b = exact.log(hi);
   for (let i = 0; i < 200; i++) {
     const m = 0.5 * (a + b);
-    if (f(Math.exp(m)) < target) a = m;
+    if (f(exact.exp(m)) < target) a = m;
     else b = m;
   }
-  return Math.exp(0.5 * (a + b));
+  return exact.exp(0.5 * (a + b));
 }
 
 export const firstLaw = defineEquation({
@@ -67,11 +67,11 @@ export const isothermalWork = defineEquation({
   },
   constants: ['R'],
   solve: {
-    W: ({ n, T, V1, V2 }, { R }) => -n * R * T * Math.log(V2 / V1),
-    n: ({ W, T, V1, V2 }, { R }) => -W / (R * T * Math.log(V2 / V1)),
-    T: ({ W, n, V1, V2 }, { R }) => -W / (n * R * Math.log(V2 / V1)),
-    V2: ({ W, n, T, V1 }, { R }) => V1 * Math.exp(-W / (n * R * T)),
-    V1: ({ W, n, T, V2 }, { R }) => V2 * Math.exp(W / (n * R * T)),
+    W: ({ n, T, V1, V2 }, { R }) => -n * R * T * exact.log(V2 / V1),
+    n: ({ W, T, V1, V2 }, { R }) => -W / (R * T * exact.log(V2 / V1)),
+    T: ({ W, n, V1, V2 }, { R }) => -W / (n * R * exact.log(V2 / V1)),
+    V2: ({ W, n, T, V1 }, { R }) => V1 * exact.exp(-W / (n * R * T)),
+    V1: ({ W, n, T, V2 }, { R }) => V2 * exact.exp(W / (n * R * T)),
   },
   validity: 'Ideal gas, quasi-static (reversible) process at constant temperature.',
   derivedFrom: ['ideal-gas-law'],
@@ -84,8 +84,8 @@ export const isothermalWork = defineEquation({
     },
   ],
   sample: (rng) => {
-    const V1 = Math.exp(rng.uniform(Math.log(1e-4), Math.log(1)));
-    return { V1, V2: V1 * Math.exp(rng.uniform(-2, 2)) };
+    const V1 = exact.exp(rng.uniform(exact.log(1e-4), exact.log(1)));
+    return { V1, V2: V1 * exact.exp(rng.uniform(-2, 2)) };
   },
 });
 
@@ -102,11 +102,11 @@ export const adiabaticRelation = defineEquation({
     gamma: 'gamma',
   },
   solve: {
-    P2: ({ P1, V1, V2, gamma }) => P1 * Math.pow(V1 / V2, gamma),
-    P1: ({ P2, V1, V2, gamma }) => P2 * Math.pow(V2 / V1, gamma),
-    V2: ({ P1, V1, P2, gamma }) => V1 * Math.pow(P1 / P2, 1 / gamma),
-    V1: ({ P1, P2, V2, gamma }) => V2 * Math.pow(P2 / P1, 1 / gamma),
-    gamma: ({ P1, V1, P2, V2 }) => Math.log(P2 / P1) / Math.log(V1 / V2),
+    P2: ({ P1, V1, V2, gamma }) => P1 * exact.pow(V1 / V2, gamma),
+    P1: ({ P2, V1, V2, gamma }) => P2 * exact.pow(V2 / V1, gamma),
+    V2: ({ P1, V1, P2, gamma }) => V1 * exact.pow(P1 / P2, 1 / gamma),
+    V1: ({ P1, P2, V2, gamma }) => V2 * exact.pow(P2 / P1, 1 / gamma),
+    gamma: ({ P1, V1, P2, V2 }) => exact.log(P2 / P1) / exact.log(V1 / V2),
   },
   validity: 'Ideal gas with constant heat capacities, quasi-static process with no heat exchange.',
   derivedFrom: ['first-law', 'ideal-gas-law'],
@@ -119,8 +119,8 @@ export const adiabaticRelation = defineEquation({
     },
   ],
   sample: (rng) => {
-    const V1 = Math.exp(rng.uniform(Math.log(1e-4), Math.log(1)));
-    return { V1, V2: V1 * Math.exp(rng.uniform(0.1, 1.5) * (rng.next() < 0.5 ? -1 : 1)) };
+    const V1 = exact.exp(rng.uniform(exact.log(1e-4), exact.log(1)));
+    return { V1, V2: V1 * exact.exp(rng.uniform(0.1, 1.5) * (rng.next() < 0.5 ? -1 : 1)) };
   },
 });
 
@@ -305,10 +305,10 @@ export const isothermalEntropyChange = defineEquation({
   },
   constants: ['R'],
   solve: {
-    dS: ({ n, V1, V2 }, { R }) => n * R * Math.log(V2 / V1),
-    n: ({ dS, V1, V2 }, { R }) => dS / (R * Math.log(V2 / V1)),
-    V2: ({ dS, n, V1 }, { R }) => V1 * Math.exp(dS / (n * R)),
-    V1: ({ dS, n, V2 }, { R }) => V2 * Math.exp(-dS / (n * R)),
+    dS: ({ n, V1, V2 }, { R }) => n * R * exact.log(V2 / V1),
+    n: ({ dS, V1, V2 }, { R }) => dS / (R * exact.log(V2 / V1)),
+    V2: ({ dS, n, V1 }, { R }) => V1 * exact.exp(dS / (n * R)),
+    V1: ({ dS, n, V2 }, { R }) => V2 * exact.exp(-dS / (n * R)),
   },
   validity: 'Ideal gas, same temperature at start and end (any path, since S is a state function).',
   derivedFrom: ['isothermal-work', 'clausius-entropy'],
@@ -321,8 +321,8 @@ export const isothermalEntropyChange = defineEquation({
     },
   ],
   sample: (rng) => {
-    const V1 = Math.exp(rng.uniform(Math.log(1e-4), Math.log(1)));
-    return { V1, V2: V1 * Math.exp(rng.uniform(0.1, 2) * (rng.next() < 0.5 ? -1 : 1)) };
+    const V1 = exact.exp(rng.uniform(exact.log(1e-4), exact.log(1)));
+    return { V1, V2: V1 * exact.exp(rng.uniform(0.1, 2) * (rng.next() < 0.5 ? -1 : 1)) };
   },
 });
 
@@ -396,19 +396,19 @@ export const boltzmannEntropy = defineEquation({
   symbols: { S: 'S', Omega: 'Omega' },
   constants: ['k_B'],
   solve: {
-    S: ({ Omega }, { k_B }) => k_B * Math.log(Omega),
-    Omega: ({ S }, { k_B }) => Math.exp(S / k_B),
+    S: ({ Omega }, { k_B }) => k_B * exact.log(Omega),
+    Omega: ({ S }, { k_B }) => exact.exp(S / k_B),
   },
   validity: 'Isolated system in equilibrium, all accessible microstates equally likely.',
   examples: [
     {
-      given: { Omega: 2 ** 100 },
+      given: { Omega: exact.pow(2, 100) },
       expect: { S: 9.569_929_616_929_08e-22 },
       note: '100 coins: 2¹⁰⁰ possible sequences',
       source: INDEPENDENT,
     },
   ],
-  sample: (rng) => ({ Omega: Math.exp(rng.uniform(1, 600)) }),
+  sample: (rng) => ({ Omega: exact.exp(rng.uniform(1, 600)) }),
 });
 
 export const idealGasInternalEnergy = defineEquation({
@@ -459,13 +459,19 @@ export const idealGasEntropyChange = defineEquation({
   constants: ['R'],
   solve: {
     dS: ({ n, Cv, T1, T2, V1, V2 }, { R }) =>
-      n * Cv * Math.log(T2 / T1) + n * R * Math.log(V2 / V1),
-    T2: ({ dS, n, Cv, T1, V1, V2 }, { R }) => T1 * Math.exp((dS / n - R * Math.log(V2 / V1)) / Cv),
-    T1: ({ dS, n, Cv, T2, V1, V2 }, { R }) => T2 * Math.exp(-(dS / n - R * Math.log(V2 / V1)) / Cv),
-    V2: ({ dS, n, Cv, T1, T2, V1 }, { R }) => V1 * Math.exp((dS / n - Cv * Math.log(T2 / T1)) / R),
-    V1: ({ dS, n, Cv, T1, T2, V2 }, { R }) => V2 * Math.exp(-(dS / n - Cv * Math.log(T2 / T1)) / R),
-    n: ({ dS, Cv, T1, T2, V1, V2 }, { R }) => dS / (Cv * Math.log(T2 / T1) + R * Math.log(V2 / V1)),
-    Cv: ({ dS, n, T1, T2, V1, V2 }, { R }) => (dS / n - R * Math.log(V2 / V1)) / Math.log(T2 / T1),
+      n * Cv * exact.log(T2 / T1) + n * R * exact.log(V2 / V1),
+    T2: ({ dS, n, Cv, T1, V1, V2 }, { R }) =>
+      T1 * exact.exp((dS / n - R * exact.log(V2 / V1)) / Cv),
+    T1: ({ dS, n, Cv, T2, V1, V2 }, { R }) =>
+      T2 * exact.exp(-(dS / n - R * exact.log(V2 / V1)) / Cv),
+    V2: ({ dS, n, Cv, T1, T2, V1 }, { R }) =>
+      V1 * exact.exp((dS / n - Cv * exact.log(T2 / T1)) / R),
+    V1: ({ dS, n, Cv, T1, T2, V2 }, { R }) =>
+      V2 * exact.exp(-(dS / n - Cv * exact.log(T2 / T1)) / R),
+    n: ({ dS, Cv, T1, T2, V1, V2 }, { R }) =>
+      dS / (Cv * exact.log(T2 / T1) + R * exact.log(V2 / V1)),
+    Cv: ({ dS, n, T1, T2, V1, V2 }, { R }) =>
+      (dS / n - R * exact.log(V2 / V1)) / exact.log(T2 / T1),
   },
   validity:
     'Ideal gas with constant C_V; any process, reversible or not, between equilibrium states.',
@@ -486,12 +492,12 @@ export const idealGasEntropyChange = defineEquation({
   ],
   sample: (rng) => {
     const T1 = rng.uniform(100, 1000);
-    const V1 = Math.exp(rng.uniform(Math.log(1e-4), Math.log(1)));
+    const V1 = exact.exp(rng.uniform(exact.log(1e-4), exact.log(1)));
     return {
       T1,
-      T2: T1 * Math.exp(rng.uniform(0.1, 1) * (rng.next() < 0.5 ? -1 : 1)),
+      T2: T1 * exact.exp(rng.uniform(0.1, 1) * (rng.next() < 0.5 ? -1 : 1)),
       V1,
-      V2: V1 * Math.exp(rng.uniform(0.1, 1) * (rng.next() < 0.5 ? -1 : 1)),
+      V2: V1 * exact.exp(rng.uniform(0.1, 1) * (rng.next() < 0.5 ? -1 : 1)),
       Cv: rng.uniform(12, 30),
     };
   },
@@ -510,9 +516,9 @@ export const ottoEfficiency = defineEquation({
     gamma: 'gamma',
   },
   solve: {
-    eta: ({ r, gamma }) => 1 - Math.pow(r, 1 - gamma),
-    r: ({ eta, gamma }) => Math.pow(1 - eta, 1 / (1 - gamma)),
-    gamma: ({ eta, r }) => 1 - Math.log(1 - eta) / Math.log(r),
+    eta: ({ r, gamma }) => 1 - exact.pow(r, 1 - gamma),
+    r: ({ eta, gamma }) => exact.pow(1 - eta, 1 / (1 - gamma)),
+    gamma: ({ eta, r }) => 1 - exact.log(1 - eta) / exact.log(r),
   },
   validity:
     'Air-standard cycle: ideal gas, reversible adiabats, heat added and removed at constant volume.',
@@ -543,9 +549,9 @@ export const dieselEfficiency = defineEquation({
   },
   solve: {
     eta: ({ r, rc, gamma }) =>
-      1 - (Math.pow(rc, gamma) - 1) / (gamma * (rc - 1) * Math.pow(r, gamma - 1)),
+      1 - (exact.pow(rc, gamma) - 1) / (gamma * (rc - 1) * exact.pow(r, gamma - 1)),
     r: ({ eta, rc, gamma }) =>
-      Math.pow((Math.pow(rc, gamma) - 1) / (gamma * (rc - 1) * (1 - eta)), 1 / (gamma - 1)),
+      exact.pow((exact.pow(rc, gamma) - 1) / (gamma * (rc - 1) * (1 - eta)), 1 / (gamma - 1)),
   },
   validity:
     'Air-standard cycle: ideal gas, reversible adiabats, heat added at constant pressure and removed at constant volume.',
@@ -578,9 +584,9 @@ export const braytonEfficiency = defineEquation({
     gamma: 'gamma',
   },
   solve: {
-    eta: ({ rp, gamma }) => 1 - Math.pow(rp, (1 - gamma) / gamma),
-    rp: ({ eta, gamma }) => Math.pow(1 - eta, gamma / (1 - gamma)),
-    gamma: ({ eta, rp }) => 1 / (1 + Math.log(1 - eta) / Math.log(rp)),
+    eta: ({ rp, gamma }) => 1 - exact.pow(rp, (1 - gamma) / gamma),
+    rp: ({ eta, gamma }) => exact.pow(1 - eta, gamma / (1 - gamma)),
+    gamma: ({ eta, rp }) => 1 / (1 + exact.log(1 - eta) / exact.log(rp)),
   },
   validity:
     'Air-standard cycle: ideal gas, reversible adiabats, heat exchanged at constant pressure.',
@@ -676,11 +682,11 @@ export const einsteinMultiplicity = defineEquation({
   },
   solve: {
     // Through the gamma function, so solving for N or q numerically sees a smooth curve.
-    Omega: ({ q, N }) => Math.exp(lnOmegaEinstein(q, N)),
+    Omega: ({ q, N }) => exact.exp(lnOmegaEinstein(q, N)),
     // Ω grows with N (for q > 0) and with q (for N > 1): bisect on ln Ω.
-    N: ({ Omega, q }) => invertIncreasing((N) => lnOmegaEinstein(q, N), Math.log(Omega), 1, 1e12),
+    N: ({ Omega, q }) => invertIncreasing((N) => lnOmegaEinstein(q, N), exact.log(Omega), 1, 1e12),
     q: ({ Omega, N }) =>
-      invertIncreasing((q) => lnOmegaEinstein(q, N), Math.log(Omega), 1e-9, 1e12),
+      invertIncreasing((q) => lnOmegaEinstein(q, N), exact.log(Omega), 1e-9, 1e12),
   },
   validity:
     'Identical, independent quantum oscillators with equally spaced levels (Einstein model).',
@@ -717,10 +723,10 @@ export const freeExpansionEntropy = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    dS: ({ N, V1, V2 }, { k_B }) => N * k_B * Math.log(V2 / V1),
-    N: ({ dS, V1, V2 }, { k_B }) => dS / (k_B * Math.log(V2 / V1)),
-    V2: ({ dS, N, V1 }, { k_B }) => V1 * Math.exp(dS / (N * k_B)),
-    V1: ({ dS, N, V2 }, { k_B }) => V2 * Math.exp(-dS / (N * k_B)),
+    dS: ({ N, V1, V2 }, { k_B }) => N * k_B * exact.log(V2 / V1),
+    N: ({ dS, V1, V2 }, { k_B }) => dS / (k_B * exact.log(V2 / V1)),
+    V2: ({ dS, N, V1 }, { k_B }) => V1 * exact.exp(dS / (N * k_B)),
+    V1: ({ dS, N, V2 }, { k_B }) => V2 * exact.exp(-dS / (N * k_B)),
   },
   validity:
     'Ideal gas, initial and final equilibrium states at the same temperature. In 2D, read V as area.',
@@ -734,8 +740,8 @@ export const freeExpansionEntropy = defineEquation({
     },
   ],
   sample: (rng) => {
-    const V1 = Math.exp(rng.uniform(Math.log(1e-4), Math.log(1)));
-    return { V1, V2: V1 * Math.exp(rng.uniform(0.1, 2)), N: Math.exp(rng.uniform(1, 50)) };
+    const V1 = exact.exp(rng.uniform(exact.log(1e-4), exact.log(1)));
+    return { V1, V2: V1 * exact.exp(rng.uniform(0.1, 2)), N: exact.exp(rng.uniform(1, 50)) };
   },
 });
 
@@ -753,8 +759,8 @@ export const mixingEntropy = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    dS: ({ N, x }, { k_B }) => -N * k_B * (x * Math.log(x) + (1 - x) * Math.log(1 - x)),
-    N: ({ dS, x }, { k_B }) => -dS / (k_B * (x * Math.log(x) + (1 - x) * Math.log(1 - x))),
+    dS: ({ N, x }, { k_B }) => -N * k_B * (x * exact.log(x) + (1 - x) * exact.log(1 - x)),
+    N: ({ dS, x }, { k_B }) => -dS / (k_B * (x * exact.log(x) + (1 - x) * exact.log(1 - x))),
   },
   validity:
     'Ideal gases of different kinds, same temperature and pressure. Identical gases do not mix in this sense (Gibbs paradox): ΔS = 0.',
@@ -767,7 +773,7 @@ export const mixingEntropy = defineEquation({
       source: INDEPENDENT,
     },
   ],
-  sample: (rng) => ({ x: rng.uniform(0.05, 0.45), N: Math.exp(rng.uniform(1, 50)) }),
+  sample: (rng) => ({ x: rng.uniform(0.05, 0.45), N: exact.exp(rng.uniform(1, 50)) }),
 });
 
 /** Unit 2 equations in teaching order. */

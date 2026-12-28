@@ -1,5 +1,7 @@
 /** Ordinary differential equations y' = f(t, y). */
 
+import * as exact from './exact.js';
+
 export type OdeRhs = (t: number, y: readonly number[]) => number[];
 
 function axpy(y: readonly number[], h: number, ...terms: [number, readonly number[]][]): number[] {
@@ -101,7 +103,7 @@ export function integrateRK45(
     } else {
       rejected++;
     }
-    const factor = err === 0 ? 5 : Math.min(5, Math.max(0.2, 0.9 * Math.pow(err, -1 / 5)));
+    const factor = err === 0 ? 5 : Math.min(5, Math.max(0.2, 0.9 * exact.pow(err, -1 / 5)));
     h *= factor;
   }
   return { y, steps, rejected };
