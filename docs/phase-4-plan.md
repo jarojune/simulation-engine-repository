@@ -1,6 +1,7 @@
 # Phase 4 plan: hosts beyond the browser
 
-**Status: accepted (2026-12-17); steps 0 to 7 and 7b done; steps 8 to 10 are left.** JRJune accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17,
+**Status: accepted (2026-12-17); steps 0 to 7 and 7b done; steps 8 to 10 are left.**
+JRJune accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17,
 so every decision in section 2 is now decided. Before that, the status was: proposed; the owner's
 four questions answered (2026-12-15). JRJune concurred with all four recommendations in section 7 on
 pull request 50, so P4-D1, P4-D7, P4-D9 and P4-D10 are decided. The other decisions are the plan's
