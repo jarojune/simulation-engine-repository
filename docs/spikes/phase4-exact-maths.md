@@ -3,7 +3,8 @@
 What changed when the kernel, the equations and the engines took `exp`, `log`, `pow`, `sin` and
 their kin from the kernel's `exact`, a port of fdlibm, instead of from `Math` (P4-D1 in the
 [phase 4 plan](../phase-4-plan.md)). This is the evidence for P4-D9's light physics re-check, in
-which JRJune confirms the claims' measured values and the sweep.
+which JRJune confirms the claims' measured values and the sweep. **Confirmed by JRJune on
+2026-12-28**, after pull request 105 merged.
 
 - **Before:** commit `e36e8e9` (`main` on 2026-12-28). **After:** commit `a4c84db`.
 - Measured on 2026-12-28 on a Linux cloud VM with Node 22; the sweep ran in GitHub Actions.

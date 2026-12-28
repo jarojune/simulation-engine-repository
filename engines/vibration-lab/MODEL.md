@@ -269,5 +269,5 @@ The independent check P4-D11 asks for, since vibration is outside the owner's fi
 **Since the review (2026-12-28): the kernel's exact maths** (phase 4, step 1; P4-D1). The drive's
 `sin` now comes from the kernel, not from `Math`, so a driven run differs in its last bits. That
 moved 3 of the 21 golden traces. No claim's tolerance, seed or statement changed, and every claim
-passes ([the numbers, old and new](../../docs/spikes/phase4-exact-maths.md)). JRJune's light
-re-check (P4-D9) is pending; the approval above does not cover this change yet.
+passes ([the numbers, old and new](../../docs/spikes/phase4-exact-maths.md)). JRJune
+confirmed the measured values and the 200-seed sweep on 2026-12-28 (P4-D9's light re-check).
