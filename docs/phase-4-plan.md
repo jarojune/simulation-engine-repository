@@ -1,7 +1,6 @@
 # Phase 4 plan: hosts beyond the browser
 
-**Status: accepted (2026-12-17); steps 0 to 7 and 7b done; step 1's light physics re-check (P4-D9)
-waits for JRJune; steps 8 to 10 are left.** JRJune accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17,
+**Status: accepted (2026-12-17); steps 0 to 7 and 7b done; steps 8 to 10 are left.** JRJune accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17,
 so every decision in section 2 is now decided. Before that, the status was: proposed; the owner's
 four questions answered (2026-12-15). JRJune concurred with all four recommendations in section 7 on
 pull request 50, so P4-D1, P4-D7, P4-D9 and P4-D10 are decided. The other decisions are the plan's
@@ -140,7 +139,7 @@ at random params.
   in the plan.
 - The physics re-check of P4-D9. Waits for phase 3's gate (P4-D10).
 
-**Done (2026-12-28), except the light physics re-check, which waits for JRJune.** The accuracy,
+**Done (2026-12-28).** JRJune confirmed the light physics re-check (P4-D9) that day. The accuracy,
 the traces, every claim's measured value and the sweep are in the
 [write-up](spikes/phase4-exact-maths.md). In short:
 

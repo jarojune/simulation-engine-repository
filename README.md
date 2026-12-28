@@ -36,7 +36,7 @@ uses them.
 - **Phase 4, hosts beyond the browser (under way).** Run records, batch sweeps, a CLI and JSON
   protocol, and a first program outside thermo-explore. Done so far: exact maths (steps 0 and 1,
   unreleased): the kernel computes `exp`, `log`, `pow`, `sin` and their kin itself, so every engine
-  gives the same bits in Chromium and in Node, and its light physics re-check waits for the owner;
+  gives the same bits in Chromium and in Node, and the owner confirmed the numbers (2026-12-28);
   save and restore (step 2): every engine writes its state as numbers and restores it, the driver
   saves the generator beside it, and the conformance suite checks that a restored run continues bit
   for bit; run records in `@simengr/runtime` (step 3, unreleased): a run as JSON that replays bit

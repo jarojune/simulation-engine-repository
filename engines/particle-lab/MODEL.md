@@ -312,5 +312,5 @@ tolerances changed under P3-D10 are accepted. Notes:
 `cos` now come from the kernel, not from `Math`, so the starting velocities of the equal-speeds
 action differ in the last bit. That moved 3 of the 42 golden traces, the ones that use the action.
 No claim's tolerance, seed or statement changed, and every claim passes ([the numbers, old and
-new](../../docs/spikes/phase4-exact-maths.md)). JRJune's light re-check (P4-D9) is pending; the
-approval above does not cover this change yet.
+new](../../docs/spikes/phase4-exact-maths.md)). JRJune confirmed the
+measured values and the 200-seed sweep on 2026-12-28 (P4-D9's light re-check).
