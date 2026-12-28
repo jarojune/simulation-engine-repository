@@ -15,7 +15,7 @@
  * balance, so the chain samples the Boltzmann distribution e^{−E/k_BT}/Z.
  */
 
-import { StateReader, envelopeDiagnostics, expectSize, packState } from '@simengr/kernel';
+import { StateReader, envelopeDiagnostics, exact, expectSize, packState } from '@simengr/kernel';
 import type { Diagnostic, EngineV2, ParamSchema } from '@simengr/kernel';
 import type { Rng } from '@simengr/kernel';
 import { MONTE_CARLO_MANIFEST } from './manifest.js';
@@ -139,7 +139,7 @@ const params: ParamSchema<MonteCarloParams> = {
 
 /** Metropolis acceptance probability for an energy change ΔE at temperature kT. */
 export function metropolisAcceptance(dE: number, kT: number): number {
-  return dE <= 0 ? 1 : Math.exp(-dE / kT);
+  return dE <= 0 ? 1 : exact.exp(-dE / kT);
 }
 
 function fillAcceptance(s: MonteCarloState): void {

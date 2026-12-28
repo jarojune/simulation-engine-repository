@@ -3,7 +3,7 @@
  * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { defineEquation } from '@simengr/kernel';
+import { defineEquation, exact } from '@simengr/kernel';
 import { brent } from '@simengr/kernel';
 
 const MPMATH = 'Computed independently with mpmath (40 digits) from CODATA 2022 / SI values';
@@ -206,14 +206,14 @@ export const newtonCooling = defineEquation({
     tau: { quantity: 't', latex: '\\tau', name: 'Time constant' },
   },
   solve: {
-    T: ({ Tinf, T0, t, tau }) => Tinf + (T0 - Tinf) * Math.exp(-t / tau),
+    T: ({ Tinf, T0, t, tau }) => Tinf + (T0 - Tinf) * exact.exp(-t / tau),
     Tinf: ({ T, T0, t, tau }) => {
-      const e = Math.exp(-t / tau);
+      const e = exact.exp(-t / tau);
       return (T - T0 * e) / (1 - e);
     },
-    T0: ({ T, Tinf, t, tau }) => Tinf + (T - Tinf) * Math.exp(t / tau),
-    t: ({ T, Tinf, T0, tau }) => tau * Math.log((T0 - Tinf) / (T - Tinf)),
-    tau: ({ T, Tinf, T0, t }) => t / Math.log((T0 - Tinf) / (T - Tinf)),
+    T0: ({ T, Tinf, t, tau }) => Tinf + (T - Tinf) * exact.exp(t / tau),
+    t: ({ T, Tinf, T0, tau }) => tau * exact.log((T0 - Tinf) / (T - Tinf)),
+    tau: ({ T, Tinf, T0, t }) => t / exact.log((T0 - Tinf) / (T - Tinf)),
   },
   validity: 'Lumped body (Bi < 0.1), constant h and surroundings temperature.',
   derivedFrom: ['lumped-time-constant'],
@@ -229,7 +229,7 @@ export const newtonCooling = defineEquation({
     const Tinf = rng.uniform(250, 400);
     const sign = rng.next() < 0.5 ? -1 : 1;
     const T0 = Math.max(10, Tinf + sign * rng.uniform(5, 200));
-    const tau = Math.exp(rng.uniform(Math.log(10), Math.log(1e4)));
+    const tau = exact.exp(rng.uniform(exact.log(10), exact.log(1e4)));
     return { Tinf, T0, tau, t: tau * rng.uniform(0.05, 3) };
   },
 });
@@ -247,15 +247,16 @@ export const planckLaw = defineEquation({
   constants: ['h', 'c', 'k_B'],
   solve: {
     M: ({ lambda, T }, { h, c, k_B }) =>
-      (2 * Math.PI * h * c * c) / lambda ** 5 / Math.expm1((h * c) / (lambda * k_B * T)),
+      (2 * Math.PI * h * c * c) / exact.pow(lambda, 5) / exact.expm1((h * c) / (lambda * k_B * T)),
     T: ({ M, lambda }, { h, c, k_B }) =>
-      (h * c) / (lambda * k_B * Math.log1p((2 * Math.PI * h * c * c) / (lambda ** 5 * M))),
+      (h * c) /
+      (lambda * k_B * exact.log1p((2 * Math.PI * h * c * c) / (exact.pow(lambda, 5) * M))),
     // Each exitance below the peak occurs at two wavelengths; this is the short one, below
     // λ_max, where M rises steeply with λ. Solve for x = hc/(λk_BT) beyond the peak.
     lambda: ({ M, T }, { h, c, k_B }) => {
-      const scale = (2 * Math.PI * (k_B * T) ** 5) / (h ** 4 * c ** 3);
-      const lnY = Math.log(M / scale);
-      const g = (x: number) => 5 * Math.log(x) - Math.log(Math.expm1(x)) - lnY;
+      const scale = (2 * Math.PI * exact.pow(k_B * T, 5)) / (exact.pow(h, 4) * exact.pow(c, 3));
+      const lnY = exact.log(M / scale);
+      const g = (x: number) => 5 * exact.log(x) - exact.log(exact.expm1(x)) - lnY;
       if (!(g(PLANCK_PEAK_X) >= 0) || !(g(700) < 0)) return NaN;
       const x = brent(g, PLANCK_PEAK_X, 700, { tol: 1e-14 }).root;
       return (h * c) / (x * k_B * T);
@@ -279,7 +280,7 @@ export const planckLaw = defineEquation({
     },
   ],
   sample: (rng) => {
-    const T = Math.exp(rng.uniform(Math.log(200), Math.log(20000)));
+    const T = exact.exp(rng.uniform(exact.log(200), exact.log(20000)));
     return { T, lambda: (2.897_771_955e-3 / T) * rng.uniform(0.15, 0.95) };
   },
 });
@@ -292,8 +293,8 @@ export const stefanBoltzmann = defineEquation({
   symbols: { j: 'j', T: 'T' },
   constants: ['sigma_SB'],
   solve: {
-    j: ({ T }, { sigma_SB }) => sigma_SB * T ** 4,
-    T: ({ j }, { sigma_SB }) => Math.pow(j / sigma_SB, 0.25),
+    j: ({ T }, { sigma_SB }) => sigma_SB * exact.pow(T, 4),
+    T: ({ j }, { sigma_SB }) => exact.pow(j / sigma_SB, 0.25),
   },
   validity: 'Ideal black body.',
   derivedFrom: ['planck-law'],
@@ -350,13 +351,16 @@ export const radiativeExchange = defineEquation({
   },
   constants: ['sigma_SB'],
   solve: {
-    Qdot: ({ eps, A, T, Tsur }, { sigma_SB }) => eps * sigma_SB * A * (T ** 4 - Tsur ** 4),
-    eps: ({ Qdot, A, T, Tsur }, { sigma_SB }) => Qdot / (sigma_SB * A * (T ** 4 - Tsur ** 4)),
-    A: ({ Qdot, eps, T, Tsur }, { sigma_SB }) => Qdot / (eps * sigma_SB * (T ** 4 - Tsur ** 4)),
+    Qdot: ({ eps, A, T, Tsur }, { sigma_SB }) =>
+      eps * sigma_SB * A * (exact.pow(T, 4) - exact.pow(Tsur, 4)),
+    eps: ({ Qdot, A, T, Tsur }, { sigma_SB }) =>
+      Qdot / (sigma_SB * A * (exact.pow(T, 4) - exact.pow(Tsur, 4))),
+    A: ({ Qdot, eps, T, Tsur }, { sigma_SB }) =>
+      Qdot / (eps * sigma_SB * (exact.pow(T, 4) - exact.pow(Tsur, 4))),
     T: ({ Qdot, eps, A, Tsur }, { sigma_SB }) =>
-      Math.pow(Qdot / (eps * sigma_SB * A) + Tsur ** 4, 0.25),
+      exact.pow(Qdot / (eps * sigma_SB * A) + exact.pow(Tsur, 4), 0.25),
     Tsur: ({ Qdot, eps, A, T }, { sigma_SB }) =>
-      Math.pow(T ** 4 - Qdot / (eps * sigma_SB * A), 0.25),
+      exact.pow(exact.pow(T, 4) - Qdot / (eps * sigma_SB * A), 0.25),
   },
   validity:
     'A gray, diffuse body much smaller than its surroundings (or fully enclosed by them), with no absorbing medium between.',

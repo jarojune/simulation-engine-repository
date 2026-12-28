@@ -4,7 +4,7 @@
  * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { defineEquation } from '@simengr/kernel';
+import { defineEquation, exact } from '@simengr/kernel';
 import { cubicRealRoots } from '@simengr/kernel';
 
 const MPMATH = 'Computed independently with mpmath (40 digits) from CODATA 2022 / SI values';
@@ -30,7 +30,7 @@ function vdwGasMolarVolume(P: number, T: number, a: number, b: number, R: number
 
 /** Draw a, b like the real gases (CRC table) and a supercritical temperature. */
 function sampleVdw(rng: { uniform(lo: number, hi: number): number }, R = 8.314_462_618) {
-  const a = Math.exp(rng.uniform(Math.log(3e-3), Math.log(2)));
+  const a = exact.exp(rng.uniform(exact.log(3e-3), exact.log(2)));
   const b = rng.uniform(1.5e-5, 1.5e-4);
   const Tc = (8 * a) / (27 * R * b);
   return { a, b, T: Tc * rng.uniform(2, 20) };
@@ -60,8 +60,8 @@ export const enthalpy = defineEquation({
     },
   ],
   sample: (rng) => ({
-    U: Math.exp(rng.uniform(0, Math.log(1e6))),
-    P: Math.exp(rng.uniform(Math.log(1e3), Math.log(1e7))),
+    U: exact.exp(rng.uniform(0, exact.log(1e6))),
+    P: exact.exp(rng.uniform(exact.log(1e3), exact.log(1e7))),
     V: rng.uniform(1e-4, 1),
   }),
 });
@@ -96,9 +96,9 @@ export const helmholtzDefinition = defineEquation({
     },
   ],
   sample: (rng) => ({
-    U: Math.exp(rng.uniform(0, Math.log(1e6))),
+    U: exact.exp(rng.uniform(0, exact.log(1e6))),
     T: rng.uniform(10, 3000),
-    S: Math.exp(rng.uniform(Math.log(0.1), Math.log(1e3))),
+    S: exact.exp(rng.uniform(exact.log(0.1), exact.log(1e3))),
   }),
 });
 
@@ -132,9 +132,9 @@ export const gibbsFreeEnergy = defineEquation({
     },
   ],
   sample: (rng) => ({
-    H: Math.exp(rng.uniform(0, Math.log(1e6))),
+    H: exact.exp(rng.uniform(0, exact.log(1e6))),
     T: rng.uniform(10, 3000),
-    S: Math.exp(rng.uniform(Math.log(0.1), Math.log(1e3))),
+    S: exact.exp(rng.uniform(exact.log(0.1), exact.log(1e3))),
   }),
 });
 
@@ -176,8 +176,8 @@ export const vanDerWaals = defineEquation({
   ],
   sample: (rng) => {
     const { a, b, T } = sampleVdw(rng);
-    const n = Math.exp(rng.uniform(Math.log(1e-3), Math.log(10)));
-    return { a, b, T, n, V: n * b * Math.exp(rng.uniform(Math.log(3), Math.log(1e4))) };
+    const n = exact.exp(rng.uniform(exact.log(1e-3), exact.log(10)));
+    return { a, b, T, n, V: n * b * exact.exp(rng.uniform(exact.log(3), exact.log(1e4))) };
   },
 });
 
@@ -211,7 +211,7 @@ export const vdwCriticalTemperature = defineEquation({
     },
   ],
   sample: (rng) => ({
-    a: Math.exp(rng.uniform(Math.log(3e-3), Math.log(2))),
+    a: exact.exp(rng.uniform(exact.log(3e-3), exact.log(2))),
     b: rng.uniform(1.5e-5, 1.5e-4),
   }),
 });
@@ -243,7 +243,7 @@ export const vdwCriticalPressure = defineEquation({
     },
   ],
   sample: (rng) => ({
-    a: Math.exp(rng.uniform(Math.log(3e-3), Math.log(2))),
+    a: exact.exp(rng.uniform(exact.log(3e-3), exact.log(2))),
     b: rng.uniform(1.5e-5, 1.5e-4),
   }),
 });
@@ -314,9 +314,9 @@ export const vdwSecondVirial = defineEquation({
     },
   ],
   sample: (rng) => {
-    const a = Math.exp(rng.uniform(Math.log(3e-3), Math.log(2)));
+    const a = exact.exp(rng.uniform(exact.log(3e-3), exact.log(2)));
     const b = rng.uniform(1.5e-5, 1.5e-4);
-    return { a, b, T: (a / (8.314 * b)) * Math.exp(rng.uniform(Math.log(0.1), Math.log(10))) };
+    return { a, b, T: (a / (8.314 * b)) * exact.exp(rng.uniform(exact.log(0.1), exact.log(10))) };
   },
 });
 
@@ -351,9 +351,9 @@ export const clausiusClapeyron = defineEquation({
     },
   ],
   sample: (rng) => ({
-    L: Math.exp(rng.uniform(Math.log(100), Math.log(1e5))),
+    L: exact.exp(rng.uniform(exact.log(100), exact.log(1e5))),
     T: rng.uniform(10, 3000),
-    dV: Math.exp(rng.uniform(Math.log(1e-6), Math.log(1))),
+    dV: exact.exp(rng.uniform(exact.log(1e-6), exact.log(1))),
   }),
 });
 
@@ -373,11 +373,11 @@ export const clausiusClapeyronIntegrated = defineEquation({
   },
   constants: ['R'],
   solve: {
-    P2: ({ P1, L, T2, T1 }, { R }) => P1 * Math.exp((-L / R) * (1 / T2 - 1 / T1)),
-    P1: ({ P2, L, T2, T1 }, { R }) => P2 * Math.exp((L / R) * (1 / T2 - 1 / T1)),
-    L: ({ P2, P1, T2, T1 }, { R }) => (-R * Math.log(P2 / P1)) / (1 / T2 - 1 / T1),
-    T2: ({ P2, P1, L, T1 }, { R }) => 1 / (1 / T1 - (R * Math.log(P2 / P1)) / L),
-    T1: ({ P2, P1, L, T2 }, { R }) => 1 / (1 / T2 + (R * Math.log(P2 / P1)) / L),
+    P2: ({ P1, L, T2, T1 }, { R }) => P1 * exact.exp((-L / R) * (1 / T2 - 1 / T1)),
+    P1: ({ P2, L, T2, T1 }, { R }) => P2 * exact.exp((L / R) * (1 / T2 - 1 / T1)),
+    L: ({ P2, P1, T2, T1 }, { R }) => (-R * exact.log(P2 / P1)) / (1 / T2 - 1 / T1),
+    T2: ({ P2, P1, L, T1 }, { R }) => 1 / (1 / T1 - (R * exact.log(P2 / P1)) / L),
+    T1: ({ P2, P1, L, T2 }, { R }) => 1 / (1 / T2 + (R * exact.log(P2 / P1)) / L),
   },
   validity:
     'Liquid–vapour (or solid–vapour) coexistence well below the critical point: ideal vapour, V_liquid ≪ V_gas, and L roughly constant over the range.',
@@ -396,7 +396,7 @@ export const clausiusClapeyronIntegrated = defineEquation({
       T1,
       T2: T1 * rng.uniform(0.7, 1.4),
       L: rng.uniform(5, 30) * 8.314 * T1,
-      P1: Math.exp(rng.uniform(Math.log(1e2), Math.log(1e7))),
+      P1: exact.exp(rng.uniform(exact.log(1e2), exact.log(1e7))),
     };
   },
 });
@@ -449,11 +449,11 @@ export const chemicalPotentialIdealGas = defineEquation({
   },
   constants: ['R'],
   solve: {
-    mu: ({ mu0, T, P, P0 }, { R }) => mu0 + R * T * Math.log(P / P0),
-    mu0: ({ mu, T, P, P0 }, { R }) => mu - R * T * Math.log(P / P0),
-    T: ({ mu, mu0, P, P0 }, { R }) => (mu - mu0) / (R * Math.log(P / P0)),
-    P: ({ mu, mu0, T, P0 }, { R }) => P0 * Math.exp((mu - mu0) / (R * T)),
-    P0: ({ mu, mu0, T, P }, { R }) => P / Math.exp((mu - mu0) / (R * T)),
+    mu: ({ mu0, T, P, P0 }, { R }) => mu0 + R * T * exact.log(P / P0),
+    mu0: ({ mu, T, P, P0 }, { R }) => mu - R * T * exact.log(P / P0),
+    T: ({ mu, mu0, P, P0 }, { R }) => (mu - mu0) / (R * exact.log(P / P0)),
+    P: ({ mu, mu0, T, P0 }, { R }) => P0 * exact.exp((mu - mu0) / (R * T)),
+    P0: ({ mu, mu0, T, P }, { R }) => P / exact.exp((mu - mu0) / (R * T)),
   },
   validity:
     'Ideal gas at temperature T; μ° is its value at the reference pressure P° and the same T.',
@@ -469,7 +469,7 @@ export const chemicalPotentialIdealGas = defineEquation({
   sample: (rng) => {
     const P0 = 1e5;
     // Keep ln(P/P°) away from 0 so T stays well determined.
-    const r = Math.exp(rng.uniform(0.1, 5) * (rng.uniform(0, 1) < 0.5 ? -1 : 1));
+    const r = exact.exp(rng.uniform(0.1, 5) * (rng.uniform(0, 1) < 0.5 ? -1 : 1));
     return { P0, P: P0 * r, T: rng.uniform(10, 3000), mu0: rng.uniform(-1e5, 1e5) };
   },
 });

@@ -12,7 +12,7 @@ import { seedMode } from './seeds.js';
 export default function setup(): void {
   const env = process.env;
   if (env.SIMENGR_SEEDS === 'random' && !env.SIMENGR_SEED_BASE) {
-    const base = randomInt(0, 2 ** 32);
+    const base = randomInt(0, 0x1_0000_0000);
     env.SIMENGR_SEED_BASE = String(base);
     console.log(
       `Random seeds from base ${base}. To run these seeds again: SIMENGR_SEEDS=random SIMENGR_SEED_BASE=${base}`,

@@ -67,9 +67,8 @@ These come from earlier decisions; the plan does not reopen them.
   contract exploration. No such engine is in this plan.
 - **Kernel 1.0** ([ADR 0015](adr/0015-kernel-1-0-criteria.md)): six criteria, and a release
   ADR the owner accepts. Not in this phase (P5-D2, 2026-12-17).
-- **Phase 4 is not finished.** Exact maths (phase 4, step 1) waits for phase 3's gate, the 14th
-  nightly run on 2026-12-28 at the earliest; then come phase 4's release, thermo-explore and
-  gate steps. This plan overlaps them (P5-D3).
+- **Phase 4 is not finished.** Exact maths (phase 4, step 1) was built on 2026-12-28, once phase
+  3's gate passed; phase 4's release, thermo-explore and gate steps are left. This plan overlaps them (P5-D3).
 
 ---
 
@@ -187,11 +186,11 @@ quantities of P5-D4 this engine needs; `driveline`'s come with it or with step 2
 model card are done, two bibliography entries are added (`needsChecking`), and a run of the
 driven preset replays bit for bit in Python. The tools fell short in seven places, listed in
 the build notes and in the [guide](engine-authoring.md)'s section 14; `pnpm new-engine`'s
-placeholder bug is fixed. Golden traces are recorded from the engine (P4-D12); they are recorded
-again when the kernel's exact `sin` replaces `Math.sin` (P5-D3). A second pull request adds the
+placeholder bug is fixed. Golden traces are recorded from the engine (P4-D12); they were recorded
+again when the kernel's exact `sin` replaced `Math.sin` (P5-D3; 2026-12-28, 3 of 21 moved). A second pull request adds the
 gallery page and the [reviewer's guide](vibration-lab-physics-review.md); CI now records every
-preset in the browser and replays it in Python, leniently until exact `sin` (a driven run
-already differs in the last bit between Chromium and Node). JRJune chose on 2026-12-18 to
+preset in the browser and replays it in Python, leniently until exact `sin` came (a driven run
+differed in the last bit between Chromium and Node). JRJune chose on 2026-12-18 to
 review the physics himself, with the Chrono claim as P4-D11's independent check. His review
 (issue #76, 2026-12-18) asked for changes: the envelope now starts at 200 steps a period, two
 claims are added (`step-response`, `resonance-accuracy`), the ledger is tested at 10⁶ steps,
@@ -332,8 +331,9 @@ additions, the sparse solver and the head-loss laws (accepted with the departure
 pipe's flow), and the live demo draws the network from it, as it will any snapshot that holds
 one ([authoring guide](engine-authoring.md), section 11). The example networks now place every
 node, so the golden traces were recorded again; every observable and result in them is
-unchanged, bit for bit. CI replays the engine's browser runs leniently until the kernel's exact
-maths, as for step 1: its laws use `Math.pow`, whose last bit differs between Chromium and Node.
+unchanged, bit for bit. CI replayed the engine's browser runs leniently until the kernel's exact
+maths (2026-12-28), as for step 1: its laws used `Math.pow`, whose last bit differs between
+Chromium and Node.
 
 **The solve works from a datum (2026-12-18).** The sweep for the guide found the `convergence`
 claim failing at 35 of 200 random seed bases: when almost no water flows, rounding in heads of

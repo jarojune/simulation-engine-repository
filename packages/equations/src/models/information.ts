@@ -18,6 +18,7 @@
  * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
+import { exact } from '@simengr/kernel';
 import { k_B } from '@simengr/kernel/constants';
 import type { Rng } from '@simengr/kernel';
 
@@ -25,7 +26,7 @@ const kB = k_B.value;
 
 /** Shannon entropy of a binary variable, in nats: −p ln p − (1 − p) ln(1 − p). */
 export function binaryEntropy(p: number): number {
-  const term = (q: number) => (q > 0 ? -q * Math.log(q) : 0);
+  const term = (q: number) => (q > 0 ? -q * exact.log(q) : 0);
   return term(p) + term(1 - p);
 }
 
@@ -46,7 +47,7 @@ export function partialErasureBound(p: number): number {
 
 /** Szilard engine: work, in kT, from finding the molecule on the left (fraction f) or right. */
 export function szilardWork(f: number, side: 'left' | 'right'): number {
-  return side === 'left' ? -Math.log(f) : -Math.log(1 - f);
+  return side === 'left' ? -exact.log(f) : -exact.log(1 - f);
 }
 
 /** Szilard engine: mean work per cycle, in kT, equal to the information gained (nats). */
@@ -125,7 +126,7 @@ function sampleEquilibrium(rng: Rng, barrier: number): number {
   const umin = doubleWell(1, barrier, 1, 0);
   for (;;) {
     const x = rng.uniform(-2, 2);
-    if (rng.next() < Math.exp(-(doubleWell(x, barrier, 1, 0) - umin))) return x;
+    if (rng.next() < exact.exp(-(doubleWell(x, barrier, 1, 0) - umin))) return x;
   }
 }
 

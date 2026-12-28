@@ -7,6 +7,7 @@
  * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
+import * as exact from '../numerics/exact.js';
 import {
   type Dimension,
   DIM,
@@ -188,7 +189,7 @@ export function parseUnit(expr: string): Unit {
       if (!m) throw new UnitError(`Bad exponent in unit "${expr}"`);
       pos += m[0].length;
       const p = Number(m[0].replace(/[()]/g, ''));
-      base = unit(base.symbol, dimPow(base.dimension, p), Math.pow(base.factor, p));
+      base = unit(base.symbol, dimPow(base.dimension, p), exact.pow(base.factor, p));
     }
     return base;
   }
@@ -278,7 +279,7 @@ export function parseQuantity(text: string, expected?: Dimension): ParsedQuantit
     );
   if (!m) throw new UnitError(`Could not read a number from "${text}"`);
   let value = Number(m[1]);
-  if (m[2] !== undefined) value *= Math.pow(10, Number(m[2]));
+  if (m[2] !== undefined) value *= exact.pow(10, Number(m[2]));
   const u = parseUnit(m[3] ?? '');
   if (expected && !dimEquals(u.dimension, expected)) {
     throw new UnitError(

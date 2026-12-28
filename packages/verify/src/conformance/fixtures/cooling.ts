@@ -6,7 +6,7 @@
  * break it in one way at a time.
  */
 
-import { StateReader, envelopeDiagnostics, packState } from '@simengr/kernel';
+import { StateReader, envelopeDiagnostics, exact, packState } from '@simengr/kernel';
 import type { EngineManifest, EngineV2, ParamSchema } from '@simengr/kernel';
 
 export interface CoolingParams extends Record<string, number> {
@@ -123,7 +123,7 @@ export const cooling: EngineV2<CoolingParams, CoolingInputs, CoolingState> = {
     Sin: s.Sin,
     U0: s.C * s.T0,
     balance: s.C * (s.T - s.T0) - s.Q - s.Qext,
-    entropyBalance: s.C * Math.log(s.T / s.T0) - s.Sin,
+    entropyBalance: s.C * exact.log(s.T / s.T0) - s.Sin,
     S: s.C,
   }),
   reconfigure(s, prev, next) {
@@ -144,7 +144,7 @@ export const cooling: EngineV2<CoolingParams, CoolingInputs, CoolingState> = {
       const T1 = s.T;
       s.T += dQ / s.C;
       s.Qext += dQ;
-      s.Sin += s.C * Math.log(s.T / T1);
+      s.Sin += s.C * exact.log(s.T / T1);
     },
   },
   snapshot: (s) => Float32Array.of(s.T, s.Tamb, s.Q, s.Qext),

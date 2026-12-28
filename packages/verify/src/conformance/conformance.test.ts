@@ -1,6 +1,6 @@
-import { createRng } from '@simengr/kernel';
+import { createRng, exact } from '@simengr/kernel';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { checkAllocation, settledReading } from './allocation.js';
+import { bytesPerCall, checkAllocation, settledReading } from './allocation.js';
 import {
   checkDeterminism,
   checkIdempotentInputs,
@@ -111,6 +111,24 @@ describe('each check fails an engine that breaks its rule', () => {
     expect(checkAllocation(allocating)[0]).toMatch(
       /^step allocates \d+\.\d bytes per call on average; the budget is 32$/,
     );
+  });
+
+  it('allocation: a step may call the exact maths of the kernel (P4-D1)', () => {
+    const x = Float64Array.of(0.3, 1.7, 2.9, 0.8);
+    const step = () => {
+      const a = x[0]!;
+      const b = x[1]!;
+      const c = x[2]!;
+      const d = x[3]!;
+      x[0] = 1 + exact.sin(a) * exact.cos(b) + 0.1 * exact.tan(0.2 * c);
+      x[1] = 1 + exact.exp(-b) + exact.log(c) + exact.pow(d, 1.852);
+      x[2] = 2 + exact.expm1(-0.5 * a) + exact.log1p(b);
+      x[3] = 1 + 0.5 * exact.sin(d);
+    };
+    for (let i = 0; i < 5000; i++) step();
+    // Not a boxed number: 16 bytes each.
+    expect(settledReading(() => bytesPerCall(step, 10_000), 8)).toBeLessThan(8);
+    expect(x.every(Number.isFinite)).toBe(true);
   });
 
   describe('allocation: repeated readings', () => {

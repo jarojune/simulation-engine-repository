@@ -4,7 +4,7 @@
  * file out.
  */
 
-import { createRng, prepareModel } from '@simengr/kernel';
+import { createRng, exact, prepareModel } from '@simengr/kernel';
 import {
   EPANET_VISCOSITY,
   HAZEN_WILLIAMS_EXPONENT,
@@ -27,7 +27,7 @@ import {
 } from './pipe-network.js';
 
 /** The unit roundoff of a double, 2⁻⁵³. */
-export const U = 2 ** -53;
+export const U = exact.pow(2, -53);
 export const DEFAULT_TOL = 1e-10;
 
 export function example(id: string): Network {

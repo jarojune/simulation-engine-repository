@@ -16,17 +16,23 @@
  * produced the traces. A change to recorded traces needs a minor release whose changelog names
  * the claims re-verified (ADR 0017).
  *
- * The six engines from thermo-explore have no `src/cases.ts`: they keep their thermo-explore
- * baselines, checked by `pnpm golden` and `pnpm golden:phase3`.
+ * The six engines from thermo-explore have no `src/cases.ts`. Their recordings began as
+ * thermo-explore's baselines, which `pnpm golden` and `pnpm golden:phase3` still check against
+ * thermo-explore itself. For them this reruns the recording's own runs (the case, the seed and
+ * the observables of each trace), so when a change in the numbers has been accepted, such as the
+ * kernel's exact maths (phase 4, step 1; P4-D9), a new recording differs only in the traces
+ * that moved.
  */
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import {
+  type AnyEngineV2,
   type GoldenFile,
   compareGolden,
   recordGolden,
+  traceCase,
 } from '../packages/verify/src/conformance/index.js';
 import { ROOT, UsageError, enginePackage, loadCases, loadEngine, runMain } from './engine-tools.js';
 
@@ -52,6 +58,19 @@ export function uncommitted(dir: string): string[] {
     .filter((l) => l.trim() !== '');
 }
 
+/** Run a recording's traces again, hashing the observables each one recorded. */
+export function repeatGolden(engine: AnyEngineV2, old: GoldenFile, source: string): GoldenFile {
+  const traces = old.traces.map((t) => {
+    const keys = Object.keys(t.final);
+    const { name, params, steps, every, events, model } = t;
+    const c = { name, params, steps, every, events, ...(model === undefined ? {} : { model }) };
+    const again = traceCase(engine, c, t.seed, keys);
+    const final = Object.fromEntries(keys.map((k) => [k, again.final[k]!]));
+    return { ...again, final };
+  });
+  return { engine: engine.id, source, node: process.version, hash: 'sha256', traces };
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const id = args.find((a) => !a.startsWith('--'));
@@ -61,14 +80,13 @@ async function main(): Promise<void> {
 
   const pkg = enginePackage(id);
   const cases = await loadCases(pkg);
-  if (!cases)
+  const path = join(pkg.dir, 'golden', `${id}.json`);
+  if (!cases && !existsSync(path))
     throw new UsageError(
-      `engines/${id} has no src/cases.ts. The six engines from thermo-explore keep their ` +
-        'thermo-explore baselines (pnpm golden, pnpm golden:phase3); a new engine lists its golden ' +
-        'cases in src/cases.ts (P4-D12).',
+      `engines/${id} has neither src/cases.ts nor a recording to repeat. A new engine lists its ` +
+        'golden cases in src/cases.ts (P4-D12).',
     );
   const engine = await loadEngine(pkg);
-  const path = join(pkg.dir, 'golden', `${id}.json`);
 
   if (!check) {
     const dirty = uncommitted(pkg.dir);
@@ -80,7 +98,10 @@ async function main(): Promise<void> {
   }
   const commit = git(['rev-parse', 'HEAD']);
   const t0 = performance.now();
-  const file = recordGolden(engine, cases, { seeds: SEEDS, source: `${REPOSITORY}@${commit}` });
+  const source = `${REPOSITORY}@${commit}`;
+  const file = cases
+    ? recordGolden(engine, cases, { seeds: SEEDS, source })
+    : repeatGolden(engine, JSON.parse(readFileSync(path, 'utf8')) as GoldenFile, source);
   const ms = Math.round(performance.now() - t0);
 
   // A deterministic engine gives the same trace at every seed; a stochastic one should not.
@@ -92,10 +113,10 @@ async function main(): Promise<void> {
   }
   const same = [...bySeed].filter(([, s]) => s.size < SEEDS.length).map(([n]) => n);
   console.log(
-    `${id}: ${file.traces.length} traces (${cases.length} cases × ${SEEDS.length} seeds) in ${ms} ms; ` +
+    `${id}: ${file.traces.length} traces (${bySeed.size} cases × ${SEEDS.length} seeds) in ${ms} ms; ` +
       (same.length === 0
         ? 'every case differs by seed.'
-        : same.length === cases.length
+        : same.length === bySeed.size
           ? 'no case depends on the seed (a deterministic engine).'
           : `the same at every seed: ${same.join(', ')}.`),
   );

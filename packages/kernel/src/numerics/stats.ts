@@ -1,5 +1,6 @@
 /** Statistics for simulation measurements and statistical tests. */
 
+import * as exact from './exact.js';
 import { gammaQ } from './special.js';
 
 /** Welford's online mean and variance. */
@@ -211,7 +212,7 @@ export function kolmogorovQ(lambda: number): number {
   if (lambda < 0.2) return 1;
   let sum = 0;
   for (let k = 1; k <= 100; k++) {
-    const term = Math.exp(-2 * k * k * lambda * lambda);
+    const term = exact.exp(-2 * k * k * lambda * lambda);
     sum += (k % 2 ? 1 : -1) * term;
     if (term < 1e-16) break;
   }

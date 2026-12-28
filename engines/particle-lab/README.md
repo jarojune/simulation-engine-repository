@@ -20,8 +20,9 @@ Part of the [Simulation Engine Repository](https://github.com/jarojune/simulatio
 The code comes from [thermo-explore](https://github.com/jarojune/thermo-explore) at `4dedd6c`;
 its history was imported with it.
 
-`golden/particle-lab.json` holds the golden traces recorded from thermo-explore's own engine before
-the move ([baseline](../../docs/spikes/phase3-baseline/README.md)). The tests check that this
-package reproduces every one of them bit for bit.
+`golden/particle-lab.json` holds the golden traces. They began as recordings of thermo-explore's own
+engine before the move ([baseline](../../docs/spikes/phase3-baseline/README.md)) and were recorded
+again from this repository when the kernel's exact maths changed the last bits of 3 of the 42
+(phase 4, step 1). The tests check that this package reproduces every one of them bit for bit.
 
 Licence: MIT.

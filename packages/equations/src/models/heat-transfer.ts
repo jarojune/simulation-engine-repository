@@ -13,7 +13,7 @@
  */
 
 import { b_Wien, c as C_LIGHT, h as H_PLANCK, k_B, sigma_SB } from '@simengr/kernel/constants';
-import { gaussLegendre } from '@simengr/kernel';
+import { exact, gaussLegendre } from '@simengr/kernel';
 import { brent } from '@simengr/kernel';
 import type { Rng } from '@simengr/kernel';
 
@@ -90,7 +90,7 @@ export function linearProfile(x: number, L: number, T1: number, T2: number): num
  */
 export function heatKernel(r: number, t: number, alpha: number, d: 1 | 2 | 3 = 1): number {
   const s = 4 * alpha * t;
-  return Math.pow(Math.PI * s, -d / 2) * Math.exp((-r * r) / s);
+  return exact.pow(Math.PI * s, -d / 2) * exact.exp((-r * r) / s);
 }
 
 /**
@@ -100,7 +100,7 @@ export function heatKernel(r: number, t: number, alpha: number, d: 1 | 2 | 3 = 1
 export function slabEigenvalues(Bi: number, n = 20): number[] {
   const out: number[] = [];
   // ζ sin ζ − Bi cos ζ has the same roots without the poles of tan.
-  const f = (z: number) => z * Math.sin(z) - Bi * Math.cos(z);
+  const f = (z: number) => z * exact.sin(z) - Bi * exact.cos(z);
   for (let i = 0; i < n; i++) {
     const a = i * Math.PI;
     const b = a + Math.PI / 2;
@@ -127,20 +127,20 @@ export interface SlabSolution {
  */
 export function slabSolution(Bi: number, terms = 60): SlabSolution {
   const zeta = slabEigenvalues(Bi, terms);
-  const C = zeta.map((z) => (4 * Math.sin(z)) / (2 * z + Math.sin(2 * z)));
+  const C = zeta.map((z) => (4 * exact.sin(z)) / (2 * z + exact.sin(2 * z)));
   const series = (Fo: number, w: (z: number) => number) => {
     let sum = 0;
     for (let n = 0; n < zeta.length; n++) {
       const z = zeta[n]!;
-      sum += C[n]! * w(z) * Math.exp(-z * z * Fo);
+      sum += C[n]! * w(z) * exact.exp(-z * z * Fo);
     }
     return sum;
   };
   return {
     zeta,
-    mean: (Fo) => series(Fo, (z) => Math.sin(z) / z),
+    mean: (Fo) => series(Fo, (z) => exact.sin(z) / z),
     centre: (Fo) => series(Fo, () => 1),
-    surface: (Fo) => series(Fo, (z) => Math.cos(z)),
+    surface: (Fo) => series(Fo, (z) => exact.cos(z)),
   };
 }
 
@@ -171,12 +171,12 @@ export function lumpedTimeConstant(C: number, h: number, A: number): number {
 
 /** Newton cooling: T(t) = T∞ + (T₀ − T∞) e^{−t/τ}. */
 export function newtonCooling(t: number, T0: number, Tinf: number, tau: number): number {
-  return Tinf + (T0 - Tinf) * Math.exp(-t / tau);
+  return Tinf + (T0 - Tinf) * exact.exp(-t / tau);
 }
 
 /** Time for a lumped body to cool from T0 to T, t = τ ln((T₀ − T∞)/(T − T∞)). */
 export function coolingTime(T: number, T0: number, Tinf: number, tau: number): number {
-  return tau * Math.log((T0 - Tinf) / (T - Tinf));
+  return tau * exact.log((T0 - Tinf) / (T - Tinf));
 }
 
 // --- Radiation ---------------------------------------------------------------------------
@@ -184,7 +184,7 @@ export function coolingTime(T: number, T0: number, Tinf: number, tau: number): n
 /** Planck spectral exitance M_λ = 2πhc²/λ⁵ / (e^{hc/λk_BT} − 1), in W/m³ (W per m² per m). */
 export function planckExitance(lambda: number, T: number): number {
   const x = HC / (lambda * KB * T);
-  return (2 * Math.PI * HC * C_LIGHT.value) / lambda ** 5 / Math.expm1(x);
+  return (2 * Math.PI * HC * C_LIGHT.value) / exact.pow(lambda, 5) / exact.expm1(x);
 }
 
 /** Wavelength of the peak of M_λ, λ_max = b/T. */
@@ -194,7 +194,7 @@ export function peakWavelength(T: number): number {
 
 /** Total exitance of a black body, σT⁴. */
 export function blackbodyExitance(T: number): number {
-  return SIGMA * T ** 4;
+  return SIGMA * exact.pow(T, 4);
 }
 
 /**
@@ -204,20 +204,21 @@ export function blackbodyExitance(T: number): number {
 export function bandFraction(lambdaT: number): number {
   if (!(lambdaT > 0)) return 0;
   const x = HC / (lambdaT * KB);
-  const norm = 15 / Math.PI ** 4;
+  const norm = 15 / exact.pow(Math.PI, 4);
   if (x >= 4) {
     // Σ e^{−nx}/n (x³ + 3x²/n + 6x/n² + 6/n³): converges like e^{−4n}.
     let sum = 0;
     for (let n = 1; n <= 40; n++) {
       const term =
-        (Math.exp(-n * x) / n) * (x ** 3 + (3 * x * x) / n + (6 * x) / n ** 2 + 6 / n ** 3);
+        (exact.exp(-n * x) / n) *
+        (exact.pow(x, 3) + (3 * x * x) / n + (6 * x) / n ** 2 + 6 / exact.pow(n, 3));
       sum += term;
       if (term < 1e-18 * sum) break;
     }
     return norm * sum;
   }
   // 1 − (integral from 0 to x); the integrand u³/(e^u − 1) → u² is smooth at 0.
-  const g = (u: number) => (u === 0 ? 0 : (u * u * u) / Math.expm1(u));
+  const g = (u: number) => (u === 0 ? 0 : (u * u * u) / exact.expm1(u));
   return 1 - norm * gaussLegendre(g, 0, x, 64);
 }
 
@@ -228,12 +229,12 @@ export function bandFractionBetween(lambda1: number, lambda2: number, T: number)
 
 /** Net power a small gray body (ε, A) at T exchanges with large surroundings at T_sur. */
 export function smallBodyExchange(eps: number, A: number, T: number, Tsur: number): number {
-  return eps * SIGMA * A * (T ** 4 - Tsur ** 4);
+  return eps * SIGMA * A * (exact.pow(T, 4) - exact.pow(Tsur, 4));
 }
 
 /** Net flux between two large parallel gray plates, σ(T₁⁴ − T₂⁴)/(1/ε₁ + 1/ε₂ − 1). */
 export function parallelPlatesFlux(T1: number, T2: number, eps1: number, eps2: number): number {
-  return (SIGMA * (T1 ** 4 - T2 ** 4)) / (1 / eps1 + 1 / eps2 - 1);
+  return (SIGMA * (exact.pow(T1, 4) - exact.pow(T2, 4))) / (1 / eps1 + 1 / eps2 - 1);
 }
 
 /**
@@ -247,7 +248,7 @@ export function radiativeCoefficient(eps: number, T: number, Tsur: number): numb
 /** Two-lobe Gaussian used by the colour-matching fit. */
 function lobe(l: number, mu: number, s1: number, s2: number): number {
   const t = (l - mu) / (l < mu ? s1 : s2);
-  return Math.exp(-0.5 * t * t);
+  return exact.exp(-0.5 * t * t);
 }
 
 /**
@@ -276,7 +277,7 @@ export interface BlackbodyColor {
 }
 
 function srgbEncode(v: number): number {
-  return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+  return v <= 0.0031308 ? 12.92 * v : 1.055 * exact.pow(v, 1 / 2.4) - 0.055;
 }
 
 /**
@@ -342,7 +343,7 @@ export function stokesDrag(eta: number, r: number): number {
  * diffusive (2dDt) for t ≫ τ_p.
  */
 export function ornsteinFurthMsd(t: number, D: number, tauP: number, d: number): number {
-  return 2 * d * D * (t + tauP * Math.expm1(-t / tauP));
+  return 2 * d * D * (t + tauP * exact.expm1(-t / tauP));
 }
 
 export interface WalkOptions {
@@ -408,7 +409,7 @@ export function langevinMsd(rng: Rng, o: LangevinOptions): LangevinResult {
   const v = new Float64Array(n);
   const vth = Math.sqrt(kT / mass);
   for (let i = 0; i < n; i++) v[i] = vth * rng.normal();
-  const cdec = Math.exp((-zeta / mass) * dt);
+  const cdec = exact.exp((-zeta / mass) * dt);
   const kick = vth * Math.sqrt(1 - cdec * cdec);
   const t = [0];
   const msd = [0];

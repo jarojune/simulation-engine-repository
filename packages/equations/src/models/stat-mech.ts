@@ -8,7 +8,7 @@
  * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { lnBinomial } from '@simengr/kernel';
+import { exact, lnBinomial } from '@simengr/kernel';
 import { gaussLegendre } from '@simengr/kernel';
 import { einsteinProperties } from './einstein-solid.js';
 
@@ -48,7 +48,7 @@ export function canonical(levels: readonly Level[], kT: number): Canonical {
   if (!(kT > 0)) throw new RangeError('canonical: kT must be positive');
   if (levels.length === 0) throw new RangeError('canonical: needs at least one level');
   const E0 = Math.min(...levels.map((l) => l.E));
-  const w = levels.map((l) => (l.g > 0 ? l.g * Math.exp(-(l.E - E0) / kT) : 0));
+  const w = levels.map((l) => (l.g > 0 ? l.g * exact.exp(-(l.E - E0) / kT) : 0));
   const sum = w.reduce((s, x) => s + x, 0);
   const populations = w.map((x) => x / sum);
   let e1 = 0;
@@ -59,12 +59,12 @@ export function canonical(levels: readonly Level[], kT: number): Canonical {
     e2 += populations[i]! * d * d;
   });
   const energyVariance = Math.max(0, e2 - e1 * e1);
-  const lnZ = Math.log(sum) - E0 / kT;
+  const lnZ = exact.log(sum) - E0 / kT;
   const energy = E0 + e1;
   const free = -kT * lnZ;
   return {
     lnZ,
-    Z: Math.exp(lnZ),
+    Z: exact.exp(lnZ),
     populations,
     energy,
     energyVariance,
@@ -87,14 +87,14 @@ export interface Reduced {
 export function twoLevel(t: number): Reduced & { readonly Z: number } {
   if (t <= 0) return { energy: 0, heatCapacity: 0, entropy: 0, Z: 1 };
   const x = 1 / t;
-  const ex = Math.exp(-x); // e^{−ε/kT}
+  const ex = exact.exp(-x); // e^{−ε/kT}
   const p1 = ex / (1 + ex);
-  const c = x / (2 * Math.cosh(x / 2));
+  const c = x / (2 * exact.cosh(x / 2));
   return {
     Z: 1 + ex,
     energy: p1,
     heatCapacity: c * c,
-    entropy: Math.log1p(ex) + x * p1,
+    entropy: exact.log1p(ex) + x * p1,
   };
 }
 
@@ -168,24 +168,29 @@ export function debye(t: number): Reduced {
   const cInt = gaussLegendre(
     (x) => {
       if (x === 0) return 0;
-      const em1 = Math.expm1(x);
-      return (x ** 4 * Math.exp(x)) / (em1 * em1);
+      const em1 = exact.expm1(x);
+      return (exact.pow(x, 4) * exact.exp(x)) / (em1 * em1);
     },
     0,
     xmax,
     panels,
   );
-  const uInt = gaussLegendre((x) => (x === 0 ? 0 : x ** 3 / Math.expm1(x)), 0, xmax, panels);
-  const energy = 9 * t ** 4 * uInt;
+  const uInt = gaussLegendre(
+    (x) => (x === 0 ? 0 : exact.pow(x, 3) / exact.expm1(x)),
+    0,
+    xmax,
+    panels,
+  );
+  const energy = 9 * exact.pow(t, 4) * uInt;
   // S = (U − F)/T with F/(N k_B T) = 3 ln(1 − e^{−1/t}) − U/(3 N k_B T):
   // S/(N k_B) = 12 t³ ∫₀^{1/t} x³/(eˣ − 1) dx − 3 ln(1 − e^{−1/t}).
-  const entropy = 12 * t ** 3 * uInt - 3 * Math.log(-Math.expm1(-1 / t));
-  return { energy, heatCapacity: 9 * t ** 3 * cInt, entropy };
+  const entropy = 12 * exact.pow(t, 3) * uInt - 3 * exact.log(-exact.expm1(-1 / t));
+  return { energy, heatCapacity: 9 * exact.pow(t, 3) * cInt, entropy };
 }
 
 /** Debye's low-temperature law, C/(N k_B) = (12π⁴/5) (T/θ_D)³. */
 export function debyeT3(t: number): number {
-  return ((12 * Math.PI ** 4) / 5) * t ** 3;
+  return ((12 * exact.pow(Math.PI, 4)) / 5) * exact.pow(t, 3);
 }
 
 // --- Two-state paramagnet ----------------------------------------------------------------
@@ -195,11 +200,11 @@ export function debyeT3(t: number): number {
  * m = M/(Nμ) = tanh x, U/(NμB) = −tanh x, C/(N k_B) = x² sech² x, S/(N k_B) = ln(2 cosh x) − x tanh x.
  */
 export function paramagnet(x: number): Reduced & { readonly magnetization: number } {
-  const th = Math.tanh(x);
+  const th = exact.tanh(x);
   const ax = Math.abs(x);
   // ln(2 cosh x) = |x| + ln(1 + e^{−2|x|}), stable for large |x|
-  const ln2cosh = ax + Math.log1p(Math.exp(-2 * ax));
-  const sech = 1 / Math.cosh(x);
+  const ln2cosh = ax + exact.log1p(exact.exp(-2 * ax));
+  const sech = 1 / exact.cosh(x);
   return {
     magnetization: th,
     energy: -th,
@@ -239,13 +244,13 @@ export function paramagnetState(N: number, Nup: number): ParamagnetState {
 
 /** Large-N temperature of a paramagnet, k_BT/(μB) = 2 / ln(N↑/N↓) (Stirling). */
 export function paramagnetTemperatureStirling(N: number, Nup: number): number {
-  return 2 / Math.log(Nup / (N - Nup));
+  return 2 / exact.log(Nup / (N - Nup));
 }
 
 // --- Ising model ---------------------------------------------------------------------------
 
 /** Onsager's critical temperature of the square-lattice Ising model, k_BT_c/J = 2/ln(1 + √2). */
-export const ISING_TC = 2 / Math.log(1 + Math.SQRT2);
+export const ISING_TC = 2 / exact.log(1 + Math.SQRT2);
 
 /** Arithmetic–geometric mean. */
 function agm(a: number, b: number): number {
@@ -270,8 +275,8 @@ export function ellipticK(k: number): number {
 export function isingSpontaneousMagnetization(t: number): number {
   if (t <= 0) return 1;
   if (t >= ISING_TC) return 0;
-  const s = Math.sinh(2 / t);
-  return Math.pow(1 - 1 / s ** 4, 1 / 8);
+  const s = exact.sinh(2 / t);
+  return exact.pow(1 - 1 / exact.pow(s, 4), 1 / 8);
 }
 
 /**
@@ -282,11 +287,11 @@ export function isingSpontaneousMagnetization(t: number): number {
 export function isingEnergyPerSpin(t: number): number {
   if (t <= 0) return -2;
   const b2 = 2 / t;
-  const kappa = (2 * Math.sinh(b2)) / Math.cosh(b2) ** 2;
-  const factor = 2 * Math.tanh(b2) ** 2 - 1;
+  const kappa = (2 * exact.sinh(b2)) / exact.cosh(b2) ** 2;
+  const factor = 2 * exact.tanh(b2) ** 2 - 1;
   // At T_c, κ = 1 and K diverges, but its factor vanishes faster: the product tends to 0.
   const term = Math.abs(1 - kappa) < 1e-14 ? 0 : factor * ellipticK(Math.min(kappa, 1 - 1e-16));
-  return -(1 / Math.tanh(b2)) * (1 + (2 / Math.PI) * term);
+  return -(1 / exact.tanh(b2)) * (1 + (2 / Math.PI) * term);
 }
 
 /** Density of states g(E, M) of an L × L periodic Ising lattice, by enumerating all 2^{L²} states. */
@@ -300,7 +305,7 @@ export function isingDensityOfStates(L: number): IsingDensityOfStates {
   const N = L * L;
   if (N > 20) throw new RangeError('isingDensityOfStates: at most 20 spins (2^20 states)');
   const counts = new Map<string, { E: number; M: number; g: number }>();
-  const total = 2 ** N;
+  const total = exact.pow(2, N);
   for (let state = 0; state < total; state++) {
     let E = 0;
     let M = 0;
@@ -348,7 +353,7 @@ export function isingExact(dos: IsingDensityOfStates, t: number, h = 0): IsingAv
   let am = 0;
   let m2 = 0;
   dos.entries.forEach((e, i) => {
-    const w = e.g * Math.exp(-(energies[i]! - E0) / t);
+    const w = e.g * exact.exp(-(energies[i]! - E0) / t);
     Z += w;
     e1 += w * energies[i]!;
     e2 += w * energies[i]! ** 2;
@@ -374,7 +379,7 @@ export function isingExact(dos: IsingDensityOfStates, t: number, h = 0): IsingAv
 
 /** Barometric (isothermal atmosphere) density ratio n(h)/n(0) = e^{−mgh/k_BT}, with mgh and kT in one unit. */
 export function barometricRatio(mgh: number, kT: number): number {
-  return Math.exp(-mgh / kT);
+  return exact.exp(-mgh / kT);
 }
 
 /**
@@ -385,11 +390,11 @@ export function barometricRatio(mgh: number, kT: number): number {
 export function barometricBins(L: number, H: number, bins: number): number[] {
   const out: number[] = [];
   if (!Number.isFinite(H) || L / H < 1e-9) return Array.from({ length: bins }, () => 1 / bins);
-  const total = -Math.expm1(-L / H);
+  const total = -exact.expm1(-L / H);
   for (let i = 0; i < bins; i++) {
     const a = (i * L) / bins;
     const b = ((i + 1) * L) / bins;
-    out.push((Math.exp(-a / H) * -Math.expm1(-(b - a) / H)) / total);
+    out.push((exact.exp(-a / H) * -exact.expm1(-(b - a) / H)) / total);
   }
   return out;
 }
@@ -397,7 +402,7 @@ export function barometricBins(L: number, H: number, bins: number): number[] {
 /** Mean height in a column of height L with barometric density e^{−y/H}: H − L/(e^{L/H} − 1). */
 export function barometricMeanHeight(L: number, H: number): number {
   if (!Number.isFinite(H) || L / H < 1e-6) return L / 2;
-  return H - L / Math.expm1(L / H);
+  return H - L / exact.expm1(L / H);
 }
 
 /**
@@ -408,9 +413,10 @@ export function barometricMeanHeight(L: number, H: number): number {
  */
 export function boltzmannQuanta(N: number, x: number, kMax: number): number[] {
   const out: number[] = [];
-  const lnx = Math.log(x);
-  const ln1x = Math.log1p(-x);
-  for (let k = 0; k <= kMax; k++) out.push(Math.exp(lnBinomial(k + N - 1, k) + k * lnx + N * ln1x));
+  const lnx = exact.log(x);
+  const ln1x = exact.log1p(-x);
+  for (let k = 0; k <= kMax; k++)
+    out.push(exact.exp(lnBinomial(k + N - 1, k) + k * lnx + N * ln1x));
   return out;
 }
 

@@ -15,6 +15,7 @@
  * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
+import * as exact from '../numerics/exact.js';
 import {
   type Dimension,
   DIMENSIONLESS,
@@ -156,7 +157,7 @@ class Parser {
     }
     return {
       dim: dimPow(base.dim, exp.num),
-      ...(base.num !== undefined ? { num: base.num ** exp.num } : {}),
+      ...(base.num !== undefined ? { num: exact.pow(base.num, exp.num) } : {}),
     };
   }
 

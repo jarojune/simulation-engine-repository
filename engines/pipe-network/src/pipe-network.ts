@@ -52,6 +52,7 @@ import {
   StateReader,
   createSparseCholesky,
   envelopeDiagnostics,
+  exact,
   packState,
 } from '@simengr/kernel';
 import {
@@ -372,8 +373,8 @@ function positions(model: Network): { readonly x: Float64Array; readonly y: Floa
   const placed = nodes.every((n) => n.x !== undefined && n.y !== undefined);
   const angle = (k: number) => (2 * Math.PI * k) / nodes.length;
   return {
-    x: Float64Array.from(nodes, (n, k) => (placed ? n.x! : Math.cos(angle(k)))),
-    y: Float64Array.from(nodes, (n, k) => (placed ? n.y! : Math.sin(angle(k)))),
+    x: Float64Array.from(nodes, (n, k) => (placed ? n.x! : exact.cos(angle(k)))),
+    y: Float64Array.from(nodes, (n, k) => (placed ? n.y! : exact.sin(angle(k)))),
   };
 }
 

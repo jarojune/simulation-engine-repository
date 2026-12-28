@@ -7,13 +7,13 @@
  * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { BASE_UNITS, dimensionScale } from '@simengr/kernel';
+import { BASE_UNITS, dimensionScale, exact } from '@simengr/kernel';
 import type { Equation, Values } from '@simengr/kernel';
 import type { Rng } from '@simengr/kernel';
 
 /** Log-uniform (or uniform, if the range includes 0 or negatives) draw from [lo, hi]. */
 export function drawFromRange(rng: Rng, lo: number, hi: number): number {
-  if (lo > 0) return Math.exp(rng.uniform(Math.log(lo), Math.log(hi)));
+  if (lo > 0) return exact.exp(rng.uniform(exact.log(lo), exact.log(hi)));
   return rng.uniform(lo, hi);
 }
 
@@ -120,7 +120,7 @@ export function checkDimensions(eq: Equation, rng: Rng, trials = 25): ContractFa
   const failures: ContractFailure[] = [];
   for (let t = 0; t < trials; t++) {
     const vals = sampleConsistent(eq, rng);
-    const scales = BASE_UNITS.map(() => Math.exp(rng.uniform(Math.log(1e-2), Math.log(1e2))));
+    const scales = BASE_UNITS.map(() => exact.exp(rng.uniform(exact.log(1e-2), exact.log(1e2))));
     const scaled: Record<string, number> = {};
     for (const k of eq.symbolKeys)
       scaled[k] = vals[k]! * dimensionScale(eq.symbols[k]!.q.dimension, scales);

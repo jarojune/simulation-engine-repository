@@ -26,6 +26,7 @@ import {
   type ParamSchema,
   StateReader,
   envelopeDiagnostics,
+  exact,
   packState,
 } from '@simengr/kernel';
 import { MANIFEST } from './manifest.js';
@@ -216,7 +217,7 @@ function timestepFor(p: Readonly<VibrationParams>): number {
 function response(p: Readonly<VibrationParams>, w: number): { X: number; phi: number } {
   const re = p.k - p.m * w * w;
   const im = p.c * w;
-  return { X: 1 / Math.hypot(re, im), phi: Math.atan2(im, re) };
+  return { X: 1 / exact.hypot(re, im), phi: exact.atan2(im, re) };
 }
 
 /**
@@ -233,13 +234,13 @@ export function steadyResponseError(p: Readonly<VibrationParams>): {
 } {
   const h = timestepFor(p);
   const W = p.driveFrequency;
-  const exact = response(p, W);
-  const warped = response(p, (2 / h) * Math.tan(0.5 * W * h));
-  if (!Number.isFinite(exact.X) || !Number.isFinite(warped.X))
+  const analytic = response(p, W);
+  const warped = response(p, (2 / h) * exact.tan(0.5 * W * h));
+  if (!Number.isFinite(analytic.X) || !Number.isFinite(warped.X))
     return { amplitude: Infinity, phase: Infinity };
   return {
-    amplitude: Math.abs(warped.X / Math.cos(0.5 * W * h) / exact.X - 1),
-    phase: Math.abs(warped.phi - exact.phi),
+    amplitude: Math.abs(warped.X / exact.cos(0.5 * W * h) / analytic.X - 1),
+    phase: Math.abs(warped.phi - analytic.phi),
   };
 }
 
@@ -331,8 +332,7 @@ export const vibrationLab: EngineV2<
     // Implicit midpoint: x₁ − x₀ = h v̄ and m (v₁ − v₀) = h (−k x̄ − c v̄ + F̄), with x̄ and v̄
     // the means of the values before and after and F̄ the force at the step's midpoint.
     // Linear, so solved directly for x₁ and v₁.
-    // TODO(phase 4, step 1): take sin from the kernel's exact maths once it lands (P5-D3).
-    const drive = s.F0 * Math.sin(s.phase + 0.5 * s.omega * dt);
+    const drive = s.F0 * exact.sin(s.phase + 0.5 * s.omega * dt);
     const a = 0.5 * dt;
     const w2 = s.k / s.m;
     const g = s.c / s.m;
@@ -364,7 +364,7 @@ export const vibrationLab: EngineV2<
       t: s.t,
       x: s.x,
       velocity: s.v,
-      driveForce: s.F0 * Math.sin(s.phase),
+      driveForce: s.F0 * exact.sin(s.phase),
       E: energy(s),
       E0: s.E0,
       driveWork: s.driveWork,
@@ -395,7 +395,7 @@ export const vibrationLab: EngineV2<
   },
 
   snapshot(s) {
-    return Float32Array.of(s.t, s.x, s.v, s.F0 * Math.sin(s.phase));
+    return Float32Array.of(s.t, s.x, s.v, s.F0 * exact.sin(s.phase));
   },
 
   diagnostics: vibrationDiagnostics,

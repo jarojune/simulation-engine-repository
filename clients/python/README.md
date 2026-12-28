@@ -65,6 +65,6 @@ Python bit for bit. Seeds follow `testSeed` (`SIMENGR_SEEDS=random` with `SIMENG
 In CI, the browser tests record a run of every preset of every engine in a Chromium Web Worker,
 and each engine's live demo link, through the built gallery
 (`apps/gallery/e2e/python-records.spec.ts`, with `SIMENGR_RECORDS_DIR`), and `replay.py`
-replays them all. Until the kernel's exact maths (phase 4, step 1) lands, Chromium and Node may
-differ in the last bit of `Math.exp` and its kin, so CI passes `--lenient` for the engines
-where they do; step 1 removes it.
+replays them all. Every checkpoint of every record must match bit for bit: the engines take `exp`,
+`sin` and their kin from the kernel's exact maths (phase 4, step 1), which gives Chromium and Node
+the same bits.

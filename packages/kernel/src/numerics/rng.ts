@@ -5,6 +5,8 @@
  * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
+import * as exact from './exact.js';
+
 export interface Rng {
   /** Uniform in [0, 1). */
   next(): number;
@@ -119,13 +121,13 @@ class Xoshiro128 implements Rng {
       v = 2 * this.next() - 1;
       s = u * u + v * v;
     } while (s >= 1 || s === 0);
-    const m = Math.sqrt((-2 * Math.log(s)) / s);
+    const m = Math.sqrt((-2 * exact.log(s)) / s);
     this.spare = v * m;
     return u * m;
   }
 
   exponential(rate = 1): number {
-    return -Math.log(1 - this.next()) / rate;
+    return -exact.log(1 - this.next()) / rate;
   }
 
   clone(): Rng {

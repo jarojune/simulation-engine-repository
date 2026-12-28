@@ -164,8 +164,11 @@ Rules the conformance suite and the linters hold the engine to:
   continues bit for bit. Build the restored state's fields in the same order as `init`'s, so V8
   gives both one shape: a second shape can make `step` allocate.
 
-> **Phase 4.** When the kernel's exact maths arrives (P4-D1, step 1), `exp`, `log`, `pow` and
-> the trigonometric functions come from the kernel, not from `Math`.
+- **Maths from the kernel, not from `Math`.** `exp`, `log`, `pow`, `sin`, `cos` and their kin come
+  from `exact` (`import { exact } from '@simengr/kernel'`), which gives the same bits in every
+  JavaScript engine; `Math`'s do not (P4-D1). A lint rule checks it, and forbids `**` with any
+  exponent but 2. `Math.sqrt`, `abs`, `min`, `max`, `floor` and the like are exact already. `exp`,
+  `expm1`, `log`, `log1p`, `pow`, `sin`, `cos` and `tan` allocate nothing, so `step` may call them.
 
 ---
 
@@ -464,8 +467,8 @@ The first engine generated from the template found these; the
 8. The gallery needs a third list, `LOAD` in `demo/demo.ts`, which the guide did not name
    (section 11 now does).
 9. `Math.sin` already differs in the last bit between Chromium's V8 and Node's: a driven run
-   recorded in the browser did not replay bit for bit in Python, so the engine is lenient in
-   CI's replay until the kernel's exact `sin` (P5-D3).
+   recorded in the browser did not replay bit for bit in Python, so the engine was lenient in
+   CI's replay until the kernel's exact `sin` (P5-D3; phase 4, step 1).
 
 ### Found by Pipe Network (phase 5, step 5)
 
@@ -487,6 +490,6 @@ The first engine with a model input and an iterative solver found these; the
    (section 11), for any engine.
 7. A batch sweep varies params only, not inputs or the model (ADR 0027). Pipe Network has no
    param worth sweeping, so its "In batches" snippet only repeats one run over three seeds.
-8. `Math.pow` differs in the last bit between Chromium and Node, so the engine is lenient in
+8. `Math.pow` differs in the last bit between Chromium and Node, so the engine was lenient in
    CI's replay until the kernel's exact maths, like Vibration Lab.
 9. `pnpm seed-sweep:engine` could not start its runs on Windows, for the reason in item 1. Fixed.

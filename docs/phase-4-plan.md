@@ -1,20 +1,20 @@
 # Phase 4 plan: hosts beyond the browser
 
-**Status: accepted (2026-12-17); steps 0, 2, 3, 4, 5, 6, 7 and 7b done (the strict Chromium and Node checks of steps 6 and 7 wait for step 1).**
-JRJune accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17, so every decision in section 2 is now
-decided. Before that, the status was: proposed; the owner's four questions answered (2026-12-15). JRJune concurred with
-all four recommendations in section 7 on pull request 50, so P4-D1, P4-D7, P4-D9 and P4-D10
-are decided. The other decisions are the plan's proposal, accepted or changed with it. Phase
-3's gate is still open: it waits for 14 nightly runs, the 14th on 2026-12-28 at the earliest,
-and exact maths waits for it (P4-D10). Step 7b, tools for new engines, was added at the owner's
-request (2026-12-15), to close the gaps the [engine authoring guide](engine-authoring.md) found
-before phase 5. JRJune chose who reviews physics outside the owner's field, so P4-D11 is
-decided; P4-D12 is the plan's proposal, built in step 7b, which JRJune asked to start
-(2026-12-15): merging it accepts P4-D12. Step 0 is done, and JRJune chose the fdlibm port for
-P4-D1 (2026-12-15). Step 7b is done (2026-12-15). Step 2, restorable state, and step 4, batch
-sweeps, are done (2026-12-17), and so are step 3, run records, and step 5, the protocol and
-the `simengr` CLI (2026-12-17). Step 6, the gallery, is done (2026-12-17) except its strict
-comparison of Chromium with Node, which needs exact maths (step 1).
+**Status: accepted (2026-12-17); steps 0 to 7 and 7b done; step 1's light physics re-check (P4-D9)
+waits for JRJune; steps 8 to 10 are left.** JRJune accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17,
+so every decision in section 2 is now decided. Before that, the status was: proposed; the owner's
+four questions answered (2026-12-15). JRJune concurred with all four recommendations in section 7 on
+pull request 50, so P4-D1, P4-D7, P4-D9 and P4-D10 are decided. The other decisions are the plan's
+proposal, accepted or changed with it. Phase 3's gate passed on 2026-12-28
+([write-up](spikes/phase3.md)), and step 1, exact maths, which waited for it (P4-D10), was built
+then. Step 7b, tools for new engines, was added at the owner's request (2026-12-15), to close the
+gaps the [engine authoring guide](engine-authoring.md) found before phase 5. JRJune chose who
+reviews physics outside the owner's field, so P4-D11 is decided; P4-D12 is the plan's proposal,
+built in step 7b, which JRJune asked to start (2026-12-15): merging it accepts P4-D12. Step 0 is
+done, and JRJune chose the fdlibm port for P4-D1 (2026-12-15). Step 7b is done (2026-12-15). Step 2,
+restorable state, and step 4, batch sweeps, are done (2026-12-17), and so are step 3, run records,
+and step 5, the protocol and the `simengr` CLI (2026-12-17). Step 6, the gallery, is done
+(2026-12-17); its strict comparison of Chromium with Node came with step 1 (2026-12-28).
 
 **Goal.** Let programs other than a web page run the engines, and prove that they get the same
 numbers. A run becomes a **run record**: engine and version, seed, params, and a log of every
@@ -139,6 +139,36 @@ at random params.
   fixed seed and in a 200-seed sweep, measured values compared with the old ones and recorded
   in the plan.
 - The physics re-check of P4-D9. Waits for phase 3's gate (P4-D10).
+
+**Done (2026-12-28), except the light physics re-check, which waits for JRJune.** The accuracy,
+the traces, every claim's measured value and the sweep are in the
+[write-up](spikes/phase4-exact-maths.md). In short:
+
+- **The functions.** `exact` in the kernel's numerics (`import { exact } from '@simengr/kernel'`)
+  has 19: `exp`, `expm1`, `log`, `log1p`, `log10`, `pow`, `sin`, `cos`, `tan`, `acos`, `atan`,
+  `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `cbrt` and `hypot`, more than step 0 had
+  because `@simengr/equations` uses them. Those of step 0 stay within 1 ulp of the correctly
+  rounded result; `log10`, `atan2` and the hyperbolic functions within 2.1.
+- **Everyone uses them.** The kernel (its generator included), `@simengr/equations`, verify and the
+  engines switched; Beam and Driveline call no such function. The lint rule also forbids `**` with
+  any exponent but 2. Two exemptions: tests, whose `Math` is an independent check, and Pipe
+  Network's `friction-cases.ts`, a test-only list of cases whose SHA-256 the recorded EPANET
+  reference holds.
+- **Golden traces.** 12 changed, all in the last digits: Particle Lab 3 of 42, Vibration Lab 3 of
+  21, Pipe Network 6 of 27. The other seven engines' traces are unchanged. An engine moved from
+  thermo-explore can now be recorded again (amendment to
+  [ADR 0017](adr/0017-claims-and-golden-traces.md)).
+- **Claims at their fixed seeds.** All pass, with no tolerance, seed or statement changed. Of 302
+  measured values, 284 are the same to the last bit; the other 18 stay within their tolerances.
+- **The 200-seed sweep** passes: 2 failures in 115,800 test runs, one each of Piston Lab's
+  `free-expansion` and `insulated-first-law`, both within their designed rate of 1 in 1,000. The
+  code before this step fails at the same two seeds with the same numbers.
+- **Strict across runtimes** (P4-D8). The browser test fails on any difference between Chromium and
+  Node, for every preset and for 20 runs with random params per engine; Node replays every record
+  made in the browser, and CI's Python replay no longer passes `--lenient`.
+- **Stepping still allocates nothing.** `exp`, `expm1`, `log`, `log1p`, `pow`, `sin`, `cos` and
+  `tan` are written so that V8 boxes no number, and a test in verify checks it.
+- Changesets wait for step 8, whose changelogs name the claims re-verified.
 
 ### Step 2: restorable state (kernel 0.4.0, verify 0.4.0, every engine a patch)
 
@@ -307,7 +337,7 @@ at random params.
   from the manifest like the others.
 - The browser test compares Chromium and Node strictly (P4-D8).
 
-**Done (2026-12-17), except the strict comparison, which waits for step 1.** What was built:
+**Done (2026-12-17); the strict comparison came with step 1 (2026-12-28).** What was built:
 
 - **The link.** The demo records its run from the last preset or reset, with a checkpoint
   every 1,000 steps, and once the person uses the demo it keeps the run record in the page's
@@ -339,14 +369,14 @@ at random params.
   Worker and on the main thread, and each replays bit for bit on the other; each demo's link
   replays its run, the pasted record does too, and a record of another engine leads to its
   page.
-- **Not yet strict across runtimes** (P4-D8). Replaying the browser's records in Node is
-  reported, not required, until step 1. At the tests' fixed seeds, Monte Carlo replays bit for
-  bit in Node; the others first differ at these steps (checkpoints every 50 steps): Heat Grid,
-  "slab", step 600 (the last checkpoint); Thermal Network, "thermometer", step 550; Quanta
-  Exchange, "reservoir" from step 300 and its other four presets from step 0; Particle Lab,
-  "maxwell-boltzmann" from step 200, "atmosphere" from step 250 and its other four presets
-  from step 0; Piston Lab, "conducting-partition" and "mixing" from step 300. Every other
-  preset replays bit for bit. Step 1 turns this report into a failure.
+- **Not strict across runtimes until step 1** (P4-D8). As built, replaying the browser's records in
+  Node was reported, not required. At the tests' fixed seeds, Monte Carlo replays bit for bit in
+  Node; the others first differ at these steps (checkpoints every 50 steps): Heat Grid, "slab", step
+  600 (the last checkpoint); Thermal Network, "thermometer", step 550; Quanta Exchange, "reservoir"
+  from step 300 and its other four presets from step 0; Particle Lab, "maxwell-boltzmann" from step
+  200, "atmosphere" from step 250 and its other four presets from step 0; Piston Lab,
+  "conducting-partition" and "mixing" from step 300. Every other preset replayed bit for bit. Since
+  step 1 every preset does, and a difference fails the test.
 - No engine's numbers change, and no golden trace moved. Changesets wait for step 8.
 
 ### Step 7: the outside program
@@ -355,7 +385,7 @@ at random params.
   preset in Chromium through the built gallery, then replays each in Python through
   `simengr serve`, and fails on any difference.
 
-**Done (2026-12-17), except failing on every difference, which waits for step 1.** What was
+**Done (2026-12-17); failing on every difference came with step 1 (2026-12-28).** What was
 built:
 
 - **The client**, [`clients/python/`](../clients/python/README.md): Python 3.9 or later,
@@ -385,14 +415,14 @@ built:
   mid-run, and each engine's live demo link after about 3 s of play
   (`apps/gallery/e2e/python-records.spec.ts`, when `SIMENGR_RECORDS_DIR` is set; it shares its
   helpers with `run-records.spec.ts` through `e2e/in-page.ts`). Then `replay.py` replays all 37 (31 presets and 6 links).
-- **Not yet strict across runtimes** (P4-D8). Python agrees with step 6's report: Monte Carlo's
-  records all replay bit for bit, and so do 15 of the other engines' 32 records; the
-  rest first differ in the last bits, at the same steps as step 6 found (Heat Grid "slab" at
-  step 600, Thermal Network "thermometer" at 550, Piston Lab "conducting-partition" and
-  "mixing" at 300, Quanta Exchange and Particle Lab as listed there, and the two engines' demo
-  links from step 0). So CI passes `--lenient` for Heat Grid, Particle Lab, Piston Lab, Quanta
-  Exchange and Thermal Network, and fails on any difference for Monte Carlo and on any record
-  that cannot be read or replayed. Step 1 removes `--lenient`.
+- **Not strict across runtimes until step 1** (P4-D8). Python agreed with step 6's report: Monte
+  Carlo's records all replay bit for bit, and so do 15 of the other engines' 32 records; the rest
+  first differ in the last bits, at the same steps as step 6 found (Heat Grid "slab" at step 600,
+  Thermal Network "thermometer" at 550, Piston Lab "conducting-partition" and "mixing" at 300,
+  Quanta Exchange and Particle Lab as listed there, and the two engines' demo links from step 0). So
+  CI passes `--lenient` for Heat Grid, Particle Lab, Piston Lab, Quanta Exchange and Thermal
+  Network, and fails on any difference for Monte Carlo and on any record that cannot be read or
+  replayed. Step 1 removed `--lenient`: every record of every engine now matches.
 - No engine's numbers change, and no golden trace moved. Changesets wait for step 8.
 
 ### Step 7b: tools for new engines (P4-D11, P4-D12)
@@ -484,18 +514,17 @@ tools only read engines, and the six engines' golden traces are untouched. May s
 
 ## 4. Gate checklist
 
-- [ ] A Python program replays a gallery run of every preset of every engine through
-      `simengr serve`, bit for bit at every checkpoint, in CI. (Step 7: the program and the
-      CI job are built; Monte Carlo is strict, the other five engines wait for step 1.)
+- [x] A Python program replays a gallery run of every preset of every engine through
+      `simengr serve`, bit for bit at every checkpoint, in CI. (Steps 7 and 1.)
 - [x] Every engine implements `save` and `restore`, and the conformance check passes for all
       six (step 2, 2026-12-17).
-- [ ] Run records replay bit for bit in Node, `worker_threads`, a browser Web Worker and the
+- [x] Run records replay bit for bit in Node, `worker_threads`, a browser Web Worker and the
       browser main thread. (Node and `worker_threads`: step 3; a Web Worker and the main thread
       in Chromium, each replaying the other's records: step 6. Across them, Chromium to Node:
-      after step 1.)
-- [ ] Without P4-D1: the gate's engines are named, and the others' first differing frame is
+      step 1.)
+- [x] Without P4-D1: the gate's engines are named, and the others' first differing frame is
       recorded. With P4-D1: the browser test passes strictly, and every engine's claims pass at
-      their fixed seeds and in a 200-seed sweep at the new numbers.
+      their fixed seeds and in a 200-seed sweep at the new numbers. (With P4-D1: step 1.)
 - [ ] `sweep` reproduces a published claim's numbers from a table.
 - [ ] thermo-explore's `pnpm verify` and end-to-end tests pass on the new versions.
 - [ ] Every package is published with provenance, and the gallery's "Use it" shows working

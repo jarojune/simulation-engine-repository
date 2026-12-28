@@ -30,6 +30,7 @@ import {
   type ParamSchema,
   StateReader,
   envelopeDiagnostics,
+  exact,
   expectSize,
   packState,
 } from '@simengr/kernel';
@@ -472,7 +473,7 @@ function recordHit(s: ParticleLabState, x: number, y: number, dp: number): void 
  * walls at temperature T leave a gas at temperature T unchanged on average.
  */
 function emitNormal(rng: Rng, Tstar: number, mass: number): number {
-  return Math.sqrt((-2 * Tstar * Math.log(1 - rng.next())) / mass);
+  return Math.sqrt((-2 * Tstar * exact.log(1 - rng.next())) / mass);
 }
 
 /**
@@ -872,8 +873,8 @@ export const particleLab: EngineV2<
       const v0 = Math.sqrt(sumV2(s) / s.n);
       for (let i = 0; i < s.n; i++) {
         const a = rng.uniform(0, 2 * Math.PI);
-        s.vx[i] = v0 * Math.cos(a);
-        s.vy[i] = v0 * Math.sin(a);
+        s.vx[i] = v0 * exact.cos(a);
+        s.vy[i] = v0 * exact.sin(a);
       }
     },
     /** Make the left half three times hotter than the right half, keeping the mean temperature. */
@@ -1009,7 +1010,7 @@ export function pressureFromImpulse(dImpulse: number, dt: number, perimeter: num
 export function particleSpeeds(s: ParticleLabState): Float64Array {
   const v = new Float64Array(s.n);
   const unit = U.toSI(1, DIM.speed);
-  for (let i = 0; i < s.n; i++) v[i] = Math.hypot(s.vx[i]!, s.vy[i]!) * unit;
+  for (let i = 0; i < s.n; i++) v[i] = exact.hypot(s.vx[i]!, s.vy[i]!) * unit;
   return v;
 }
 

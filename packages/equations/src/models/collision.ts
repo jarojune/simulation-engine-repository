@@ -5,6 +5,8 @@
  * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
+import { exact } from '@simengr/kernel';
+
 /** Final velocities of a head-on (1D) elastic collision. */
 export function elasticCollision1d(
   m1: number,
@@ -60,7 +62,7 @@ export function elasticCollision2d(
 ): { a: [vx: number, vy: number]; b: [vx: number, vy: number] } {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
-  const d = Math.hypot(dx, dy);
+  const d = exact.hypot(dx, dy);
   if (d === 0) return { a: [a.vx, a.vy], b: [b.vx, b.vy] };
   const nx = dx / d;
   const ny = dy / d;

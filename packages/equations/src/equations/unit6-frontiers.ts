@@ -3,7 +3,7 @@
  * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { defineEquation } from '@simengr/kernel';
+import { defineEquation, exact } from '@simengr/kernel';
 import { brent } from '@simengr/kernel';
 
 const MPMATH = 'Computed independently with mpmath (40 digits) from CODATA 2022 / SI values';
@@ -45,7 +45,7 @@ export const entropyProductionRate = defineEquation({
     return {
       Tc,
       Th: Tc * rng.uniform(1.05, 4),
-      Q: Math.exp(rng.uniform(Math.log(1e-3), Math.log(1e4))),
+      Q: exact.exp(rng.uniform(exact.log(1e-3), exact.log(1e4))),
     };
   },
 });
@@ -70,9 +70,9 @@ export const jarzynskiEquality = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    dF: ({ T, X }, { k_B }) => -k_B * T * Math.log(X),
-    X: ({ dF, T }, { k_B }) => Math.exp(-dF / (k_B * T)),
-    T: ({ dF, X }, { k_B }) => -dF / (k_B * Math.log(X)),
+    dF: ({ T, X }, { k_B }) => -k_B * T * exact.log(X),
+    X: ({ dF, T }, { k_B }) => exact.exp(-dF / (k_B * T)),
+    T: ({ dF, X }, { k_B }) => -dF / (k_B * exact.log(X)),
   },
   validity:
     'Any process driven by an external parameter, from equilibrium at temperature T; the system stays in contact with a bath at T.',
@@ -84,7 +84,7 @@ export const jarzynskiEquality = defineEquation({
       source: MPMATH,
     },
   ],
-  sample: (rng) => ({ T: rng.uniform(1, 1000), X: Math.exp(rng.uniform(-8, 8)) }),
+  sample: (rng) => ({ T: rng.uniform(1, 1000), X: exact.exp(rng.uniform(-8, 8)) }),
   references: ['C. Jarzynski, Phys. Rev. Lett. 78, 2690 (1997)'],
 });
 
@@ -107,10 +107,10 @@ export const crooksTheorem = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    r: ({ W, dF, T }, { k_B }) => Math.exp((W - dF) / (k_B * T)),
-    W: ({ r, dF, T }, { k_B }) => dF + k_B * T * Math.log(r),
-    dF: ({ r, W, T }, { k_B }) => W - k_B * T * Math.log(r),
-    T: ({ r, W, dF }, { k_B }) => (W - dF) / (k_B * Math.log(r)),
+    r: ({ W, dF, T }, { k_B }) => exact.exp((W - dF) / (k_B * T)),
+    W: ({ r, dF, T }, { k_B }) => dF + k_B * T * exact.log(r),
+    dF: ({ r, W, T }, { k_B }) => W - k_B * T * exact.log(r),
+    T: ({ r, W, dF }, { k_B }) => (W - dF) / (k_B * exact.log(r)),
   },
   validity: 'Time-reversal symmetric microscopic dynamics, both processes starting in equilibrium.',
   derivedFrom: ['boltzmann-factor'],
@@ -181,11 +181,11 @@ export const szilardWork = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    W: ({ T, f }, { k_B }) => -k_B * T * (f * Math.log(f) + (1 - f) * Math.log(1 - f)),
-    T: ({ W, f }, { k_B }) => -W / (k_B * (f * Math.log(f) + (1 - f) * Math.log(1 - f))),
+    W: ({ T, f }, { k_B }) => -k_B * T * (f * exact.log(f) + (1 - f) * exact.log(1 - f)),
+    T: ({ W, f }, { k_B }) => -W / (k_B * (f * exact.log(f) + (1 - f) * exact.log(1 - f))),
     f: ({ W, T }, { k_B }) => {
       const H = W / (k_B * T);
-      const g = (f: number) => -(f * Math.log(f) + (1 - f) * Math.log(1 - f)) - H;
+      const g = (f: number) => -(f * exact.log(f) + (1 - f) * exact.log(1 - f)) - H;
       return brent(g, 1e-15, 0.5).root;
     },
   },

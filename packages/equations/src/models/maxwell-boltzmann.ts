@@ -5,7 +5,7 @@
  */
 
 import { k_B } from '@simengr/kernel/constants';
-import { erf } from '@simengr/kernel';
+import { erf, exact } from '@simengr/kernel';
 import type { Rng } from '@simengr/kernel';
 
 export type Dim = 2 | 3;
@@ -18,16 +18,16 @@ export function speedPdf(v: number, T: number, m: number, d: Dim): number {
   if (v < 0) return 0;
   const a = scale(T, m);
   const u = v / a;
-  if (d === 2) return (u / a) * Math.exp((-u * u) / 2);
-  return Math.sqrt(2 / Math.PI) * ((u * u) / a) * Math.exp((-u * u) / 2);
+  if (d === 2) return (u / a) * exact.exp((-u * u) / 2);
+  return Math.sqrt(2 / Math.PI) * ((u * u) / a) * exact.exp((-u * u) / 2);
 }
 
 /** Cumulative distribution of speed. */
 export function speedCdf(v: number, T: number, m: number, d: Dim): number {
   if (v <= 0) return 0;
   const u = v / scale(T, m);
-  if (d === 2) return -Math.expm1((-u * u) / 2);
-  return erf(u / Math.SQRT2) - Math.sqrt(2 / Math.PI) * u * Math.exp((-u * u) / 2);
+  if (d === 2) return -exact.expm1((-u * u) / 2);
+  return erf(u / Math.SQRT2) - Math.sqrt(2 / Math.PI) * u * exact.exp((-u * u) / 2);
 }
 
 /** Most probable, mean and root-mean-square speeds. */

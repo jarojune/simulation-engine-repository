@@ -5,7 +5,7 @@
  * Source: thermo-explore at 4d11e58; curriculum and architecture sections are in its docs/.
  */
 
-import { defineEquation } from '@simengr/kernel';
+import { defineEquation, exact } from '@simengr/kernel';
 import { invertMonotonic } from '@simengr/kernel';
 
 const MPMATH = 'Computed independently with mpmath (40 digits) from CODATA 2022 / SI values';
@@ -13,14 +13,14 @@ const MPMATH = 'Computed independently with mpmath (40 digits) from CODATA 2022 
 /** x²eˣ/(eˣ − 1)²: the heat capacity of one quantum oscillator in units of k_B, x = θ/T. */
 const einsteinC = (x: number) => {
   if (x > 700) return 0;
-  const em1 = Math.expm1(x);
-  return (x * x * Math.exp(x)) / (em1 * em1);
+  const em1 = exact.expm1(x);
+  return (x * x * exact.exp(x)) / (em1 * em1);
 };
 /** Invert einsteinC (decreasing in x) for x = θ/T. */
 const einsteinX = (c: number) => invertMonotonic(einsteinC, c, 1e-8, 700);
 
 /** x/(eˣ − 1): the mean oscillator energy in units of k_BT (decreasing in x). */
-const planckG = (x: number) => x / Math.expm1(x);
+const planckG = (x: number) => x / exact.expm1(x);
 
 export const boltzmannFactor = defineEquation({
   id: 'boltzmann-factor',
@@ -40,9 +40,9 @@ export const boltzmannFactor = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    r: ({ dE, T }, { k_B }) => Math.exp(-dE / (k_B * T)),
-    dE: ({ r, T }, { k_B }) => -k_B * T * Math.log(r),
-    T: ({ r, dE }, { k_B }) => -dE / (k_B * Math.log(r)),
+    r: ({ dE, T }, { k_B }) => exact.exp(-dE / (k_B * T)),
+    dE: ({ r, T }, { k_B }) => -k_B * T * exact.log(r),
+    T: ({ r, dE }, { k_B }) => -dE / (k_B * exact.log(r)),
   },
   validity: 'System in thermal equilibrium with a much larger reservoir at temperature T.',
   examples: [
@@ -75,11 +75,11 @@ export const boltzmannProbability = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    p: ({ g, E, T, Z }, { k_B }) => (g * Math.exp(-E / (k_B * T))) / Z,
-    g: ({ p, E, T, Z }, { k_B }) => (p * Z) / Math.exp(-E / (k_B * T)),
-    Z: ({ p, g, E, T }, { k_B }) => (g * Math.exp(-E / (k_B * T))) / p,
-    E: ({ p, g, T, Z }, { k_B }) => -k_B * T * Math.log((p * Z) / g),
-    T: ({ p, g, E, Z }, { k_B }) => -E / (k_B * Math.log((p * Z) / g)),
+    p: ({ g, E, T, Z }, { k_B }) => (g * exact.exp(-E / (k_B * T))) / Z,
+    g: ({ p, E, T, Z }, { k_B }) => (p * Z) / exact.exp(-E / (k_B * T)),
+    Z: ({ p, g, E, T }, { k_B }) => (g * exact.exp(-E / (k_B * T))) / p,
+    E: ({ p, g, T, Z }, { k_B }) => -k_B * T * exact.log((p * Z) / g),
+    T: ({ p, g, E, Z }, { k_B }) => -E / (k_B * exact.log((p * Z) / g)),
   },
   validity:
     'Thermal equilibrium with a reservoir at temperature T (canonical ensemble). Energies are measured from any fixed zero, the same one used in Z.',
@@ -96,7 +96,7 @@ export const boltzmannProbability = defineEquation({
     const T = rng.uniform(1, 3000);
     const x = rng.uniform(0.01, 8);
     const g = 1 + rng.int(6);
-    return { T, g, E: 1.380_649e-23 * T * x, Z: g * Math.exp(-x) * rng.uniform(1.1, 50) };
+    return { T, g, E: 1.380_649e-23 * T * x, Z: g * exact.exp(-x) * rng.uniform(1.1, 50) };
   },
 });
 
@@ -117,12 +117,12 @@ export const barometricFormula = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    P: ({ P0, m, g, h, T }, { k_B }) => P0 * Math.exp((-m * g * h) / (k_B * T)),
-    P0: ({ P, m, g, h, T }, { k_B }) => P * Math.exp((m * g * h) / (k_B * T)),
-    h: ({ P, P0, m, g, T }, { k_B }) => ((k_B * T) / (m * g)) * Math.log(P0 / P),
-    m: ({ P, P0, g, h, T }, { k_B }) => ((k_B * T) / (g * h)) * Math.log(P0 / P),
-    g: ({ P, P0, m, h, T }, { k_B }) => ((k_B * T) / (m * h)) * Math.log(P0 / P),
-    T: ({ P, P0, m, g, h }, { k_B }) => (m * g * h) / (k_B * Math.log(P0 / P)),
+    P: ({ P0, m, g, h, T }, { k_B }) => P0 * exact.exp((-m * g * h) / (k_B * T)),
+    P0: ({ P, m, g, h, T }, { k_B }) => P * exact.exp((m * g * h) / (k_B * T)),
+    h: ({ P, P0, m, g, T }, { k_B }) => ((k_B * T) / (m * g)) * exact.log(P0 / P),
+    m: ({ P, P0, g, h, T }, { k_B }) => ((k_B * T) / (g * h)) * exact.log(P0 / P),
+    g: ({ P, P0, m, h, T }, { k_B }) => ((k_B * T) / (m * h)) * exact.log(P0 / P),
+    T: ({ P, P0, m, g, h }, { k_B }) => (m * g * h) / (k_B * exact.log(P0 / P)),
   },
   validity:
     'Ideal gas at one temperature throughout, in uniform gravity. The real atmosphere cools with height, so it is only a first approximation there.',
@@ -137,11 +137,11 @@ export const barometricFormula = defineEquation({
   ],
   sample: (rng) => {
     const T = rng.uniform(50, 1000);
-    const m = Math.exp(rng.uniform(Math.log(1e-27), Math.log(1e-24)));
+    const m = exact.exp(rng.uniform(exact.log(1e-27), exact.log(1e-24)));
     const g = rng.uniform(1, 30);
     // Heights up to a few scale heights k_BT/mg.
     const h = ((1.380_649e-23 * T) / (m * g)) * rng.uniform(0.05, 5);
-    return { T, m, g, h, P0: Math.exp(rng.uniform(Math.log(1e2), Math.log(1e7))) };
+    return { T, m, g, h, P0: exact.exp(rng.uniform(exact.log(1e2), exact.log(1e7))) };
   },
 });
 
@@ -159,9 +159,9 @@ export const twoLevelPartitionFunction = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    Z: ({ eps, T }, { k_B }) => 1 + Math.exp(-eps / (k_B * T)),
-    eps: ({ Z, T }, { k_B }) => -k_B * T * Math.log(Z - 1),
-    T: ({ Z, eps }, { k_B }) => -eps / (k_B * Math.log(Z - 1)),
+    Z: ({ eps, T }, { k_B }) => 1 + exact.exp(-eps / (k_B * T)),
+    eps: ({ Z, T }, { k_B }) => -k_B * T * exact.log(Z - 1),
+    T: ({ Z, eps }, { k_B }) => -eps / (k_B * exact.log(Z - 1)),
   },
   validity: 'Two non-degenerate states in equilibrium with a heat bath.',
   derivedFrom: ['boltzmann-probability'],
@@ -193,9 +193,9 @@ export const helmholtzFreeEnergy = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    F: ({ T, Z }, { k_B }) => -k_B * T * Math.log(Z),
-    T: ({ F, Z }, { k_B }) => -F / (k_B * Math.log(Z)),
-    Z: ({ F, T }, { k_B }) => Math.exp(-F / (k_B * T)),
+    F: ({ T, Z }, { k_B }) => -k_B * T * exact.log(Z),
+    T: ({ F, Z }, { k_B }) => -F / (k_B * exact.log(Z)),
+    Z: ({ F, T }, { k_B }) => exact.exp(-F / (k_B * T)),
   },
   validity: 'Canonical ensemble: fixed temperature, volume and number of particles.',
   derivedFrom: ['boltzmann-probability'],
@@ -209,7 +209,7 @@ export const helmholtzFreeEnergy = defineEquation({
   ],
   sample: (rng) => ({
     T: rng.uniform(1, 3000),
-    Z: Math.exp(rng.uniform(0.01, 600)),
+    Z: exact.exp(rng.uniform(0.01, 600)),
   }),
 });
 
@@ -227,8 +227,8 @@ export const oscillatorMeanEnergy = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    E: ({ eps, T }, { k_B }) => eps / Math.expm1(eps / (k_B * T)),
-    T: ({ E, eps }, { k_B }) => eps / (k_B * Math.log1p(eps / E)),
+    E: ({ eps, T }, { k_B }) => eps / exact.expm1(eps / (k_B * T)),
+    T: ({ E, eps }, { k_B }) => eps / (k_B * exact.log1p(eps / E)),
     // ⟨E⟩/k_BT = x/(eˣ − 1) with x = ε/k_BT, decreasing in x.
     eps: ({ E, T }, { k_B }) => k_B * T * invertMonotonic(planckG, E / (k_B * T), 1e-12, 700),
   },
@@ -314,7 +314,7 @@ export const einsteinHeatCapacity = defineEquation({
   ],
   sample: (rng) => {
     const T = rng.uniform(5, 2000);
-    return { T, theta: T * rng.uniform(0.3, 8), N: Math.exp(rng.uniform(1, 55)) };
+    return { T, theta: T * rng.uniform(0.3, 8), N: exact.exp(rng.uniform(1, 55)) };
   },
 });
 
@@ -333,10 +333,14 @@ export const debyeT3Law = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    C: ({ N, T, theta }, { k_B }) => ((12 * Math.PI ** 4) / 5) * N * k_B * (T / theta) ** 3,
-    N: ({ C, T, theta }, { k_B }) => C / (((12 * Math.PI ** 4) / 5) * k_B * (T / theta) ** 3),
-    T: ({ C, N, theta }, { k_B }) => theta * Math.cbrt(C / (((12 * Math.PI ** 4) / 5) * N * k_B)),
-    theta: ({ C, N, T }, { k_B }) => T / Math.cbrt(C / (((12 * Math.PI ** 4) / 5) * N * k_B)),
+    C: ({ N, T, theta }, { k_B }) =>
+      ((12 * exact.pow(Math.PI, 4)) / 5) * N * k_B * exact.pow(T / theta, 3),
+    N: ({ C, T, theta }, { k_B }) =>
+      C / (((12 * exact.pow(Math.PI, 4)) / 5) * k_B * exact.pow(T / theta, 3)),
+    T: ({ C, N, theta }, { k_B }) =>
+      theta * exact.cbrt(C / (((12 * exact.pow(Math.PI, 4)) / 5) * N * k_B)),
+    theta: ({ C, N, T }, { k_B }) =>
+      T / exact.cbrt(C / (((12 * exact.pow(Math.PI, 4)) / 5) * N * k_B)),
   },
   validity: 'Crystalline solids well below their Debye temperature (T ≲ θ_D/50).',
   references: [
@@ -353,7 +357,7 @@ export const debyeT3Law = defineEquation({
   ],
   sample: (rng) => {
     const theta = rng.uniform(80, 2500);
-    return { theta, T: theta * rng.uniform(1e-3, 0.03), N: Math.exp(rng.uniform(1, 55)) };
+    return { theta, T: theta * rng.uniform(1e-3, 0.03), N: exact.exp(rng.uniform(1, 55)) };
   },
 });
 
@@ -373,14 +377,14 @@ export const paramagnetMagnetization = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    M: ({ N, mu, B, T }, { k_B }) => N * mu * Math.tanh((mu * B) / (k_B * T)),
-    N: ({ M, mu, B, T }, { k_B }) => M / (mu * Math.tanh((mu * B) / (k_B * T))),
-    B: ({ M, N, mu, T }, { k_B }) => ((k_B * T) / mu) * Math.atanh(M / (N * mu)),
-    T: ({ M, N, mu, B }, { k_B }) => (mu * B) / (k_B * Math.atanh(M / (N * mu))),
+    M: ({ N, mu, B, T }, { k_B }) => N * mu * exact.tanh((mu * B) / (k_B * T)),
+    N: ({ M, mu, B, T }, { k_B }) => M / (mu * exact.tanh((mu * B) / (k_B * T))),
+    B: ({ M, N, mu, T }, { k_B }) => ((k_B * T) / mu) * exact.atanh(M / (N * mu)),
+    T: ({ M, N, mu, B }, { k_B }) => (mu * B) / (k_B * exact.atanh(M / (N * mu))),
     // M B/(N k_B T) = y tanh y with y = μB/k_BT, increasing in y.
     mu: ({ M, N, B, T }, { k_B }) =>
       ((k_B * T) / B) *
-      invertMonotonic((y) => y * Math.tanh(y), (M * B) / (N * k_B * T), 1e-12, 700),
+      invertMonotonic((y) => y * exact.tanh(y), (M * B) / (N * k_B * T), 1e-12, 700),
   },
   validity: 'Non-interacting spin-½ moments (an ideal paramagnet) in equilibrium at temperature T.',
   derivedFrom: ['boltzmann-probability'],
@@ -394,10 +398,10 @@ export const paramagnetMagnetization = defineEquation({
   ],
   sample: (rng) => {
     const T = rng.uniform(0.1, 1000);
-    const mu = Math.exp(rng.uniform(Math.log(1e-26), Math.log(1e-22)));
+    const mu = exact.exp(rng.uniform(exact.log(1e-26), exact.log(1e-22)));
     // y = μB/k_BT between 0.05 and 4
     const B = (rng.uniform(0.05, 4) * 1.380_649e-23 * T) / mu;
-    return { T, mu, B, N: Math.exp(rng.uniform(1, 55)) };
+    return { T, mu, B, N: exact.exp(rng.uniform(1, 55)) };
   },
 });
 
@@ -455,10 +459,10 @@ export const spinPopulationRatio = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    r: ({ mu, B, T }, { k_B }) => Math.exp((2 * mu * B) / (k_B * T)),
-    T: ({ r, mu, B }, { k_B }) => (2 * mu * B) / (k_B * Math.log(r)),
-    B: ({ r, mu, T }, { k_B }) => (k_B * T * Math.log(r)) / (2 * mu),
-    mu: ({ r, B, T }, { k_B }) => (k_B * T * Math.log(r)) / (2 * B),
+    r: ({ mu, B, T }, { k_B }) => exact.exp((2 * mu * B) / (k_B * T)),
+    T: ({ r, mu, B }, { k_B }) => (2 * mu * B) / (k_B * exact.log(r)),
+    B: ({ r, mu, T }, { k_B }) => (k_B * T * exact.log(r)) / (2 * mu),
+    mu: ({ r, B, T }, { k_B }) => (k_B * T * exact.log(r)) / (2 * B),
   },
   validity:
     'Ideal two-state paramagnet. Negative T describes a population inversion, possible only because each moment’s energy is bounded above.',
@@ -473,7 +477,7 @@ export const spinPopulationRatio = defineEquation({
   ],
   sample: (rng) => {
     const T = rng.uniform(0.1, 1000) * (rng.next() < 0.5 ? -1 : 1);
-    const mu = Math.exp(rng.uniform(Math.log(1e-26), Math.log(1e-22)));
+    const mu = exact.exp(rng.uniform(exact.log(1e-26), exact.log(1e-22)));
     const B = (rng.uniform(0.05, 4) * 1.380_649e-23 * Math.abs(T)) / mu;
     return { T, mu, B };
   },
@@ -492,8 +496,8 @@ export const isingCriticalTemperature = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    Tc: ({ J }, { k_B }) => (2 * J) / (k_B * Math.log(1 + Math.SQRT2)),
-    J: ({ Tc }, { k_B }) => (k_B * Tc * Math.log(1 + Math.SQRT2)) / 2,
+    Tc: ({ J }, { k_B }) => (2 * J) / (k_B * exact.log(1 + Math.SQRT2)),
+    J: ({ Tc }, { k_B }) => (k_B * Tc * exact.log(1 + Math.SQRT2)) / 2,
   },
   validity: 'Square lattice, nearest-neighbour coupling, zero field, infinitely large.',
   references: ['L. Onsager, Phys. Rev. 65, 117 (1944)'],
@@ -526,10 +530,10 @@ export const isingSpontaneousMagnetization = defineEquation({
   },
   constants: ['k_B'],
   solve: {
-    m: ({ J, T }, { k_B }) => Math.pow(1 - Math.sinh((2 * J) / (k_B * T)) ** -4, 1 / 8),
+    m: ({ J, T }, { k_B }) => exact.pow(1 - exact.pow(exact.sinh((2 * J) / (k_B * T)), -4), 1 / 8),
     // sinh(2J/k_BT) = (1 − m⁸)^{−1/4}
-    T: ({ m, J }, { k_B }) => (2 * J) / (k_B * Math.asinh((1 - m ** 8) ** -0.25)),
-    J: ({ m, T }, { k_B }) => (k_B * T * Math.asinh((1 - m ** 8) ** -0.25)) / 2,
+    T: ({ m, J }, { k_B }) => (2 * J) / (k_B * exact.asinh(exact.pow(1 - exact.pow(m, 8), -0.25))),
+    J: ({ m, T }, { k_B }) => (k_B * T * exact.asinh(exact.pow(1 - exact.pow(m, 8), -0.25))) / 2,
   },
   validity: 'Square lattice, zero field, T below T_c, infinitely large.',
   derivedFrom: ['ising-critical-temperature'],

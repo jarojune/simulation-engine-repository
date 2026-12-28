@@ -1,3 +1,5 @@
+/** Elementary functions with the same bits in every JavaScript engine: `exact.exp`, … (P4-D1). */
+export * as exact from './exact.js';
 export * from './rng.js';
 export * from './roots.js';
 export * from './ode.js';

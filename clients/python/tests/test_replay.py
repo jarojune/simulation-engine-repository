@@ -2,8 +2,7 @@
 The client against a real ``simengr serve`` (the CLI from source in this repository, or
 ``SIMENGR_SERVE``). Every preset of every engine is recorded through the protocol, with an
 input, a param and an action changed mid-run and then a reset, and replayed in Python: every
-checkpoint must match bit for bit. Both run in Node, so this holds before the kernel's exact
-maths (phase 4, step 1); records from the browser are checked by the CI job.
+checkpoint must match bit for bit. Both run in Node; records from the browser are checked by the CI job.
 """
 
 import copy

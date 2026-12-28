@@ -12,6 +12,7 @@
  * fail, or a claim that fails more often than its rate allows.
  */
 
+import { exact } from '@simengr/kernel';
 import { CLAIM_TAG, type ClaimRecord } from './claim.js';
 
 /** The parts of Vitest's JSON report a night reads. */
@@ -203,10 +204,10 @@ export function binomialTail(n: number, k: number, p: number): number {
   if (p <= 0) return 0;
   if (p >= 1) return 1;
   // Sum the smaller side in log space, to stay accurate for small p and large n.
-  const logPmf = (i: number) => logChoose(n, i) + i * Math.log(p) + (n - i) * Math.log1p(-p);
+  const logPmf = (i: number) => logChoose(n, i) + i * exact.log(p) + (n - i) * exact.log1p(-p);
   let tail = 0;
   for (let i = k; i <= n; i++) {
-    const term = Math.exp(logPmf(i));
+    const term = exact.exp(logPmf(i));
     tail += term;
     if (i > n * p && term < tail * 1e-17) break;
   }
@@ -220,7 +221,7 @@ function logChoose(n: number, k: number): number {
 const LOG_FACTORIALS: number[] = [0];
 function logFactorial(n: number): number {
   for (let i = LOG_FACTORIALS.length; i <= n; i++)
-    LOG_FACTORIALS.push(LOG_FACTORIALS[i - 1]! + Math.log(i));
+    LOG_FACTORIALS.push(LOG_FACTORIALS[i - 1]! + exact.log(i));
   return LOG_FACTORIALS[n]!;
 }
 
