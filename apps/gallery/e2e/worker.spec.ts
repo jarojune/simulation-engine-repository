@@ -5,14 +5,15 @@
  * every snapshot byte for byte. The commands are the runtime's worker protocol, so this is the
  * path the live demos take.
  *
- * The same runs in Node are compared too, but only reported: V8 in Chromium and in Node
- * computes `Math.exp`, `Math.log` and the trigonometric functions differently in the last
- * bit for some inputs (ECMAScript leaves them implementation-approximated), so engines that
- * use them agree across threads of one runtime but not across runtimes.
+ * Node must agree too, bit for bit (P4-D8): the engines take `exp`, `sin` and their kin from
+ * the kernel's exact maths (P4-D1), since V8's own differ in the last bit between Chromium and
+ * Node. Runs at random params are compared as well as the presets, which alone once hid a
+ * difference in Heat Grid.
  */
 
 import { createWorkerEndpoint, type FromWorker, type ToWorker } from '@simengr/runtime';
-import type { Preset } from '@simengr/kernel';
+import { type Preset, createRng } from '@simengr/kernel';
+import { sampleModel, sampleParams } from '@simengr/verify/conformance';
 import { testSeed } from '@simengr/verify/seeds';
 import { type Page, expect, test } from '@playwright/test';
 import { ENGINES } from '../src/demo/engines.ts';
@@ -22,6 +23,9 @@ import { builtWorker } from './built.ts';
 /** Frames per preset, and engine steps per frame (the demo's default speed). */
 const FRAMES = 40;
 const STEPS = 20;
+/** Runs at random params inside each engine's envelope, and their frames. */
+const RANDOM_RUNS = 20;
+const RANDOM_FRAMES = 10;
 
 /** One frame, reduced to what must match: each value's IEEE 754 bits and a snapshot hash. */
 interface Print {
@@ -31,16 +35,21 @@ interface Print {
 }
 
 /** The commands for one run: start a preset, then tick, with an action halfway when there is one. */
-function script(id: string, preset: Preset, seed: number): ToWorker[] {
+function script(
+  id: string,
+  preset: Preset,
+  seed: number,
+  frames = FRAMES,
+  model = presetModel(ENGINES[id]!, preset),
+): ToWorker[] {
   const params = { ...preset.params };
-  const model = presetModel(ENGINES[id]!, preset);
   // The first button action, as the demo shows them: one that takes no args.
   const action = demoSpec(ENGINES[id]!).actions[0]?.name;
   const out: ToWorker[] = [
     { type: 'init', engine: id, params, seed, ...(model !== undefined && { model }) },
   ];
-  for (let i = 0; i < FRAMES; i++) {
-    if (action && i === FRAMES / 2) out.push({ type: 'action', name: action });
+  for (let i = 0; i < frames; i++) {
+    if (action && i === frames / 2) out.push({ type: 'action', name: action });
     out.push({ type: 'tick', steps: STEPS, snapshot: true, sentAt: 0 });
   }
   return out;
@@ -149,7 +158,6 @@ test.describe('the built gallery', () => {
       const url = builtWorker();
       const presets = engine.manifest.presets ?? [];
       expect(presets.length).toBeGreaterThan(0);
-      const fromNode: string[] = [];
       for (const [i, preset] of presets.entries()) {
         const seed = testSeed(i + 1, `browser worker determinism: ${id}`);
         const commands = script(id, preset, seed);
@@ -160,16 +168,33 @@ test.describe('the built gallery', () => {
         main.forEach((m, k) => {
           expect(worker[k], `${id}, preset "${preset.id}", seed ${seed}, frame ${k}`).toEqual(m);
         });
-        const node = inNode(commands);
-        const k = node.findIndex((n, j) => JSON.stringify(n) !== JSON.stringify(main[j]));
-        if (k >= 0) fromNode.push(`preset "${preset.id}", seed ${seed}: from frame ${k}`);
+        inNode(commands).forEach((n, k) => {
+          expect(n, `${id}, preset "${preset.id}", seed ${seed}, frame ${k}: Node`).toEqual(
+            main[k],
+          );
+        });
       }
-      test.info().annotations.push({
-        type: 'node',
-        description: fromNode.length
-          ? `differs from Node (V8's Math functions): ${fromNode.join('; ')}`
-          : 'identical to Node',
-      });
+    });
+  }
+
+  for (const [id, engine] of Object.entries(ENGINES)) {
+    test(`${id}: runs at random params give the same frames in the browser as in Node`, async ({
+      page,
+    }) => {
+      await page.goto('/');
+      const url = builtWorker();
+      const rng = createRng(testSeed(1, `browser and Node at random params: ${id}`));
+      for (let i = 0; i < RANDOM_RUNS; i++) {
+        const model = sampleModel(engine, rng);
+        const preset = { id: `random ${i}`, label: '', params: sampleParams(engine, rng) };
+        const commands = script(id, preset, rng.int(0x1_0000_0000), RANDOM_FRAMES, model);
+        const main = await inPage(page, url, commands, 'main');
+        const where = `${id}, params ${JSON.stringify(preset.params)}`;
+        expect(main.length, where).toBe(RANDOM_FRAMES);
+        inNode(commands).forEach((n, k) => {
+          expect(n, `${where}, frame ${k}`).toEqual(main[k]);
+        });
+      }
     });
   }
 

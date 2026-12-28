@@ -6,9 +6,7 @@
  * run, opening the link replays it and says every checkpoint matched, and "Download run
  * record" gives the same record.
  *
- * Replaying the browser's records in Node is only reported, as in worker.spec.ts: until the
- * kernel's exact maths (phase 4, step 1, P4-D1) lands, V8 in Chromium and in Node may differ
- * in the last bit of `Math.exp` and its kin. Step 1 makes that comparison strict (P4-D8).
+ * Node replays each of them bit for bit too (P4-D8), on the kernel's exact maths (P4-D1).
  */
 
 import { readFileSync } from 'node:fs';
@@ -27,7 +25,6 @@ test.describe('run records in the built gallery', () => {
       await page.goto('/');
       const url = builtWorker();
       const presets = engine.manifest.presets ?? [];
-      const fromNode: string[] = [];
       for (const [i, preset] of presets.entries()) {
         const seed = testSeed(i + 1, `browser run records: ${id}`);
         const commands = script(id, preset, seed);
@@ -46,16 +43,8 @@ test.describe('run records in the built gallery', () => {
         expect(back.difference, `${where}: the main thread's record, replayed in a worker`).toBe(
           null,
         );
-        const node = replay(engine, inWorker);
-        if (!node.matched)
-          fromNode.push(`preset "${preset.id}", seed ${seed}: from step ${node.difference!.step}`);
+        expect(replay(engine, inWorker).difference, `${where}: replayed in Node`).toBe(null);
       }
-      test.info().annotations.push({
-        type: 'node',
-        description: fromNode.length
-          ? `replayed in Node, differs (V8's Math functions, until step 1): ${fromNode.join('; ')}`
-          : 'replays bit for bit in Node',
-      });
     });
   }
 

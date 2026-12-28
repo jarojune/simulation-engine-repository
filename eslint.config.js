@@ -68,7 +68,9 @@ export default tseslint.config(
       'engines/*/src/**/*.ts',
       'tools/templates/engine/src/**/*.ts',
     ],
-    ignores: ['**/*.test.ts'],
+    // The other exception makes networks whose EPANET solutions are recorded with this file's
+    // hash (engines/pipe-network/reference): change it only with a new recording.
+    ignores: ['**/*.test.ts', 'engines/pipe-network/src/friction-cases.ts'],
     rules: {
       'no-restricted-properties': [
         'error',
