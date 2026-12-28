@@ -67,6 +67,10 @@ a rule to make a change pass.
 - **Pure.** Code under `packages/*/src` and `engines/*/src` must not touch the DOM or schedule
   work (`window`, `document`, `setTimeout`, `setInterval`, `requestAnimationFrame`).
 - **Seeded.** Never `Math.random`. Use a seeded `Rng` from the kernel's numerics, passed in.
+- **Exact maths.** Take `exp`, `log`, `pow`, `sin`, `cos` and their kin from the kernel's `exact`
+  (`import { exact } from '@simengr/kernel'`), never from `Math`, whose last bit differs between
+  JavaScript engines (P4-D1). `**` only with the exponent 2. Tests may use `Math`: it is an
+  independent check.
 - **Layered.** The kernel depends on nothing. Equations, verify and runtime depend only on the
   kernel. Engines depend only on the kernel and equations. Engine tests may also use verify
   and runtime. The protocol depends on the kernel, the runtime and the engines. Nothing

@@ -5,8 +5,9 @@
  * integer operations on a double's bits, all of which ECMAScript defines exactly, so every
  * JavaScript engine must return the same bits. Accuracy: under 1 ulp, not correctly rounded.
  *
- * Not used by any package. Step 1 would move a chosen candidate into the kernel, after phase 3's
- * gate (P4-D10).
+ * The owner chose this candidate, and step 1 moved it into the kernel, with more functions, as
+ * packages/kernel/src/numerics/exact.ts. This copy stays as the spike measured it; no package
+ * uses it.
  *
  * The constants and the order of operations come from fdlibm, whose notice is:
  *   Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved. Developed at SunPro, a

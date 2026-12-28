@@ -6,9 +6,10 @@ to read, in a suggested order, each claim with its measured error and tolerance,
 need a physicist's judgment, the references, and how to record the outcome.
 
 The version reviewed is the 0.1.0 in this repository. It is not published, and will not be
-until kernel 0.4.0 brings exact maths (P5-D3). The kernel's exact `sin` will change the last bit
-of some numbers, so the golden traces will be recorded again then; no claim's tolerance depends
-on that bit. If anything the review covers changes before the release, I will say so on the
+until kernel 0.4.0 brings exact maths (P5-D3). The kernel's exact `sin` arrived on 2026-12-28
+and changed the last bits of some numbers, so 3 of the 21 golden traces were recorded again; no
+claim's tolerance depends on those bits, and every claim passes
+([the numbers](spikes/phase4-exact-maths.md)). If anything the review covers changes before the release, I will say so on the
 pull request and in this guide.
 
 ## Who reviews

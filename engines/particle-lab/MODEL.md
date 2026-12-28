@@ -307,3 +307,10 @@ tolerances changed under P3-D10 are accepted. Notes:
   centre of mass's drift.
 - The Maxwell–Boltzmann p-values are conservative shape diagnostics, and condensation is a
   qualitative finite-size clustering result.
+
+**Since the review (2026-12-28): the kernel's exact maths** (phase 4, step 1; P4-D1). `sin` and
+`cos` now come from the kernel, not from `Math`, so the starting velocities of the equal-speeds
+action differ in the last bit. That moved 3 of the 42 golden traces, the ones that use the action.
+No claim's tolerance, seed or statement changed, and every claim passes ([the numbers, old and
+new](../../docs/spikes/phase4-exact-maths.md)). JRJune's light re-check (P4-D9) is pending; the
+approval above does not cover this change yet.

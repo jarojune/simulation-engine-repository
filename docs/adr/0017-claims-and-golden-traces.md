@@ -1,8 +1,9 @@
 # ADR 0017: Claims are tagged tests with a shipped record; golden traces change only in a minor release
 
 - **Status:** accepted by the owner on 2026-12-12 (P2-D5 and P2-D6). Amended on 2026-12-15
-  for engines with no thermo-explore baseline (P4-D12, proposed: the owner accepts it by
-  merging phase 4, step 7b)
+  for engines with no thermo-explore baseline (P4-D12, accepted by merging phase 4, step 7b),
+  and on 2026-12-28 for recording a moved engine's traces again (P4-D9, proposed: the owner
+  accepts it by merging phase 4, step 1)
 - **Date:** 2026-12-12
 - **Implements:** [phase 2 plan](../phase-2-plan.md), steps 0, 2 and 4
 
@@ -70,3 +71,19 @@ move changed nothing. An engine built here has no earlier implementation to reco
   `pnpm golden:phase3` as before.
 - A CI job generates a throwaway engine from the template (`pnpm new-engine`), records its
   traces and checks them, so the tool and the template stay working.
+
+## Amendment: recording a moved engine's traces again (2026-12-28)
+
+Phase 4, step 1; P4-D9 in the [phase 4 plan](../phase-4-plan.md). Proposed with the step; the owner
+accepts it by merging the step's pull request.
+
+The kernel's exact maths changed the last bits of three of Particle Lab's traces, which came from
+thermo-explore. An engine that moved here can now have its traces recorded again:
+
+- **`pnpm golden:record <engine>` repeats the recording's own runs** when the engine has no
+  `src/cases.ts`: the same cases, seeds and observables, so the new file differs only in the traces
+  that moved, and its `source` names this repository's commit. `--check` works the same way.
+- **thermo-explore's baselines stay as they are** in `docs/spikes/`, and CI still checks them
+  against thermo-explore's own engines. They record what the engines were before the move.
+- The rules above still hold: a change to a trace needs a minor release whose changelog names the
+  claims re-verified.

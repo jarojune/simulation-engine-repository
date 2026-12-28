@@ -22,35 +22,34 @@ uses them.
 
 ## Status
 
-**Phases 1 and 2 are done; phase 3 waits only for its nightly runs; phase 4 is under way;
-phase 5 has started.**
+**Phases 1 to 3 are done; phase 4 is under way; phase 5 has started.**
 
 - **Phase 1, the foundation (done 2026-12-11).** `@simengr/kernel`, `@simengr/equations` and
   `@simengr/verify` moved out of thermo-explore with their git history.
 - **Phase 2, deterministic engines (done 2026-12-12).** Heat Grid and Thermal Network are on
   contract v2, with manifests, ledgers, claims, golden traces and gallery pages.
-- **Phase 3, stochastic engines (gate under way).** Particle Lab, Piston Lab, Quanta Exchange
+- **Phase 3, stochastic engines (done 2026-12-28).** Particle Lab, Piston Lab, Quanta Exchange
   and Monte Carlo are published on contract v2, each with a physics review signed off, and
   `@simengr/runtime` holds the engine driver, the Web Worker host and block-averaged error
-  bars. thermo-explore installs all of them from npm. The 200-seed sweep passes; the gate waits
-  for 14 nightly random-seed runs, the 14th on 2026-12-28 at the earliest.
+  bars. thermo-explore installs all of them from npm. The 200-seed sweep passes, and so
+  do 14 nightly random-seed runs in a row ([results](docs/spikes/phase3.md)).
 - **Phase 4, hosts beyond the browser (under way).** Run records, batch sweeps, a CLI and JSON
-  protocol, and a first program outside thermo-explore. Done so far: the exact-maths spike
-  (step 0); save and restore (step 2): every engine writes its state as numbers and restores
-  it, the driver saves the generator beside it, and the conformance suite checks that a
-  restored run continues bit for bit; run records in `@simengr/runtime` (step 3,
-  unreleased): a run as JSON that replays bit for bit, recorded the same in a worker as on the
-  main thread; batch sweeps in `@simengr/runtime` (step 4, unreleased); `@simengr/protocol`
-  (step 5, unreleased): the `simengr` CLI, which drives any engine over JSON on stdio
-  ([specification](docs/protocol.md)), replays run records and runs sweeps in parallel; the
-  gallery (step 6, apart from the strict Chromium and Node check, which waits for step 1): each
-  demo's link holds its run record, which downloads, and a record pasted, opened or linked
-  replays in place, and "Use it" shows batch and protocol snippets; a Python client for the
-  protocol (step 7, [`clients/python`](clients/python/README.md), apart from the same strict
-  check): its `replay.py` replays the gallery's run records through `simengr serve`, bit for bit
-  in CI for Monte Carlo; and the tools for new engines (step 7b): `pnpm new-engine`,
-  `pnpm golden:record`, `pnpm cost:engine` and `pnpm seed-sweep:engine`. Every decision of the
-  plan is accepted; exact maths (step 1) waits for phase 3's gate.
+  protocol, and a first program outside thermo-explore. Done so far: exact maths (steps 0 and 1,
+  unreleased): the kernel computes `exp`, `log`, `pow`, `sin` and their kin itself, so every engine
+  gives the same bits in Chromium and in Node, and its light physics re-check waits for the owner;
+  save and restore (step 2): every engine writes its state as numbers and restores it, the driver
+  saves the generator beside it, and the conformance suite checks that a restored run continues bit
+  for bit; run records in `@simengr/runtime` (step 3, unreleased): a run as JSON that replays bit
+  for bit, recorded the same in a worker as on the main thread; batch sweeps in `@simengr/runtime`
+  (step 4, unreleased); `@simengr/protocol` (step 5, unreleased): the `simengr` CLI, which drives
+  any engine over JSON on stdio ([specification](docs/protocol.md)), replays run records and runs
+  sweeps in parallel; the gallery (step 6): each demo's link holds its run record, which downloads,
+  and a record pasted, opened or linked replays in place, and "Use it" shows batch and protocol
+  snippets; a Python client for the protocol (step 7, [`clients/python`](clients/python/README.md)):
+  its `replay.py` replays the gallery's run records through `simengr serve`, bit for bit in CI for
+  every engine; and the tools for new engines (step 7b): `pnpm new-engine`, `pnpm golden:record`,
+  `pnpm cost:engine` and `pnpm seed-sweep:engine`. Every decision of the plan is accepted. Left: the
+  release (step 8), thermo-explore (step 9) and the gate (step 10).
 - **Phase 5, new engines (under way).** The [plan](docs/phase-5-plan.md) is accepted:
   `vibration-lab` as the admission pilot, `pipe-network` (EPANET stage 1) alongside it, then
   `driveline`, with the contract additions they need. Kernel 1.0 waits for more engines (owner,

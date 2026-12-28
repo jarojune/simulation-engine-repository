@@ -5,7 +5,7 @@ repository: `@simengr/particle-lab`, `@simengr/piston-lab`, `@simengr/quanta-exc
 `@simengr/monte-carlo` and `@simengr/runtime`. They were put on contract v2, given claims with
 designed failure rates, run nightly at random seeds, given gallery pages with live demos,
 reviewed and published, and thermo-explore switched to them. The [plan](../phase-3-plan.md)
-set a gate. This page records the gate check, begun on 2026-12-15.
+set a gate. This page records the gate check, begun on 2026-12-15 and finished on 2026-12-28.
 
 - **Before:** thermo-explore at `4dedd6c`, recorded in the
   [step 0 baseline](phase3-baseline/README.md), with its own engines and runtime.
@@ -23,17 +23,15 @@ set a gate. This page records the gate check, begun on 2026-12-15.
   [0011](../adr/0011-engine-contract-v2.md), [0013](../adr/0013-conformance-suite.md) and
   [0014](../adr/0014-gallery.md).
 
-**Result: the gate does not pass yet.** Every item that this repository can check now passes:
+**Result: the gate passes (2026-12-28).**
 
 - every golden trace, moved test and runtime test reproduces;
 - all four engines pass conformance in Node, `worker_threads` and a browser Web Worker;
 - all six gallery pages build with live demos;
 - thermo-explore's checks pass;
 - the 200-seed sweep passes: one failure in 44,200 test runs, within its claim's designed rate;
-- the owner has signed off all four engines.
-
-One item remains: **14 nightly runs in a row.** The first, started by hand on 2026-12-15,
-passed; the owner counts runs started by hand.
+- the owner has signed off all four engines;
+- the nightly job has run 14 nights in a row, and its two failures are explained.
 
 ---
 
@@ -46,7 +44,7 @@ passed; the owner counts runs started by hand.
 | The runtime tests that moved pass in `@simengr/runtime`, and the rest pass in thermo-explore: 41. | **Pass.** 23 moved and pass in `@simengr/runtime`: the driver's 8 and `SimHost`'s 11 under the same names, and `WeightedSamples`' 4 under the name `Estimator`. The other 18 (`connect` 5, params 2, URL state 4, `Recorder` and `RingBuffer` 7) pass in thermo-explore. The runtime adds 25 tests of its own.                                                                              |
 | The conformance suite passes for the four engines in Node, in `worker_threads` and in a browser.  | **Pass.** Each engine passes every check that applies: Piston Lab 12 of 12, Monte Carlo and Quanta Exchange 11 (they have no ledgers), Particle Lab 10 (it has no inputs). The browser test runs every engine's presets in a Chromium Web Worker and on the main thread, bit for bit.                                                                                                       |
 | Every statistical claim declares its designed failure rate, and none fails the 200-seed sweep.    | **Pass.** All 46 statistical claims declare a rate: 1 in 1,000, except Quanta Exchange's `reservoir-boltzmann` at 1 in 500, which the owner accepted on 2026-12-14. The sweep: 1 failure in 44,200 test runs, within its rate ([below](#the-200-seed-sweep)).                                                                                                                               |
-| The nightly job has run 14 nights in a row, and every failure is explained.                       | **Under way: 1 of 14.** The first scheduled run, due at 03:17 UTC on 2026-12-15, never started; a run started by hand that day passed, and the owner counts such runs. [Nightly runs](#nightly-runs).                                                                                                                                                                                       |
+| The nightly job has run 14 nights in a row, and every failure is explained.                       | **Pass.** 14 complete nights from 2026-12-15 to 2026-12-28, 64,150 test runs. Two failures, both of Quanta Exchange's `reservoir-boltzmann`, closed by the owner as chance. [Nightly runs](#nightly-runs).                                                                                                                                                                                  |
 | The admission checklist is ticked for the four engines, physics review included.                  | **Pass.** [Below](#admission-checklist).                                                                                                                                                                                                                                                                                                                                                    |
 | Gallery pages for all six engines build from their manifests, each with a live demo in a worker.  | **Pass.** One line per engine in `apps/gallery/src/engines.ts`, no page-specific code. Each page's demo runs in a Web Worker, which the browser test checks. Live at [simengr-gallery.pages.dev](https://simengr-gallery.pages.dev).                                                                                                                                                        |
 | thermo-explore `pnpm verify` and end-to-end tests pass on the published packages.                 | **Pass.** `pnpm verify` passes, with core 478, runtime 18 and ui 96 tests, and so do the 94 Playwright tests, axe included. CI passed on the pull request.                                                                                                                                                                                                                                  |
@@ -121,11 +119,40 @@ far more often than designed; the nightly runs add to the count.
 ## Nightly runs
 
 Each night runs every engine's tests at ten base seeds drawn at random. The owner counts runs
-started by hand (2026-12-15). This section is completed after 14 nights.
+started by hand (2026-12-15).
 
-| Night | Date       | Run                   | Started | Test runs failed |
-| ----: | ---------- | --------------------- | ------- | ---------------: |
-|     1 | 2026-12-15 | [49529618570][night1] | by hand |                0 |
+| Night | Date       | Run                    | Started     | Test runs failed |
+| ----: | ---------- | ---------------------- | ----------- | ---------------: |
+|     1 | 2026-12-15 | [49529618570][night1]  | by hand     |                0 |
+|     2 | 2026-12-16 | [49783449240][night2]  | by hand     |                0 |
+|     3 | 2026-12-17 | [50025738736][night3]  | on schedule |                0 |
+|     4 | 2026-12-18 | [50268439607][night4]  | on schedule |                0 |
+|     5 | 2026-12-19 | [50469756920][night5]  | on schedule |                0 |
+|     6 | 2026-12-20 | [50607469124][night6]  | on schedule |                0 |
+|     7 | 2026-12-21 | [50782482082][night7]  | on schedule |                0 |
+|     8 | 2026-12-22 | [51032330534][night8]  | on schedule |                0 |
+|     9 | 2026-12-23 | [51305827460][night9]  | on schedule |                0 |
+|    10 | 2026-12-24 | [51565529411][night10] | on schedule |                0 |
+|    11 | 2026-12-25 | [51771864692][night11] | on schedule |                0 |
+|    12 | 2026-12-26 | [51932269477][night12] | on schedule |                1 |
+|    13 | 2026-12-27 | [52094241564][night13] | on schedule |                1 |
+|    14 | 2026-12-28 | [52286931164][night14] | on schedule |                0 |
+
+The first scheduled run, due on 2026-12-15 at 03:17 UTC, started 20 hours late, after the run by
+hand; `pnpm nightly:report` counts both as one night. GitHub starts the scheduled runs several
+hours late. By the report of 2026-12-28 the nights add up to 64,150 test runs, private engines
+included, with two failures:
+
+- **Night 12**, `reservoir-boltzmann` at one of ten bases (1289068148),
+  [issue 103](https://github.com/jarojune/simulation-engine-repository/issues/103);
+- **Night 13**, the same claim's $N_A$ = 3 case at one of ten bases (3922072486),
+  [issue 104](https://github.com/jarojune/simulation-engine-repository/issues/104).
+
+The claim is designed to fail 1 run in 500, at 1 in 1,000 for each of its two cases. The owner
+closed both as chance, on the evidence in the issues. Together with a separate sweep of 200 bases
+(one failure), the claim has failed 3 times in about 360 runs, which chance alone gives about
+3 times in 100. That is not below the 1 in 100 at which P3-D9 fails a claim, but it is worth
+watching.
 
 ## Admission checklist
 
@@ -212,3 +239,16 @@ release.
 [pr43]: https://github.com/jarojune/simulation-engine-repository/pull/43
 [pr48]: https://github.com/jarojune/simulation-engine-repository/pull/48
 [night1]: https://github.com/jarojune/simulation-engine-repository/actions/runs/49529618570
+[night2]: https://github.com/jarojune/simulation-engine-repository/actions/runs/49783449240
+[night3]: https://github.com/jarojune/simulation-engine-repository/actions/runs/50025738736
+[night4]: https://github.com/jarojune/simulation-engine-repository/actions/runs/50268439607
+[night5]: https://github.com/jarojune/simulation-engine-repository/actions/runs/50469756920
+[night6]: https://github.com/jarojune/simulation-engine-repository/actions/runs/50607469124
+[night7]: https://github.com/jarojune/simulation-engine-repository/actions/runs/50782482082
+[night8]: https://github.com/jarojune/simulation-engine-repository/actions/runs/51032330534
+[night9]: https://github.com/jarojune/simulation-engine-repository/actions/runs/51305827460
+[night10]: https://github.com/jarojune/simulation-engine-repository/actions/runs/51565529411
+[night11]: https://github.com/jarojune/simulation-engine-repository/actions/runs/51771864692
+[night12]: https://github.com/jarojune/simulation-engine-repository/actions/runs/51932269477
+[night13]: https://github.com/jarojune/simulation-engine-repository/actions/runs/52094241564
+[night14]: https://github.com/jarojune/simulation-engine-repository/actions/runs/52286931164

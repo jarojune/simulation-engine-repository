@@ -8,7 +8,7 @@ need a physicist's or engineer's judgment, the references, and how to record the
 The version reviewed is the 0.1.0 in this repository. It is not published, and will not be
 until kernel 0.4.0 (P5-D3). Unlike Vibration Lab and Pipe Network, the engine calls no `Math`
 function whose last bit differs between JavaScript engines (only `sqrt`, `abs`, `min`, `max` and
-`floor`), so the kernel's exact maths should not change its numbers or its golden traces. If
+`floor`), so the kernel's exact maths (2026-12-28) changed none of its numbers or golden traces. If
 anything the review covers changes before the release, I will say so on the pull request and in
 this guide.
 

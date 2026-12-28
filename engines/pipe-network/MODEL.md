@@ -420,6 +420,13 @@ pull request asked for seven changes (CR-01 to CR-07), answered there and in the
 No head or flow the engine reports changed. Left for later, not blocking: a combined continuity
 and energy error estimator, and validation against measured data.
 
+**Since the review (2026-12-28): the kernel's exact maths** (phase 4, step 1; P4-D1). The head-loss
+laws' `pow` and logarithms now come from the kernel, not from `Math`, so heads and flows differ in
+their last bits, far inside the solver's tolerance. That moved 6 of the 27 golden traces. No claim's
+tolerance, seed or statement changed, and every claim passes ([the numbers, old and
+new](../../docs/spikes/phase4-exact-maths.md)). JRJune's light re-check (P4-D9) is pending; the
+approval above does not cover this change yet.
+
 **Before the release**, the full verification must be run again on the release candidate, as the
 review asks.
 

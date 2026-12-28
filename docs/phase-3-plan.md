@@ -9,9 +9,8 @@ determinism across JavaScript engines answered (one engine for phase 3; exact ma
 in phase 4). Step 8, the release, is done (2026-12-15): kernel and verify 0.3.0, Heat Grid
 and Thermal Network 0.1.2, and the runtime and four engines at 0.1.0, all with provenance.
 Step 9 is done (2026-12-15): thermo-explore uses the published packages (thermo-explore pull
-request 3). Step 10, the gate check, is under way: the ADRs and the
-[write-up](spikes/phase3.md) are drafted, the 200-seed sweep passes, the owner has signed off
-the four engines, and the gate waits for 14 nightly runs (1 so far).
+request 3). Step 10, the gate check, is done (2026-12-28): the 14th nightly run in a row
+passed, so every gate item passes ([write-up](spikes/phase3.md)). Phase 3 is done.
 
 **Goal.** Move thermo-explore's four stochastic engines, Particle Lab, Piston Lab, Quanta
 Exchange and Monte Carlo, into this repository as engine packages on contract v2, each meeting
@@ -776,6 +775,12 @@ which waits:
   that day passed, and the owner counts runs started by hand (2026-12-15). The 14th night is
   2026-12-28 at the earliest.
 
+**Done (2026-12-28).** The nightly run of 2026-12-28 is the 14th complete night in a row. Two
+nights had one failure each, both of Quanta Exchange's `reservoir-boltzmann` claim, and the
+owner closed both as chance (issues 103 and 104). The [write-up](spikes/phase3.md#nightly-runs)
+lists every night. The published packages, installed from npm again that day, reproduce all 189
+golden traces.
+
 The physics review sign-offs are recorded: JRJune approved all four engines at 0.1.0 with
 notes, reviewed on 2026-12-14 and given on pull request 48. Each model card records them, and
 patch changesets release them with no number changed (ADR 0019). The owner also accepted that
@@ -785,23 +790,23 @@ the P3-D10 changes to the moved tests meet the gate (2026-12-15).
 
 ## 4. Gate checklist
 
-- [ ] Every golden trace from step 0 is reproduced bit for bit by the published packages.
-- [ ] The test inventory matches step 0: all 71 engine tests exist and pass at their fixed
+- [x] Every golden trace from step 0 is reproduced bit for bit by the published packages.
+- [x] The test inventory matches step 0: all 71 engine tests exist and pass at their fixed
       seeds. Names differ only by `@claim:` tags, code only by `testSeed()` and claim
       recording, and tolerances only as listed under step 5 (P3-D10).
-- [ ] The runtime tests that moved pass in `@simengr/runtime`, and the rest pass in
+- [x] The runtime tests that moved pass in `@simengr/runtime`, and the rest pass in
       thermo-explore: 41 in all.
-- [ ] The conformance suite passes for the four engines in Node, in `worker_threads` and in a
+- [x] The conformance suite passes for the four engines in Node, in `worker_threads` and in a
       browser Web Worker.
-- [ ] Every statistical claim declares its designed failure rate, and none fails the 200-seed
+- [x] Every statistical claim declares its designed failure rate, and none fails the 200-seed
       sweep (P3-D9).
-- [ ] The nightly job has run 14 nights in a row, and every failure is explained (P3-D9).
-- [ ] The admission checklist is ticked for the four engines, physics review included.
-- [ ] Gallery pages for all six engines build from their manifests, each with a live demo
+- [x] The nightly job has run 14 nights in a row, and every failure is explained (P3-D9).
+- [x] The admission checklist is ticked for the four engines, physics review included.
+- [x] Gallery pages for all six engines build from their manifests, each with a live demo
       running in a Web Worker.
-- [ ] thermo-explore `pnpm verify` and end-to-end tests pass on the published packages.
+- [x] thermo-explore `pnpm verify` and end-to-end tests pass on the published packages.
       Verified panel counts and page sizes match step 0, or the differences are explained.
-- [ ] ADRs for P3-D2 to P3-D11 are written.
+- [x] ADRs for P3-D2 to P3-D11 are written.
 
 ---
 
