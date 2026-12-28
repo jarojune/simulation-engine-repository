@@ -9,7 +9,9 @@ which JRJune confirms the claims' measured values and the sweep.
 - Measured on 2026-12-28 on a Linux cloud VM with Node 22; the sweep ran in GitHub Actions.
 
 **Result.** The change is in the last digits only. Every claim passes at its fixed seed with its
-tolerance, seed and statement unchanged. The sweep is running.
+tolerance, seed and statement unchanged. The 200-seed sweep
+passes: 2 failures in 115,800 test runs, both within their claims' designed rates and both there
+before the change.
 
 ## Accuracy
 
@@ -94,4 +96,20 @@ tests counts once per test.
 
 ## The 200-seed sweep
 
-Running (2026-12-28).
+Every engine's tests, private engines included, ran at 200 base seeds drawn at random from the
+32-bit range, at commit `a4c84db`, in the nightly workflow started by hand on the branch
+([run 52303662915](https://github.com/jarojune/simulation-engine-repository/actions/runs/52303662915),
+2026-12-28). 115,800 test runs, 2 failures:
+
+| Claim                            |       Base | Failures in 200 | Designed rate | Measured | Limit       |
+| -------------------------------- | ---------: | --------------: | ------------- | -------- | ----------- |
+| `piston-lab/free-expansion`      | 2599470952 |               1 | 1 in 1,000    | 0.41717  | above 0.42  |
+| `piston-lab/insulated-first-law` | 2007877408 |               1 | 1 in 1,000    | 0.00553  | below 0.005 |
+
+- **Within their rates.** A claim designed to fail 1 run in 1,000 fails at least once in 200 runs
+  with probability 0.18; P3-D9 fails a claim at three or more.
+- **Not caused by exact maths.** At the same two seeds the code before the change (`e36e8e9`) fails
+  the same two tests, with the same measured values to every digit printed.
+- The run shows as failed on GitHub because the nightly workflow fails on any failure. It ran on a
+  branch, so it opened no issue. `pnpm nightly:report --fetch` counts its test runs with the
+  nights'.

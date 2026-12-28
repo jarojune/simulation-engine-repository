@@ -160,7 +160,9 @@ the traces, every claim's measured value and the sweep are in the
   [ADR 0017](adr/0017-claims-and-golden-traces.md)).
 - **Claims at their fixed seeds.** All pass, with no tolerance, seed or statement changed. Of 302
   measured values, 284 are the same to the last bit; the other 18 stay within their tolerances.
-- **The 200-seed sweep** is running (2026-12-28).
+- **The 200-seed sweep** passes: 2 failures in 115,800 test runs, one each of Piston Lab's
+  `free-expansion` and `insulated-first-law`, both within their designed rate of 1 in 1,000. The
+  code before this step fails at the same two seeds with the same numbers.
 - **Strict across runtimes** (P4-D8). The browser test fails on any difference between Chromium and
   Node, for every preset and for 20 runs with random params per engine; Node replays every record
   made in the browser, and CI's Python replay no longer passes `--lenient`.
