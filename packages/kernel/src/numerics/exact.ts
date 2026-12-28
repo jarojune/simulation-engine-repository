@@ -19,10 +19,12 @@
  * acos, atan, cbrt and hypot, within 2 ulp for log10, atan2, sinh, cosh, asinh and atanh, and
  * within 2.5 ulp for tanh. Special values (NaN, ±0, ±∞, out of domain) are `Math`'s.
  *
- * A step that calls a few of them allocates nothing (but sin, cos and tan do beyond 823,549
- * rad). V8 boxes a number passed to or returned from a function it does not inline, and these
- * are too long for it to inline often. So each is a pair: `exp`, short enough to be inlined,
- * passes its numbers through an array to `expCore`.
+ * exp, expm1, log, log1p, pow, sin, cos and tan allocate nothing, so a step may call them
+ * (but for angles beyond 823,549 rad); each of the others may allocate a number or two. V8
+ * boxes a number passed to or returned from a function it does not inline. So each function
+ * here is a pair: `log`, short enough to inline anywhere, passes its numbers through an array
+ * to `logCore`. That holds only while the core is over 460 bytes of bytecode, V8's limit for
+ * inlining: a shorter one is inlined into `log`, which is then itself too long for its callers.
  *
  * The constants and the order of operations come from fdlibm, whose notice is:
  *   Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved. Developed at SunPro, a
@@ -41,6 +43,7 @@ function put(result: number): void {
 
 const f64 = new Float64Array(1);
 const u32 = new Uint32Array(f64.buffer);
+const i32 = new Int32Array(f64.buffer);
 f64[0] = 1;
 /** Index of a double's high word in `u32`: 1 on a little-endian machine. */
 const HI = u32[1] === 0x3ff00000 ? 1 : 0;
@@ -68,9 +71,13 @@ const TWO_66 = pow2(66);
 const TWO_510 = pow2(510);
 const TWO_700 = pow2(700);
 
+/**
+ * The high word, signed. V8 inlines a function of up to 27 bytes of bytecode whatever its
+ * caller holds, and this is 26: `u32[HI]! | 0` would take it to 29, and box x at some calls.
+ */
 function high(x: number): number {
   f64[0] = x;
-  return u32[HI]! | 0;
+  return i32[HI]!;
 }
 function withHigh(x: number, h: number): number {
   f64[0] = x;
@@ -101,45 +108,40 @@ const P3 = 6.61375632143793436117e-5;
 const P4 = -1.6533902205465251539e-6;
 const P5 = 4.13813679705723846039e-8;
 
-function expCore(): void {
-  let x = io[0]!;
-  const h = high(x);
-  const hx = h & 0x7fffffff;
-  if (hx >= 0x40862e42) {
-    if (x !== x) return put(NaN);
-    if (x > 7.09782712893383973096e2) return put(Infinity);
-    if (x < -7.4513321910194110842e2) return put(0);
-  }
-  let k = 0;
-  let hi = 0;
-  let lo = 0;
-  if (hx > 0x3fd62e42) {
-    if (hx < 0x3ff0a2b2) k = h < 0 ? -1 : 1;
-    else k = (invLn2 * x + (h < 0 ? -0.5 : 0.5)) | 0;
-    hi = x - k * ln2Hi;
-    lo = k * ln2Lo;
-    x = hi - lo;
-  } else if (hx < 0x3e300000) return put(1 + x);
-  const t = x * x;
-  const c = x - t * (P1 + t * (P2 + t * (P3 + t * (P4 + t * P5))));
-  if (k === 0) return put(1 - ((x * c) / (c - 2) - x));
-  io[0] = 1 - (lo - (x * c) / (2 - c) - hi);
-  putScaled(k);
-}
-
-export function exp(x: number): number {
-  io[0] = x;
-  expCore();
-  return io[0]!;
-}
-
 const Q1 = -3.33333333333331316428e-2;
 const Q2 = 1.58730158725481460165e-3;
 const Q3 = -7.93650757867487942473e-5;
 const Q4 = 4.00821782732936239552e-6;
 const Q5 = -2.01099218183624371326e-7;
 
-function expm1Core(): void {
+/** e^x, or e^x − 1. One function for both, so that it is too long to inline (see above). */
+function expCore(minusOne: boolean): void {
+  if (!minusOne) {
+    let x = io[0]!;
+    const h = high(x);
+    const hx = h & 0x7fffffff;
+    if (hx >= 0x40862e42) {
+      if (x !== x) return put(NaN);
+      if (x > 7.09782712893383973096e2) return put(Infinity);
+      if (x < -7.4513321910194110842e2) return put(0);
+    }
+    let k = 0;
+    let hi = 0;
+    let lo = 0;
+    if (hx > 0x3fd62e42) {
+      if (hx < 0x3ff0a2b2) k = h < 0 ? -1 : 1;
+      else k = (invLn2 * x + (h < 0 ? -0.5 : 0.5)) | 0;
+      hi = x - k * ln2Hi;
+      lo = k * ln2Lo;
+      x = hi - lo;
+    } else if (hx < 0x3e300000) return put(1 + x);
+    const t = x * x;
+    const c = x - t * (P1 + t * (P2 + t * (P3 + t * (P4 + t * P5))));
+    if (k === 0) return put(1 - ((x * c) / (c - 2) - x));
+    io[0] = 1 - (lo - (x * c) / (2 - c) - hi);
+    putScaled(k);
+    return;
+  }
   let x = io[0]!;
   const h = high(x);
   const hx = h & 0x7fffffff;
@@ -182,9 +184,15 @@ function expm1Core(): void {
   io[0] = (x - (e + t) + 1) * POW2[k + 1022]!;
 }
 
+export function exp(x: number): number {
+  io[0] = x;
+  expCore(false);
+  return io[0]!;
+}
+
 export function expm1(x: number): number {
   io[0] = x;
-  expm1Core();
+  expCore(true);
   return io[0]!;
 }
 
@@ -484,30 +492,8 @@ const C4 = -2.75573143513906633035e-7;
 const C5 = 2.0875723212981748279e-9;
 const C6 = -1.13596475577881948265e-11;
 
-/**
- * The reduced argument, y0 + y1. `rem`, `kSin`, `kCos` and `kTan` read `io` or this and write
- * `io` or this, for the reason the functions themselves come in pairs.
- */
+/** The reduced argument, y0 + y1, as `trigCore` and `kTan` share it. */
 const red = new Float64Array(2);
-
-function kSin(): void {
-  const x = red[0]!;
-  const y = red[1]!;
-  const z = x * x;
-  const v = z * x;
-  const r = S2 + z * (S3 + z * (S4 + z * (S5 + z * S6)));
-  io[0] = x - (z * (0.5 * y - v * r) - y - v * S1);
-}
-function kCos(): void {
-  const x = red[0]!;
-  const y = red[1]!;
-  const z = x * x;
-  const w = z * z;
-  const r = z * (C1 + z * (C2 + z * C3)) + w * w * (C4 + z * (C5 + z * C6));
-  const hz = 0.5 * z;
-  const t = 1 - hz;
-  io[0] = t + (1 - t - hz + (z * r - x * y));
-}
 
 const invPio2 = 6.36619772367581382433e-1;
 const pio2_1 = 1.57079632673412561417;
@@ -535,7 +521,10 @@ function bigHalfPi(): bigint {
   return (8n * atanInverse(5n) - 2n * atanInverse(239n)) >> guard;
 }
 
-/** `rem` for |x| > 823,549, where fdlibm has its Payne–Hanek step: integer arithmetic. */
+/**
+ * Reduce x by multiples of π/2 into `red`, and return the multiple, mod 4, for |x| > 823,549:
+ * integer arithmetic, where fdlibm has its Payne–Hanek step.
+ */
 function remHuge(x: number): number {
   const half = (halfPi ??= bigHalfPi());
   // Below 2^53, x is a whole multiple of 2^-33.
@@ -551,76 +540,79 @@ function remHuge(x: number): number {
   return Number(((n % 4n) + 4n) % 4n);
 }
 
-/** Reduce `io[0]` by multiples of π/2 into `red`; return the multiple, mod 4. */
-function rem(): number {
-  const x = io[0]!;
-  const ax = Math.abs(x);
-  if (ax > 823549) return remHuge(x);
-  const n = Math.floor(x * invPio2 + 0.5);
-  let r = x - n * pio2_1;
-  let w = n * pio2_1t;
-  let y0 = r - w;
-  const ex = (high(ax) >> 20) & 0x7ff;
-  if (ex - ((high(y0) >> 20) & 0x7ff) > 16) {
-    let t = r;
-    w = n * pio2_2;
-    r = t - w;
-    w = n * pio2_2t - (t - r - w);
-    y0 = r - w;
-    if (ex - ((high(y0) >> 20) & 0x7ff) > 49) {
-      t = r;
-      w = n * pio2_3;
-      r = t - w;
-      w = n * pio2_3t - (t - r - w);
-      y0 = r - w;
-    }
-  }
-  red[0] = y0;
-  red[1] = r - y0 - w;
-  return n & 3;
-}
+const SIN = 0;
+const COS = 1;
+const TAN = 2;
 
-function sinCore(): void {
+/**
+ * sin, cos or tan of `io[0]`: the argument less a multiple q of π/2, then fdlibm's kernel for
+ * the quadrant. One function, so that it is too long to inline (see above).
+ */
+function trigCore(kind: typeof SIN | typeof COS | typeof TAN): void {
   const x = io[0]!;
   const ax = Math.abs(x);
+  let q = 0;
   if (ax < 0.7853981633974483) {
-    if (ax < TWO_M27) return;
+    if (ax < (kind === TAN ? TWO_M28 : TWO_M27)) return put(kind === COS ? 1 : x);
     red[0] = x;
     red[1] = 0;
-    return kSin();
+  } else {
+    if (!(ax < Infinity)) return put(NaN);
+    if (ax > 823549) q = remHuge(x);
+    else {
+      const n = Math.floor(x * invPio2 + 0.5);
+      let r = x - n * pio2_1;
+      let w = n * pio2_1t;
+      let y0 = r - w;
+      const ex = (high(ax) >> 20) & 0x7ff;
+      if (ex - ((high(y0) >> 20) & 0x7ff) > 16) {
+        let t = r;
+        w = n * pio2_2;
+        r = t - w;
+        w = n * pio2_2t - (t - r - w);
+        y0 = r - w;
+        if (ex - ((high(y0) >> 20) & 0x7ff) > 49) {
+          t = r;
+          w = n * pio2_3;
+          r = t - w;
+          w = n * pio2_3t - (t - r - w);
+          y0 = r - w;
+        }
+      }
+      red[0] = y0;
+      red[1] = r - y0 - w;
+      q = n & 3;
+    }
   }
-  if (!(ax < Infinity)) return put(NaN);
-  const n = rem();
-  if (n & 1) kCos();
-  else kSin();
-  if (n & 2) io[0] = -io[0]!;
+  if (kind === TAN) return kTan((q & 1) === 1);
+  if (kind === COS) q += 1;
+  const y0 = red[0]!;
+  const y1 = red[1]!;
+  const z = y0 * y0;
+  let result: number;
+  if (q & 1) {
+    const w = z * z;
+    const r = z * (C1 + z * (C2 + z * C3)) + w * w * (C4 + z * (C5 + z * C6));
+    const hz = 0.5 * z;
+    const t = 1 - hz;
+    result = t + (1 - t - hz + (z * r - y0 * y1));
+  } else {
+    const v = z * y0;
+    const r = S2 + z * (S3 + z * (S4 + z * (S5 + z * S6)));
+    result = y0 - (z * (0.5 * y1 - v * r) - y1 - v * S1);
+  }
+  io[0] = q & 2 ? -result : result;
 }
 
 export function sin(x: number): number {
   io[0] = x;
-  sinCore();
+  trigCore(SIN);
   return io[0]!;
-}
-
-function cosCore(): void {
-  const x = io[0]!;
-  const ax = Math.abs(x);
-  if (ax < 0.7853981633974483) {
-    if (ax < TWO_M27) return put(1);
-    red[0] = x;
-    red[1] = 0;
-    return kCos();
-  }
-  if (!(ax < Infinity)) return put(NaN);
-  const n = rem();
-  if (n & 1) kSin();
-  else kCos();
-  if (n === 1 || n === 2) io[0] = -io[0]!;
 }
 
 export function cos(x: number): number {
   io[0] = x;
-  cosCore();
+  trigCore(COS);
   return io[0]!;
 }
 
@@ -721,23 +713,9 @@ function kTan(inverse: boolean): void {
   io[0] = t + a * (1 + t * wH + t * wL);
 }
 
-function tanCore(): void {
-  const x = io[0]!;
-  const ax = Math.abs(x);
-  if (ax < 0.7853981633974483) {
-    if (ax < TWO_M28) return;
-    red[0] = x;
-    red[1] = 0;
-    return kTan(false);
-  }
-  if (!(ax < Infinity)) return put(NaN);
-  const n = rem();
-  kTan((n & 1) === 1);
-}
-
 export function tan(x: number): number {
   io[0] = x;
-  tanCore();
+  trigCore(TAN);
   return io[0]!;
 }
 
