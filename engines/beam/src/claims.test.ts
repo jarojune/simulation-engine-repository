@@ -213,6 +213,42 @@ describe('Beam: claims', () => {
   });
 
   it.for(SUPPORT_CASES)(
+    'comes to rest on the exact deflection under both loads together, %s @claim:beam/settles',
+    ([, supports], ctx) => {
+      // The target is the closed-form deflection under both loads together, not the engine's own
+      // static answer, so this stays independent of the engine. `motion.test.ts` adds the speed
+      // and the kinetic energy, other damping, and loads taken off.
+      for (const n of [8, 16, 32]) {
+        const p = params({
+          supports,
+          elements: n,
+          dampingRatio: 0.1,
+          loadPosition: 0.5,
+          pointLoad: 40,
+          uniformLoad: 30,
+        });
+        const s = start(p);
+        // A beam at rest under a constant load is a fixed point of the step, at any timestep. The
+        // first mode's swing shrinks by e^(−2π ζ₁) a period, so 60 periods leave 4 × 10⁻¹⁷ of it.
+        // The highest modes change sign each step and shrink slowly (MODEL.md, Known limitations);
+        // 10⁻¹¹ is allowed for what they leave. The rest is the static claims' rounding.
+        advance(s, p, 60 * p.stepsPerPeriod);
+        const exact = Array.from(
+          { length: n + 1 },
+          (_, i) =>
+            (40 / p.EI) * pointDeflection(supports, 0.5, i / n) +
+            (30 / p.EI) * uniformDeflection(supports, i / n),
+        );
+        claim(ctx, {
+          measured: shapeError(engine.results!(s).deflections!, exact),
+          tolerance: staticTolerance(n) + 1e-11,
+          note: `largest error over the largest deflection, after 60 periods, ${n} elements`,
+        });
+      }
+    },
+  );
+
+  it.for(SUPPORT_CASES)(
     'gives the first six natural frequencies, %s @claim:beam/natural-frequencies',
     ([, supports], ctx) => {
       // Error analysis: a cubic element with consistent mass carries a wave of wavenumber β with a

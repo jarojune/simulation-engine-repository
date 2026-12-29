@@ -6,8 +6,8 @@ read, in a suggested order, each claim with its measured error and tolerance, th
 an engineer's judgment, the references, and how to record the outcome.
 
 **JRJune's first review (2026-12-29) asked for changes before release. They are made, and
-[each point is answered below](#changes-after-the-first-review-2026-12-29). His sign-off on the
-revised version is what is left.**
+[each point is answered below](#changes-after-the-first-review-2026-12-29). He approved the revised
+version with notes the same day**; the [model card](../engines/beam/MODEL.md#physics-review) records it.
 
 The version reviewed is the 0.1.0 in this repository. It is not published, and will not be until
 phase 5's engines are (P6-D2). The engine uses only +, −, ×, ÷ and √, so the kernel's exact maths
@@ -69,7 +69,8 @@ Conformance, golden traces and packaging are checked by machine and are not part
 
 Measured on 2026-12-29, on the version changed after the first review. Ratio is measured ÷ tolerance,
 at its worst. No claim is statistical, so none has a designed failure rate; a
-sweep of 200 random seed bases ran the 106 tests 200 times (21,200 test runs) with no failure.
+sweep of 200 random seed bases ran the 106 tests 200 times (21,200 test runs) with no failure. The three
+closed-form cases of `settles` were put back after that sweep; they draw no random numbers.
 
 | Claim                  | Statement                                                                                                                                                               | Measured                                                                                                              | Tolerance, and where it comes from                                                                         | Ratio  |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------ |
@@ -166,7 +167,8 @@ case: 81.380 µm against 81.744 µm.
 2. **Axial restraint.** The card and manifest define the supports as a pin and a sliding roller, and
    fixed ends as holding deflection and slope only. They say when stretching matters, that EI and ρA
    cannot show it, and that no warning is not evidence of fit. The card adds an estimate of the size:
-   about 3(w/t)² for a rectangular strip between pins that cannot move. It is not a claim.
+   for a rectangular strip between pins that cannot move, the secant stiffness (whole load over whole
+   deflection) is about 1 + 3(w/t)² times the linear one. It is not a claim.
 3. **Slope warning.** `large-slope` is reported when |dw/dx| > 0.15. Both warnings now look inside
    elements, at the present shape and the static one. Tests cover both signs, equality and crossing,
    each support under point and uniform loads, the sixth sine mode at 0.02 L (slope 0.377), and a
@@ -191,7 +193,8 @@ case: 81.380 µm against 81.744 µm.
 9. **Settling.** `settles` now looks at every node over a whole last period, on deflection, speed and
    kinetic energy, each with its own scale: three supports, three meshes, damping from 0.02 to 0.10,
    and loads removed at once with the damping changed. Another test shows that the speed left falls
-   with the step. Nothing is clipped.
+   with the step. Nothing is clipped. The first version's comparison with the closed-form deflection
+   under both loads stays, now at three meshes: up to 1.2 × 10⁻¹² of the largest deflection.
 10. **Ranges.** Kept. The card sets apart what is permitted, what conserves energy, what scales, what is
     checked for accuracy, and what is measured (nothing yet). The ledger claim adds 192 corners of the
     ranges under zero, reversed and opposing loads, and checks every output and diagnostic is finite.
@@ -201,8 +204,10 @@ case: 81.380 µm against 81.744 µm.
 12. **Scope.** Accepted. The card says that moments, shears, reactions and stresses are missing and that
     a deflection cannot show safety. Moment, shear and reactions together come next.
 
-**To record the outcome:** say in the project's chat or on the pull request whether the revised version
-is approved, approved with notes, or needs more.
+**Outcome: approved with notes (JRJune, 2026-12-29).** He accepted the velocity error after a sudden load
+as a known limitation of 0.1.0. He asked for two things, both done: keep the independent closed-form
+comparison in `settles` (point 9), and say that the axial restraint estimate is a secant stiffness
+(point 2).
 
 ## References
 

@@ -303,6 +303,7 @@ describe('Beam: the motion, mode by mode', () => {
           let p: BeamParams = { ...base, dampingRatio: zeta };
           const s = start(p);
           const rest = start({ ...p, ...loads });
+          // The engine's static answer, itself checked against the closed forms (claims.test.ts).
           const target = engine.results!(rest).staticDeflections!.slice();
           const w = largest(target);
           const strain = engine.observe(start({ ...p, preload: 40 }), p).strain!;
