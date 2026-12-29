@@ -212,10 +212,12 @@ export const MANIFEST: EngineManifest = {
   envelope: {
     params: { stepsPerPeriod: { min: 200, max: 10_000 } },
     notes: [
-      'Static deflections, natural frequencies and mode shapes are checked against exact solutions for all three supports at 8, 16 and 32 elements, and frequencies against ROSS for two steel shafts. EI, ρA and L only scale the results, so one beam stands for all.',
-      'The motion is checked against the exact series for a sudden load at midspan on simple supports (no damping, 10,000 steps a period), against Project Chrono at the three presets (200 steps a period), and by the order of its convergence. Other settings are not checked point by point.',
-      'At 200 steps a period a mode of angular frequency ω swings slow by the factor 1 − (ωh)²/12: 0.008 % for the first mode, 2.5 % for a cantilever’s third.',
-      'Small deflections only: `diagnostics` reports `large-deflection` when the beam bends, or would rest, more than a tenth of its length from straight. A cantilever’s linear deflection is then 1 % too large.',
+      'Static deflections, natural frequencies and mode shapes are checked against exact solutions for all three supports from 8 to 32 elements, and frequencies against ROSS for two steel shafts. EI, ρA and L only scale the results, which is checked across their ranges, so one beam stands for all with the same mesh, supports, load position, damping ratio and steps a period.',
+      'Between nodes the static reading misses the exact value by at most |P|ℓ³/(192 EI) + |q|ℓ⁴/(384 EI), with ℓ the element length. That bound is not for the moving deflection.',
+      'The motion is checked mode by mode at the default step for each support, against the exact series for a sudden load at midspan on simple supports (no damping; 200 to 10,000 steps a period), and against Project Chrono at the three presets. Other settings are permitted but not checked point by point, and nothing is compared with measurements of a real beam.',
+      '200 steps a period suits motion the first mode dominates. A mode of angular frequency ω turns by 2 atan(ωh/2) a step instead of ωh: 0.008 % slow for the first mode, 2.4 % for a cantilever’s third and 30 % for its sixth. For a higher mode k, raise stepsPerPeriod towards 200 ω_k/ω₁. After a sudden load with no damping, the velocity at the default settings is wrong by up to 19 % of its peak, the deflection by 1.6 % of its static value.',
+      'Small deflections and slopes only: `diagnostics` reports `large-deflection` when the beam bends, or would rest, more than a tenth of its length from straight, and `large-slope` when |dw/dx| passes 0.15 anywhere along it. Both are advice, and no warning does not show that the model fits a real beam.',
+      'Simple supports are a pin and a sliding roller, and fixed ends hold deflection and slope only: the stiffening of a beam whose ends cannot draw together is left out. It matters when the beam bends by an amount comparable to its thickness, which the engine is not told.',
       'The energy ledger is checked over random runs across every param’s and input’s whole range (2,000 steps), and was measured over 10⁶ steps at six settings.',
     ],
   },
@@ -256,21 +258,21 @@ export const MANIFEST: EngineManifest = {
       id: 'released-cantilever',
       label: 'Released cantilever',
       description:
-        'A steel strip (1 m × 50 mm × 10 mm) held at one end, bent by 20 N at its tip and let go: it rings at 8.4 Hz and dies away.',
+        'A steel strip (1 m × 50 mm × 10 mm) held at one end, bent by 20 N at its tip and let go: it rings at 8.4 Hz and dies away. The damping is illustrative.',
       params: { preload: 20 },
     },
     {
       id: 'sudden-load',
       label: 'Sudden load at midspan',
       description:
-        'The same strip on two simple supports, with 100 N put on its middle at once: it swings to nearly twice the static deflection, then settles on it.',
+        'The same strip on two simple supports, with 100 N put on its middle at once: it swings to nearly twice the static deflection, then settles on it. The damping is illustrative.',
       params: { supports: 1, loadPosition: 0.5, pointLoad: 100, dampingRatio: 0.02 },
     },
     {
       id: 'uniform-load-fixed-ends',
       label: 'Uniform load, fixed ends',
       description:
-        'Held at both ends under 500 N/m, heavily damped, so that it comes to rest within about ten swings.',
+        'Held at both ends under 500 N/m, heavily damped for illustration, so that it comes to rest within about ten swings.',
       params: { supports: 2, loadPosition: 0.5, uniformLoad: 500, dampingRatio: 0.1 },
     },
   ],

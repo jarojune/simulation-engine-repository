@@ -2,7 +2,8 @@
 
 **Status: accepted (2026-12-22); steps 0 and 2 done** (`steady` is built, and
 [ADR 0031](adr/0031-steady-engines.md) is accepted)**; step 3 under way** (`beam` is built and passed
-its go/no-go, with a gallery page and a reviewer's guide; its physics review is left). JRJune answered the plan's six questions on
+its go/no-go, with a gallery page; its first physics review asked for changes, which are made, and
+JRJune's sign-off is left). JRJune answered the plan's six questions on
 2026-12-22, each as recommended (section 7), and accepts its other decisions by merging pull
 request 96.
 
@@ -182,8 +183,13 @@ request 101, merged 2026-12-24).
 **Second part built (2026-12-24):** the gallery page, which draws the beam from the snapshot (its
 motion, static deflection, supports and loads, or one of its six mode shapes, picked by frequency), and
 the [reviewer's guide](beam-physics-review.md). The drawing serves any engine whose snapshot has the
-same fields ([authoring guide](engine-authoring.md), section 11). Left: the physics review, which
-JRJune does himself, and the release, which waits for phase 5's engines.
+same fields ([authoring guide](engine-authoring.md), section 11).
+
+**First physics review (JRJune, 2026-12-29): changes needed before release.** He accepted all 12
+recommendations. The changes are made: a slope warning, the bound between nodes, seven more claims (19
+in all) and clearer documents, with no change to a computed number
+([each point answered](beam-physics-review.md#changes-after-the-first-review-2026-12-29)). Left: his
+sign-off, and the release, which waits for phase 5's engines.
 
 ### Step 4: `torsional-modes`
 

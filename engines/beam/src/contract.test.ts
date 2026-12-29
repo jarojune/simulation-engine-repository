@@ -89,9 +89,12 @@ describe('Beam: contract v2', () => {
   });
 
   it('diagnostics: a beam bent too far for the linear theory, before it has moved', () => {
-    const { p, s } = setup({ pointLoad: 300 }); // PL³/3EI = 0.114 m on 1 m
+    const { p, s } = setup({ pointLoad: 300 }); // PL³/3EI = 0.114 m on 1 m, PL²/2EI = 0.171
     const d = beam.diagnostics!(s, p);
-    expect(d.map((x) => [x.code, x.key])).toEqual([['large-deflection', 'maxDeflection']]);
+    expect(d.map((x) => [x.code, x.key])).toEqual([
+      ['large-deflection', 'maxDeflection'],
+      ['large-slope', undefined],
+    ]);
   });
 
   it('diagnostics: a ledger past its bound', () => {
