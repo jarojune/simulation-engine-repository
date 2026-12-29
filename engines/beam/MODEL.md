@@ -8,7 +8,7 @@ The engine gives three things: the motion, the static deflection under the loads
 six lowest natural frequencies with their mode shapes.
 
 It is step 3 of the [phase 6 plan](../../docs/phase-6-plan.md), and the first engine to report
-results that do not come from time-stepping. It stays private until phase 5's engines are released.
+results that do not come from time-stepping. It was first released with kernel 0.4.0.
 
 The manifest ([`src/manifest.ts`](src/manifest.ts)) declares every observable and result, the energy
 ledger, the inputs, the snapshot layout, the verified envelope, the measured cost and the

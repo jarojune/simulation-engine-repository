@@ -232,7 +232,7 @@ checkpoint at that step.
 
 ## Engines
 
-`simengr` serves the engines `@simengr/protocol` depends on (P4-D5): the nine published in
-phases 2, 3 and 5. To serve another, install its package where the command runs and add `--engine <package>`, or give a path to a
+`simengr` serves the engines `@simengr/protocol` depends on (P4-D5): the ten published in
+phases 2, 3, 5 and 6. To serve another, install its package where the command runs and add `--engine <package>`, or give a path to a
 module, `--engine ./my-engine.js`. Every engine the module exports is served, beside the
 built-in ones, and replaces one of them with the same id. The engines themselves know nothing of the protocol.

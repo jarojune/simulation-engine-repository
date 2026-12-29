@@ -8,17 +8,12 @@ checkpoint must match bit for bit. Both run in Node; records from the browser ar
 import copy
 import math
 import unittest
-from pathlib import Path
 from typing import Any
 
 from simengr import Client, ProtocolError, replay_record
-from simengr.client import default_command
 from simengr.numbers import decode_number, encode_number
 
 from .seeds import test_seed
-
-# Beam is private until its first release, so the CLI serves it only when told to.
-BEAM = Path(__file__).resolve().parents[3] / "engines" / "beam" / "src" / "beam.ts"
 
 EVERY = 25
 
@@ -34,7 +29,7 @@ class ReplayTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.client = Client(default_command() + ["--engine", str(BEAM)])
+        cls.client = Client()
         cls.engines = cls.client.list()
 
     @classmethod

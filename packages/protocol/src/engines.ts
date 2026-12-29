@@ -1,8 +1,7 @@
 /**
  * Where the CLI finds engines (docs/phase-4-plan.md, P4-D5). The package depends on the
- * repository's published engines and serves them by id; an engine that is still private, such as
- * Beam, joins at its first release, since npm could not install it. A host that needs another
- * engine installs its package and names it with `--engine <package or file>`; every engine that
+ * repository's engines and serves them by id: the ten published ones. A new engine joins
+ * at its first release, since npm could not install a private one. A host that needs another engine installs its package and names it with `--engine <package or file>`; every engine that
  * module exports is served beside the built-in ones, and replaces one of them that has the same id.
  */
 
@@ -10,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { beam } from '@simengr/beam';
 import { driveline } from '@simengr/driveline';
 import { heatGrid } from '@simengr/heat-grid';
 import { monteCarlo } from '@simengr/monte-carlo';
@@ -23,6 +23,7 @@ import type { AnyEngine, EngineRegistry } from '@simengr/runtime';
 
 /** The engines this package depends on, by id. */
 export const builtInEngines: EngineRegistry = {
+  beam,
   driveline,
   'heat-grid': heatGrid,
   'monte-carlo': monteCarlo,

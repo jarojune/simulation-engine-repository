@@ -279,6 +279,9 @@ importers:
 
   packages/protocol:
     dependencies:
+      '@simengr/beam':
+        specifier: workspace:^
+        version: link:../../engines/beam
       '@simengr/driveline':
         specifier: workspace:^
         version: link:../../engines/driveline
@@ -313,9 +316,6 @@ importers:
         specifier: workspace:^
         version: link:../../engines/vibration-lab
     devDependencies:
-      '@simengr/beam':
-        specifier: workspace:*
-        version: link:../../engines/beam
       '@simengr/verify':
         specifier: workspace:*
         version: link:../verify

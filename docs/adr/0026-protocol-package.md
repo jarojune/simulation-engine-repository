@@ -2,7 +2,7 @@
 
 - **Status:** accepted by the owner on 2026-12-17, with the phase 4 plan (section 1, "Package
   dependencies after phase 4"; P4-D4 to P4-D6). This record writes down the exception the plan
-  describes. Amended on 2026-12-28 (the engines it serves).
+  describes. Amended on 2026-12-29 (the engines it serves).
 - **Date:** 2026-12-17
 - **Implements:** [phase 4 plan](../phase-4-plan.md), step 5
 - **Amends:** the "no runtime dependencies" rule in [AGENTS.md](../../AGENTS.md), as
@@ -49,10 +49,10 @@ browser program can use any of it.
 - An engine outside the six is served with `--engine <package or file>`; engines need no
   change to be served.
 
-## Amendment: the engines it serves (2026-12-28)
+## Amendment: the engines it serves (2026-12-29)
 
-The first release, 0.1.0, depends on nine engines, not six: the owner chose to publish phase 5's
-Vibration Lab, Pipe Network and Driveline with it. A private engine cannot be a dependency of a
-published package, since npm could not install it. So an engine joins the built-in list at its own
-first release, and until then the repository's tests serve it with `--engine` (Beam, at the time
-of writing).
+The first release, 0.1.0, depends on ten engines, not six: the owner chose to publish Vibration
+Lab, Pipe Network and Driveline with it (2026-12-28), then Beam (2026-12-29). A private engine
+cannot be a dependency of a published package, since npm could not install it. So an engine joins
+the built-in list for its own first release. If the command is released before an engine is, the
+engine leaves the list, and the repository's tests serve it with `--engine`.

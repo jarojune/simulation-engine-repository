@@ -506,20 +506,21 @@ tools only read engines, and the six engines' golden traces are untouched. May s
 the packed tarballs in thermo-explore.
 
 - **Phase 5's three engines go with it.** JRJune chose (2026-12-28) to publish Vibration Lab, Pipe
-  Network and Driveline at 0.1.0 in the same release, rather than after it (P5-D3). Beam stays
-  private: its review was still pending then, and its release follows phase 5's engines.
+  Network and Driveline at 0.1.0 in the same release, rather than after it (P5-D3).
+- **Beam goes too.** Its review was still pending then. It was approved with notes on 2026-12-29,
+  and JRJune chose the same day to add Beam at 0.1.0.
 - **Versions.** Changesets for the ten packages already on npm, all minor, run through
   `pnpm version-packages` in this pull request, as in phases 2 and 3: kernel and verify 0.4.0,
   equations and runtime 0.2.0, and the six engines 0.2.0 (P4-D9), each changelog naming the claims
-  re-verified. The three engines and `@simengr/protocol` lose `private` and get a hand-written
+  re-verified. The four new engines and `@simengr/protocol` lose `private` and get a hand-written
   0.1.0 changelog.
 - **Ranges.** Every kernel peer range now starts at 0.4.0, and every equations range at 0.2.0, so
   that an installed engine always has the exact maths.
-- **The command serves nine engines** (amendment to [ADR 0026](adr/0026-protocol-package.md)).
-- **First publication.** Four packages are not on npm yet, so this release needs the short-lived
+- **The command serves ten engines** (amendment to [ADR 0026](adr/0026-protocol-package.md)).
+- **First publication.** Five packages are not on npm yet, so this release needs the short-lived
   `NPM_TOKEN` of [ADR 0001](adr/0001-npm-scope-and-registry.md)'s amendment. Before merging, the
   owner saves it as a repository secret. After the release, the owner sets up trusted publishing
-  for the four, deletes the token, and a follow-up pull request stops passing it.
+  for the five, deletes the token, and a follow-up pull request stops passing it.
 
 Left for this step: the merge, then the check of the packages installed from npm.
 

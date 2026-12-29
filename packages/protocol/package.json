@@ -43,6 +43,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@simengr/beam": "workspace:^",
     "@simengr/heat-grid": "workspace:^",
     "@simengr/kernel": "workspace:^",
     "@simengr/monte-carlo": "workspace:^",
@@ -56,7 +57,6 @@
     "@simengr/vibration-lab": "workspace:^"
   },
   "devDependencies": {
-    "@simengr/beam": "workspace:*",
     "@simengr/verify": "workspace:*",
     "@types/node": "^22.20.7",
     "tsx": "^4.23.15",

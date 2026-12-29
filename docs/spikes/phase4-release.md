@@ -13,11 +13,13 @@ a Linux cloud VM with Node 22, from `main` at `0a6c3ff` with this step's changes
 | `@simengr/runtime`                                                                             | 0.1.0  | 0.2.0   | Run records, saved runs, sweeps, models and results                                     |
 | `heat-grid`, `thermal-network`, `particle-lab`, `piston-lab`, `quanta-exchange`, `monte-carlo` | 0.1.2  | 0.2.0   | Exact maths (P4-D9), `save` and `restore`                                               |
 | `vibration-lab`, `pipe-network`, `driveline`                                                   | none   | 0.1.0   | First releases (phase 5), physics reviews approved                                      |
-| `@simengr/protocol`                                                                            | none   | 0.1.0   | First release: the `simengr` command, with the nine engines above                       |
+| `beam`                                                                                         | none   | 0.1.0   | First release (phase 6), physics review approved with notes                             |
+| `@simengr/protocol`                                                                            | none   | 0.1.0   | First release: the `simengr` command, with the ten engines above                        |
 
-`beam` stays private. Its physics review was still pending when this release was prepared (it was
-approved with notes on 2026-12-29). The command serves it only with `--engine`,
-because npm could not install a private dependency.
+`beam` was added on 2026-12-29, when its physics review was approved with notes and the owner chose
+to include it. The next section's checks were then repeated and gave the same results, except two
+that Beam does not touch: Pipe Network's seed sweep and the thermo-explore trial, which are from
+2026-12-28.
 
 Every package that takes the kernel as a peer dependency now asks for `>=0.4.0 <1.0.0`, and the four
 engines that take the equations ask for `>=0.2.0 <1.0.0`. With an older kernel or equations a run
@@ -30,7 +32,7 @@ would use `Math` and could differ in its last bits.
 | Every package's tests, lint, types, layering, bibliography, build     | pass                                                                                       |
 | Gallery browser tests in Chromium                                     | 74 passed                                                                                  |
 | Runs recorded in Chromium, replayed in Python through `simengr serve` | 56 of 56 match, bit for bit                                                                |
-| Pack check: 14 tarballs installed into an empty project               | passes; the installed `simengr` serves a run and replays its record                        |
+| Pack check: 15 tarballs installed into an empty project               | passes; the installed `simengr` serves a run and replays its record                        |
 | Pipe Network at 200 random base seeds                                 | 30,000 test runs, no failure                                                               |
 | thermo-explore on the tarballs (`main` at `4c044d0`), nothing pushed  | types, layering, 598 tests, content check and build pass; 94 end-to-end tests pass (below) |
 
