@@ -1,6 +1,6 @@
 # Beam: model card
 
-`@simengr/beam` 0.1.0 · engine contract 2 · physics review: **pending**
+`@simengr/beam` 0.1.0 · engine contract 2 · physics review: **approved with notes**
 
 Beam computes one straight, uniform beam in bending, held as a cantilever, on two simple supports or
 fixed at both ends. A host puts a point load and a uniform load on it and changes them as it runs.
@@ -31,10 +31,26 @@ the same direction, across the beam.
 - **Natural frequencies.** $\omega_k = (\beta_k L)^2\sqrt{EI/\rho A}\,/L^2$, where $\beta_k L$ are the
   roots of $\cos z\cosh z = -1$ (cantilever), $\sin z = 0$ (simple supports) and
   $\cos z\cosh z = 1$ (fixed ends).
-- **Damping** is proportional to stiffness, as in a material whose stress has a part proportional to
-  the rate of strain. The param is the first mode's damping ratio, $\zeta_1$, and
-  $\beta = 2\zeta_1/\omega_1$. Mode $k$ then has $\zeta_k = \zeta_1\,\omega_k/\omega_1$: the higher
-  the mode, the faster it dies.
+
+**Supports.** Simple supports are a pin at one end and a roller at the other, which slides along the
+beam. Fixed ends hold the deflection and the slope, and nothing along the beam. So no support
+stretches the beam as it bends (see Assumptions).
+
+- **Damping** is proportional to stiffness: the Kelvin–Voigt idealisation, a material whose stress has
+  a part proportional to the rate of strain. The param is the first mode's damping ratio, $\zeta_1$,
+  and $\beta = 2\zeta_1/\omega_1$. Mode $k$ then has $\zeta_k = \zeta_1\,\omega_k/\omega_1$, so the
+  higher the mode, the more it is damped. The ratio to multiply $\zeta_1$ by, with 16 elements:
+
+  | Support            | Mode 1 | Mode 2 | Mode 3 | Mode 4 | Mode 5 | Mode 6 |
+  | ------------------ | ------ | ------ | ------ | ------ | ------ | ------ |
+  | Cantilever         | 1      | 6.27   | 17.55  | 34.39  | 56.87  | 84.99  |
+  | Simply supported   | 1      | 4.00   | 9.00   | 16.00  | 25.02  | 36.05  |
+  | Fixed at both ends | 1      | 2.76   | 5.41   | 8.94   | 13.36  | 18.67  |
+
+  At 1 or more, a mode does not swing at all. With $\zeta_1$ = 0.1, a cantilever's third mode is at
+  175 % of critical damping. Real structures rarely follow this rule over many modes: fit $\zeta_1$ to
+  the first mode and treat the higher modes' damping as a consequence of the model.
+
 - **Static deflection.** What the beam would settle to if the loads in effect were held. For a
   cantilever with $P$ at its tip it is $PL^3/3EI$ there.
 
@@ -48,11 +64,17 @@ $t = 0$.
   functions, so a point load may sit anywhere, not only at a node.
 - **Statics are exact at the nodes,** for any load the engine takes: the deflection under a force or
   couple at a node is itself cubic in each element. Only rounding is left. Between nodes the
-  interpolation is not exact; the observables `deflection` and `staticDeflection`, read at the point
-  load, are then low by up to $P\ell^3/192EI$, with $\ell$ the element's length.
+  interpolation is not exact. `staticDeflection`, read at the point load, misses the exact static value
+  by at most $|P|\ell^3/192EI + |q|\ell^4/384EI$ plus rounding, with $\ell$ the element's length. At
+  the distance $x$ into an element, the uniform load's part is $q\,x^2(\ell-x)^2/24EI$. For example,
+  a strip with fixed ends and 8 elements under 500 N/m, read at L/16, gives 81.380 µm where the
+  exact value is 81.744 µm. **This bound is for the static reading only.** The error of the moving
+  `deflection` also has the timestep's and the higher modes' parts (Known limitations).
 - **Frequencies come out high** by the factor $1 + (\beta_k\ell)^4/1440$, to leading order. With 16
   elements that is 1.3 × 10⁻⁷ for a cantilever's first mode and 1.8 × 10⁻³ for the sixth mode of a
-  beam with fixed ends. They are found once, in `init`, by the kernel's `generalizedEigen`.
+  beam with fixed ends. The mode shapes do better at the nodes: their error falls as the sixth power
+  of the element's length, and on simple supports is only rounding.
+  Both are found once, in `init`, by the kernel's `generalizedEigen`.
 - **Time: the average-acceleration Newmark method** (γ = 1/2, β = 1/4), with the loads held through
   each step. With $\bar u$ and $\bar v$ the means of the values before and after a step,
   $u_1 - u_0 = h\bar v$ and $M(v_1 - v_0) = h(f - K\bar u - \beta K\bar v)$. The system is linear and
@@ -60,7 +82,9 @@ $t = 0$.
   timestep or the damping changes.
 - **The energy ledger closes by construction.** Over one step $\tfrac12 v^{\mathsf T}Mv + \tfrac12 u^{\mathsf T}Ku$
   changes by exactly $f^{\mathsf T}(u_1 - u_0) - h\beta\,\bar v^{\mathsf T}K\bar v$: the loads' work less the loss.
-- **Second order in time.** Mode $k$ swings slow by the factor $1 - (\omega_k h)^2/12$.
+- **Second order in time.** A step $h$ turns an undamped mode by $2\arctan(\omega_k h/2)$ where the exact
+  angle is $\omega_k h$, so mode $k$ swings slow by about $(\omega_k h)^2/12$ while that is small. Its
+  amplitude does not change.
 - **The timestep** is the first mode's exact period divided by `stepsPerPeriod`.
 - **Reproducible on every host.** The engine uses only +, −, ×, ÷ and √, which IEEE 754 fixes, so it
   does not wait for the kernel's exact maths.
@@ -77,14 +101,32 @@ tally. Slopes and mode shapes are pure numbers.
 
 - **Slender.** No shear deformation and no rotary inertia (Euler–Bernoulli). Both lower the
   frequencies, more for higher modes and stockier beams.
-- **Small deflections.** The theory is linear. For a cantilever bent by a tip load to a tenth of its
-  length, the exact deflection is 1.0 % less than the linear one (integrated from the exact
-  equation of the bent beam); `diagnostics` reports `large-deflection` past that.
-- **Supports that let the ends draw together.** If they are held apart instead, a beam that bends by
-  about its own thickness also stretches, and is stiffer than this. The engine cannot warn of it,
-  since it is not told the thickness.
-- **Uniform and straight,** with no axial load and bending in one plane. Its own weight is not added:
-  put $\rho A g$ on as a uniform load to include it.
+- **Small deflections and slopes.** The theory is linear, and `diagnostics` gives two warnings. Each
+  looks at the beam as it is and as it would rest under the loads in effect, inside elements as well
+  as at nodes, and in either direction.
+  - `large-deflection`: more than 0.10 L from straight. For a cantilever with a load at its tip, the
+    exact deflection there is 1.0 % less than the linear one (integrated from the exact equation of
+    the bent beam). That figure belongs to that case only.
+  - `large-slope`: |dw/dx| more than 0.15. The linear curvature is then 3.4 % too large at that place.
+    A short wave reaches it while the deflection is small: a sixth sine mode of amplitude 0.02 L has
+    a slope of 0.377. On simple supports and fixed ends the slope warning comes first, at a static
+    deflection of about L/20; for a cantilever with a tip load both start at the same load.
+
+  Both are advice, and the run goes on. **No warning is not evidence that the model fits a real beam:**
+  the engine cannot see its thickness, its axial supports, its joints or its material.
+
+- **No stretching.** A real beam whose ends cannot draw together also stretches as it bends, and is
+  stiffer than this once it bends by an amount comparable to its thickness. As a guide, take a
+  rectangular beam of thickness t, bent to a half sine of height w between pins that cannot move. Its
+  secant stiffness, the whole load over the whole deflection, is about 1 + 3(w/t)² times the linear one:
+  17 % more at 2.38 mm on a 10 mm strip. So it takes 17 % more load to reach that deflection. The tangent
+  stiffness, for a small further load, grows three times as fast, as 1 + 9(w/t)²: 51 % more there.
+  The engine cannot warn of it, since EI and ρA fix neither the thickness nor the axial stiffness.
+- **Uniform and straight,** with no axial load and bending in one plane.
+- **Deflection is measured from equilibrium without the loads.** The beam's own weight is not added. The
+  equations are linear, so weight only shifts the position the beam moves about: read a deflection as
+  measured from the sagged beam. To see the sag itself, put $\rho A g$ on as the uniform load. The run
+  starts straight, so that sets the beam moving about its sagged position until damping settles it.
 - **Loads are held through each step.** A host sets them between steps.
 
 ## Inputs and envelope
@@ -109,12 +151,20 @@ the change. The beam, its supports, `elements` and `preload` start a new run.
 | `frequencies`       | 6                    | rad/s, in increasing order, without damping                                                   |
 | `modeShapes`        | 6 × (`elements` + 1) | One mode after another; mode k (from 0) at node i is element k(`elements` + 1) + i. Largest 1 |
 
-**Envelope.** `stepsPerPeriod` from 200, its default. Statics, frequencies and mode shapes are checked
-at 8, 16 and 32 elements for every support. Because the equations
-are linear and the engine works in pure numbers scaled by $EI$, $\rho A$ and $L$, those three only
-scale the results. The motion is checked at the cases the claims name.
+**Envelope.** `stepsPerPeriod` from 200, its default. That is meant for motion the first mode
+dominates; Known limitations says what to do otherwise. A param inside its range is permitted, which
+is not the same as checked for accuracy:
 
-`diagnostics` reports `out-of-envelope`, `large-deflection` and `ledger-drift`.
+| What                          | Where it has been checked                                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Permitted values              | Each param's and input's range in the manifest                                                                                                                                              |
+| Energy ledger, finite outputs | Random runs over every range, below the envelope too, and 192 corners of the ranges under zero, reversed and opposing loads                                                                 |
+| Scaling with EI, ρA and L     | 27 beams at the ends and middle of the three ranges, each support. It needs the same mesh, supports, load position, damping ratio and steps a period, and loads that bend by the same w/L   |
+| Accuracy, statics and modes   | Exact solutions, each support, 8 to 32 elements                                                                                                                                             |
+| Accuracy, motion              | The lag of modes 1 to 6 on each support; damped decay of three modes; a sudden load on simple supports at 200, 400, 800 and 10,000 steps a period; Project Chrono's traces of three presets |
+| Measurements of a real beam   | None                                                                                                                                                                                        |
+
+`diagnostics` reports `out-of-envelope`, `large-deflection`, `large-slope` and `ledger-drift`.
 
 ## Ledgers
 
@@ -136,29 +186,41 @@ steps at six settings the residual stayed under 1.4 × 10⁻¹³
 | `sudden-load`             | 100 N put on the middle of a simply supported strip at once: nearly twice the static deflection |
 | `uniform-load-fixed-ends` | 500 N/m on a strip with fixed ends, heavily damped: it comes to rest within about ten swings    |
 
-All three use the default beam, a steel strip 1 m × 50 mm × 10 mm: EI = 875 N·m² (E = 210 GPa) and
-ρA = 3.925 kg/m (7,850 kg/m³).
+All three use the default beam, a steel strip 1 m × 50 mm × 10 mm that bends about its weak axis,
+through its 10 mm thickness: EI = 875 N·m² (E = 210 GPa) and ρA = 3.925 kg/m (7,850 kg/m³). The largest
+static deflections are 7.62 mm, 2.38 mm and 1.49 mm. The damping ratios (0.02 by default, and 0.10 in
+the last) are chosen to show the motion, not measured on a strip; steel's own damping is far lower.
+The strip's weight, 38.49 N/m, is left out: it would add 5.50 mm of sag at the cantilever's tip.
 
 ## Claims
 
 Each claim is a test tagged `@claim:beam/<id>`. Its measured error and tolerance go to
 `verification/verification.json`, which ships in the package. Each tolerance's error analysis is
-beside its test; [the build notes](../../docs/spikes/beam.md) list the margins.
+beside its test, and says where a tolerance is an empirical allowance instead.
+[The build notes](../../docs/spikes/beam.md) and the
+[reviewer's guide](../../docs/beam-physics-review.md) list the margins.
 
-| Class              | Claim                 | Statement                                                                                                          | Tolerance                                            |
-| ------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| Exact              | `static-point-load`   | Static deflection at every node under a point load at, between and near nodes, each support, 8, 16 and 32 elements | 4n⁴ × 2⁻⁵³ of the largest deflection                 |
-| Exact              | `static-uniform-load` | The same under a uniform load                                                                                      | 4n⁴ × 2⁻⁵³ of the largest deflection                 |
-| Exact limit        | `settles`             | A damped beam under both loads comes to rest on the exact static deflection, each support                          | As above, + 10⁻¹¹                                    |
-| Analytic           | `natural-frequencies` | The first six natural frequencies, each support, 8, 16 and 32 elements                                             | (β_k ℓ)⁴/1440 relative, + the eigensolver's rounding |
-| Analytic           | `mode-shapes`         | The first six mode shapes at the nodes, the same cases                                                             | (β_k ℓ)⁴/1440 of the largest deflection, + rounding  |
-| Analytic           | `sudden-load`         | Midspan motion of an undamped, simply supported beam after a sudden load, over three periods, against the series   | Each mode's share times the phase it loses, summed   |
-| Convergence        | `frequency-order`     | The third frequency's error falls as the fourth power of the element length, each support                          | order 4 ± 0.05                                       |
-| Convergence        | `time-order`          | The motion's error falls as the square of the timestep, each support                                               | order 2 ± 0.01                                       |
-| Conservation       | `energy-ledger`       | E − E₀ = pointWork + uniformWork − dissipated over 60 random runs with changing loads                              | 10⁻¹¹ of the turnover                                |
-| Independent routes | `ringing`             | A released beam rings at the frequency, and dies at the rate, of the eigensolver's first mode, each support        | 10⁻⁶ relative                                        |
-| Independent routes | `ross`                | Six frequencies agree with ROSS's beam elements on 18 shafts                                                       | Both eigensolvers' stated rounding                   |
-| Independent routes | `pychrono`            | Agrees with Project Chrono's traces of every preset over 5 periods, deflection and velocity at the load            | The sum of both methods' error estimates             |
+| Class              | Claim                  | Statement                                                                                                                                                                                                                                                                                         | Tolerance                                                                                                |
+| ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Exact              | `static-point-load`    | Static deflection at every node under a point load at, between and near nodes, each support, 8, 16 and 32 elements                                                                                                                                                                                | 4n⁴ × 2⁻⁵³ of the largest deflection                                                                     |
+| Exact              | `static-uniform-load`  | The same under a uniform load                                                                                                                                                                                                                                                                     | 4n⁴ × 2⁻⁵³ of the largest deflection                                                                     |
+| Exact              | `static-between-nodes` | Between nodes the static reading falls short by the amount predicted, and by less than the bound above; point, uniform and opposing loads, each support, 8, 13 and 32 elements                                                                                                                    | 4n⁴ × 2⁻⁵³ of the deflection                                                                             |
+| Exact limit        | `settles`              | Over a whole last period, at every node, the beam is on the static deflection and has no speed or kinetic energy, and the deflection under both loads is the closed-form one: loads put on, then taken off at once with the damping changed; each support, 8, 16 and 32 elements, ζ₁ 0.02 to 0.10 | Deflection: as above, + 10⁻¹¹. Speed and energy: what the exact step leaves in every mode, + 1 % and 2 % |
+| Analytic           | `natural-frequencies`  | The first six natural frequencies, each support, 8, 16 and 32 elements                                                                                                                                                                                                                            | (β_k ℓ)⁴/1440 relative, + the eigensolver's rounding                                                     |
+| Analytic           | `mode-shapes`          | The first six mode shapes at the nodes, each support, eight element counts from 8 to 32                                                                                                                                                                                                           | (β_k ℓ)⁴/1440 of the largest deflection, + rounding: an empirical allowance                              |
+| Analytic           | `sudden-load`          | Midspan motion of an undamped, simply supported beam after a sudden load, over three periods, against the series                                                                                                                                                                                  | Each mode's share times the phase it loses, summed                                                       |
+| Analytic           | `time-lag`             | Modes 1 to 6 each turn by 2 arctan(ωh/2) a step and keep their amplitude, deflection and velocity, over five first periods at the default step, each support                                                                                                                                      | The eigensolver's rounding                                                                               |
+| Analytic           | `modal-damping`        | A higher mode alone returns as the damped oscillator does at 0.5, 1 and 1.75 of critical damping, one mode on each support                                                                                                                                                                        | The step's leading error, + 2 %                                                                          |
+| Analytic           | `default-step`         | The sudden load at the default 16 elements and 200, 400 and 800 steps a period, every step: deflection and velocity apart                                                                                                                                                                         | Each mode's share times the phase it loses, at most twice the share, summed                              |
+| Analytic           | `similarity`           | EI, ρA and L only scale the deflection and velocity, across their whole ranges, each support                                                                                                                                                                                                      | 4n⁴ × 2⁻⁵³; for the velocity, over the angle of a step                                                   |
+| Convergence        | `shape-order`          | The error at the nodes of mode shapes 3 to 6 falls as the sixth power of the element length, cantilever and fixed ends                                                                                                                                                                            | order 6 ± 0.25                                                                                           |
+| Convergence        | `frequency-order`      | The third frequency's error falls as the fourth power of the element length, each support                                                                                                                                                                                                         | order 4 ± 0.05                                                                                           |
+| Convergence        | `time-order`           | The motion's error falls as the square of the timestep, each support                                                                                                                                                                                                                              | order 2 ± 0.01                                                                                           |
+| Conservation       | `energy-ledger`        | E − E₀ = pointWork + uniformWork − dissipated over 60 random runs with changing loads, and at 192 corners of the params' ranges                                                                                                                                                                   | 10⁻¹¹ of the turnover                                                                                    |
+| Conservation       | `passive-damping`      | In every step of 60 random runs the damping's tally does not fall, and the energy gained does not exceed the loads' work                                                                                                                                                                          | The tally: none. The energy: 10⁻¹¹ of the turnover                                                       |
+| Independent routes | `ringing`              | A released beam rings at the frequency, and dies at the rate, of the eigensolver's first mode, each support                                                                                                                                                                                       | 10⁻⁶ relative                                                                                            |
+| Independent routes | `ross`                 | Six frequencies agree with ROSS's beam elements on 18 shafts                                                                                                                                                                                                                                      | Both eigensolvers' stated rounding                                                                       |
+| Independent routes | `pychrono`             | Agrees with Project Chrono's traces of every preset over 5 periods, deflection and velocity at the load                                                                                                                                                                                           | The sum of both methods' error estimates                                                                 |
 
 **Statistical claims do not apply:** the engine is deterministic and draws no random numbers.
 **Reference-data claims do not apply:** the engine claims no property of a real material; EI and ρA are
@@ -170,7 +232,10 @@ people's code. ROSS uses the same element, so it checks the arithmetic, not the 
 roots check the method. Chrono lumps the mass at the nodes, so its frequencies approach the exact ones
 from the other side; its traces are extrapolated from 64 and 128 elements
 ([`reference/`](reference/README.md)). Both take the same steps in time, so `pychrono` does not test
-the timestep's error: `sudden-load` and `time-order` do. These are checks against theory and other
+the timestep's error: `sudden-load`, `default-step`, `time-lag` and `time-order` do. The tolerance of
+`pychrono` is the sum of Chrono's estimate, made by its script, and the engine's, a third of the
+largest change from 16 to 32 elements. The third is an allowance for these three cases, not a bound,
+and neither estimate bounds a single sample. These are checks against theory and other
 codes, not against measurements of a real beam.
 
 ## Cost
@@ -181,22 +246,38 @@ modes: 0.2 ms with 8 elements, 0.8 ms with 16 and 5 ms with 32.
 
 ## Known limitations
 
-- **Higher modes lag.** At the default 200 steps a period of the first mode, a cantilever's first mode
-  swings slow by 0.008 %, its second by 0.3 % and its third by 2.5 %. The frequencies reported in
-  `results` do not have this error, since they do not come from the timestep. Raise `stepsPerPeriod`
-  when the motion of higher modes matters.
+- **Higher modes lag.** At the default 200 steps a period of the first mode, each mode swings slow by, in
+  percent (16 elements, no damping):
+
+  | Support            | Mode 1 | Mode 2 | Mode 3 | Mode 4 | Mode 5 | Mode 6 |
+  | ------------------ | ------ | ------ | ------ | ------ | ------ | ------ |
+  | Cantilever         | 0.008  | 0.321  | 2.423  | 8.314  | 18.380 | 30.495 |
+  | Simply supported   | 0.008  | 0.131  | 0.658  | 2.030  | 4.717  | 9.009  |
+  | Fixed at both ends | 0.008  | 0.062  | 0.239  | 0.649  | 1.430  | 2.728  |
+
+  The frequencies in `results` do not have this error, since they do not come from the timestep: they are
+  what the beam should do, not what the motion shows. 200 steps suits motion the first mode dominates.
+  Otherwise give the highest mode of interest about 200 steps in its own period:
+  `stepsPerPeriod` = 200 ω_k/ω₁, up to 10,000.
+
+- **Velocity converges more slowly than deflection.** After a sudden load at midspan on simple supports,
+  with no damping and the default settings, the deflection is within 1.6 % of the static deflection over
+  three periods, but the velocity is wrong by up to 19 % of its peak. At 800 steps a period those are
+  0.3 % and 10 %. A sudden load excites every mode, and the higher ones, which lose their phase, matter
+  far more in the velocity. Damping removes them.
 - **The highest modes do not die as they should.** With damping, modes far too fast for the timestep
-  change sign each step and shrink slowly, instead of vanishing at once. They hardly show in the
-  deflection. In the velocity they left up to 3 × 10⁻⁶ of the first mode's scale after 40 periods, on a
-  cantilever of 32 elements with ζ₁ = 0.1.
+  change sign each step and shrink slowly, instead of vanishing at once. They do not show in the
+  deflection. In the velocity they left up to 1.9 × 10⁻⁶ of ω₁ times the static deflection after 6/ζ₁
+  periods. Nothing is clipped or taken away to hide it. More steps a period make it smaller.
 - **Damping of one kind.** Proportional to stiffness only: no air drag, joints or friction.
 - **Six modes,** in `results` whatever the element count, and undamped.
 - **At most 32 elements.** Finer would make the low frequencies worse, not better: rounding in the
   eigensolver grows as the fourth power of the count ([notes](../../docs/spikes/eigensolver.md)).
 - **Slow once at rest.** An unloaded beam left going for a long time decays into subnormal numbers, and a step
   then takes much longer.
-- **No bending moment or shear force** is reported, so the engine does not say whether a beam is
-  overstressed.
+- **No bending moment, shear force, support reaction or stress** is reported. A deflection alone cannot
+  show that a beam is strong enough or safe. Moment, shear and reactions, together, are the next
+  planned addition.
 
 ## References
 
@@ -211,5 +292,25 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 
 ## Physics review
 
-**Status: pending.** No review has been made. The [reviewer's guide](../../docs/beam-physics-review.md)
-is ready, and JRJune chose (2026-12-24) to do the review himself.
+**Reviewed:** 2026-12-29 · `@simengr/beam` 0.1.0 (contract 2) · JRJune
+
+**Status: Approved with notes.** The first review, the same day, kept the solver and the scope and asked
+for changes before release: a slope warning, a corrected error bound between nodes, stronger evidence
+for settling, damping and the default resolution, and clearer documentation. Pull request 108 made them
+([each point](../../docs/beam-physics-review.md#changes-after-the-first-review-2026-12-29)), and no
+number the engine computes changed. JRJune then approved the revised version (2026-12-29, in the
+project's chat): it "satisfactorily addresses the 12 original physics review recommendations and the
+additional verification findings."
+
+His notes:
+
+- **Velocity after a sudden load** at the default resolution is accepted as a known limitation of 0.1.0.
+  "Future applications requiring accurate transient velocity or coupled mechanical response must account
+  for this limitation."
+- **Settling** keeps a comparison with the closed-form deflection under both loads together, independent
+  of the engine's own static answer. Done in pull request 108: `settles` has it for each support at 8,
+  16 and 32 elements.
+- **The axial restraint estimate** is a secant stiffness. Done in pull request 108 (Assumptions).
+
+The independent check P4-D11 asks for is the exact solutions with the `ross` and `pychrono` claims; the
+review accepted them as such. They are not a comparison with measurements, which has not been made.

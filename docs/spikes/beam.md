@@ -131,3 +131,35 @@ modes, `results` reports them, and no `solve` entry point is needed.
 The gallery page (2026-12-24) draws the beam from the snapshot, with a mode picker, and the
 [reviewer's guide](../beam-physics-review.md) is written. Left: the physics review, and the release,
 which waits for phase 5's engines (P6-D2).
+
+## 8. After the first physics review (2026-12-29)
+
+JRJune's review asked for changes before release; the
+[guide](../beam-physics-review.md#changes-after-the-first-review-2026-12-29) answers each point. The
+engine now has 19 claims. No computed number changed, and the golden traces still match. What the work
+measured that sections 1 to 7 do not say:
+
+- **Nodal mode shapes converge at sixth order.** Section 2 argued a (βℓ)⁴ scale. The elements shift ω by
+  the same share for the sines and the hyperbolic functions, since (iβ)⁴ = β⁴, so that term cancels in
+  the shape. Measured orders from 16 to 32 elements: 5.88 to 6.01 for modes 3 to 6.
+- **Coming to rest.** Section 2's `settles` row looked at the deflection after a run. Over a whole last
+  period, after 6/ζ₁ periods, the worst nodal speed is 1.9 × 10⁻⁶ of ω₁ times the static deflection,
+  within 1 % of what the exact step leaves in the fastest modes.
+- **The default step, after a sudden load with no damping** (16 elements, three periods, every step):
+
+  | Steps a period | Deflection, of static | Velocity, of its peak |
+  | -------------- | --------------------- | --------------------- |
+  | 200            | 1.6 %                 | 19 %                  |
+  | 400            | 0.56 %                | 14 %                  |
+  | 800            | 0.32 %                | 10 %                  |
+
+- **Chrono's and the engine's error estimates apart,** at the load over 5 periods. The claim allows their sum:
+
+  | Preset, quantity                         | Difference | Engine's   | Chrono's    |
+  | ---------------------------------------- | ---------- | ---------- | ----------- |
+  | `released-cantilever`, deflection, m     | 9.4 × 10⁻⁹ | 6.7 × 10⁻⁹ | 4.2 × 10⁻⁸  |
+  | `released-cantilever`, velocity, m/s     | 1.8 × 10⁻⁶ | 9.5 × 10⁻⁶ | 7.0 × 10⁻⁶  |
+  | `sudden-load`, deflection, m             | 2.4 × 10⁻⁹ | 1.2 × 10⁻⁸ | 1.9 × 10⁻¹⁰ |
+  | `sudden-load`, velocity, m/s             | 1.3 × 10⁻⁵ | 3.1 × 10⁻⁵ | 3.0 × 10⁻⁶  |
+  | `uniform-load-fixed-ends`, deflection, m | 1.8 × 10⁻⁹ | 9.1 × 10⁻⁹ | 1.5 × 10⁻¹⁰ |
+  | `uniform-load-fixed-ends`, velocity, m/s | 6.0 × 10⁻⁷ | 3.0 × 10⁻⁶ | 4.9 × 10⁻⁸  |

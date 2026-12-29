@@ -7,5 +7,7 @@ export default defineConfig({
     reporters: ['default', 'json'],
     outputFile: { json: 'verification/vitest-equations.json' },
     include: ['src/**/*.test.ts'],
+    // The limit guards against hangs, not speed: every package's tests run at once in CI.
+    testTimeout: 30_000,
   },
 });

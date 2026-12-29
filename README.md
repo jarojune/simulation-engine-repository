@@ -93,11 +93,11 @@ uses them.
   numerics have an eigensolver for natural frequencies and mode shapes
   ([build notes](docs/spikes/eigensolver.md)), and an engine can declare that time means nothing to
   it ([ADR 0031](docs/adr/0031-steady-engines.md), accepted). Step 3 is under way: `beam` is built,
-  private, with twelve claims, among them exact static deflections, natural frequencies and mode
+  private, with nineteen claims, among them exact static deflections, natural frequencies and mode
   shapes, and agreement with ROSS and PyChrono ([build notes](docs/spikes/beam.md)). A host reads its
   modes without a special case, which was the step's go/no-go. It has a gallery page, which draws the beam
-  and its mode shapes, and a [reviewer's guide](docs/beam-physics-review.md); its physics review is
-  next.
+  and its mode shapes, and a [reviewer's guide](docs/beam-physics-review.md). Its physics
+  review is approved with notes; its release waits for phase 5's engines.
 
 Every package is published on npm with provenance, from CI.
 
@@ -117,7 +117,7 @@ Every package is published on npm with provenance, from CI.
   [phase 3](docs/phase3-physics-review.md),
   [Vibration Lab](docs/vibration-lab-physics-review.md),
   [Pipe Network](docs/pipe-network-physics-review.md),
-  [Driveline](docs/driveline-physics-review.md) and [Beam](docs/beam-physics-review.md) (pending);
+  [Driveline](docs/driveline-physics-review.md) and [Beam](docs/beam-physics-review.md);
   each engine's model card records its sign-off.
 - Explorations of phase 5 candidates: [EPANET](docs/exploration-epanet.md) (water distribution
   networks, and what they ask of the contract), [Project Chrono](docs/exploration-chrono.md)

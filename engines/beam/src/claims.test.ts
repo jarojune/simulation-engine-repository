@@ -151,34 +151,100 @@ describe('Beam: claims', () => {
   );
 
   it.for(SUPPORT_CASES)(
-    'comes to rest on the exact static deflection, %s @claim:beam/settles',
+    'the static deflection read inside an element falls short by a known amount, %s @claim:beam/static-between-nodes',
     ([, supports], ctx) => {
-      const n = 16;
-      const p = params({
-        supports,
-        elements: n,
-        dampingRatio: 0.1,
-        loadPosition: 0.5,
-        pointLoad: 40,
-        uniformLoad: 30,
-      });
-      const s = start(p);
-      // A beam at rest under a constant load is a fixed point of the step, at any timestep. The
-      // first mode's swing shrinks by e^(−2π ζ₁) a period, so 60 periods leave 4 × 10⁻¹⁷ of it.
-      // The highest modes change sign each step and shrink slowly (MODEL.md, Known limitations);
-      // 10⁻¹¹ is allowed for what they leave. The rest is the static claims' rounding.
-      advance(s, p, 60 * p.stepsPerPeriod);
-      const exact = Array.from(
-        { length: n + 1 },
-        (_, i) =>
-          (40 / p.EI) * pointDeflection(supports, 0.5, i / n) +
-          (30 / p.EI) * uniformDeflection(supports, i / n),
-      );
-      claim(ctx, {
-        measured: shapeError(engine.results!(s).deflections!, exact),
-        tolerance: staticTolerance(n) + 1e-11,
-        note: 'largest error over the largest deflection, after 60 periods',
-      });
+      // The nodes are exact, so what an element misses is the deflection its own load gives an
+      // element with fixed ends. At the distance x from its left end, with y = ℓ − x, that is
+      // q x²y²/(24 EI) for the uniform load, and P x³y³/(3 EI ℓ³) for a point load at x itself. Both
+      // are largest at the middle: |P|ℓ³/(192 EI) + |q|ℓ⁴/(384 EI), the bound the model card states.
+      for (const n of [8, 13, 32]) {
+        let worst = 0;
+        let past = 0;
+        for (const inside of [0.1, 0.5, 0.8])
+          for (const e of [0, Math.floor(n / 2), n - 1])
+            for (const [P, q] of [
+              [40, 0],
+              [0, 500],
+              [40, 30],
+              [40, -500],
+            ] as const) {
+              const at = (e + inside) / n;
+              const p = params({
+                supports,
+                elements: n,
+                loadPosition: at,
+                pointLoad: P,
+                uniformLoad: q,
+              });
+              const s = start(p);
+              const read = engine.observe(s, p).staticDeflection;
+              const exact =
+                (P * pointDeflection(supports, at, at) + q * uniformDeflection(supports, at)) /
+                p.EI;
+              const l = 1 / n;
+              const both = inside * (1 - inside) * l * l;
+              const missed = ((P * both ** 3) / (3 * l ** 3) + (q * both ** 2) / 24) / p.EI;
+              const scale = largest(engine.results!(s).staticDeflections!) + Math.abs(exact);
+              worst = Math.max(worst, Math.abs(exact - read - missed) / scale);
+              const bound =
+                (Math.abs(P) * l ** 3) / (192 * p.EI) + (Math.abs(q) * l ** 4) / (384 * p.EI);
+              past = Math.max(past, (Math.abs(exact - read) - bound) / scale);
+            }
+        expect(past).toBeLessThan(staticTolerance(n));
+        claim(ctx, {
+          measured: worst,
+          tolerance: staticTolerance(n),
+          note: `largest difference from the shortfall predicted, over the deflection, ${n} elements`,
+        });
+      }
+    },
+  );
+
+  it('the review’s case between nodes: L/16 of a fixed beam of 8 elements under 500 N/m', () => {
+    const p = params({
+      supports: SUPPORTS.fixed,
+      elements: 8,
+      uniformLoad: 500,
+      loadPosition: 1 / 16,
+    });
+    const read = engine.observe(start(p), p).staticDeflection;
+    expect((500 / 875) * uniformDeflection(SUPPORTS.fixed, 1 / 16)).toBeCloseTo(81.744e-6, 9);
+    expect(read).toBeCloseTo(81.38e-6, 9);
+  });
+
+  it.for(SUPPORT_CASES)(
+    'comes to rest on the exact deflection under both loads together, %s @claim:beam/settles',
+    ([, supports], ctx) => {
+      // The target is the closed-form deflection under both loads together, not the engine's own
+      // static answer, so this stays independent of the engine. `motion.test.ts` adds the speed
+      // and the kinetic energy, other damping, and loads taken off.
+      for (const n of [8, 16, 32]) {
+        const p = params({
+          supports,
+          elements: n,
+          dampingRatio: 0.1,
+          loadPosition: 0.5,
+          pointLoad: 40,
+          uniformLoad: 30,
+        });
+        const s = start(p);
+        // A beam at rest under a constant load is a fixed point of the step, at any timestep. The
+        // first mode's swing shrinks by e^(−2π ζ₁) a period, so 60 periods leave 4 × 10⁻¹⁷ of it.
+        // The highest modes change sign each step and shrink slowly (MODEL.md, Known limitations);
+        // 10⁻¹¹ is allowed for what they leave. The rest is the static claims' rounding.
+        advance(s, p, 60 * p.stepsPerPeriod);
+        const exact = Array.from(
+          { length: n + 1 },
+          (_, i) =>
+            (40 / p.EI) * pointDeflection(supports, 0.5, i / n) +
+            (30 / p.EI) * uniformDeflection(supports, i / n),
+        );
+        claim(ctx, {
+          measured: shapeError(engine.results!(s).deflections!, exact),
+          tolerance: staticTolerance(n) + 1e-11,
+          note: `largest error over the largest deflection, after 60 periods, ${n} elements`,
+        });
+      }
     },
   );
 
@@ -214,12 +280,14 @@ describe('Beam: claims', () => {
   it.for(SUPPORT_CASES)(
     'gives the first six mode shapes, %s @claim:beam/mode-shapes',
     ([, supports], ctx) => {
-      // The shape's error has the same scale as the frequency's, (βℓ)⁴, but its constant is not
-      // worked out: the claim borrows the frequency's 1/1440, and the largest measured is 0.46 of
-      // that. On simple supports the nodal values are exact by symmetry. Rounding as for the
+      // An empirical allowance, for the deflection at the nodes only. The nodal shape's error falls
+      // as (βℓ)⁶ (see shape-order), with a constant that is not worked out. The claim borrows the
+      // frequency's (βℓ)⁴/1440, which is not a bound derived for shapes; the largest error measured
+      // is 0.46 of it. Both shapes are scaled to a
+      // largest nodal deflection of 1 and given the same sign first. On simple supports the nodal values are exact by symmetry. Rounding as for the
       // frequencies, against the gap between modes.
       const nodes = (n: number) => Array.from({ length: n + 1 }, (_, i) => i / n);
-      for (const n of [8, 16, 32]) {
+      for (const n of [8, 9, 11, 13, 16, 21, 27, 32]) {
         const shapes = engine.results!(start(params({ supports, elements: n }))).modeShapes!;
         for (let k = 1; k <= MODES; k++) {
           const z = frequencyRoot(supports, k);
@@ -238,6 +306,43 @@ describe('Beam: claims', () => {
             note: `largest nodal error of mode ${k}, its largest deflection being 1, ${n} elements`,
           });
         }
+      }
+    },
+  );
+
+  it.for(SUPPORT_CASES.filter(([, supports]) => supports !== SUPPORTS.simplySupported))(
+    'the mode shapes converge at sixth order in the element length at the nodes, %s @claim:beam/shape-order',
+    ([, supports], ctx) => {
+      // The nodal shapes do better than the frequencies. Between the ends a mode is a sum of sin,
+      // cos, sinh and cosh of βx, and the elements shift ω by the same share (βℓ)⁴/1440 for all
+      // four, because (iβ)⁴ = β⁴. The shape depends on that shared ω only through β, so the shift
+      // cancels and the next term, (βℓ)⁶, is what is left. Taken from the largest errors of modes 3
+      // to 6 at the nodes 8, 16 and 32 elements share, where they stand clear of rounding. Terms
+      // are two orders apart, so 0.25 is a wide allowance that still tells 6 from 4 or 8. On
+      // simple supports the nodal shapes are exact, and there is nothing to converge.
+      for (let k = 3; k <= MODES; k++) {
+        const z = frequencyRoot(supports, k);
+        const error = (n: number) => {
+          const shapes = engine.results!(start(params({ supports, elements: n }))).modeShapes!;
+          const mode = shapes
+            .subarray((k - 1) * (n + 1), k * (n + 1))
+            .filter((_, i) => i % (n / 8) === 0);
+          const exact = Array.from({ length: 9 }, (_, i) => exactShape(supports, z, i / 8));
+          const scale = (a: ArrayLike<number>) => {
+            let at = 0;
+            for (let i = 0; i < exact.length; i++)
+              if (Math.abs(exact[i]!) > Math.abs(exact[at]!)) at = i;
+            return a[at]!;
+          };
+          return largest(exact.map((w, i) => w / scale(exact) - mode[i]! / scale(mode)));
+        };
+        const order = Math.log2(error(16) / error(32));
+        expect(error(8)).toBeGreaterThan(16 * error(16));
+        claim(ctx, {
+          measured: Math.abs(order - 6),
+          tolerance: 0.25,
+          note: `distance of mode ${k}’s order from 6 (order ${order.toFixed(4)})`,
+        });
       }
     },
   );
@@ -417,6 +522,61 @@ describe('Beam: claims', () => {
       measured: worst,
       tolerance: engine.manifest.ledgers![0]!.tolerance.bound,
       note: 'largest |balance| over the turnover, 60 runs of 2,000 steps',
+    });
+  });
+
+  it('closes the energy ledger at combined extremes, with zero, reversed and opposing loads @claim:beam/energy-ledger', (ctx) => {
+    const ends = (key: string) => [engine.params[key]!.min, engine.params[key]!.max];
+    const loads = [
+      [0, 0],
+      [1000, 1000],
+      [-1000, -1000],
+      [1000, -1000],
+      [-1000, 1000],
+      [0, 1000],
+      [-1000, 0],
+      [0, 0],
+    ] as const;
+    let worst = 0;
+    for (const EI of ends('EI'))
+      for (const rhoA of ends('rhoA'))
+        for (const L of ends('L'))
+          for (const supports of [0, 1, 2])
+            for (const elements of ends('elements'))
+              for (const dampingRatio of ends('dampingRatio'))
+                for (const stepsPerPeriod of ends('stepsPerPeriod')) {
+                  const loadPosition = [0, 0.5, 1][supports]!;
+                  const p = params({
+                    EI,
+                    rhoA,
+                    L,
+                    supports,
+                    elements,
+                    dampingRatio,
+                    stepsPerPeriod,
+                    loadPosition,
+                  });
+                  const s = start(p);
+                  const dt = engine.timestep(p);
+                  for (const [pointLoad, uniformLoad] of loads) {
+                    engine.applyInputs!(s, { pointLoad, uniformLoad }, p);
+                    advance(s, p, 25, dt);
+                    const o = engine.observe(s, p);
+                    if (!Object.values(o).every(Number.isFinite))
+                      expect.fail(JSON.stringify([p, o]));
+                    for (const a of Object.values(engine.results!(s)))
+                      if (!a.every(Number.isFinite)) expect.fail(JSON.stringify(p));
+                    for (const d of engine.diagnostics!(s, p))
+                      if (/NaN|Infinity|ledger-drift/.test(d.code + d.message))
+                        expect.fail(d.message);
+                    if (o.turnover > 0) worst = Math.max(worst, Math.abs(o.balance) / o.turnover);
+                    else expect(o.balance).toBe(0);
+                  }
+                }
+    claim(ctx, {
+      measured: worst,
+      tolerance: engine.manifest.ledgers![0]!.tolerance.bound,
+      note: 'largest |balance| over the turnover, 192 corners of the params’ ranges',
     });
   });
 });

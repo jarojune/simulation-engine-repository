@@ -87,8 +87,10 @@ describe('Beam: PyChrono reference', () => {
       // error is estimated by the script. The engine's falls as the fourth power of the element
       // length for each mode, so a fifteenth of the difference between 16 and 32 elements
       // estimates it; but the higher modes, whose part in the velocity is larger, are not yet in
-      // that range, so the claim takes a third. Both estimates are maxima over the trace, not
-      // sample by sample (as for Vibration Lab).
+      // that range, so the claim takes a third. That fraction is an allowance for these three
+      // cases, not a derived bound: look at it again when a case or either method changes. Both
+      // estimates are maxima over the trace and bound no single sample (as for Vibration Lab).
+      // The note records the two apart.
       const fine = trace(c, 32);
       const coarse = trace(c, 16);
       for (const key of ['deflection', 'velocity'] as const) {
@@ -97,7 +99,7 @@ describe('Beam: PyChrono reference', () => {
         claim(ctx, {
           measured: gap(fine[key], c[key]),
           tolerance: own + theirs,
-          note: `largest difference in ${key} at the load over 5 periods, ${key === 'deflection' ? 'm' : 'm/s'}`,
+          note: `largest difference in ${key} at the load over 5 periods, ${key === 'deflection' ? 'm' : 'm/s'}; allowed ${own.toExponential(2)} for the engine and ${theirs.toExponential(2)} for Chrono`,
         });
       }
     },

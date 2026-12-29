@@ -21,8 +21,11 @@ const dt = beam.timestep(p);
 for (let i = 0; i < 1000; i++) beam.step(s, p, dt, rng);
 beam.observe(s, p).deflection; // m, now, at the load
 beam.observe(s, p).staticDeflection; // m, where it will settle: PL³/3EI
-beam.diagnostics!(s, p); // [] inside the verified envelope
+beam.diagnostics!(s, p); // [] when no limit is passed; advice, not proof that the model fits
 ```
+
+The default step suits motion the first mode dominates, and the engine reports no moments, reactions or
+stresses. The model card says how to choose a step for higher modes, and what the supports assume.
 
 - [`MODEL.md`](MODEL.md): the model card. It covers the equations, discretisation, units,
   assumptions, envelope, ledgers, presets, claims, cost, limitations and references.
