@@ -1,14 +1,14 @@
 # Exploration: Beam after its first release
 
-- **Status:** exploration, not a plan. One thing in it is decided: JRJune accepted, at the close of
-  Beam's first physics review, that bending moments, shear forces and support reactions come first
-  and come together. The rest is a proposed order. Section 5 has two questions for the owner.
+- **Status:** exploration, not a plan. JRJune accepted, at the close of Beam's first physics review,
+  that bending moments, shear forces and support reactions come first and come together. He answered
+  this document's two questions on 2026-12-29 (section 5): that work starts after Beam 0.1.0 is
+  released, and the later steps wait for a named need.
 - **Date:** 2026-12-29
 - **Source:** the owner's "Beam future development priorities", written with the findings of the 0.1.0
   physics review (not checked in). Checked against this repository's `main` at `0a6c3ff`.
 
-None of this is a condition for releasing Beam 0.1.0. That release waits only for the owner's sign-off
-on the review's changes and for phase 5's engines (P6-D2).
+None of this is a condition for releasing Beam 0.1.0, which waits for phase 5's engines (P6-D2).
 
 Unlike the [Driveline roadmap](exploration-driveline-roadmap.md), this one proposes no new engine.
 Every item extends `beam` or is work that every engine shares, so nothing is added to
@@ -101,9 +101,12 @@ apart from the data used to judge. A self-weight preset can show the 5.50 mm tha
 at a cantilever's tip. The engine keeps the mechanics and diagnostics; the framework above it keeps load
 cases, evidence and pictures.
 
-## 5. Questions for the owner
+## 5. Answered questions
+
+Answered by the owner on 2026-12-29, each as recommended.
 
 1. **When should 1a start?** Recommendation: after Beam 0.1.0 is released, as Beam 0.2.0, and before the
    other extensions. It is small, changes no number the engine gives now, and every later step uses it.
+   **Answered: yes.**
 2. **Should orders 2 to 5 wait for a named need, as Driveline's stage 2 does?** Recommendation: yes. The
-   one exception is generalised-α, if 1b shows that force histories need it.
+   one exception is generalised-α, if 1b shows that force histories need it. **Answered: yes.**
