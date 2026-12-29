@@ -507,7 +507,7 @@ the packed tarballs in thermo-explore.
 
 - **Phase 5's three engines go with it.** JRJune chose (2026-12-28) to publish Vibration Lab, Pipe
   Network and Driveline at 0.1.0 in the same release, rather than after it (P5-D3). Beam stays
-  private until its physics review.
+  private: its review was still pending then, and its release follows phase 5's engines.
 - **Versions.** Changesets for the ten packages already on npm, all minor, run through
   `pnpm version-packages` in this pull request, as in phases 2 and 3: kernel and verify 0.4.0,
   equations and runtime 0.2.0, and the six engines 0.2.0 (P4-D9), each changelog naming the claims

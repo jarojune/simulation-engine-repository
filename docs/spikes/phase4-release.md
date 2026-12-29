@@ -15,7 +15,8 @@ a Linux cloud VM with Node 22, from `main` at `0a6c3ff` with this step's changes
 | `vibration-lab`, `pipe-network`, `driveline`                                                   | none   | 0.1.0   | First releases (phase 5), physics reviews approved                                      |
 | `@simengr/protocol`                                                                            | none   | 0.1.0   | First release: the `simengr` command, with the nine engines above                       |
 
-`beam` stays private: its physics review is pending. The command serves it only with `--engine`,
+`beam` stays private. Its physics review was still pending when this release was prepared (it was
+approved with notes on 2026-12-29). The command serves it only with `--engine`,
 because npm could not install a private dependency.
 
 Every package that takes the kernel as a peer dependency now asks for `>=0.4.0 <1.0.0`, and the four

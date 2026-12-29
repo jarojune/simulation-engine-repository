@@ -500,23 +500,84 @@ function largestDeflection(s: BeamState): number {
 
 /**
  * The deflection, over the length, past which `diagnostics` reports `large-deflection`: the
- * linear theory's own error is then near 1 % for a cantilever (MODEL.md, Assumptions).
+ * linear theory's own error is then near 1 % for a cantilever with a load at its tip (MODEL.md,
+ * Assumptions).
  */
 export const DEFLECTION_LIMIT = 0.1;
 
-/** What a host should know: outside the envelope, bent too far for the theory, a ledger open. */
+/**
+ * The slope past which `diagnostics` reports `large-slope`. The linear theory takes the curvature
+ * as w″ where it is w″/(1 + w′²)^(3/2), so it is then 3.4 % too large at that place. A short wave
+ * reaches this slope while its deflection is still small.
+ */
+export const SLOPE_LIMIT = 0.15;
+
+/**
+ * The largest deflection and slope, in size, of the cubic field through the unknowns: anywhere
+ * along the beam, not only at the nodes. In an element, with z from 0 to 1 along it,
+ *
+ *   w = w₁ + φ₁ z + ½ b z² + ⅓ c z³   and   ℓ dw/dx = φ₁ + b z + c z²,
+ *
+ * so the slope is largest at an end or where b + 2cz = 0, and the deflection at an end or where
+ * the slope is zero.
+ */
+export function fieldExtremes(
+  u: Float64Array,
+  l: number,
+): { readonly deflection: number; readonly slope: number } {
+  let deflection = Math.abs(u[0]!);
+  let turn = Math.abs(u[1]!); // the slope times ℓ
+  for (let i = 0; i + 2 < u.length; i += 2) {
+    const w = u[i]!;
+    const f = u[i + 1]!;
+    const rise = u[i + 2]! - w;
+    const b = 6 * rise - 4 * f - 2 * u[i + 3]!;
+    const c = 3 * (f + u[i + 3]!) - 6 * rise;
+    deflection = Math.max(deflection, Math.abs(u[i + 2]!));
+    turn = Math.max(turn, Math.abs(u[i + 3]!));
+    // Where the division has no answer the test 0 < z < 1 fails, as it should.
+    const steepest = -b / (2 * c);
+    if (steepest > 0 && steepest < 1)
+      turn = Math.max(turn, Math.abs(f + steepest * (b + steepest * c)));
+    const d = b * b - 4 * c * f;
+    if (d < 0) continue;
+    const q = -0.5 * (b + (b < 0 ? -1 : 1) * Math.sqrt(d));
+    for (let k = 0; k < 2; k++) {
+      const z = k === 0 ? q / c : f / q;
+      if (z > 0 && z < 1)
+        deflection = Math.max(deflection, Math.abs(w + z * (f + z * (b / 2 + (z * c) / 3))));
+    }
+  }
+  return { deflection, slope: turn / l };
+}
+
+/**
+ * What a host should know: outside the envelope, bent too far or too steeply for the theory, a
+ * ledger open. All are advice: no warning is not evidence that the theory fits a real beam.
+ */
 export function beamDiagnostics(s: BeamState, p: BeamParams): Diagnostic[] {
   const out = envelopeDiagnostics(MANIFEST, p, { pointLoad: s.P, uniformLoad: s.q });
-  let largest = largestDeflection(s);
-  for (let i = 0; i < s.u.length; i += 2)
-    largest = Math.max(largest, Math.abs(staticUnknown(s, i)));
+  const now = fieldExtremes(s.u, s.l);
+  const rest = fieldExtremes(
+    s.u.map((_, i) => staticUnknown(s, i)),
+    s.l,
+  );
+  const deflection = Math.max(now.deflection, rest.deflection);
+  const slope = Math.max(now.slope, rest.slope);
   const length = s.l * s.n;
-  if (largest > DEFLECTION_LIMIT * length)
+  const which = (a: number, b: number) => (a >= b ? 'bends' : 'would rest');
+  if (deflection > DEFLECTION_LIMIT * length)
     out.push({
       code: 'large-deflection',
       severity: 'warning',
       key: 'maxDeflection',
-      message: `the beam bends, or would rest, ${largest.toPrecision(3)} m from straight, more than ${DEFLECTION_LIMIT} of its length: the linear theory does not hold`,
+      message: `the beam ${which(now.deflection, rest.deflection)} ${deflection.toPrecision(3)} m from straight, more than ${DEFLECTION_LIMIT} of its length: the linear theory does not hold`,
+    });
+  if (slope > SLOPE_LIMIT)
+    out.push({
+      code: 'large-slope',
+      severity: 'warning',
+      message: `the beam ${which(now.slope, rest.slope)} at a slope of ${slope.toPrecision(3)} somewhere along it, more than ${SLOPE_LIMIT}: the linear theory does not hold there`,
     });
   const ledger = MANIFEST.ledgers![0]!;
   const r = residual(s);
