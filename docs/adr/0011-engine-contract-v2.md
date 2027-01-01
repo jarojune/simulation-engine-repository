@@ -9,7 +9,8 @@
   [ADR 0027](0027-model-input-and-results.md) (structured model input, per-element results) and
   [ADR 0028](0028-solver-ledger-class.md) (the `solver` ledger class), both accepted on
   2026-12-18, and by [ADR 0029](0029-steps-of-varying-length.md) (`maxStep`, and any shorter `dt`)
-  and [ADR 0031](0031-steady-engines.md) (`steady`), both accepted on 2026-12-22.
+  and [ADR 0031](0031-steady-engines.md) (`steady`), both accepted on 2026-12-22,
+  and by [ADR 0034](0034-restorable-state.md) (`save` and `restore`), accepted on 2026-12-17.
 - **Date:** 2026-12-11
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 1
 

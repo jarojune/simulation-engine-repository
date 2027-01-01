@@ -2,7 +2,8 @@
 
 - **Status:** accepted by the owner on 2026-12-11 (P2-D10). Amended on 2026-12-15 for physics
   outside the owner's field (P4-D11, decided by the owner), on 2026-12-16 for engines
-  outside physics (ADR 0025), and on 2026-12-17 for PyChrono as the mechanical reference
+  outside physics (ADR 0025), on 2026-12-17 for PyChrono as the mechanical reference, and on
+  2027-01-01 to record the light re-check (P4-D9, decided by the owner on 2026-12-15)
 - **Date:** 2026-12-12
 - **Implements:** [phase 2 plan](../phase-2-plan.md), step 8
 
@@ -82,3 +83,20 @@ Decided by the owner on 2026-12-17, answering question 2 of the
   integrators, so agreement is within that tolerance, not bit for bit.
 - **New traces** are recorded only when a case or the Chrono version changes, and the claim's
   pull request says which.
+
+## Amendment: a change in the last bits only (2027-01-01)
+
+P4-D9 in the [phase 4 plan](../phase-4-plan.md), decided by the owner on 2026-12-15. Written down at
+phase 4's gate.
+
+When a change moves an engine's numbers in their last bits and changes no equation, method or
+constant, a light re-check replaces a full review of the affected claims:
+
+- every claim runs again at its fixed seed, and in a sweep of 200 random seeds, with no tolerance,
+  seed or statement changed;
+- the measured values before and after are written up side by side;
+- the owner confirms them.
+
+The engine still gets a minor release with new golden traces, and its changelog names the claims
+re-verified ([ADR 0017](0017-claims-and-golden-traces.md)). First used for the kernel's exact maths:
+the owner confirmed the [numbers](../spikes/phase4-exact-maths.md) on 2026-12-28.

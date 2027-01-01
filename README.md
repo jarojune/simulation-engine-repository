@@ -48,9 +48,11 @@ uses them.
   protocol (step 7, [`clients/python`](clients/python/README.md)): its `replay.py` replays the
   gallery's run records through `simengr serve`, bit for bit in CI for every engine; and the tools
   for new engines (step 7b): `pnpm new-engine`, `pnpm golden:record`, `pnpm cost:engine` and `pnpm
-seed-sweep:engine`. Every decision of the plan is accepted. The release (step 8) is done (2027-01-01):
-  kernel 0.4.0 and fourteen other packages, among them `simengr`, phase 5's three engines and Beam
-  ([checks](docs/spikes/phase4-release.md)). Left: thermo-explore (step 9) and the gate (step 10).
+seed-sweep:engine`. Every decision of the plan is accepted. The release (step 8) is done
+  (2027-01-01): kernel 0.4.0 and fourteen other packages, among them `simengr`, phase 5's three
+  engines and Beam ([checks](docs/spikes/phase4-release.md)). thermo-explore runs on the new versions
+  (step 9). The gate check (step 10) finds every item met ([results](docs/spikes/phase4.md)) and
+  waits for the owner.
 - **Phase 5, new engines (under way).** The [plan](docs/phase-5-plan.md) is accepted:
   `vibration-lab` as the admission pilot, `pipe-network` (EPANET stage 1) alongside it, then
   `driveline`, with the contract additions they need. Kernel 1.0 waits for more engines (owner,
@@ -171,8 +173,7 @@ npm install --save-dev @simengr/verify
 | `@simengr/piston-lab`      | A gas under a moving piston: work and heat ledgers, a partition, Maxwell's demon                           | 0.2.1   | 3     |
 | `@simengr/quanta-exchange` | Einstein solids exchanging quanta, the Ehrenfest urn, a solid against a reservoir                          | 0.2.1   | 3     |
 | `@simengr/monte-carlo`     | Metropolis sampling of the 2D Ising model and a paramagnet                                                 | 0.2.1   | 3     |
-| `@simengr/runtime`         | Engine driver, `runUntil`, the Web Worker host, the `Estimator` (error bars)                               | 0.2.1   | 3     |
-| `@simengr/runtime` (adds)  | Batch sweeps (`sweep`) and run records (`record()` / `replay()`), built, unreleased                        | planned | 4     |
+| `@simengr/runtime`         | Engine driver, Web Worker host, `Estimator` (error bars), batch sweeps, run records                        | 0.2.1   | 3     |
 | `@simengr/protocol`        | The `simengr` CLI and a JSON protocol over stdio, so other languages can drive an engine                   | 0.1.1   | 4     |
 | `@simengr/vibration-lab`   | A driven mass–spring–damper: free decay, resonance, an energy ledger                                       | 0.1.1   | 5     |
 | `@simengr/pipe-network`    | Steady flows and heads in water pipe networks, EPANET stage 1                                              | 0.1.1   | 5     |

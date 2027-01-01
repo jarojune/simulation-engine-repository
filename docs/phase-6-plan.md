@@ -34,12 +34,12 @@ reviews approved, none released.
 
 ### What must finish first
 
-| Still open                                                                  | What it holds up here                                                                          |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Phase 3's gate: the 14th nightly run (passed 2026-12-28)                    | Phase 4's step 1; the Heat Grid spike (step 1)                                                 |
-| Phase 4's steps 1, 8, 9 and 10: exact maths, kernel 0.4.0, thermo-explore   | Every release in this phase                                                                    |
-| Phase 5's releases of `vibration-lab`, `pipe-network` 0.1.0 and `driveline` | `pipe-network` stage 2 (step 6): it changes the package whose 0.1.0 is still to be re-verified |
-| Phase 5's step 7: design ADRs for steps of varying length and coupling      | Steps 5, 6 and 7                                                                               |
+| Still open                                                                                                                | What it holds up here                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Phase 3's gate: the 14th nightly run (passed 2026-12-28)                                                                  | Phase 4's step 1; the Heat Grid spike (step 1)                                                 |
+| Phase 4's steps 1, 8, 9 and 10: exact maths, kernel 0.4.0, thermo-explore (done 2027-01-01; the gate waits for the owner) | Every release in this phase                                                                    |
+| Phase 5's releases of `vibration-lab`, `pipe-network` 0.1.0 and `driveline` (done 2027-01-01)                             | `pipe-network` stage 2 (step 6): it changes the package whose 0.1.0 is still to be re-verified |
+| Phase 5's step 7: design ADRs for steps of varying length and coupling                                                    | Steps 5, 6 and 7                                                                               |
 
 Steps 0, 2, 3 and 4 wait for none of these (P6-D2).
 

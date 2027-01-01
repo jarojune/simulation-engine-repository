@@ -2,8 +2,8 @@
 
 - **Status:** accepted by the owner on 2026-12-12 (P2-D5 and P2-D6). Amended on 2026-12-15
   for engines with no thermo-explore baseline (P4-D12, accepted by merging phase 4, step 7b),
-  and on 2026-12-28 for recording a moved engine's traces again (P4-D9, proposed: the owner
-  accepts it by merging phase 4, step 1)
+  and on 2026-12-28 for recording a moved engine's traces again (P4-D9, accepted
+  by merging phase 4, step 1)
 - **Date:** 2026-12-12
 - **Implements:** [phase 2 plan](../phase-2-plan.md), steps 0, 2 and 4
 
