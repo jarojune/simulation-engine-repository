@@ -1,6 +1,6 @@
 {
   "name": "@simengr/verify",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Checks for engines and equations, for use in tests: equation contracts (worked examples, round trips, dimensional covariance) and the contract v2 conformance suite, golden traces, claims and verification.json.",
   "license": "MIT",
   "repository": {

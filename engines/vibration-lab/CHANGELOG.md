@@ -1,5 +1,12 @@
 # @simengr/vibration-lab
 
+## 0.1.1
+
+### Patch Changes
+
+- No change to the code or to any number. This version is published through npm trusted publishing,
+  with no npm token, which npm needs to see once for each package before it will keep the setting.
+
 ## 0.1.0
 
 First release. One mass on a linear spring with a viscous damper, driven by a sinusoidal force and

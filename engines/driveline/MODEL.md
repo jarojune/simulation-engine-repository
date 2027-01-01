@@ -1,6 +1,6 @@
 # Driveline: model card
 
-`@simengr/driveline` 0.1.0 · engine contract 2 · physics review: **approved** (JRJune,
+`@simengr/driveline` 0.1.1 · engine contract 2 · physics review: **approved** (JRJune,
 2026-12-21, version 0.1.0)
 
 Driveline computes shafts that turn, joined by torsion springs with dampers, rigid gears and a

@@ -96,7 +96,7 @@ export const VISCOSITY_ENVELOPE = { min: 3e-7, max: 1.8e-6 } as const;
 
 export const MANIFEST: EngineManifest = {
   id: 'pipe-network',
-  version: '0.1.0',
+  version: '0.1.1',
   contract: '2',
   model:
     'Steady-state hydraulics of a water network of junctions, fixed-head reservoirs and full pipes, solved by EPANET’s global gradient algorithm',

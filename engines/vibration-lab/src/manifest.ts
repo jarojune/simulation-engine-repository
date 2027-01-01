@@ -10,7 +10,7 @@ const ENERGY = { m: 2, kg: 1, s: -2 } as const;
 
 export const MANIFEST: EngineManifest = {
   id: 'vibration-lab',
-  version: '0.1.0',
+  version: '0.1.1',
   contract: '2',
   model:
     'A driven mass–spring–damper, m x″ + c x′ + k x = F₀ sin Ωt + u, integrated with the implicit midpoint rule',

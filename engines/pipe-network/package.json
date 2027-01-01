@@ -1,6 +1,6 @@
 {
   "name": "@simengr/pipe-network",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pipe Network: steady-state hydraulics of water networks (EPANET stage 1), solved by the global gradient algorithm, with evidence against OWA-EPANET.",
   "license": "MIT",
   "repository": {
