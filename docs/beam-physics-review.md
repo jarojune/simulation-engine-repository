@@ -235,7 +235,11 @@ forces and stress under Known limitations. Then `findStaticForces` in
 | `static-equilibrium`  | The reactions balance the loads, the shear falls by the point load and the moment does not jump, over 1,000 random beams                    | 0.30 of the tolerance, at the worst beam | The same                               | 0.30  |
 
 Measured values are over F = |P| + |q|L, and for moments over FL: sizes, since opposing loads can add up
-to nothing and still bend the beam. @SWEEP@
+to nothing and still bend the beam. The 133 tests of the
+changed version ran at 200 random seed bases. 132 passed at every one. The new test of nearly flat forces
+failed at 85, because it did not allow for the rounding of a place where V = 0 under a tiny uniform load;
+the forces were right, and no claim was affected. The test now works out the exact force at the place
+reported, and passes at those 200 bases and at 100 new ones.
 
 Points that needed judgment, all four answered
 [below](#changes-after-the-second-review-2027-01-01):

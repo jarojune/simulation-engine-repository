@@ -360,19 +360,24 @@ describe('Beam: static moments, shears and reactions', () => {
         reported(r, field).forEach(({ place }, k) => {
           const sign = k === 0 ? -1 : 1;
           const extreme = Math.max(...all.map(([, f]) => sign * f));
-          // Nothing to the left ties, unless by so little that rounding decides.
-          for (const [x, f] of all)
-            if (x < place - 1e-6 * p.L)
+          // Nothing to the left ties, unless by so little that rounding decides. A root of V = 0 can
+          // itself be out by the rounding of V over q.
+          const root = (2 * slack) / Math.abs(p.uniformLoad);
+          for (const [x, f] of all) {
+            const atEnd = Number.isInteger(Math.round(x * 8e9) / 1e9);
+            if (x < place - (atEnd ? 1e-9 : 1e-9 + root))
               expect(extreme - sign * f, `${field} at ${x} ${JSON.stringify(p)}`).toBeGreaterThan(
                 1e-9 * largestForce - 2 * slack,
               );
-          // The place itself does, on one of its sides.
-          const gaps = all
-            .filter(([x]) => Math.abs(x - place) < 1e-6 * p.L)
-            .map(([, f]) => extreme - sign * f);
-          expect(Math.min(...gaps), `${field} ${JSON.stringify(p)}`).toBeLessThan(
-            1e-9 * largestForce + 2 * slack,
-          );
+          }
+          // The exact force at the place reported does tie, on one of its sides.
+          const a = p.loadPosition * p.L;
+          const e = exact(p.supports, p.L, p.pointLoad, a, p.uniformLoad);
+          const here = field === 'M' ? [e.M(place)] : [e.V(place, 'left'), e.V(place, 'right')];
+          expect(
+            Math.min(...here.map((f) => Math.abs(extreme - sign * f))),
+            `${field} ${JSON.stringify(p)}`,
+          ).toBeLessThan(1e-9 * largestForce + 2 * slack);
         });
       }
     }

@@ -208,7 +208,9 @@ The place reported is the leftmost whose force is within 10⁻⁹ of the field's
 extreme, and the value reported is the force there. So a shear that is constant up to the load is
 reported at the start of that stretch. Where a force is nearly flat, the place depends on the mesh, and a
 place close to the edge of the tie can be decided by rounding, which at 32 elements reaches about a
-tenth of the tie. The force reported is right either way. A force that should be zero, such as the moment at a pin, comes out as rounding, not as 0.
+tenth of the tie. A place where V = 0 is found
+by dividing by q, so under a very small uniform load it is out by the rounding of V over q. The force
+reported is right to rounding in each case. A force that should be zero, such as the moment at a pin, comes out as rounding, not as 0.
 
 **Envelope.** `stepsPerPeriod` from 200, its default. That is meant for motion the first mode
 dominates; Known limitations says what to do otherwise. A param inside its range is permitted, which

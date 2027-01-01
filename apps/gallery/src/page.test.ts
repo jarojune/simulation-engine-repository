@@ -168,6 +168,7 @@ describe('gallery pages', () => {
       'hairer-norsett-wanner',
       'hairer-norsett-wanner',
       'hairer-norsett-wanner',
+      'hibbeler-structural',
       'newmark-1959',
       'patankar',
       'rao-vibrations',
