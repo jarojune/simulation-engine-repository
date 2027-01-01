@@ -51,8 +51,8 @@ uses them.
 seed-sweep:engine`. Every decision of the plan is accepted. The release (step 8) is done
   (2027-01-01): kernel 0.4.0 and fourteen other packages, among them `simengr`, phase 5's three
   engines and Beam ([checks](docs/spikes/phase4-release.md)). thermo-explore runs on the new versions
-  (step 9). The gate check (step 10) finds every item met ([results](docs/spikes/phase4.md)) and
-  waits for the owner.
+  (step 9). The gate passed on 2027-01-01, with every item met (step 10,
+  [results](docs/spikes/phase4.md)).
 - **Phase 5, new engines (under way).** The [plan](docs/phase-5-plan.md) is accepted:
   `vibration-lab` as the admission pilot, `pipe-network` (EPANET stage 1) alongside it, then
   `driveline`, with the contract additions they need. Kernel 1.0 waits for more engines (owner,
@@ -97,7 +97,9 @@ seed-sweep:engine`. Every decision of the plan is accepted. The release (step 8)
   shapes, and agreement with ROSS and PyChrono ([build notes](docs/spikes/beam.md)). A host reads its
   modes without a special case, which was the step's go/no-go. It has a gallery page, which draws the beam
   and its mode shapes, and a [reviewer's guide](docs/beam-physics-review.md). Its physics
-  review is approved with notes, and it is released at 0.1.0, with kernel 0.4.0.
+  review is approved with notes, and it is released at 0.1.0, with kernel 0.4.0. Static moments, shears
+  and support reactions are built for 0.2.0, with four more claims, and their physics review is
+  approved (owner, 2027-01-01).
 
 Every package is published on npm with provenance, from CI.
 
@@ -129,7 +131,7 @@ Every package is published on npm with provenance, from CI.
   [one ranked list](docs/exploration-candidate-ranking.md) that combines them. A separate
   [exploration of Rattle](docs/exploration-rattle.md) looks at what Anthropic's verified ray
   tracer offers our verification. [Beam after its first release](docs/exploration-beam-roadmap.md)
-  puts moments, shears and reactions next.
+  puts moments, shears and reactions next; the static ones are built.
 - [Decision records](docs/adr/README.md): the ADRs behind the packages, contract, versioning,
   verification and releases.
 - [Instructions for agents](AGENTS.md): the house rules for changing code and documents here.
@@ -178,7 +180,7 @@ npm install --save-dev @simengr/verify
 | `@simengr/vibration-lab`   | A driven mass–spring–damper: free decay, resonance, an energy ledger                                       | 0.1.1   | 5     |
 | `@simengr/pipe-network`    | Steady flows and heads in water pipe networks, EPANET stage 1                                              | 0.1.1   | 5     |
 | `@simengr/driveline`       | Shafts, torsion springs, gears and a friction clutch: rigs, lock-up, vehicle launch                        | 0.1.1   | 5     |
-| `@simengr/beam`            | A beam in bending: motion under live loads, static deflection, natural frequencies, mode shapes            | 0.1.1   | 6     |
+| `@simengr/beam`            | A beam in bending: motion under live loads, static deflection and forces, natural frequencies, mode shapes | 0.1.1   | 6     |
 
 ## Principles
 

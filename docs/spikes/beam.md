@@ -163,3 +163,34 @@ measured that sections 1 to 7 do not say:
   | `sudden-load`, velocity, m/s             | 1.3 × 10⁻⁵ | 3.1 × 10⁻⁵ | 3.0 × 10⁻⁶  |
   | `uniform-load-fixed-ends`, deflection, m | 1.8 × 10⁻⁹ | 9.1 × 10⁻⁹ | 1.5 × 10⁻¹⁰ |
   | `uniform-load-fixed-ends`, velocity, m/s | 6.0 × 10⁻⁷ | 3.0 × 10⁻⁶ | 4.9 × 10⁻⁸  |
+
+## 9. Static moments, shears and reactions (2027-01-01)
+
+Step 1a of the [roadmap](../exploration-beam-roadmap.md). Ten results, no new param, input or observable,
+and nothing in `step`. Choices the roadmap left open:
+
+- **Signs.** Sagging moments are positive, V = dM/dx, and a reaction is positive against the loads, so the
+  usual textbook diagrams come out with their usual signs when a positive load is drawn downwards.
+- **The element's own stiffness gives its end forces,** rather than integrating the loads from the
+  reactions. That leaves equilibrium as something to check, not something assumed.
+- **Forces are worked out in newtons before EI enters,** so they do not depend on EI or ρA, to the last
+  bit.
+- **A load meant for a node is put on it.** 0.28 × 25 comes out as 7.000000000000001, which would hide the
+  jump inside an element.
+- **Extremes carry their signs,** least and greatest, because a fixed beam has both, and ties go to the
+  leftmost place, or rounding would pick between the two ends of a symmetric beam. The first version judged ties while
+  it searched, and could miss the leftmost; the physics review found it. The extreme is now found first.
+- **The snapshot is unchanged,** so the gallery lists the new results but does not draw them.
+
+Measured at the fixed seeds; "ratio" is measured ÷ tolerance, at its worst:
+
+| Claim                 | Measured                                 | Ratio |
+| --------------------- | ---------------------------------------- | ----- |
+| `static-moment-shear` | 7 × 10⁻¹⁵ to 6.8 × 10⁻¹¹                 | 0.30  |
+| `static-reactions`    | 3 × 10⁻¹⁵ to 4.5 × 10⁻¹¹                 | 0.15  |
+| `static-extremes`     | 4 × 10⁻¹⁵ to 4.5 × 10⁻¹¹                 | 0.21  |
+| `static-equilibrium`  | 0.30 of the tolerance, at the worst beam | 0.30  |
+
+The cantilever is the worst case and fixed ends the best, as the stiffness matrix's condition number
+says. Over the golden cases, every result the engine had before is the same to the last bit (1,540
+arrays compared with the version before), and only the results' hashes moved in the golden traces.

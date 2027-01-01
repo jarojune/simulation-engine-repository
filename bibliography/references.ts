@@ -190,6 +190,16 @@ export const REFERENCES = {
     pages: '19–49',
     doi: '10.1007/978-3-319-40361-8_2',
   },
+  'hibbeler-structural': {
+    kind: 'book',
+    authors: ['R. C. Hibbeler'],
+    year: 2018,
+    title: 'Structural Analysis',
+    edition: '10th',
+    publisher: 'Pearson, Hoboken',
+    needsChecking:
+      'the chapter Beam cites (ch. 4) and the table of fixed-end moments, and the edition details, have not been checked against the book',
+  },
   'newmark-1959': {
     kind: 'article',
     authors: ['N. M. Newmark'],

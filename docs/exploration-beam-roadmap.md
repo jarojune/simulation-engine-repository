@@ -3,7 +3,8 @@
 - **Status:** exploration, not a plan. JRJune accepted, at the close of Beam's first physics review,
   that bending moments, shear forces and support reactions come first and come together. He answered
   this document's two questions on 2026-12-29 (section 5): that work starts after Beam 0.1.0 is
-  released, and the later steps wait for a named need.
+  released, and the later steps wait for a named need. **1a, the static forces, is built, and its
+  physics review is approved (2027-01-01)**.
 - **Date:** 2026-12-29
 - **Source:** the owner's "Beam future development priorities", written with the findings of the 0.1.0
   physics review (not checked in). Checked against this repository's `main` at `0a6c3ff`.
@@ -41,8 +42,8 @@ the strip that bends least carries the largest moment.
 | Fixed ends, 500 N/m               | 1.49 mm            | 41.7 N·m       | 50 MPa         |
 
 These are PL, PL/4 and qL²/12 for the 1 m × 50 mm × 10 mm steel strip bending about its weak axis, with a
-section modulus of 833 mm³. They were worked out again here and agree with the source. The engine does
-not report moments or stresses today.
+section modulus of 833 mm³. They were worked out again here and agree with the source. The engine
+did not report moments when this was written; since 1a it does. It does not report stresses.
 
 ## 3. The next release: moments, shears and reactions
 
@@ -59,6 +60,10 @@ wrong by qℓ²/12 at an element's ends.
 - **Claims:** the three cases above; loads away from nodes; reactions that sum to the loads, in force and
   in moment; a shear that jumps by exactly the point load; a moment that is continuous there.
 
+**Built (2027-01-01)**, as ten results with four claims; the signs are in the
+[model card](../engines/beam/MODEL.md#equations) and the choices in the
+[build notes](spikes/beam.md#9-static-moments-shears-and-reactions-2027-01-01).
+
 **1b, in motion.** Inertia and damping join the equilibrium, and the elastic and damping parts are
 reported apart.
 
@@ -68,7 +73,9 @@ only as 1/k. At the default settings and with no damping, the velocity is alread
 its peak, against 1.6 % for the deflection. Moments should behave about as badly, and an undamped shear
 history may have no peak that settles as the mesh and step are refined. So 1b needs convergence evidence
 of its own for each peak and its position, probably with damping, and may need the first item of order 5
-(numerical damping of the highest modes, such as generalised-α) before it can be offered.
+(numerical damping of the highest modes, such as generalised-α) before it can be offered. The second physics review (2027-01-01) adds: before any coupling through
+them, check the dynamic reactions, the elastic and damping moments, the balance with inertia, and the
+convergence of the peaks.
 
 ## 4. Later steps
 

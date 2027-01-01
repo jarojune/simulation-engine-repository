@@ -34,12 +34,12 @@ reviews approved, none released.
 
 ### What must finish first
 
-| Still open                                                                                                                | What it holds up here                                                                          |
-| ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Phase 3's gate: the 14th nightly run (passed 2026-12-28)                                                                  | Phase 4's step 1; the Heat Grid spike (step 1)                                                 |
-| Phase 4's steps 1, 8, 9 and 10: exact maths, kernel 0.4.0, thermo-explore (done 2027-01-01; the gate waits for the owner) | Every release in this phase                                                                    |
-| Phase 5's releases of `vibration-lab`, `pipe-network` 0.1.0 and `driveline` (done 2027-01-01)                             | `pipe-network` stage 2 (step 6): it changes the package whose 0.1.0 is still to be re-verified |
-| Phase 5's step 7: design ADRs for steps of varying length and coupling                                                    | Steps 5, 6 and 7                                                                               |
+| Still open                                                                                                   | What it holds up here                                                                          |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Phase 3's gate: the 14th nightly run (passed 2026-12-28)                                                     | Phase 4's step 1; the Heat Grid spike (step 1)                                                 |
+| Phase 4's steps 1, 8, 9 and 10: exact maths, kernel 0.4.0, thermo-explore (done; the gate passed 2027-01-01) | Every release in this phase                                                                    |
+| Phase 5's releases of `vibration-lab`, `pipe-network` 0.1.0 and `driveline` (done 2027-01-01)                | `pipe-network` stage 2 (step 6): it changes the package whose 0.1.0 is still to be re-verified |
+| Phase 5's step 7: design ADRs for steps of varying length and coupling                                       | Steps 5, 6 and 7                                                                               |
 
 Steps 0, 2, 3 and 4 wait for none of these (P6-D2).
 
@@ -190,8 +190,13 @@ recommendations. The changes are made: a slope warning, the bound between nodes,
 in all) and clearer documents, with no change to a computed number
 ([each point answered](beam-physics-review.md#changes-after-the-first-review-2026-12-29)). He approved the
 revised version with notes the same day; the
-[model card](../engines/beam/MODEL.md#physics-review) records them. Left: the release, which waits for
-phase 5's engines.
+[model card](../engines/beam/MODEL.md#physics-review) records them. Released at 0.1.0 on 2027-01-01.
+
+**After the first release (2027-01-01):** static moments, shears and reactions, step 1a of the
+[roadmap](exploration-beam-roadmap.md), are built for 0.2.0. JRJune's
+review asked for changes, which were
+[made](beam-physics-review.md#changes-after-the-second-review-2027-01-01), and he approved them the same
+day. Left: the release.
 
 ### Step 4: `torsional-modes`
 

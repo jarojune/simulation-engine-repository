@@ -1,11 +1,13 @@
 # Beam: model card
 
-`@simengr/beam` 0.1.1 · engine contract 2 · physics review: **approved with notes**
+`@simengr/beam` 0.1.1 · engine contract 2 · physics review: **approved with notes** for 0.1.0;
+the static forces added since are **approved** (JRJune, 2027-01-01)
 
 Beam computes one straight, uniform beam in bending, held as a cantilever, on two simple supports or
 fixed at both ends. A host puts a point load and a uniform load on it and changes them as it runs.
-The engine gives three things: the motion, the static deflection under the loads in effect, and the
-six lowest natural frequencies with their mode shapes.
+The engine gives the motion; what the loads in effect do once the beam is at rest, which is the static
+deflection, bending moments, shear forces and support reactions; and the six lowest natural
+frequencies with their mode shapes.
 
 It is step 3 of the [phase 6 plan](../../docs/phase-6-plan.md), and the first engine to report
 results that do not come from time-stepping. It was first released with kernel 0.4.0.
@@ -54,6 +56,38 @@ stretches the beam as it bends (see Assumptions).
 - **Static deflection.** What the beam would settle to if the loads in effect were held. For a
   cantilever with $P$ at its tip it is $PL^3/3EI$ there.
 
+- **Static forces.** The bending moment $M$, the shear force $V$ and the support reactions, for the beam
+  at rest on that static deflection. Equilibrium gives $M' = V$ and $V' = -q$, and $V$ falls by $P$
+  across the point load. They do not depend on $EI$ or $\rho A$.
+
+**Signs of the forces.** With $x$ from the left end and $w$ positive the way positive loads push:
+
+| Force                                    | Acts on                                            | Positive                                                    |
+| ---------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------- |
+| Moment $M = -EI\,w''$                    | Both sides of a cut, equal and opposite            | The way a positive load bends a beam on two simple supports |
+| Shear $V = M'$                           | The part left of a cut, from the part on its right | The way positive loads push                                 |
+| Reaction (`staticReactions`)             | The beam, from a support                           | Against positive loads: the two add up to $P + qL$          |
+| Support couple (`staticReactionCouples`) | The beam, from a support                           | Against a positive slope                                    |
+
+Positive shear and moment, $V' = -q$ and $M' = V$ are the usual ones of structural analysis
+(hibbeler-structural, ch. 4), drawn with positive loads downwards. Just inside the ends, for reactions
+$R$ and couples $C$: $M(0) = -C_0$, $M(L) = C_L$, $V(0^+) = R_0 - P_0$ and $V(L^-) = P_L - R_L$, where
+$P_0$ and $P_L$ are the point load if it sits on that end, and 0 if not.
+
+**A load on an end of the beam** goes straight into the support, if there is one. 100 N on the right
+simple support gives $R_L$ = 100 N and no shear in the span. `staticShearsAtLoad` still has two sides:
+the outer one, where there is no beam, is $R_0$ at the left end or $-R_L$ at the right, here −100 N.
+The extremes look only inside the beam, so they leave it out.
+
+With fixed ends, $C_0 = Pab^2/L^2 + qL^2/12$ and $C_L = -Pa^2b/L^2 - qL^2/12$, with $b = L - a$.
+About the left end, $C_0 + C_L + R_L L = Pa + qL^2/2$. Three cases to read the signs by:
+
+| Case                         | Moments                                   | Reactions                           |
+| ---------------------------- | ----------------------------------------- | ----------------------------------- |
+| Cantilever, $P$ at its tip   | $-PL$ at the support, 0 at the tip        | $R_0 = P$, $C_0 = PL$               |
+| Simple supports, $P$ midspan | $PL/4$ under the load                     | $P/2$ each                          |
+| Fixed ends, $q$              | $-qL^2/12$ at the ends, $qL^2/24$ midspan | $qL/2$ each, $C_0 = -C_L = qL^2/12$ |
+
 A run starts at rest: straight, or bent by the param `preload`, a point load that is let go at
 $t = 0$.
 
@@ -70,6 +104,11 @@ $t = 0$.
   a strip with fixed ends and 8 elements under 500 N/m, read at L/16, gives 81.380 µm where the
   exact value is 81.744 µm. **This bound is for the static reading only.** The error of the moving
   `deflection` also has the timestep's and the higher modes' parts (Known limitations).
+- **Static forces are exact too,** up to rounding, at every point. Each element's end forces are its
+  stiffness times its nodes' static deflections and slopes, less the nodal shares of the loads it
+  carries. The forces inside it follow from equilibrium with those loads. Taking $EI\,w''$ from the
+  cubic instead would be wrong by $q\ell^2/12$ at an element's ends under a uniform load.
+  A load within 10⁻¹² of an element's length of a node counts as at the node.
 - **Frequencies come out high** by the factor $1 + (\beta_k\ell)^4/1440$, to leading order. With 16
   elements that is 1.3 × 10⁻⁷ for a cantilever's first mode and 1.8 × 10⁻³ for the sixth mode of a
   beam with fixed ends. The mode shapes do better at the nodes: their error falls as the sixth power
@@ -141,15 +180,37 @@ the change. The beam, its supports, `elements` and `preload` start a new run.
 
 **Results per node or mode** (`results`), in double precision:
 
-| Result              | Length               | What it is                                                                                    |
-| ------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
-| `positions`         | `elements` + 1       | Each node's distance from the left end, m                                                     |
-| `deflections`       | `elements` + 1       | m                                                                                             |
-| `slopes`            | `elements` + 1       | dw/dx                                                                                         |
-| `velocities`        | `elements` + 1       | m/s                                                                                           |
-| `staticDeflections` | `elements` + 1       | m, under the loads in effect                                                                  |
-| `frequencies`       | 6                    | rad/s, in increasing order, without damping                                                   |
-| `modeShapes`        | 6 × (`elements` + 1) | One mode after another; mode k (from 0) at node i is element k(`elements` + 1) + i. Largest 1 |
+| Result                         | Length               | What it is                                                                                                          |
+| ------------------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `positions`                    | `elements` + 1       | Each node's distance from the left end, m                                                                           |
+| `deflections`                  | `elements` + 1       | m                                                                                                                   |
+| `slopes`                       | `elements` + 1       | dw/dx                                                                                                               |
+| `velocities`                   | `elements` + 1       | m/s                                                                                                                 |
+| `staticDeflections`            | `elements` + 1       | m, under the loads in effect                                                                                        |
+| `staticMoments`                | 2 × `elements`       | N·m, at both ends of each element: element e (from 0) has its left end at 2e, its right at 2e + 1                   |
+| `staticShears`                 | 2 × `elements`       | N, in the same order. A point load at a node is the jump from 2e − 1 to 2e                                          |
+| `staticMomentsAtLoad`          | 2                    | N·m, just left and just right of the point load; equal but for rounding                                             |
+| `staticShearsAtLoad`           | 2                    | N, just left and just right of it. With the load at an end of the beam, the outer value is what the support carries |
+| `staticReactions`              | 2                    | N, at the left end, then the right; 0 at a free end                                                                 |
+| `staticReactionCouples`        | 2                    | N·m, the same; 0 where the support lets the beam turn                                                               |
+| `staticMomentExtremes`         | 2                    | N·m, the least, then the greatest, anywhere along the beam, signs counted                                           |
+| `staticMomentExtremePositions` | 2                    | m, where they are                                                                                                   |
+| `staticShearExtremes`          | 2                    | N, as for the moment, between the ends of the beam                                                                  |
+| `staticShearExtremePositions`  | 2                    | m, where they are                                                                                                   |
+| `frequencies`                  | 6                    | rad/s, in increasing order, without damping                                                                         |
+| `modeShapes`                   | 6 × (`elements` + 1) | One mode after another; mode k (from 0) at node i is element k(`elements` + 1) + i. Largest 1                       |
+
+The loads in effect set every `static…` result, before the first step too.
+
+**Where an extreme is.** The places looked at are both ends of every element, both sides of a point load
+inside the beam, and, for the moment, the places where V = 0. The extreme among them is found first.
+The place reported is the leftmost whose force is within 10⁻⁹ of the field's largest size of that
+extreme, and the value reported is the force there. So a shear that is constant up to the load is
+reported at the start of that stretch. Where a force is nearly flat, the place depends on the mesh, and a
+place close to the edge of the tie can be decided by rounding, which at 32 elements reaches about a
+tenth of the tie. A place where V = 0 is found
+by dividing by q, so under a very small uniform load it is out by the rounding of V over q. The force
+reported is right to rounding in each case. A force that should be zero, such as the moment at a pin, comes out as rounding, not as 0.
 
 **Envelope.** `stepsPerPeriod` from 200, its default. That is meant for motion the first mode
 dominates; Known limitations says what to do otherwise. A param inside its range is permitted, which
@@ -205,6 +266,10 @@ beside its test, and says where a tolerance is an empirical allowance instead.
 | Exact              | `static-point-load`    | Static deflection at every node under a point load at, between and near nodes, each support, 8, 16 and 32 elements                                                                                                                                                                                | 4n⁴ × 2⁻⁵³ of the largest deflection                                                                     |
 | Exact              | `static-uniform-load`  | The same under a uniform load                                                                                                                                                                                                                                                                     | 4n⁴ × 2⁻⁵³ of the largest deflection                                                                     |
 | Exact              | `static-between-nodes` | Between nodes the static reading falls short by the amount predicted, and by less than the bound above; point, uniform and opposing loads, each support, 8, 13 and 32 elements                                                                                                                    | 4n⁴ × 2⁻⁵³ of the deflection                                                                             |
+| Exact              | `static-moment-shear`  | Static moment and shear at both ends of every element and on both sides of the point load, against support equilibrium and the fixed-end couples; point, uniform, combined and opposing loads, the point load at seven places, both ends of the beam among them; each support, 8 to 32 elements   | 4n⁴ × 2⁻⁵³ of F = \|P\| + \|q\|L (moments: of FL), an empirical allowance for rounding                   |
+| Exact              | `static-reactions`     | The force and couple of each support, in the same cases                                                                                                                                                                                                                                           | The same                                                                                                 |
+| Exact              | `static-extremes`      | The least and greatest moment and shear, and their places, are those of a search of the closed forms, with V = 0 solved on each side of the load; the value is the exact force at its place, and no point of a fine grid goes beyond it                                                           | The same; beyond them, + 10⁻⁹ for ties                                                                   |
+| Conservation       | `static-equilibrium`   | The reactions balance the loads in force and moment, the shear falls by the point load, and the moment does not jump, there or at any node, over 1,000 random beams and loads                                                                                                                     | The same                                                                                                 |
 | Exact limit        | `settles`              | Over a whole last period, at every node, the beam is on the static deflection and has no speed or kinetic energy, and the deflection under both loads is the closed-form one: loads put on, then taken off at once with the damping changed; each support, 8, 16 and 32 elements, ζ₁ 0.02 to 0.10 | Deflection: as above, + 10⁻¹¹. Speed and energy: what the exact step leaves in every mode, + 1 % and 2 % |
 | Analytic           | `natural-frequencies`  | The first six natural frequencies, each support, 8, 16 and 32 elements                                                                                                                                                                                                                            | (β_k ℓ)⁴/1440 relative, + the eigensolver's rounding                                                     |
 | Analytic           | `mode-shapes`          | The first six mode shapes at the nodes, each support, eight element counts from 8 to 32                                                                                                                                                                                                           | (β_k ℓ)⁴/1440 of the largest deflection, + rounding: an empirical allowance                              |
@@ -275,9 +340,17 @@ modes: 0.2 ms with 8 elements, 0.8 ms with 16 and 5 ms with 32.
   eigensolver grows as the fourth power of the count ([notes](../../docs/spikes/eigensolver.md)).
 - **Slow once at rest.** An unloaded beam left going for a long time decays into subnormal numbers, and a step
   then takes much longer.
-- **No bending moment, shear force, support reaction or stress** is reported. A deflection alone cannot
-  show that a beam is strong enough or safe. Moment, shear and reactions, together, are the next
-  planned addition.
+- **The forces are those at rest, not those in motion.** The moving beam's moments, shears and reactions
+  are not reported. The static forces follow the loads, not the shape the beam has: the default
+  cantilever, let go from 20 N at its tip, has static forces of zero from the first instant, while its
+  bent shape still carries an elastic moment of −20 N·m at the root, and it then swings freely. They are
+  not the peak of a motion either. In one ideal case, a load put on the middle of a simply supported
+  beam at once with no damping, the moment there reaches twice the static one; that is not a bound for
+  other cases. So label a diagram of them "static equilibrium under the current loads", and do not use
+  `staticReactions` as the force that passes between a moving beam and another model. The [roadmap](../../docs/exploration-beam-roadmap.md) says what the moving forces
+  need first.
+- **No stress** is reported, since the engine is not told the section. Divide the moment by the section
+  modulus. Neither a deflection nor a moment alone shows that a beam is strong enough or safe.
 
 ## References
 
@@ -285,6 +358,8 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 
 - **rao-vibrations** (ch. 8 and 12): the lateral vibration of beams, its frequency equations and mode
   shapes, and the beam finite element.
+- **hibbeler-structural** (ch. 4 and the table of fixed-end moments): the signs of shear and moment, and
+  the end couples of a beam with fixed ends. Not yet checked against the book.
 - **newmark-1959** (the paper as a whole): the time integration.
 - **tasora-chrono** (the paper as a whole): Project Chrono, whose traces the `pychrono` claim compares
   against.
@@ -311,6 +386,18 @@ His notes:
   of the engine's own static answer. Done in pull request 108: `settles` has it for each support at 8,
   16 and 32 elements.
 - **The axial restraint estimate** is a secant stiffness. Done in pull request 108 (Assumptions).
+
+**Second review (2027-01-01): the static forces, approved.** The ten results from `staticMoments` to
+`staticShearExtremePositions` and the claims `static-moment-shear`, `static-reactions`,
+`static-extremes` and `static-equilibrium` are new. Nothing the engine reported before changed: every
+observable, snapshot and earlier result is the same to the last bit
+([guide](../../docs/beam-physics-review.md#second-review-the-static-forces)).
+
+JRJune's review of them (2027-01-01) found the force equations sound and asked for changes before
+approval: the place of an extreme could miss the leftmost tie. That is corrected, and his four decisions
+are carried out ([each point](../../docs/beam-physics-review.md#changes-after-the-second-review-2027-01-01)).
+JRJune approved the changed version the same day, in the project's chat: "Mark my approval for the
+physics review".
 
 The independent check P4-D11 asks for is the exact solutions with the `ross` and `pychrono` claims; the
 review accepted them as such. They are not a comparison with measurements, which has not been made.
