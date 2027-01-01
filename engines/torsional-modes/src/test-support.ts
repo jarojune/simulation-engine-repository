@@ -4,7 +4,6 @@
  */
 
 import { createRng, defaultParams, prepareModel } from '@simengr/kernel';
-import { testSeed } from '@simengr/verify/seeds';
 import { EXAMPLES } from './examples.js';
 import type { ShaftLine } from './line.js';
 import {
@@ -15,7 +14,7 @@ import {
 
 export function setup(model: ShaftLine, over: Partial<TorsionalModesParams> = {}) {
   const p = { ...defaultParams(torsionalModes.params), ...over } as TorsionalModesParams;
-  const rng = createRng(testSeed(1));
+  const rng = createRng(1); // the engine is deterministic and draws nothing
   const line = prepareModel(torsionalModes.manifest, model) as unknown as ShaftLine;
   return { p, rng, s: torsionalModes.init(p, rng, line) };
 }
