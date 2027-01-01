@@ -1,7 +1,7 @@
 # Phase 4 plan: hosts beyond the browser
 
-**Status: accepted (2026-12-17); every step done (2027-01-01); the gate check is
-[written up](spikes/phase4.md), with every item met, and waits for the owner.**
+**Status: accepted (2026-12-17); done (2027-01-01): every step is done, and the gate
+[passed](spikes/phase4.md), with every item met. The owner passed it by merging pull request 112.**
 JRJune accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17,
 so every decision in section 2 is now decided. Before that, the status was: proposed; the owner's
 four questions answered (2026-12-15). JRJune concurred with all four recommendations in section 7 on

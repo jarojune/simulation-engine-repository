@@ -12,8 +12,8 @@ bits. The [plan](../phase-4-plan.md) set a gate. This page records the gate chec
   `pipe-network`, `driveline`, `beam` and `protocol` at 0.1.1. thermo-explore at `a49f63b`.
 - **Physics review:** the owner confirmed the numbers that exact maths moved on 2026-12-28 (P4-D9).
 
-**Result: every item of the gate checklist is met. Whether the gate passes is the owner's to say, by
-merging the pull request that adds this page.**
+**Result: the gate passed on 2027-01-01. Every item of the checklist is met, and the owner passed it by
+merging pull request 112, which added this page.**
 
 ---
 

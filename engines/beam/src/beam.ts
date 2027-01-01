@@ -4,8 +4,9 @@
  *
  *   ρA ∂²w/∂t² + c ∂⁵w/∂x⁴∂t + EI ∂⁴w/∂x⁴ = q + P δ(x − a),   c = β EI.
  *
- * It reports three things: the motion, the static deflection under the loads in effect, and the
- * natural frequencies with their mode shapes (docs/phase-6-plan.md, step 3).
+ * It reports the motion, the natural frequencies with their mode shapes, and what the loads in
+ * effect do once the beam is at rest: the static deflection, bending moments, shear forces and
+ * support reactions (docs/phase-6-plan.md, step 3; docs/exploration-beam-roadmap.md, 1a).
  *
  * Space: cubic Hermite elements with the consistent mass matrix, two unknowns a node, the
  * deflection w and the slope θ. The engine keeps φ = θ·ℓ instead of θ, with ℓ an element's
@@ -110,6 +111,8 @@ export interface BeamState {
   /** Cholesky factors, in band form: of K̂, and of M̂ + g K̂ for the step. */
   readonly stiffness: Float64Array;
   readonly stepMatrix: Float64Array;
+  /** Where the point load acts, over the element length: a whole number when it is at a node. */
+  loadAt: number;
   /** Scratch for `step`. */
   readonly rhs: Float64Array;
   readonly mean: Float64Array;
@@ -120,6 +123,16 @@ export interface BeamState {
     readonly slopes: Float64Array;
     readonly velocities: Float64Array;
     readonly staticDeflections: Float64Array;
+    readonly staticMoments: Float64Array;
+    readonly staticShears: Float64Array;
+    readonly staticMomentsAtLoad: Float64Array;
+    readonly staticShearsAtLoad: Float64Array;
+    readonly staticReactions: Float64Array;
+    readonly staticReactionCouples: Float64Array;
+    readonly staticMomentExtremes: Float64Array;
+    readonly staticMomentExtremePositions: Float64Array;
+    readonly staticShearExtremes: Float64Array;
+    readonly staticShearExtremePositions: Float64Array;
     readonly frequencies: Float64Array;
     readonly modeShapes: Float64Array;
   };
@@ -374,6 +387,17 @@ function sharePoint(share: Float64Array, position: number, n: number): void {
   share[2 * e + 3] = z * z * (z - 1);
 }
 
+/**
+ * Where the point load acts, over the element length. A position meant for a node can miss it by
+ * the rounding of the product (0.28 × 25 is not 7), so one that close is put on it: the jump in
+ * the shear then falls between the two elements that meet there.
+ */
+function loadPlace(position: number, n: number): number {
+  const at = position * n;
+  const node = Math.round(at);
+  return Math.abs(at - node) < 1e-12 ? node : at;
+}
+
 /** Static unknowns under `share`, in units of 1/ks. */
 function solveStatic(out: Float64Array, share: Float64Array, s: BeamState): void {
   for (let i = 0; i < out.length; i++) out[i] = s.held[i] ? 0 : share[i]!;
@@ -409,6 +433,135 @@ function findModes(s: BeamState): void {
     for (let i = 0; i < nodes; i++)
       s.out.modeShapes[k * nodes + i] =
         at[2 * i]! < 0 ? 0 : modes.vectors[k * m + at[2 * i]!]! / largest;
+  }
+}
+
+// ---- Static forces ------------------------------------------------------------------------------
+//
+// Signs (MODEL.md, Equations). M = −EI w″: positive where a positive load on a supported span
+// bends it. V = dM/dx: the force the part on the right of a cut puts on the part on its left,
+// positive the way the loads are. A reaction is what a support puts on the beam, positive against
+// the loads (a force) and against a positive slope (a couple).
+
+/** Places whose values agree this closely, over the largest in size, count as equal. */
+const TIE = 1e-9;
+
+/** Puts `value`, found at x, in place of the least or the greatest so far if it beats it. */
+function keepExtremes(
+  extremes: Float64Array,
+  positions: Float64Array,
+  tie: number,
+  value: number,
+  x: number,
+): void {
+  if (value < extremes[0]! - tie) {
+    extremes[0] = value;
+    positions[0] = x;
+  }
+  if (value > extremes[1]! + tie) {
+    extremes[1] = value;
+    positions[1] = x;
+  }
+}
+
+/**
+ * The bending moments, shear forces and reactions once the beam is at rest under the loads in
+ * effect. Each element's end forces are its stiffness times its unknowns, less the nodal shares
+ * of the loads it carries. The nodes are exact, so these are too, up to rounding. Inside an
+ * element the forces follow from equilibrium with the loads on it, not from the cubic's own
+ * curvature, which a uniform load makes wrong by q ℓ²/12 at the ends.
+ */
+function findStaticForces(s: BeamState): void {
+  const { n, l, P, out, loadAt } = s;
+  const M = out.staticMoments;
+  const V = out.staticShears;
+  const Q = s.q * l; // the uniform load on one element, N
+  const at = Math.min(n - 1, Math.floor(loadAt));
+  const z = loadAt - at;
+  const inside = z > 0 && z < 1; // at a node the load belongs to neither element
+  for (let e = 0; e < n; e++) {
+    const i = 2 * e;
+    const on = inside && e === at ? P : 0;
+    // The unknowns times ks are in newtons, so EI drops out: static forces do not depend on it.
+    const w1 = P * s.pointStatic[i]! + Q * s.uniformStatic[i]!;
+    const f1 = P * s.pointStatic[i + 1]! + Q * s.uniformStatic[i + 1]!;
+    const w2 = P * s.pointStatic[i + 2]! + Q * s.uniformStatic[i + 2]!;
+    const f2 = P * s.pointStatic[i + 3]! + Q * s.uniformStatic[i + 3]!;
+    const a = f1 - (w2 - w1);
+    const b = f2 - (w2 - w1);
+    const m1 = 2 * (2 * a + b);
+    const m2 = 2 * (a + 2 * b);
+    M[i] = l * (m1 - Q / 12 - on * s.pointShare[i + 1]!);
+    M[i + 1] = l * (on * s.pointShare[i + 3]! - Q / 12 - m2);
+    V[i] = Q / 2 + on * s.pointShare[i]! - (m1 + m2);
+    V[i + 1] = -(m1 + m2) - Q / 2 - on * s.pointShare[i + 2]!;
+  }
+
+  // Just left and just right of the point load. Past an end of the beam there is only the support.
+  const mp = out.staticMomentsAtLoad;
+  const vp = out.staticShearsAtLoad;
+  const last = 2 * n - 1;
+  const atStart = loadAt === 0;
+  const atEnd = loadAt === n;
+  if (inside) {
+    const x = z * l;
+    const y = l - x;
+    const i = 2 * at;
+    mp[0] = M[i]! + x * (V[i]! - 0.5 * s.q * x);
+    vp[0] = V[i]! - s.q * x;
+    mp[1] = M[i + 1]! - y * (V[i + 1]! + 0.5 * s.q * y);
+    vp[1] = V[i + 1]! + s.q * y;
+  } else {
+    mp[0] = atStart ? M[0]! : M[2 * loadAt - 1]!;
+    vp[0] = atStart ? V[0]! + P : V[2 * loadAt - 1]!;
+    mp[1] = atEnd ? M[last]! : M[2 * loadAt]!;
+    vp[1] = atEnd ? V[last]! - P : V[2 * loadAt]!;
+  }
+
+  const R = out.staticReactions;
+  const C = out.staticReactionCouples;
+  R[0] = s.held[0] ? (atStart ? vp[0]! : V[0]!) : 0;
+  C[0] = s.held[1] ? -M[0]! : 0;
+  R[1] = s.held[2 * n] ? -(atEnd ? vp[1]! : V[last]!) : 0;
+  C[1] = s.held[2 * n + 1] ? M[last]! : 0;
+
+  // The least and greatest of each, and where. The shear is straight between loads, so it is
+  // extreme at an element's end or beside the point load; the moment is too, or where V = 0.
+  const me = out.staticMomentExtremes;
+  const mx = out.staticMomentExtremePositions;
+  const ve = out.staticShearExtremes;
+  const vx = out.staticShearExtremePositions;
+  let tieM = 0;
+  let tieV = 0;
+  for (let i = 0; i <= last; i++) {
+    tieM = Math.max(tieM, Math.abs(M[i]!));
+    tieV = Math.max(tieV, Math.abs(V[i]!));
+  }
+  tieM *= TIE;
+  tieV *= TIE;
+  me.fill(M[0]!);
+  ve.fill(V[0]!);
+  mx.fill(0);
+  vx.fill(0);
+  for (let e = 0; e < n; e++) {
+    const i = 2 * e;
+    const left = out.positions[e]!;
+    const right = out.positions[e + 1]!;
+    const split = inside && e === at ? left + z * l : right;
+    keepExtremes(me, mx, tieM, M[i]!, left);
+    keepExtremes(ve, vx, tieV, V[i]!, left);
+    const x = V[i]! / s.q; // past the element, or not a number, when there is nothing to find
+    if (x > 0 && left + x < split) keepExtremes(me, mx, tieM, M[i]! + 0.5 * V[i]! * x, left + x);
+    if (inside && e === at) {
+      keepExtremes(me, mx, tieM, mp[0]!, split);
+      keepExtremes(ve, vx, tieV, vp[0]!, split);
+      keepExtremes(ve, vx, tieV, vp[1]!, split);
+      const r = vp[1]! / s.q;
+      if (r > 0 && split + r < right)
+        keepExtremes(me, mx, tieM, mp[1]! + 0.5 * vp[1]! * r, split + r);
+    }
+    keepExtremes(me, mx, tieM, M[i + 1]!, right);
+    keepExtremes(ve, vx, tieV, V[i + 1]!, right);
   }
 }
 
@@ -448,6 +601,7 @@ function build(p: Readonly<BeamParams>): BeamState {
     uniformStatic: new Float64Array(2 * nodes),
     stiffness: new Float64Array(WIDTH * 2 * nodes),
     stepMatrix: new Float64Array(WIDTH * 2 * nodes),
+    loadAt: loadPlace(p.loadPosition, n),
     rhs: new Float64Array(2 * nodes),
     mean: new Float64Array(2 * nodes),
     out: {
@@ -456,6 +610,16 @@ function build(p: Readonly<BeamParams>): BeamState {
       slopes: new Float64Array(nodes),
       velocities: new Float64Array(nodes),
       staticDeflections: new Float64Array(nodes),
+      staticMoments: new Float64Array(2 * n),
+      staticShears: new Float64Array(2 * n),
+      staticMomentsAtLoad: new Float64Array(2),
+      staticShearsAtLoad: new Float64Array(2),
+      staticReactions: new Float64Array(2),
+      staticReactionCouples: new Float64Array(2),
+      staticMomentExtremes: new Float64Array(2),
+      staticMomentExtremePositions: new Float64Array(2),
+      staticShearExtremes: new Float64Array(2),
+      staticShearExtremePositions: new Float64Array(2),
       frequencies: new Float64Array(MODES),
       modeShapes: new Float64Array(MODES * nodes),
     },
@@ -697,6 +861,7 @@ export const beam: EngineV2<BeamParams, BeamInputs, BeamState, BeamObservables> 
       velocities[i] = s.v[2 * i]!;
       staticDeflections[i] = staticUnknown(s, 2 * i);
     }
+    findStaticForces(s);
     return s.out;
   },
 
@@ -707,6 +872,7 @@ export const beam: EngineV2<BeamParams, BeamInputs, BeamState, BeamObservables> 
     // The loads, where the point load acts, the damping and the step count change in place, and
     // the ledger holds through the change: none of them alters the energy the beam has.
     if (prev.loadPosition !== next.loadPosition) {
+      s.loadAt = loadPlace(next.loadPosition, s.n);
       sharePoint(s.pointShare, next.loadPosition, s.n);
       solveStatic(s.pointStatic, s.pointShare, s);
     }

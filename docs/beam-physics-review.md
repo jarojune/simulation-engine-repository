@@ -9,6 +9,9 @@ an engineer's judgment, the references, and how to record the outcome.
 [each point is answered below](#changes-after-the-first-review-2026-12-29). He approved the revised
 version with notes the same day**; the [model card](../engines/beam/MODEL.md#physics-review) records it.
 
+**A second review is asked for: [the static forces](#second-review-the-static-forces)** added on
+2027-01-01 for 0.2.0. The rest of this guide is about 0.1.0.
+
 The version reviewed is the 0.1.0 in this repository. It is not published, and will not be until
 phase 5's engines are (P6-D2). The engine uses only +, −, ×, ÷ and √, so the kernel's exact maths
 should not change its numbers or its golden traces. If anything the review covers changes before the
@@ -208,6 +211,40 @@ case: 81.380 µm against 81.744 µm.
 as a known limitation of 0.1.0. He asked for two things, both done: keep the independent closed-form
 comparison in `settles` (point 9), and say that the axial restraint estimate is a secant stiffness
 (point 2).
+
+## Second review: the static forces
+
+Added on 2027-01-01 for Beam 0.2.0: bending moments, shear forces and support reactions at rest under the
+loads in effect, with the least and greatest moment and shear and where they are
+([roadmap](exploration-beam-roadmap.md), 1a). The equations, the solver and every number reported before
+are unchanged, so this review covers only what follows.
+
+**What to read:** in the [model card](../engines/beam/MODEL.md), the signs under Equations, "Static forces
+are exact too" under Discretisation, the `static…` rows of the results table, and the points on
+forces and stress under Known limitations. Then `findStaticForces` in
+[beam.ts](../engines/beam/src/beam.ts) and the claims in
+[forces.test.ts](../engines/beam/src/forces.test.ts).
+
+| Claim                 | Statement                                                                                                                                   | Measured                                 | Tolerance                              | Ratio |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | -------------------------------------- | ----- |
+| `static-moment-shear` | The exact moment and shear at both ends of every element and on both sides of the point load; 28 load cases, each support, 8 to 32 elements | 7 × 10⁻¹⁵ to 6.8 × 10⁻¹¹                 | 4n⁴ × 2⁻⁵³, rounding                   | 0.30  |
+| `static-reactions`    | The exact force and couple of each support, in the same cases                                                                               | 3 × 10⁻¹⁵ to 4.5 × 10⁻¹¹                 | The same                               | 0.15  |
+| `static-extremes`     | The least and greatest moment and shear are exact where they are reported, and nothing on a fine grid goes beyond them                      | 4 × 10⁻¹⁵ to 4.5 × 10⁻¹¹                 | The same; beyond them, + 10⁻⁹ for ties | 0.21  |
+| `static-equilibrium`  | The reactions balance the loads, the shear falls by the point load and the moment does not jump, over 1,000 random beams                    | 0.30 of the tolerance, at the worst beam | The same                               | 0.30  |
+
+Measured values are over P + qL, and for moments over (P + qL)L. @SWEEP@
+
+Points that need judgment:
+
+1. **The signs.** Sagging positive, V = dM/dx, and reactions positive against the loads. Are these the ones
+   a host would expect?
+2. **The tolerance.** If every rounding error went the same way the forces could be wrong by about
+   16n⁴ × 2⁻⁵³ of the loads. The claims allow a quarter of that, the static deflections' tolerance.
+   Is that fair?
+3. **Static only.** The card says that these are not the peaks of a motion and that a sudden load can
+   double a moment. Is the warning plain enough?
+4. **No reference code.** The four claims compare with statics and textbook end couples, not with Chrono or
+   ROSS. Are closed forms enough here, as the exact independent answer?
 
 ## References
 

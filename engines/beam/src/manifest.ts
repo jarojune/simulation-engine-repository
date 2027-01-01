@@ -8,6 +8,7 @@ import type { EngineManifest } from '@simengr/kernel';
 
 const ENERGY = { m: 2, kg: 1, s: -2 } as const;
 const LENGTH = { dimension: { m: 1 }, unit: 'm' } as const;
+const MOMENT = { dimension: ENERGY, unit: 'N·m' } as const;
 const SPEED = { dimension: { m: 1, s: -1 }, unit: 'm/s' } as const;
 
 export const MANIFEST: EngineManifest = {
@@ -15,7 +16,7 @@ export const MANIFEST: EngineManifest = {
   version: '0.1.1',
   contract: '2',
   model:
-    'A uniform Euler–Bernoulli beam: cubic Hermite finite elements, average-acceleration Newmark in time, with static deflection, natural frequencies and mode shapes',
+    'A uniform Euler–Bernoulli beam: cubic Hermite finite elements, average-acceleration Newmark in time, with static deflections, moments, shears and reactions, natural frequencies and mode shapes',
   observables: [
     {
       key: 'deflection',
@@ -128,6 +129,74 @@ export const MANIFEST: EngineManifest = {
       description: 'At each node, under the loads in effect.',
     },
     {
+      key: 'staticMoments',
+      ...MOMENT,
+      label: 'Static bending moment',
+      description:
+        'At both ends of each element, at rest under the loads in effect: element e (from 0) has its left end at 2e and its right end at 2e + 1. Positive the way a positive load bends a supported span: M = −EI w″.',
+    },
+    {
+      key: 'staticShears',
+      quantity: 'F',
+      label: 'Static shear force',
+      description:
+        'At both ends of each element, in the order of `staticMoments`. The force the beam on the right of a cut puts on the beam on its left, positive the way positive loads are: V = dM/dx. A point load at a node shows as a jump between two elements.',
+    },
+    {
+      key: 'staticMomentsAtLoad',
+      ...MOMENT,
+      label: 'Static bending moment at the point load',
+      description: 'Just left and just right of it. The two agree, up to rounding.',
+    },
+    {
+      key: 'staticShearsAtLoad',
+      quantity: 'F',
+      label: 'Static shear force at the point load',
+      description:
+        'Just left and just right of it: the shear falls by the load. With the load at an end of the beam, the outer value is what the support carries.',
+    },
+    {
+      key: 'staticReactions',
+      quantity: 'F',
+      label: 'Static support reaction',
+      description:
+        'The force of the support at the left end, then at the right end, on the beam, positive against positive loads. 0 at a free end.',
+    },
+    {
+      key: 'staticReactionCouples',
+      ...MOMENT,
+      label: 'Static support couple',
+      description:
+        'The couple of the support at the left end, then at the right end, on the beam, positive against a positive slope. 0 where the support lets the beam turn.',
+    },
+    {
+      key: 'staticMomentExtremes',
+      ...MOMENT,
+      label: 'Extreme static bending moments',
+      description:
+        'The least, then the greatest, anywhere along the beam, signs counted: the larger in size is the one that governs bending stress.',
+    },
+    {
+      key: 'staticMomentExtremePositions',
+      ...LENGTH,
+      label: 'Where the static bending moment is extreme',
+      description:
+        'From the left end, for the least, then the greatest. The leftmost of places that tie to within 10⁻⁹ of the largest in size.',
+    },
+    {
+      key: 'staticShearExtremes',
+      quantity: 'F',
+      label: 'Extreme static shear forces',
+      description: 'The least, then the greatest, anywhere between the ends, signs counted.',
+    },
+    {
+      key: 'staticShearExtremePositions',
+      ...LENGTH,
+      label: 'Where the static shear force is extreme',
+      description:
+        'From the left end, for the least, then the greatest; the leftmost of places that tie, as for the moment.',
+    },
+    {
       key: 'frequencies',
       quantity: 'omega',
       label: 'Natural frequency',
@@ -214,6 +283,7 @@ export const MANIFEST: EngineManifest = {
     notes: [
       'Static deflections, natural frequencies and mode shapes are checked against exact solutions for all three supports from 8 to 32 elements, and frequencies against ROSS for two steel shafts. EI, ρA and L only scale the results, which is checked across their ranges, so one beam stands for all with the same mesh, supports, load position, damping ratio and steps a period.',
       'Between nodes the static reading misses the exact value by at most |P|ℓ³/(192 EI) + |q|ℓ⁴/(384 EI), with ℓ the element length. That bound is not for the moving deflection.',
+      'Static moments, shears, reactions and extremes are checked against closed forms for all three supports from 8 to 32 elements, and equilibrium over random beams and loads. They are the forces at rest under the loads in effect, not those of the motion, which the engine does not report. Those can be larger: with no damping, a load put on the middle of a simply supported beam at once doubles the moment there for an instant.',
       'The motion is checked mode by mode at the default step for each support, against the exact series for a sudden load at midspan on simple supports (no damping; 200 to 10,000 steps a period), and against Project Chrono at the three presets. Other settings are permitted but not checked point by point, and nothing is compared with measurements of a real beam.',
       '200 steps a period suits motion the first mode dominates. A mode of angular frequency ω turns by 2 atan(ωh/2) a step instead of ωh: 0.008 % slow for the first mode, 2.4 % for a cantilever’s third and 30 % for its sixth. For a higher mode k, raise stepsPerPeriod towards 200 ω_k/ω₁. After a sudden load with no damping, the velocity at the default settings is wrong by up to 19 % of its peak, the deflection by 1.6 % of its static value.',
       'Small deflections and slopes only: `diagnostics` reports `large-deflection` when the beam bends, or would rest, more than a tenth of its length from straight, and `large-slope` when |dw/dx| passes 0.15 anywhere along it. Both are advice, and no warning does not show that the model fits a real beam.',
