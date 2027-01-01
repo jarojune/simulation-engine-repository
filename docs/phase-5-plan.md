@@ -66,8 +66,8 @@ These come from earlier decisions; the plan does not reopen them.
   contract exploration. No such engine is in this plan.
 - **Kernel 1.0** ([ADR 0015](adr/0015-kernel-1-0-criteria.md)): six criteria, and a release
   ADR the owner accepts. Not in this phase (P5-D2, 2026-12-17).
-- **Phase 4 is not finished.** Exact maths (phase 4, step 1) was built on 2026-12-28, once phase
-  3's gate passed; phase 4's release, thermo-explore and gate steps are left. This plan overlaps them (P5-D3).
+- **Phase 4 overlapped this plan** (P5-D3). Its steps are done (2027-01-01), and its
+  [gate check](spikes/phase4.md) waits for the owner.
 
 ---
 

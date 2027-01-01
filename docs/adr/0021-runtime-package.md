@@ -1,6 +1,7 @@
 # ADR 0021: `@simengr/runtime` runs engines by object, with the Estimator for error bars
 
-- **Status:** accepted by the owner on 2026-12-12 (P3-D4, P3-D5, P3-D6)
+- **Status:** accepted by the owner on 2026-12-12 (P3-D4, P3-D5, P3-D6). Amended on
+  2027-01-01 to record batch sweeps (P4-D6, accepted by the owner on 2026-12-17)
 - **Date:** 2026-12-15
 - **Implements:** [phase 3 plan](../phase-3-plan.md), steps 3, 7 and 9
 
@@ -53,3 +54,16 @@ host. This ADR says which part of the host provides them.
 - Particle Lab's wall-pressure block means are anti-correlated, so their error bars come out
   2–3 times too large. That errs on the safe side; the model card lists it as a known
   limitation.
+
+## Amendment: batch sweeps (2027-01-01)
+
+P4-D6 in the [phase 4 plan](../phase-4-plan.md), accepted by the owner on 2026-12-17 and built in
+its step 4. Written down at phase 4's gate.
+
+- **`sweep(engine, spec)` is part of the runtime,** synchronous and pure. The spec holds a grid of
+  params, a list of seeds, a stopping rule, a warm-up to discard and the observables to average.
+- **Each row depends only on the spec and its point.** `simengr sweep` can therefore split rows
+  between `worker_threads`, and the table does not depend on how many ran.
+- **Averages come from `Averages`,** so a sweep gives the same numbers and standard errors as a
+  driver over the same frames.
+- **JSON and CSV export.** Parquet waits, since it needs a dependency.
