@@ -52,6 +52,22 @@ runs each), so it runs out of time under load. It is worth a longer limit in ste
 Step 9 there needs only the new version ranges in `packages/core/package.json` and
 `packages/runtime/package.json`. No source changed in the trial.
 
+## Checked from npm
+
+On 2027-01-01, after pull request 107 merged and the release run published every package.
+
+| Check                                                                   | Result                                                                                                      |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| All 15 packages at the versions above                                   | pass                                                                                                        |
+| Provenance attestation of each                                          | present, naming the merge commit `6e1bf3e`                                                                  |
+| Files against tarballs packed here from that commit                     | the same, except the test reports' dates, timings and commit, and the order of keys in some `package.json`s |
+| Claims in each engine's shipped `verification.json`                     | every one passed                                                                                            |
+| Installed into an empty project: `simengr list`                         | ten engines                                                                                                 |
+| The 56 runs recorded in Chromium, replayed through the installed server | 56 of 56 match, bit for bit                                                                                 |
+
+`npm audit signatures` could not verify the attestations' signatures, because the cloud session
+cannot reach Sigstore's key server.
+
 ## Not checked here
 
 `pnpm check:references` needs Crossref's API (`api.crossref.org`), which the cloud session cannot

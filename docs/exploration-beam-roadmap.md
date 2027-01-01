@@ -8,8 +8,8 @@
 - **Source:** the owner's "Beam future development priorities", written with the findings of the 0.1.0
   physics review (not checked in). Checked against this repository's `main` at `0a6c3ff`.
 
-None of this is a condition for releasing Beam 0.1.0, which goes out with phase 5's
-engines and kernel 0.4.0 (owner, 2026-12-29).
+None of this is a condition for releasing Beam 0.1.0, which went out with phase 5's
+engines and kernel 0.4.0 on 2027-01-01.
 
 Unlike the [Driveline roadmap](exploration-driveline-roadmap.md), this one proposes no new engine.
 Every item extends `beam` or is work that every engine shares, so nothing is added to

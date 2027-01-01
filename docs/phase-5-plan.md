@@ -2,7 +2,7 @@
 
 **Status: accepted (2026-12-17); steps 0 (2026-12-17), 2, 3 and 4 (2026-12-18) and 7 (2026-12-22)
 done; steps 1, 5 and 6 built, with their physics reviews approved (2026-12-18, 2026-12-19 and
-2026-12-21), and in the kernel 0.4.0 release, prepared on 2026-12-28; step 8 is left.**
+2026-12-21), and released at 0.1.0 with kernel 0.4.0 (2027-01-01); step 8 is left.**
 JRJune accepted the plan by
 merging pull request 69, after answering its six questions on 2026-12-17 (section 7): P5-D2 as
 kernel 1.0 waiting for more engines, and the other five as recommended. Step 0, the
@@ -194,8 +194,8 @@ the Chrono claim as P4-D11's independent check. His review (issue #76, 2026-12-1
 changes: the envelope now starts at 200 steps a period, two claims are added (`step-response`,
 `resonance-accuracy`), the ledger is tested at 10⁶ steps, the Chrono claim covers velocity, and
 `diagnostics` reports resonance detuning (the guide's last section). He approved the physics review
-once they were made (pull request 78). Left for step 1: the release, with kernel 0.4.0 (owner,
-2026-12-28; phase 4 plan, step 8). The frequency-response claim runs the engine directly rather than
+once they were made (pull request 78). Released at 0.1.0 with kernel 0.4.0 on
+2027-01-01 (phase 4 plan, step 8). The frequency-response claim runs the engine directly rather than
 through a runtime sweep, which reports averages and so cannot give a phase (build notes, section 6).
 
 ### Step 2: contract additions (P5-D4 to P5-D6)
@@ -377,8 +377,8 @@ restated claim and the warning (2026-12-21).
 
 **The full verification ran again on the release candidate (2026-12-28)**, as the review asks: every
 claim passes, and the package's 150 tests pass at 200 random seeds each
-([release checks](spikes/phase4-release.md)). The peer ranges are raised. Left: the release, with
-kernel 0.4.0 (owner, 2026-12-28; phase 4 plan, step 8).
+([release checks](spikes/phase4-release.md)). The peer ranges are raised. Released at 0.1.0
+with kernel 0.4.0 on 2027-01-01 (phase 4 plan, step 8).
 
 ### Step 6: `driveline`
 
@@ -421,8 +421,8 @@ Chrono traces are recorded at the default resolution too, with the clutch's slip
 and lock-up time, and the other nine points' notes are taken up (the guide's "Changes after the
 first review"; [build notes](spikes/driveline.md), section 7). JRJune agreed (2026-12-20) to
 lock-ups resolved within the step and to PSOR for Chrono's clutch scenes. He approved the physics
-review on 2026-12-21, all its issues resolved. Left: the release, with
-kernel 0.4.0 (owner, 2026-12-28; phase 4 plan, step 8).
+review on 2026-12-21, all its issues resolved. Released at
+0.1.0 with kernel 0.4.0 on 2027-01-01 (phase 4 plan, step 8).
 
 ### Step 7: design ADRs toward kernel 1.0 (P5-D11, P5-D12)
 

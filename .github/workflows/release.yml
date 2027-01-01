@@ -58,12 +58,8 @@ jobs:
           commit: Release packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Packages already on npm publish through npm trusted publishing (OIDC), which needs
-          # id-token: write above. A short-lived token publishes the packages that are not on npm
-          # yet, where trusted publishing cannot be set up: npm tries OIDC first and falls back to
-          # the token (ADR 0001, amendment of 2026-12-15). It was added for phase 3's five and is
-          # kept for the five of kernel 0.4.0's release (vibration-lab, pipe-network, driveline, beam,
-          # protocol).
-          # Remove this line, and delete the secret, once trusted publishing is set up for them.
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # No npm token: every package publishes through npm trusted publishing (OIDC), which needs
+          # id-token: write above. npm can set that up only for a package that already exists, so a
+          # release with a new package passes a short-lived NPM_TOKEN again (ADR 0001, amendment of
+          # 2026-12-15).
           NPM_CONFIG_PROVENANCE: true
