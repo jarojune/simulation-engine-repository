@@ -162,22 +162,22 @@ npm install --save-dev @simengr/verify
 
 | Package                    | Contents                                                                                                   | Version | Phase |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------- | ------- | ----- |
-| `@simengr/kernel`          | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG                  | 0.4.0   | 1     |
-| `@simengr/equations`       | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid, pipe head loss …) | 0.2.0   | 1     |
-| `@simengr/verify`          | Contract checks, the conformance suite, claim and seed helpers (dev dependency)                            | 0.4.0   | 1     |
-| `@simengr/heat-grid`       | 2D finite-volume heat conduction with materials, boundaries and energy ledgers                             | 0.2.0   | 2     |
-| `@simengr/thermal-network` | Lumped thermal bodies joined by conductances                                                               | 0.2.0   | 2     |
-| `@simengr/particle-lab`    | Molecular dynamics of disks (WCA or Lennard-Jones), walls, gravity, two pressure routes                    | 0.2.0   | 3     |
-| `@simengr/piston-lab`      | A gas under a moving piston: work and heat ledgers, a partition, Maxwell's demon                           | 0.2.0   | 3     |
-| `@simengr/quanta-exchange` | Einstein solids exchanging quanta, the Ehrenfest urn, a solid against a reservoir                          | 0.2.0   | 3     |
-| `@simengr/monte-carlo`     | Metropolis sampling of the 2D Ising model and a paramagnet                                                 | 0.2.0   | 3     |
-| `@simengr/runtime`         | Engine driver, `runUntil`, the Web Worker host, the `Estimator` (error bars)                               | 0.2.0   | 3     |
+| `@simengr/kernel`          | Engine and equation contracts, units and dimensions, quantities, constants, numerics, RNG                  | 0.4.1   | 1     |
+| `@simengr/equations`       | Equation registry and analytic models (ideal gas, van der Waals, Planck, Einstein solid, pipe head loss …) | 0.2.1   | 1     |
+| `@simengr/verify`          | Contract checks, the conformance suite, claim and seed helpers (dev dependency)                            | 0.4.1   | 1     |
+| `@simengr/heat-grid`       | 2D finite-volume heat conduction with materials, boundaries and energy ledgers                             | 0.2.1   | 2     |
+| `@simengr/thermal-network` | Lumped thermal bodies joined by conductances                                                               | 0.2.1   | 2     |
+| `@simengr/particle-lab`    | Molecular dynamics of disks (WCA or Lennard-Jones), walls, gravity, two pressure routes                    | 0.2.1   | 3     |
+| `@simengr/piston-lab`      | A gas under a moving piston: work and heat ledgers, a partition, Maxwell's demon                           | 0.2.1   | 3     |
+| `@simengr/quanta-exchange` | Einstein solids exchanging quanta, the Ehrenfest urn, a solid against a reservoir                          | 0.2.1   | 3     |
+| `@simengr/monte-carlo`     | Metropolis sampling of the 2D Ising model and a paramagnet                                                 | 0.2.1   | 3     |
+| `@simengr/runtime`         | Engine driver, `runUntil`, the Web Worker host, the `Estimator` (error bars)                               | 0.2.1   | 3     |
 | `@simengr/runtime` (adds)  | Batch sweeps (`sweep`) and run records (`record()` / `replay()`), built, unreleased                        | planned | 4     |
-| `@simengr/protocol`        | The `simengr` CLI and a JSON protocol over stdio, so other languages can drive an engine                   | 0.1.0   | 4     |
-| `@simengr/vibration-lab`   | A driven mass–spring–damper: free decay, resonance, an energy ledger                                       | 0.1.0   | 5     |
-| `@simengr/pipe-network`    | Steady flows and heads in water pipe networks, EPANET stage 1                                              | 0.1.0   | 5     |
-| `@simengr/driveline`       | Shafts, torsion springs, gears and a friction clutch: rigs, lock-up, vehicle launch                        | 0.1.0   | 5     |
-| `@simengr/beam`            | A beam in bending: motion under live loads, static deflection, natural frequencies, mode shapes            | 0.1.0   | 6     |
+| `@simengr/protocol`        | The `simengr` CLI and a JSON protocol over stdio, so other languages can drive an engine                   | 0.1.1   | 4     |
+| `@simengr/vibration-lab`   | A driven mass–spring–damper: free decay, resonance, an energy ledger                                       | 0.1.1   | 5     |
+| `@simengr/pipe-network`    | Steady flows and heads in water pipe networks, EPANET stage 1                                              | 0.1.1   | 5     |
+| `@simengr/driveline`       | Shafts, torsion springs, gears and a friction clutch: rigs, lock-up, vehicle launch                        | 0.1.1   | 5     |
+| `@simengr/beam`            | A beam in bending: motion under live loads, static deflection, natural frequencies, mode shapes            | 0.1.1   | 6     |
 
 ## Principles
 

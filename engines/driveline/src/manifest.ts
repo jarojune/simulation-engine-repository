@@ -15,7 +15,7 @@ const WITH_CLUTCH = [3, 4];
 
 export const MANIFEST: EngineManifest = {
   id: 'driveline',
-  version: '0.1.0',
+  version: '0.1.1',
   contract: '2',
   model:
     'Shafts with inertia joined by torsion spring-dampers, rigid gears and a friction clutch, J ω′ = Σ T, integrated with the implicit midpoint rule',

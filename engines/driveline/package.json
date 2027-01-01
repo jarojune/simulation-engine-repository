@@ -1,6 +1,6 @@
 {
   "name": "@simengr/driveline",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Driveline: shafts, torsion springs, gears and a friction clutch as built-in scenes, with live throttle, load and clutch inputs; a contract v2 engine with its verification evidence.",
   "license": "MIT",
   "repository": {

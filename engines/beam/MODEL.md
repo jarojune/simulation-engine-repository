@@ -1,6 +1,6 @@
 # Beam: model card
 
-`@simengr/beam` 0.1.0 · engine contract 2 · physics review: **approved with notes**
+`@simengr/beam` 0.1.1 · engine contract 2 · physics review: **approved with notes**
 
 Beam computes one straight, uniform beam in bending, held as a cantilever, on two simple supports or
 fixed at both ends. A host puts a point load and a uniform load on it and changes them as it runs.

@@ -1,6 +1,6 @@
 # Pipe Network: model card
 
-`@simengr/pipe-network` 0.1.0 · engine contract 2 · physics review: **approved** (JRJune,
+`@simengr/pipe-network` 0.1.1 · engine contract 2 · physics review: **approved** (JRJune,
 2026-12-19, version 0.1.0)
 
 Pipe Network computes the steady flows and heads in a network of water pipes: junctions that

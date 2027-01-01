@@ -1,7 +1,8 @@
 # ADR 0001: Publish public packages on npm under `@simengr`
 
 - **Status:** accepted. Amended on 2026-12-15, with the owner's agreement, for packages
-  published for the first time (see the amendment).
+  published for the first time, and on 2027-01-01 for npm's expiry rule, which the owner accepts by
+  merging it (see the amendments).
 - **Date:** 2026-12-10 (decided); recorded 2026-12-11
 - **Plan item:** P1-D1 in the [phase 1 plan](../phase-1-plan.md)
 
@@ -49,3 +50,16 @@ trusted publishing. The owner chose on 2026-12-15 to publish them as phase 2 did
   the token, and a follow-up pull request stops passing it.
 
 A later phase that adds packages does the same.
+
+## Amendment: npm expires unused trusted publishing (2027-01-01)
+
+Since October 2026 npm expires a trusted publishing setting two days after it is made, unless a
+publish has used it ([npm's documentation](https://docs.npmjs.com/trusted-publishers)). npm also
+checks nothing when the setting is saved, and its default allows only staged publishing. So, for a
+new package:
+
+- The setting must allow `npm publish`, which the release workflow uses.
+- A release without the token follows within two days of setting it up. It can be a patch with no
+  change to the code.
+- If it expires, or a field is wrong, the owner deletes it and makes a new one, which starts a new
+  two days. Then the release workflow is run again: it publishes only the versions npm lacks.

@@ -525,10 +525,14 @@ the packed tarballs in thermo-explore.
 **Checked from npm (2027-01-01).** All 15 packages are published, with provenance from the merge
 commit `6e1bf3e`. Installed from npm into an empty project, they hold the same files as a local
 build of that commit, and the installed `simengr` replays all 56 browser runs bit for bit
-([results](spikes/phase4-release.md#checked-from-npm)). The release workflow no longer
-passes the token. npm records the owner's token, not trusted publishing, as the publisher of every
-version so far, so trusted publishing is worth checking on all 15 packages, not only the five new
-ones, before the next release.
+([results](spikes/phase4-release.md#checked-from-npm)).
+
+**Trusted publishing (2027-01-01).** The release workflow no longer passes the token. JRJune set up
+trusted publishing for all 15 packages. npm expires such a setting unless a first publish uses it
+within two days, and npm names the owner's account, not trusted publishing, as the publisher of every
+version so far. So each package gets a patch release with no change to its code: kernel and verify
+0.4.1, equations, runtime and the six engines 0.2.1, and the four new engines and the protocol
+0.1.1.
 
 ### Step 9: thermo-explore
 

@@ -1,6 +1,6 @@
 # Vibration Lab: model card
 
-`@simengr/vibration-lab` 0.1.0 · engine contract 2 · physics review: **approved** (JRJune,
+`@simengr/vibration-lab` 0.1.1 · engine contract 2 · physics review: **approved** (JRJune,
 2026-12-18, version 0.1.0)
 
 Vibration Lab computes one mass on a linear spring with a viscous damper, pushed by a

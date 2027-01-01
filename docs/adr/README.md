@@ -5,7 +5,7 @@ never edited to change a decision: a later record supersedes them.
 
 | ADR                                             | Decision                                                                                        | Status                                               |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| [0001](0001-npm-scope-and-registry.md)          | Publish public packages on npm under `@simengr`                                                 | accepted; amended 2026-12-15                         |
+| [0001](0001-npm-scope-and-registry.md)          | Publish public packages on npm under `@simengr`                                                 | accepted; amended 2026-12-15 and 2027-01-01          |
 | [0002](0002-equation-format-in-kernel.md)       | The equation format lives in the kernel                                                         | accepted                                             |
 | [0003](0003-ship-built-javascript.md)           | Ship built JavaScript with an `exports` map                                                     | accepted                                             |
 | [0004](0004-pure-move.md)                       | Phase 1 is a pure move                                                                          | accepted                                             |
