@@ -48,7 +48,7 @@ uses them.
   protocol (step 7, [`clients/python`](clients/python/README.md)): its `replay.py` replays the
   gallery's run records through `simengr serve`, bit for bit in CI for every engine; and the tools
   for new engines (step 7b): `pnpm new-engine`, `pnpm golden:record`, `pnpm cost:engine` and `pnpm
-seed-sweep:engine`. Every decision of the plan is accepted. The release (step 8) is prepared:
+seed-sweep:engine`. Every decision of the plan is accepted. The release (step 8) is done (2027-01-01):
   kernel 0.4.0 and fourteen other packages, among them `simengr`, phase 5's three engines and Beam
   ([checks](docs/spikes/phase4-release.md)). Left: thermo-explore (step 9) and the gate (step 10).
 - **Phase 5, new engines (under way).** The [plan](docs/phase-5-plan.md) is accepted:
@@ -79,7 +79,7 @@ seed-sweep:engine`. Every decision of the plan is accepted. The release (step 8)
   angular momentum ledgers and agreement with PyChrono traces of Chrono's own shaft elements ([build
   notes](docs/spikes/driveline.md)), a gallery page, and a [reviewer's
   guide](docs/driveline-physics-review.md). Its physics review is approved (owner, 2026-12-21),
-  after changes to the clutch. All three engines are in the kernel 0.4.0 release, at 0.1.0. Step 7,
+  after changes to the clutch. All three engines are released at 0.1.0, with kernel 0.4.0. Step 7,
   the designs for steps of varying length and for coupling engines, is done: [ADR
   0029](docs/adr/0029-steps-of-varying-length.md) and [ADR
   0030](docs/adr/0030-coupling-engines-in-the-runtime.md) are accepted (2026-12-22), tried first in
@@ -95,7 +95,7 @@ seed-sweep:engine`. Every decision of the plan is accepted. The release (step 8)
   shapes, and agreement with ROSS and PyChrono ([build notes](docs/spikes/beam.md)). A host reads its
   modes without a special case, which was the step's go/no-go. It has a gallery page, which draws the beam
   and its mode shapes, and a [reviewer's guide](docs/beam-physics-review.md). Its physics
-  review is approved with notes, and it is in the kernel 0.4.0 release.
+  review is approved with notes, and it is released at 0.1.0, with kernel 0.4.0.
 
 Every package is published on npm with provenance, from CI.
 

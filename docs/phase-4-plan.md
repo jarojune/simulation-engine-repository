@@ -1,7 +1,7 @@
 # Phase 4 plan: hosts beyond the browser
 
-**Status: accepted (2026-12-17); steps 0 to 7 and 7b done; step 8, the release, prepared
-(2026-12-28); steps 9 and 10 are left.**
+**Status: accepted (2026-12-17); steps 0 to 7 and 7b done; step 8, the release, done
+(2027-01-01); steps 9 and 10 are left.**
 JRJune accepted P4-D2 to P4-D6 and P4-D8 on 2026-12-17,
 so every decision in section 2 is now decided. Before that, the status was: proposed; the owner's
 four questions answered (2026-12-15). JRJune concurred with all four recommendations in section 7 on
@@ -501,7 +501,7 @@ tools only read engines, and the six engines' golden traces are untouched. May s
 - Changesets for every package that changed, the protocol made public, the release PR merged
   by the owner, and the packages checked from npm as in phase 3.
 
-**Prepared (2026-12-28); merging the step's pull request publishes it.** The
+**Done (2027-01-01).** Prepared on 2026-12-28 and published when JRJune merged pull request 107. The
 [release checks](spikes/phase4-release.md) list every version, what was tested and the trial of
 the packed tarballs in thermo-explore.
 
@@ -522,7 +522,13 @@ the packed tarballs in thermo-explore.
   owner saves it as a repository secret. After the release, the owner sets up trusted publishing
   for the five, deletes the token, and a follow-up pull request stops passing it.
 
-Left for this step: the merge, then the check of the packages installed from npm.
+**Checked from npm (2027-01-01).** All 15 packages are published, with provenance from the merge
+commit `6e1bf3e`. Installed from npm into an empty project, they hold the same files as a local
+build of that commit, and the installed `simengr` replays all 56 browser runs bit for bit
+([results](spikes/phase4-release.md#checked-from-npm)). The release workflow no longer
+passes the token. npm records the owner's token, not trusted publishing, as the publisher of every
+version so far, so trusted publishing is worth checking on all 15 packages, not only the five new
+ones, before the next release.
 
 ### Step 9: thermo-explore
 
