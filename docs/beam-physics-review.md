@@ -10,8 +10,8 @@ an engineer's judgment, the references, and how to record the outcome.
 version with notes the same day**; the [model card](../engines/beam/MODEL.md#physics-review) records it.
 
 **The second review is of [the static forces](#second-review-the-static-forces)** added on 2027-01-01 for
-0.2.0. JRJune asked for changes the same day; they are
-[made](#changes-after-the-second-review-2027-01-01) and wait for his sign-off. The rest of this guide is
+0.2.0. JRJune asked for changes the same day; they were
+[made](#changes-after-the-second-review-2027-01-01), and he approved them. The rest of this guide is
 about 0.1.0.
 
 The version reviewed is the 0.1.0 in this repository. It is not published, and will not be until
@@ -296,7 +296,7 @@ tenth of the tie, so in his case the place is
    card cites a structural analysis text for the signs and the fixed-end couples. **That citation has not
    been checked against the book** (`needsChecking`).
 
-**Left:** JRJune's sign-off.
+**Outcome: approved (JRJune, 2027-01-01).**
 
 ## References
 

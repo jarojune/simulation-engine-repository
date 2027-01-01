@@ -1,7 +1,7 @@
 # Beam: model card
 
 `@simengr/beam` 0.1.1 · engine contract 2 · physics review: **approved with notes** for 0.1.0;
-the static forces added since are **changed after review, sign-off awaited**
+the static forces added since are **approved** (JRJune, 2027-01-01)
 
 Beam computes one straight, uniform beam in bending, held as a cantilever, on two simple supports or
 fixed at both ends. A host puts a point load and a uniform load on it and changes them as it runs.
@@ -387,7 +387,7 @@ His notes:
   16 and 32 elements.
 - **The axial restraint estimate** is a secant stiffness. Done in pull request 108 (Assumptions).
 
-**Second review: the static forces.** The ten results from `staticMoments` to
+**Second review (2027-01-01): the static forces, approved.** The ten results from `staticMoments` to
 `staticShearExtremePositions` and the claims `static-moment-shear`, `static-reactions`,
 `static-extremes` and `static-equilibrium` are new. Nothing the engine reported before changed: every
 observable, snapshot and earlier result is the same to the last bit
@@ -396,7 +396,8 @@ observable, snapshot and earlier result is the same to the last bit
 JRJune's review of them (2027-01-01) found the force equations sound and asked for changes before
 approval: the place of an extreme could miss the leftmost tie. That is corrected, and his four decisions
 are carried out ([each point](../../docs/beam-physics-review.md#changes-after-the-second-review-2027-01-01)).
-**His sign-off on the changes is awaited.**
+JRJune approved the changed version the same day, in the project's chat: "Mark my approval for the
+physics review".
 
 The independent check P4-D11 asks for is the exact solutions with the `ross` and `pychrono` claims; the
 review accepted them as such. They are not a comparison with measurements, which has not been made.

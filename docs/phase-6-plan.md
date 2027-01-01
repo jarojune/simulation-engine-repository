@@ -194,8 +194,9 @@ revised version with notes the same day; the
 
 **After the first release (2027-01-01):** static moments, shears and reactions, step 1a of the
 [roadmap](exploration-beam-roadmap.md), are built for 0.2.0. JRJune's
-review asked for changes, which are
-[made](beam-physics-review.md#changes-after-the-second-review-2027-01-01); his sign-off is awaited.
+review asked for changes, which were
+[made](beam-physics-review.md#changes-after-the-second-review-2027-01-01), and he approved them the same
+day. Left: the release.
 
 ### Step 4: `torsional-modes`
 

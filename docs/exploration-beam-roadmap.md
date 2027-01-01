@@ -3,8 +3,8 @@
 - **Status:** exploration, not a plan. JRJune accepted, at the close of Beam's first physics review,
   that bending moments, shear forces and support reactions come first and come together. He answered
   this document's two questions on 2026-12-29 (section 5): that work starts after Beam 0.1.0 is
-  released, and the later steps wait for a named need. **1a, the static forces, is built (2027-01-01)**
-  and waits for the owner's sign-off on the changes its review asked for.
+  released, and the later steps wait for a named need. **1a, the static forces, is built, and its
+  physics review is approved (2027-01-01)**.
 - **Date:** 2026-12-29
 - **Source:** the owner's "Beam future development priorities", written with the findings of the 0.1.0
   physics review (not checked in). Checked against this repository's `main` at `0a6c3ff`.

@@ -98,8 +98,8 @@ seed-sweep:engine`. Every decision of the plan is accepted. The release (step 8)
   modes without a special case, which was the step's go/no-go. It has a gallery page, which draws the beam
   and its mode shapes, and a [reviewer's guide](docs/beam-physics-review.md). Its physics
   review is approved with notes, and it is released at 0.1.0, with kernel 0.4.0. Static moments, shears
-  and support reactions are built for 0.2.0, with four more claims; the changes their physics review asked for are made and wait for
-  the owner's sign-off.
+  and support reactions are built for 0.2.0, with four more claims, and their physics review is
+  approved (owner, 2027-01-01).
 
 Every package is published on npm with provenance, from CI.
 
