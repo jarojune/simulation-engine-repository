@@ -25,11 +25,11 @@ const start = (p: BeamParams): BeamState => engine.init(p, createRng(testSeed(1)
 const forces = (p: BeamParams) => engine.results!(start(p));
 
 /**
- * What only rounding can spoil. The solve leaves each of its equations open by about
+ * An empirical allowance for rounding. The solve leaves each of its equations open by about
  * U × |K̂| × |u|: K̂'s norm is 48, and the largest unknown, a cantilever's tip, is P n³/3 in the
  * units where the loads are in newtons. So 16 n³ U of the loads an equation, and n equations add
  * up to a shear or a moment: 16 n⁴ U if every one went the same way. They do not; 4 n⁴ U, the
- * tolerance of the static deflections, is allowed.
+ * tolerance of the static deflections, is allowed. It has nothing to do with the tie rule.
  */
 const tolerance = (n: number) => 4 * n ** 4 * U;
 
@@ -68,8 +68,55 @@ function exact(supports: number, L: number, P: number, a: number, q: number): Ex
   };
 }
 
-/** The loads' scale: what an error in a force, and in a moment over L, is measured against. */
+/**
+ * F = |P| + |q|L, what an error in a force is measured against; F L for a moment. Sizes, because
+ * opposing loads can add up to nothing and still bend the beam.
+ */
 const scale = (p: BeamParams) => Math.abs(p.pointLoad) + Math.abs(p.uniformLoad) * p.L;
+
+/**
+ * The exact forces at every place an extreme can be reported, from left to right, without the
+ * engine: each element's ends, both sides of a load between the ends of the beam, and the roots of
+ * V = 0, solved on the stretch before the load and on the stretch after it.
+ */
+function candidates(p: BeamParams): Record<'M' | 'V', [place: number, force: number][]> {
+  const { L, elements: n, pointLoad: P, uniformLoad: q } = p;
+  const a = p.loadPosition * L;
+  const e = exact(p.supports, L, P, a, q);
+  const places = Array.from({ length: n + 1 }, (_, i) => (L * i) / n);
+  if (!places.some((x) => Math.abs(x - a) < 1e-9 * L)) places.push(a);
+  const ordered = places.map((x) => (Math.abs(x - a) < 1e-9 * L ? a : x)).sort((x, y) => x - y);
+  const roots = q === 0 ? [] : [e.R[0] / q, (e.R[0] - P) / q];
+  const peaks = [roots[0]! < a ? roots[0]! : NaN, roots[1]! > a ? roots[1]! : NaN].filter(
+    (x) => x > 0 && x < L,
+  );
+  return {
+    M: [...ordered, ...peaks].sort((x, y) => x - y).map((x) => [x, e.M(x)]),
+    V: ordered.flatMap((x) => [
+      ...(x > 0 ? [[x, e.V(x, 'left')] as [number, number]] : []),
+      ...(x < L ? [[x, e.V(x, 'right')] as [number, number]] : []),
+    ]),
+  };
+}
+
+/** The least and greatest: the first candidate within 10⁻⁹ of the largest in size of the extreme. */
+function pick(all: [number, number][]): { place: number; force: number }[] {
+  const tie = 1e-9 * Math.max(...all.map(([, f]) => Math.abs(f)));
+  return [-1, 1].map((sign) => {
+    const extreme = Math.max(...all.map(([, f]) => sign * f));
+    const [place, force] = all.find(([, f]) => extreme - sign * f <= tie)!;
+    return { place, force };
+  });
+}
+
+/** The extremes an engine's results report, in the form `pick` gives. */
+function reported(r: ReturnType<typeof forces>, field: 'M' | 'V') {
+  const key = field === 'M' ? 'staticMoment' : 'staticShear';
+  return [0, 1].map((k) => ({
+    place: r[`${key}ExtremePositions`]![k]!,
+    force: r[`${key}Extremes`]![k]!,
+  }));
+}
 
 const LOADS = [
   [40, 0],
@@ -199,6 +246,7 @@ describe('Beam: static moments, shears and reactions', () => {
       // The exact force at the place reported is the value reported, to rounding. And no point of a
       // fine grid, which holds both sides of the load, has an exact force beyond it: there, places
       // that tie to within 10⁻⁹ of the largest in size count as one, so that is allowed on top.
+      // `pick` finds the places a third way, from the closed forms alone.
       const grid = 4000;
       for (const n of [8, 13, 32]) {
         let worst = 0;
@@ -207,6 +255,17 @@ describe('Beam: static moments, shears and reactions', () => {
           const r = forces(p);
           const a = p.loadPosition * p.L;
           const e = exact(supports, p.L, p.pointLoad, a, p.uniformLoad);
+          const analytic = candidates(p);
+          for (const field of ['M', 'V'] as const)
+            pick(analytic[field]).forEach((want, k) => {
+              const got = reported(r, field)[k]!;
+              const size = scale(p) * (field === 'M' ? p.L : 1);
+              worst = Math.max(worst, Math.abs(got.force - want.force) / size);
+              expect(
+                Math.abs(got.place - want.place),
+                `${field} ${JSON.stringify(p)}`,
+              ).toBeLessThan(1e-8 * p.L);
+            });
           const xs = Array.from({ length: grid + 1 }, (_, i) => (p.L * i) / grid);
           const Ms = xs.map((x) => e.M(x)).concat(e.M(a));
           // The shear inside the beam: not outside a load that sits at one of its ends.
@@ -262,6 +321,118 @@ describe('Beam: static moments, shears and reactions', () => {
       expect(r.staticMomentExtremes![k]).toBeCloseTo(moments[k]!, 9);
       expect(r.staticMomentExtremePositions![k]).toBeCloseTo(places[k]!, 9);
     }
+  });
+
+  // The physics review's case: a shear that climbs so slowly that several places tie with its
+  // greatest value, though no two neighbours differ by as much as the tie.
+  it.each([1, -1])(
+    'names the leftmost place that ties with the extreme itself, sign %i',
+    (sign) => {
+      const load = { pointLoad: sign * 20, uniformLoad: sign * -3e-8 };
+      const k = sign > 0 ? 1 : 0;
+      const at = (elements: number) => reported(forces(params({ elements, ...load })), 'V')[k]!;
+      expect(at(8).place).toBe(0.375);
+      expect(at(8).force).toBeCloseTo(sign * 19.99999998125, 10);
+      // Every place from 1/3 m ties. Only an element's end can be named, so the mesh moves it. (At 32
+      // elements rounding is a tenth of the tie and can move it by an element or two: MODEL.md.)
+      expect(at(10).place).toBeCloseTo(0.4, 14);
+      expect(at(16).place).toBe(0.375);
+    },
+  );
+
+  it('names the leftmost tie over random beams whose shear or moment is nearly flat', () => {
+    const rng = createRng(testSeed(4));
+    for (let run = 0; run < 1000; run++) {
+      // Few elements, so that rounding (4n⁴U, 2 × 10⁻¹²) is far below the tie (10⁻⁹).
+      const p = params({
+        supports: rng.int(3),
+        elements: 8,
+        loadPosition: rng.int(9) / 8,
+        pointLoad: rng.uniform(-100, 100),
+        uniformLoad: 10 ** rng.uniform(-9, 2) * (rng.next() < 0.5 ? -1 : 1),
+      });
+      const r = forces(p);
+      const analytic = candidates(p);
+      for (const field of ['M', 'V'] as const) {
+        const all = analytic[field];
+        const largestForce = Math.max(...all.map(([, f]) => Math.abs(f)));
+        const slack = tolerance(8) * scale(p);
+        reported(r, field).forEach(({ place }, k) => {
+          const sign = k === 0 ? -1 : 1;
+          const extreme = Math.max(...all.map(([, f]) => sign * f));
+          // Nothing to the left ties, unless by so little that rounding decides.
+          for (const [x, f] of all)
+            if (x < place - 1e-6 * p.L)
+              expect(extreme - sign * f, `${field} at ${x} ${JSON.stringify(p)}`).toBeGreaterThan(
+                1e-9 * largestForce - 2 * slack,
+              );
+          // The place itself does, on one of its sides.
+          const gaps = all
+            .filter(([x]) => Math.abs(x - place) < 1e-6 * p.L)
+            .map(([, f]) => extreme - sign * f);
+          expect(Math.min(...gaps), `${field} ${JSON.stringify(p)}`).toBeLessThan(
+            1e-9 * largestForce + 2 * slack,
+          );
+        });
+      }
+    }
+  });
+
+  it('flat stretches, equal peaks and a jump inside an element go to the leftmost place', () => {
+    const shear = (over: Partial<BeamParams>) => reported(forces(params(over)), 'V');
+    const moment = (over: Partial<BeamParams>) => reported(forces(params(over)), 'M');
+    const places = (e: { place: number }[]) => e.map((x) => x.place);
+    const simple = { supports: SUPPORTS.simplySupported, pointLoad: 100 };
+    const fixed = { supports: SUPPORTS.fixed };
+    // Constant on each side of the load: −P/2 from the load on, +P/2 from the left end.
+    expect(places(shear({ ...simple, loadPosition: 0.5 }))).toEqual([0.5, 0]);
+    // The same with the jump inside an element.
+    expect(places(shear({ ...simple, loadPosition: 0.3 }))[0]).toBeCloseTo(0.3, 14);
+    // −qL²/12 at both ends; −PL/8 at both ends.
+    const near = (e: { place: number }[]) => places(e).map((x) => Math.round(x * 1e9) / 1e9);
+    expect(near(moment({ ...fixed, uniformLoad: 500 }))).toEqual([0, 0.5]);
+    expect(near(moment({ ...fixed, loadPosition: 0.5, pointLoad: 80 }))).toEqual([0, 0.5]);
+    // Reversed, the same places change roles.
+    expect(near(moment({ ...fixed, uniformLoad: -500 }))).toEqual([0.5, 0]);
+  });
+
+  it('a load on a support is the support’s, not the beam’s', () => {
+    const on = (over: Partial<BeamParams>) => {
+      const r = forces(params({ pointLoad: 100, ...over }));
+      const near = (key: string) => [...r[key]!].map((v) => Math.round(v * 1e9) / 1e9 + 0);
+      return {
+        R: near('staticReactions'),
+        outer: near('staticShearsAtLoad'),
+        extremes: near('staticShearExtremes'),
+      };
+    };
+    const simple = { supports: SUPPORTS.simplySupported };
+    expect(on({ ...simple, loadPosition: 1 })).toEqual({
+      R: [0, 100],
+      outer: [0, -100],
+      extremes: [0, 0],
+    });
+    expect(on({ ...simple, loadPosition: 0 })).toEqual({
+      R: [100, 0],
+      outer: [100, 0],
+      extremes: [0, 0],
+    });
+  });
+
+  it('a beam just let go carries a moment that the static forces do not show', () => {
+    const p = params({ preload: 20 });
+    const s = start(p);
+    const r = engine.results!(s);
+    for (const key of Object.keys(r).filter((k) => /Moment|Shear|Reaction/.test(k)))
+      expect(
+        [...r[key]!].every((v) => v === 0),
+        key,
+      ).toBe(true);
+    // The elastic moment at the root, −EI w″, from the shape the beam has now: −PL.
+    const l = p.L / p.elements;
+    const [w, slope] = [r.deflections!, r.slopes!];
+    const bend = (6 * (w[1]! - w[0]!)) / l - 4 * slope[0]! - 2 * slope[1]!;
+    expect((-p.EI * bend) / l).toBeCloseTo(-20, 9);
   });
 
   it('a peak between nodes, where the shear crosses zero', () => {

@@ -113,6 +113,9 @@ export interface BeamState {
   readonly stepMatrix: Float64Array;
   /** Where the point load acts, over the element length: a whole number when it is at a node. */
   loadAt: number;
+  /** Scratch for `results`: the forces among which the extremes are looked for, and where they are. */
+  readonly forceValues: Float64Array;
+  readonly forcePlaces: Float64Array;
   /** Scratch for `step`. */
   readonly rhs: Float64Array;
   readonly mean: Float64Array;
@@ -446,22 +449,34 @@ function findModes(s: BeamState): void {
 /** Places whose values agree this closely, over the largest in size, count as equal. */
 const TIE = 1e-9;
 
-/** Puts `value`, found at x, in place of the least or the greatest so far if it beats it. */
-function keepExtremes(
+/**
+ * The least and greatest of the `count` candidates `values`, found at `places` in increasing order,
+ * and where each is: the first place that ties with the extreme itself. The extremes have to be
+ * known before any tie is judged. Comparing each candidate with the best one so far instead would
+ * skip a place that ties with the true extreme but not by enough to replace its neighbour.
+ */
+function pickExtremes(
+  values: Float64Array,
+  places: Float64Array,
+  count: number,
   extremes: Float64Array,
   positions: Float64Array,
-  tie: number,
-  value: number,
-  x: number,
 ): void {
-  if (value < extremes[0]! - tie) {
-    extremes[0] = value;
-    positions[0] = x;
+  let least = values[0]!;
+  let greatest = values[0]!;
+  for (let i = 1; i < count; i++) {
+    least = Math.min(least, values[i]!);
+    greatest = Math.max(greatest, values[i]!);
   }
-  if (value > extremes[1]! + tie) {
-    extremes[1] = value;
-    positions[1] = x;
-  }
+  const tie = TIE * Math.max(Math.abs(least), Math.abs(greatest));
+  let i = 0;
+  while (values[i]! - least > tie) i++;
+  extremes[0] = values[i]!;
+  positions[0] = places[i]!;
+  i = 0;
+  while (greatest - values[i]! > tie) i++;
+  extremes[1] = values[i]!;
+  positions[1] = places[i]!;
 }
 
 /**
@@ -525,44 +540,58 @@ function findStaticForces(s: BeamState): void {
   R[1] = s.held[2 * n] ? -(atEnd ? vp[1]! : V[last]!) : 0;
   C[1] = s.held[2 * n + 1] ? M[last]! : 0;
 
-  // The least and greatest of each, and where. The shear is straight between loads, so it is
-  // extreme at an element's end or beside the point load; the moment is too, or where V = 0.
-  const me = out.staticMomentExtremes;
-  const mx = out.staticMomentExtremePositions;
-  const ve = out.staticShearExtremes;
-  const vx = out.staticShearExtremePositions;
-  let tieM = 0;
-  let tieV = 0;
-  for (let i = 0; i <= last; i++) {
-    tieM = Math.max(tieM, Math.abs(M[i]!));
-    tieV = Math.max(tieV, Math.abs(V[i]!));
-  }
-  tieM *= TIE;
-  tieV *= TIE;
-  me.fill(M[0]!);
-  ve.fill(V[0]!);
-  mx.fill(0);
-  vx.fill(0);
+  // The candidates for the least and greatest, from left to right: both ends of every element, both
+  // sides of a point load inside one, and the places inside where V = 0, for the moment. Between
+  // these the shear is straight and the moment has no peak. What the shear would be outside a load
+  // at an end of the beam is the support's, and is not a candidate.
+  const { forceValues: values, forcePlaces: places } = s;
+  let count = 0;
   for (let e = 0; e < n; e++) {
-    const i = 2 * e;
+    values[count] = V[2 * e]!;
+    places[count++] = out.positions[e]!;
+    if (inside && e === at) {
+      for (let k = 0; k < 2; k++) {
+        values[count] = vp[k]!;
+        places[count++] = out.positions[e]! + z * l;
+      }
+    }
+    values[count] = V[2 * e + 1]!;
+    places[count++] = out.positions[e + 1]!;
+  }
+  pickExtremes(values, places, count, out.staticShearExtremes, out.staticShearExtremePositions);
+
+  count = 0;
+  for (let e = 0; e < n; e++) {
     const left = out.positions[e]!;
     const right = out.positions[e + 1]!;
-    const split = inside && e === at ? left + z * l : right;
-    keepExtremes(me, mx, tieM, M[i]!, left);
-    keepExtremes(ve, vx, tieV, V[i]!, left);
-    const x = V[i]! / s.q; // past the element, or not a number, when there is nothing to find
-    if (x > 0 && left + x < split) keepExtremes(me, mx, tieM, M[i]! + 0.5 * V[i]! * x, left + x);
-    if (inside && e === at) {
-      keepExtremes(me, mx, tieM, mp[0]!, split);
-      keepExtremes(ve, vx, tieV, vp[0]!, split);
-      keepExtremes(ve, vx, tieV, vp[1]!, split);
-      const r = vp[1]! / s.q;
-      if (r > 0 && split + r < right)
-        keepExtremes(me, mx, tieM, mp[1]! + 0.5 * vp[1]! * r, split + r);
+    const loaded = inside && e === at;
+    const split = loaded ? left + z * l : right;
+    values[count] = M[2 * e]!;
+    places[count++] = left;
+    if (s.q !== 0) {
+      const x = V[2 * e]! / s.q;
+      if (x > 0 && left + x < split) {
+        values[count] = M[2 * e]! + 0.5 * V[2 * e]! * x;
+        places[count++] = left + x;
+      }
     }
-    keepExtremes(me, mx, tieM, M[i + 1]!, right);
-    keepExtremes(ve, vx, tieV, V[i + 1]!, right);
+    if (loaded) {
+      for (let k = 0; k < 2; k++) {
+        values[count] = mp[k]!;
+        places[count++] = split;
+      }
+      if (s.q !== 0) {
+        const x = vp[1]! / s.q;
+        if (x > 0 && split + x < right) {
+          values[count] = mp[1]! + 0.5 * vp[1]! * x;
+          places[count++] = split + x;
+        }
+      }
+    }
+    values[count] = M[2 * e + 1]!;
+    places[count++] = right;
   }
+  pickExtremes(values, places, count, out.staticMomentExtremes, out.staticMomentExtremePositions);
 }
 
 // ---- State -------------------------------------------------------------------------------------
@@ -602,6 +631,9 @@ function build(p: Readonly<BeamParams>): BeamState {
     stiffness: new Float64Array(WIDTH * 2 * nodes),
     stepMatrix: new Float64Array(WIDTH * 2 * nodes),
     loadAt: loadPlace(p.loadPosition, n),
+    // Two ends and a peak an element, and two sides of the load with a second peak in one of them.
+    forceValues: new Float64Array(3 * n + 3),
+    forcePlaces: new Float64Array(3 * n + 3),
     rhs: new Float64Array(2 * nodes),
     mean: new Float64Array(2 * nodes),
     out: {

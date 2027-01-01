@@ -4,7 +4,7 @@
   that bending moments, shear forces and support reactions come first and come together. He answered
   this document's two questions on 2026-12-29 (section 5): that work starts after Beam 0.1.0 is
   released, and the later steps wait for a named need. **1a, the static forces, is built (2027-01-01)**
-  and waits for its physics review.
+  and waits for the owner's sign-off on the changes its review asked for.
 - **Date:** 2026-12-29
 - **Source:** the owner's "Beam future development priorities", written with the findings of the 0.1.0
   physics review (not checked in). Checked against this repository's `main` at `0a6c3ff`.
@@ -73,7 +73,9 @@ only as 1/k. At the default settings and with no damping, the velocity is alread
 its peak, against 1.6 % for the deflection. Moments should behave about as badly, and an undamped shear
 history may have no peak that settles as the mesh and step are refined. So 1b needs convergence evidence
 of its own for each peak and its position, probably with damping, and may need the first item of order 5
-(numerical damping of the highest modes, such as generalised-α) before it can be offered.
+(numerical damping of the highest modes, such as generalised-α) before it can be offered. The second physics review (2027-01-01) adds: before any coupling through
+them, check the dynamic reactions, the elastic and damping moments, the balance with inertia, and the
+convergence of the peaks.
 
 ## 4. Later steps
 

@@ -193,8 +193,9 @@ revised version with notes the same day; the
 [model card](../engines/beam/MODEL.md#physics-review) records them. Released at 0.1.0 on 2027-01-01.
 
 **After the first release (2027-01-01):** static moments, shears and reactions, step 1a of the
-[roadmap](exploration-beam-roadmap.md), are built for 0.2.0 and wait for their
-[physics review](beam-physics-review.md#second-review-the-static-forces).
+[roadmap](exploration-beam-roadmap.md), are built for 0.2.0. JRJune's
+review asked for changes, which are
+[made](beam-physics-review.md#changes-after-the-second-review-2027-01-01); his sign-off is awaited.
 
 ### Step 4: `torsional-modes`
 

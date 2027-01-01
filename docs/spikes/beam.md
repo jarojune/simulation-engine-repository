@@ -178,7 +178,8 @@ and nothing in `step`. Choices the roadmap left open:
 - **A load meant for a node is put on it.** 0.28 × 25 comes out as 7.000000000000001, which would hide the
   jump inside an element.
 - **Extremes carry their signs,** least and greatest, because a fixed beam has both, and ties go to the
-  leftmost place, or rounding would pick between the two ends of a symmetric beam.
+  leftmost place, or rounding would pick between the two ends of a symmetric beam. The first version judged ties while
+  it searched, and could miss the leftmost; the physics review found it. The extreme is now found first.
 - **The snapshot is unchanged,** so the gallery lists the new results but does not draw them.
 
 Measured at the fixed seeds; "ratio" is measured ÷ tolerance, at its worst:

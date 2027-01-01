@@ -9,8 +9,10 @@ an engineer's judgment, the references, and how to record the outcome.
 [each point is answered below](#changes-after-the-first-review-2026-12-29). He approved the revised
 version with notes the same day**; the [model card](../engines/beam/MODEL.md#physics-review) records it.
 
-**A second review is asked for: [the static forces](#second-review-the-static-forces)** added on
-2027-01-01 for 0.2.0. The rest of this guide is about 0.1.0.
+**The second review is of [the static forces](#second-review-the-static-forces)** added on 2027-01-01 for
+0.2.0. JRJune asked for changes the same day; they are
+[made](#changes-after-the-second-review-2027-01-01) and wait for his sign-off. The rest of this guide is
+about 0.1.0.
 
 The version reviewed is the 0.1.0 in this repository. It is not published, and will not be until
 phase 5's engines are (P6-D2). The engine uses only +, −, ×, ÷ and √, so the kernel's exact maths
@@ -232,10 +234,11 @@ forces and stress under Known limitations. Then `findStaticForces` in
 | `static-extremes`     | The least and greatest moment and shear are exact where they are reported, and nothing on a fine grid goes beyond them                      | 4 × 10⁻¹⁵ to 4.5 × 10⁻¹¹                 | The same; beyond them, + 10⁻⁹ for ties | 0.21  |
 | `static-equilibrium`  | The reactions balance the loads, the shear falls by the point load and the moment does not jump, over 1,000 random beams                    | 0.30 of the tolerance, at the worst beam | The same                               | 0.30  |
 
-Measured values are over P + qL, and for moments over (P + qL)L. A sweep of 200 random seed bases
-ran the 127 tests 200 times (25,400 test runs) with no failure.
+Measured values are over F = |P| + |q|L, and for moments over FL: sizes, since opposing loads can add up
+to nothing and still bend the beam. @SWEEP@
 
-Points that need judgment:
+Points that needed judgment, all four answered
+[below](#changes-after-the-second-review-2027-01-01):
 
 1. **The signs.** Sagging positive, V = dM/dx, and reactions positive against the loads. Are these the ones
    a host would expect?
@@ -246,6 +249,50 @@ Points that need judgment:
    double a moment. Is the warning plain enough?
 4. **No reference code.** The four claims compare with statics and textbook end couples, not with Chrono or
    ROSS. Are closed forms enough here, as the exact independent answer?
+
+### Changes after the second review (2027-01-01)
+
+JRJune found the force equations sound, accepted all four recommendations, and asked for one correction
+before approval. His own run of the 18 static-force tests, with another random generator, passed all
+four claims at the same margins.
+
+**The correction.** The search judged ties against the best value so far, so a place could be passed over
+that ties with the true extreme. His case reproduced: a 1 m cantilever of 8 elements with 20 N at the tip
+and −3 × 10⁻⁸ N/m reported its greatest shear at 0.750 m, and now reports it at 0.375 m. `pickExtremes`
+lists the candidates, finds the least and greatest, and only then takes the leftmost that ties. No
+force changed beyond the tie, and the golden traces recorded before still match.
+
+**The acceptance checks.**
+
+1. **Candidates:** element ends, both sides of a point load inside the beam, and the roots of V = 0.
+   Values outside a load on an end of the beam are left out, and no root is sought when q = 0.
+2. **Order:** the extremes first, then the tie at 10⁻⁹ of the field's largest size, then the smallest
+   place, with the value there.
+3. **Tests:** his case, its reversal, and the same beam at 10 and 16 elements; flat stretches, equal
+   peaks, jumps inside an element, zero loads. `static-extremes` now also compares values and places with a
+   search of the closed forms that solves V = 0 on each side of the load, and keeps the fine grid. A
+   further 1,000 random beams with nearly flat forces check the tie rule. Put back, the old search
+   fails three of these tests.
+
+**One limit found on the way.** At 32 elements rounding reaches about a
+tenth of the tie, so in his case the place is
+0.281 m and not the 0.344 m of exact arithmetic. The force is right to rounding. The card says so.
+
+**The four decisions.**
+
+1. **Signs:** kept. The card adds the shear just inside an end that carries a load, what the outer value of
+   `staticShearsAtLoad` is, and the 100 N case on the right support, which is also a test.
+2. **Tolerances:** kept. The scale is written F = |P| + |q|L, the allowance is called empirical and kept apart
+   from the tie rule, and unloaded beams are tested for exact zeros.
+3. **Static only:** kept. The manifest and card say not to couple another model through
+   `staticReactions`, and how to label a diagram. The released cantilever is in the card and is a test:
+   static forces of zero, and −20 N·m of elastic moment at the root. The doubling is tied to its one
+   ideal case. What forces in motion need first is in the [roadmap](exploration-beam-roadmap.md).
+4. **Independent checks:** closed forms and equilibrium accepted for these cases, with no outside code. The
+   card cites a structural analysis text for the signs and the fixed-end couples. **That citation has not
+   been checked against the book** (`needsChecking`).
+
+**Left:** JRJune's sign-off.
 
 ## References
 

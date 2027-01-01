@@ -133,7 +133,7 @@ export const MANIFEST: EngineManifest = {
       ...MOMENT,
       label: 'Static bending moment',
       description:
-        'At both ends of each element, at rest under the loads in effect: element e (from 0) has its left end at 2e and its right end at 2e + 1. Positive the way a positive load bends a supported span: M = −EI w″.',
+        'At both ends of each element, in static equilibrium under the loads in effect, not as the beam moves: element e (from 0) has its left end at 2e and its right end at 2e + 1. Positive the way a positive load bends a supported span: M = −EI w″.',
     },
     {
       key: 'staticShears',
@@ -153,21 +153,21 @@ export const MANIFEST: EngineManifest = {
       quantity: 'F',
       label: 'Static shear force at the point load',
       description:
-        'Just left and just right of it: the shear falls by the load. With the load at an end of the beam, the outer value is what the support carries.',
+        'Just left and just right of it: the shear falls by the load. With the load at an end of the beam there is no beam on the outer side, and the outer value is the support’s: its reaction at the left end, minus its reaction at the right.',
     },
     {
       key: 'staticReactions',
       quantity: 'F',
       label: 'Static support reaction',
       description:
-        'The force of the support at the left end, then at the right end, on the beam, positive against positive loads. 0 at a free end.',
+        'The force of the support at the left end, then at the right end, on the beam, positive against positive loads, a load on the support included. 0 at a free end. For the beam at rest: not the force a moving beam puts on its supports, so not one to couple another model with.',
     },
     {
       key: 'staticReactionCouples',
       ...MOMENT,
       label: 'Static support couple',
       description:
-        'The couple of the support at the left end, then at the right end, on the beam, positive against a positive slope. 0 where the support lets the beam turn.',
+        'The couple of the support at the left end, then at the right end, on the beam, positive against a positive slope. 0 where the support lets the beam turn. For the beam at rest, as the reactions are.',
     },
     {
       key: 'staticMomentExtremes',
@@ -181,20 +181,21 @@ export const MANIFEST: EngineManifest = {
       ...LENGTH,
       label: 'Where the static bending moment is extreme',
       description:
-        'From the left end, for the least, then the greatest. The leftmost of places that tie to within 10⁻⁹ of the largest in size.',
+        'From the left end, for the least, then the greatest. The leftmost of the element ends, the point load and the interior peaks that tie with the extreme to within 10⁻⁹ of the largest in size, so it can change with the mesh.',
     },
     {
       key: 'staticShearExtremes',
       quantity: 'F',
       label: 'Extreme static shear forces',
-      description: 'The least, then the greatest, anywhere between the ends, signs counted.',
+      description:
+        'The least, then the greatest, inside the beam, signs counted. The jump at a load on an end of the beam is the support’s and is left out.',
     },
     {
       key: 'staticShearExtremePositions',
       ...LENGTH,
       label: 'Where the static shear force is extreme',
       description:
-        'From the left end, for the least, then the greatest; the leftmost of places that tie, as for the moment.',
+        'From the left end, for the least, then the greatest; the leftmost of the element ends and the point load that tie, as for the moment.',
     },
     {
       key: 'frequencies',
@@ -283,7 +284,7 @@ export const MANIFEST: EngineManifest = {
     notes: [
       'Static deflections, natural frequencies and mode shapes are checked against exact solutions for all three supports from 8 to 32 elements, and frequencies against ROSS for two steel shafts. EI, ρA and L only scale the results, which is checked across their ranges, so one beam stands for all with the same mesh, supports, load position, damping ratio and steps a period.',
       'Between nodes the static reading misses the exact value by at most |P|ℓ³/(192 EI) + |q|ℓ⁴/(384 EI), with ℓ the element length. That bound is not for the moving deflection.',
-      'Static moments, shears, reactions and extremes are checked against closed forms for all three supports from 8 to 32 elements, and equilibrium over random beams and loads. They are the forces at rest under the loads in effect, not those of the motion, which the engine does not report. Those can be larger: with no damping, a load put on the middle of a simply supported beam at once doubles the moment there for an instant.',
+      'Static moments, shears, reactions and extremes are checked against closed forms for all three supports from 8 to 32 elements, and equilibrium over random beams and loads. They are the forces in static equilibrium under the loads in effect, not those of the motion, which the engine does not report: label a diagram of them so, and do not couple another model through `staticReactions`. A beam just let go has static forces of zero while it is still bent and about to swing.',
       'The motion is checked mode by mode at the default step for each support, against the exact series for a sudden load at midspan on simple supports (no damping; 200 to 10,000 steps a period), and against Project Chrono at the three presets. Other settings are permitted but not checked point by point, and nothing is compared with measurements of a real beam.',
       '200 steps a period suits motion the first mode dominates. A mode of angular frequency ω turns by 2 atan(ωh/2) a step instead of ωh: 0.008 % slow for the first mode, 2.4 % for a cantilever’s third and 30 % for its sixth. For a higher mode k, raise stepsPerPeriod towards 200 ω_k/ω₁. After a sudden load with no damping, the velocity at the default settings is wrong by up to 19 % of its peak, the deflection by 1.6 % of its static value.',
       'Small deflections and slopes only: `diagnostics` reports `large-deflection` when the beam bends, or would rest, more than a tenth of its length from straight, and `large-slope` when |dw/dx| passes 0.15 anywhere along it. Both are advice, and no warning does not show that the model fits a real beam.',
@@ -306,6 +307,12 @@ export const MANIFEST: EngineManifest = {
       locator: 'ch. 8 and 12',
       supports:
         'the lateral vibration of beams, its frequency equations and mode shapes, and the beam finite element',
+    },
+    {
+      key: 'hibbeler-structural',
+      locator: 'ch. 4 and the table of fixed-end moments',
+      supports:
+        'the signs of the shear force and bending moment, dV/dx = −q and dM/dx = V, and the end couples of a beam with fixed ends',
     },
     {
       key: 'newmark-1959',
