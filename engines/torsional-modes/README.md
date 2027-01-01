@@ -1,10 +1,10 @@
 # @simengr/torsional-modes
 
-A shaft line in twist: rotors in a row, joined by elastic shafts and gears. A host describes the line
-and the torques that come round as it turns. The engine gives its natural frequencies and mode shapes,
-the running speeds at which those torques meet them, and the torque they set swinging in each shaft. A
-contract v2 engine, and the first in which time means nothing: one step evaluates it. Checked against
-closed forms, Holzer's method, ROSS and Driveline's motion in time.
+A shaft line in twist: rotors in a row, joined by elastic shafts and gears. A host describes the
+line and the torques that come round as it turns. The engine gives its natural frequencies and mode
+shapes, the running speeds at which those torques meet them, and the torque they set swinging in
+each shaft. A contract v2 engine, and the first in which time means nothing: one step evaluates it.
+Checked against closed forms, Holzer's method, ROSS and Driveline's motion in time.
 
 ```ts
 import { torsionalModes } from '@simengr/torsional-modes';
@@ -47,6 +47,7 @@ npm install @simengr/torsional-modes @simengr/kernel
 `pnpm golden:record torsional-modes` once the claims passed (P4-D12). The conformance suite
 checks that the package reproduces every one of them bit for bit.
 
-Part of the [Simulation Engine Repository](https://github.com/jarojune/simulation-engine-repository).
+Part of the [Simulation Engine
+Repository](https://github.com/jarojune/simulation-engine-repository).
 
 Licence: MIT.
