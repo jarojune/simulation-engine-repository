@@ -2,7 +2,7 @@
 
 **Status: built in phase 4, step 5 (2026-12-17); structured models and `results` added in
 phase 5, step 2 (2026-12-18, [ADR 0027](adr/0027-model-input-and-results.md)), within version
-1; `@simengr/protocol` is unreleased until phase 4's step 8.**
+1; published as `@simengr/protocol` 0.1.0 (phase 4, step 8).**
 This is the contract for programs in other languages (P4-D4). `simengr serve`, in
 [`@simengr/protocol`](../packages/protocol/README.md), implements it; its tests drive it as a
 child process. A change in meaning makes version 2; additions (a new operation, a new field in
@@ -232,8 +232,7 @@ checkpoint at that step.
 
 ## Engines
 
-`simengr` serves the engines `@simengr/protocol` depends on (P4-D5): the six published in
-phase 3, and phase 5's as each is built, `vibration-lab` and `pipe-network` so far. To serve another,
-install its package where the command runs and add `--engine <package>`, or give a path to a
+`simengr` serves the engines `@simengr/protocol` depends on (P4-D5): the ten published in
+phases 2, 3, 5 and 6. To serve another, install its package where the command runs and add `--engine <package>`, or give a path to a
 module, `--engine ./my-engine.js`. Every engine the module exports is served, beside the
 built-in ones, and replaces one of them with the same id. The engines themselves know nothing of the protocol.

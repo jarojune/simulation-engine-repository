@@ -7,8 +7,8 @@ import { pistonLab } from '@simengr/piston-lab';
 ```
 
 It implements the engine contract from `@simengr/kernel`, and uses `@simengr/equations` for
-the models it checks against; it takes both as peer dependencies (P3-D2): kernel 0.3.0 or any
-later 0.x release, whose contract additions its manifest uses. Its page in the
+the models it checks against; it takes both as peer dependencies (P3-D2): kernel 0.4.0 and
+equations 0.2.0, or any later 0.x release, for their exact maths. Its page in the
 [engine gallery](https://simengr-gallery.pages.dev/piston-lab/) shows the same
 datasheet, the verification record and a live demo.
 

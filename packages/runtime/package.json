@@ -1,6 +1,6 @@
 {
   "name": "@simengr/runtime",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Runs contract engines: a deterministic driver with inputs, runUntil and per-frame diagnostics, a host for a Web Worker or the main thread, and an estimator for running means with block-averaged standard errors. Pure TypeScript, headless.",
   "license": "MIT",
   "repository": {
@@ -38,7 +38,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
-    "@simengr/kernel": "workspace:>=0.2.0 <1.0.0"
+    "@simengr/kernel": "workspace:>=0.4.0 <1.0.0"
   },
   "devDependencies": {
     "@simengr/heat-grid": "workspace:*",

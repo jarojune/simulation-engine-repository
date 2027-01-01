@@ -30,7 +30,7 @@ never edited to change a decision: a later record supersedes them.
 | [0023](0023-nightly-random-seed-runs.md)        | A nightly workflow runs every engine's tests at random seeds                                    | accepted                                             |
 | [0024](0024-tolerances-tuned-to-a-seed.md)      | A test tuned to its seed may change, with the evidence and a physics review                     | accepted                                             |
 | [0025](0025-scope-beyond-physics.md)            | Engines may model mechanistic systems beyond physics, one domain at a time                      | accepted                                             |
-| [0026](0026-protocol-package.md)                | `@simengr/protocol` is a Node-only package, the `simengr` CLI, and nothing depends on it        | accepted                                             |
+| [0026](0026-protocol-package.md)                | `@simengr/protocol` is a Node-only package, the `simengr` CLI, and nothing depends on it        | accepted; amended 2026-12-29                         |
 | [0027](0027-model-input-and-results.md)         | An engine may take a structured model, checked against a schema, and return per-element results | accepted 2026-12-18; amends 0011                     |
 | [0028](0028-solver-ledger-class.md)             | A ledger may close to an iterative solver's tolerance                                           | accepted 2026-12-18; amends 0011                     |
 | [0029](0029-steps-of-varying-length.md)         | A step always covers its dt; an engine may offer a shorter one that lands on an event           | accepted 2026-12-22; amends 0011                     |

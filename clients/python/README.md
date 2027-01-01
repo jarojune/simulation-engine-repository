@@ -9,7 +9,7 @@ step 7, P4-D7); it is not published to PyPI in phase 4.
 
 ```console
 $ python3 clients/python/replay.py run.json
-MATCHED  run.json: heat-grid 0.1.2, 600 steps, 13 checkpoints bit for bit
+MATCHED  run.json: heat-grid 0.2.0, 600 steps, 13 checkpoints bit for bit
 1 records: 1 matched, 0 differed, 0 differed on lenient engines (reported only), 0 errors
 ```
 

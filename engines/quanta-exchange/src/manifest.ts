@@ -18,7 +18,7 @@ const EV = 1.602_176_634e-19;
 
 export const QUANTA_EXCHANGE_MANIFEST: EngineManifest = {
   id: 'quanta-exchange',
-  version: '0.1.2',
+  version: '0.2.0',
   contract: '2',
   model:
     'Two Einstein solids sharing q energy quanta, one quantum hopping between oscillators chosen at random, or the Ehrenfest urn: random hops that visit every microstate equally often, so that the macrostate follows the multiplicity',

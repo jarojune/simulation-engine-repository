@@ -1,8 +1,7 @@
 {
   "name": "@simengr/vibration-lab",
   "version": "0.1.0",
-  "private": true,
-  "description": "Vibration Lab: a contract v2 engine. Generated from the template engine, a damped harmonic oscillator; describe the new engine here.",
+  "description": "Vibration Lab: a driven, damped mass on a spring, with an energy ledger that closes to rounding; a contract v2 engine checked against the analytic solutions and Project Chrono.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -39,7 +38,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
-    "@simengr/kernel": "workspace:>=0.3.0 <1.0.0"
+    "@simengr/kernel": "workspace:>=0.4.0 <1.0.0"
   },
   "devDependencies": {
     "@simengr/kernel": "workspace:*",

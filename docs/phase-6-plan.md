@@ -2,8 +2,8 @@
 
 **Status: accepted (2026-12-22); steps 0 and 2 done** (`steady` is built, and
 [ADR 0031](adr/0031-steady-engines.md) is accepted)**; step 3 under way** (`beam` is built and passed
-its go/no-go, with a gallery page; its physics review is approved with notes, and its release
-is left). JRJune answered the plan's six questions on
+its go/no-go, with a gallery page; its physics review is approved with notes, and it is
+in the kernel 0.4.0 release, prepared on 2026-12-29). JRJune answered the plan's six questions on
 2026-12-22, each as recommended (section 7), and accepts its other decisions by merging pull
 request 96.
 

@@ -1,5 +1,22 @@
 # @simengr/equations
 
+## 0.2.0
+
+### Minor Changes
+
+- Head-loss laws for full pipes, and exact maths (phases 4 and 5).
+
+  - **In the registry**, as toolkit equations: `reynolds-pipe`, `darcy-weisbach`,
+    `laminar-friction-factor`, `hagen-poiseuille`, `colebrook-white`, `swamee-jain`,
+    `hazen-williams`, `chezy-manning` and `minor-loss`.
+  - **A new entry point, `@simengr/equations/models/head-loss`**: the laws as EPANET 2.2 computes
+    them, with each head loss's gradient, allocation-free. Ten claims check them.
+  - **Exact maths**: every equation and model takes `exp`, `log`, `pow`, `sin` and their kin from
+    the kernel's `exact` instead of from `Math`, so results are the same bits in every JavaScript
+    engine. They can differ from 0.1.1's in the last digits.
+
+  Needs kernel 0.4.0.
+
 ## 0.1.1
 
 ### Patch Changes

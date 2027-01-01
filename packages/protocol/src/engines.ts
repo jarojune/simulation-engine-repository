@@ -1,8 +1,7 @@
 /**
  * Where the CLI finds engines (docs/phase-4-plan.md, P4-D5). The package depends on the
- * repository's engines and serves them by id: the six published ones, and those of phases 5
- * and 6 as each is built (Vibration Lab, Pipe Network, Driveline, Beam). A host that needs another
- * engine installs its package and names it with `--engine <package or file>`; every engine that
+ * repository's engines and serves them by id: the ten published ones. A new engine joins
+ * at its first release, since npm could not install a private one. A host that needs another engine installs its package and names it with `--engine <package or file>`; every engine that
  * module exports is served beside the built-in ones, and replaces one of them that has the same id.
  */
 

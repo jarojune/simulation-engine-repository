@@ -1,7 +1,6 @@
 {
   "name": "@simengr/protocol",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "The simengr command-line tool and its JSON protocol: drive any @simengr engine from another program or language over newline-delimited JSON on stdio, replay run records and run batch sweeps in parallel. Node only.",
   "license": "MIT",
   "repository": {

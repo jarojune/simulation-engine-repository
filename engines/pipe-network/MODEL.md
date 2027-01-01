@@ -427,8 +427,10 @@ tolerance, seed or statement changed, and every claim passes ([the numbers, old 
 new](../../docs/spikes/phase4-exact-maths.md)). JRJune confirmed the
 measured values and the 200-seed sweep on 2026-12-28 (P4-D9's light re-check).
 
-**Before the release**, the full verification must be run again on the release candidate, as the
-review asks.
+**On the release candidate (2026-12-28)**, the full verification ran again, as the review asks: all
+100 claim results pass at their fixed seeds, the 27 golden traces reproduce, and the package's 150
+tests pass at 200 random seeds each, 30,000 test runs with no failure
+([release checks](../../docs/spikes/phase4-release.md)).
 
 The `epanet` claim against OWA-EPANET is the independent check of the solver (P4-D11). The
 [reviewer's guide](../../docs/pipe-network-physics-review.md) lists what to read, every claim

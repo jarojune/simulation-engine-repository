@@ -2,17 +2,14 @@
 
 The `simengr` command: run any `@simengr` engine from another program, in any language, over
 newline-delimited JSON on stdio; replay run records; and run batch sweeps in parallel. It
-serves the repository's engines, and any other engine package you name. Node only.
-
-> Unreleased: this package is built in phase 4, step 5, and is published at the phase's
-> release step.
+serves the repository's published engines, and any other engine package you name. Node only.
 
 ```console
 $ npx simengr list
-heat-grid        0.1.2  Heat Grid
+heat-grid        0.2.0  Heat Grid
 …
 $ npx simengr replay run.json
-Matched: heat-grid 0.1.2, 9 checkpoints over 800 steps, bit for bit.
+Matched: heat-grid 0.2.0, 9 checkpoints over 800 steps, bit for bit.
 $ npx simengr sweep ising.json --jobs 8 --csv --out ising.csv
 ```
 

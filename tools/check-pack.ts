@@ -14,6 +14,8 @@
  *      then runs the installed engine: its manifest passes `checkManifest` from the installed
  *      kernel, every preset steps to finite observables, its verification.json is for this
  *      version with every claim passed, and the conformance suite's worker check passes.
+ *   7. runs the installed `simengr` command (ADR 0026): it lists its engines, serves a run and
+ *      replays that run's record.
  *
  * Run `pnpm test` and `pnpm build` first. Run with `pnpm check:pack`.
  */
@@ -226,7 +228,7 @@ if (problems.length) throw new Error(problems.join('\\n'));`;
     // Each installed engine runs from plain Node against the installed kernel and verify.
     for (const t of tarballs.filter((x) => x.engine)) {
       const engineCheck = `import { readFileSync } from 'node:fs';
-import { checkManifest, isEngineV2, clampParams, defaultParams, createRng } from '@simengr/kernel';
+import { checkManifest, isEngineV2, clampParams, defaultParams, createRng, exampleModel, prepareModel } from '@simengr/kernel';
 import { checkWorkerDeterminism } from '@simengr/verify/conformance';
 const name = ${JSON.stringify(t.name)};
 const url = import.meta.resolve(name);
@@ -241,16 +243,18 @@ const v = JSON.parse(readFileSync(new URL('verification/verification.json', impo
 if (v.version !== pkg.version) problems.push(\`verification.json is for \${v.version}\`);
 if (v.summary.claimsPassed !== v.summary.claims) problems.push('verification.json records failed claims');
 const presets = engine.manifest.presets ?? [];
+// The preset's structured model, or the default one; undefined for an engine that takes none.
+const modelOf = (preset) => prepareModel(engine.manifest, exampleModel(engine.manifest, preset.model)?.model);
 for (const preset of presets) {
   const p = clampParams(engine.params, { ...defaultParams(engine.params), ...preset.params });
   const rng = createRng(1);
-  const s = engine.init(p, rng);
+  const s = engine.init(p, rng, modelOf(preset));
   const dt = engine.timestep(p);
   for (let i = 0; i < 20; i++) engine.step(s, p, dt, rng);
   for (const [k, x] of Object.entries(engine.observe(s, p)))
     if (typeof x !== 'number') problems.push(\`preset \${preset.id}: \${k} is not a number\`);
 }
-const cases = presets.slice(0, 2).map((pr) => ({ name: pr.id, params: pr.params, steps: 50, every: 10 }));
+const cases = presets.slice(0, 2).map((pr) => ({ name: pr.id, params: pr.params, steps: 50, every: 10, model: modelOf(pr) }));
 problems.push(...(await checkWorkerDeterminism(engine, { url, export: exportName }, cases, 1)));
 if (problems.length) throw new Error(problems.join('\\n'));
 console.log(\`\${exportName}: manifest, \${presets.length} presets, verification.json \${v.summary.claimsPassed}/\${v.summary.claims} claims, worker check\`);`;
@@ -263,6 +267,30 @@ console.log(\`\${exportName}: manifest, \${presets.length} presets, verification
           `installed engine check failed:\n${(err as { stderr?: string }).stderr ?? err}`,
         );
       }
+    }
+
+    // The installed command, as another program would start it.
+    const bin = join(app, 'node_modules/@simengr/protocol/dist/cli.js');
+    try {
+      const simengr = (args: string[], input = '') =>
+        execFileSync(process.execPath, [bin, ...args], { cwd: app, encoding: 'utf8', input });
+      const engines = simengr(['list']).trim().split('\n').length;
+      const requests = [
+        { op: 'open', engine: 'pipe-network' },
+        { op: 'record', run: 'r1', mode: 'start', every: 1 },
+        { op: 'step', run: 'r1', n: 3 },
+        { op: 'record', run: 'r1', mode: 'stop' },
+      ];
+      const replies = simengr(['serve'], requests.map((r) => JSON.stringify(r) + '\n').join(''))
+        .trim()
+        .split('\n')
+        .map((l) => JSON.parse(l) as { ok: boolean; result?: { record?: unknown } });
+      if (!replies.every((r) => r.ok)) throw new Error(`serve: ${JSON.stringify(replies)}`);
+      const replayed = simengr(['replay', '-'], JSON.stringify(replies.at(-1)!.result!.record));
+      if (!replayed.startsWith('Matched')) throw new Error(`replay: ${replayed}`);
+      console.log(`  simengr: lists ${engines} engines, serves a run and replays its record`);
+    } catch (err) {
+      fail('@simengr/protocol', `the installed command failed:\n${String(err)}`);
     }
 
     // The shipped types resolve for a NodeNext consumer.
