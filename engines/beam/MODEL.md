@@ -1,6 +1,6 @@
 # Beam: model card
 
-`@simengr/beam` 0.1.1 · engine contract 2 · physics review: **approved with notes** for 0.1.0;
+`@simengr/beam` 0.2.0 · engine contract 2 · physics review: **approved with notes** for 0.1.0;
 the static forces added since are **approved** (JRJune, 2027-01-01)
 
 Beam computes one straight, uniform beam in bending, held as a cantilever, on two simple supports or

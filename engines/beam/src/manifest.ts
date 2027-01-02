@@ -13,7 +13,7 @@ const SPEED = { dimension: { m: 1, s: -1 }, unit: 'm/s' } as const;
 
 export const MANIFEST: EngineManifest = {
   id: 'beam',
-  version: '0.1.1',
+  version: '0.2.0',
   contract: '2',
   model:
     'A uniform Euler–Bernoulli beam: cubic Hermite finite elements, average-acceleration Newmark in time, with static deflections, moments, shears and reactions, natural frequencies and mode shapes',
