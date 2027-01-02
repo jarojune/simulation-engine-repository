@@ -1,6 +1,6 @@
 {
   "name": "@simengr/beam",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Beam: a uniform beam in bending, its motion under live loads, static deflection, natural frequencies and mode shapes; a contract v2 engine with its verification evidence.",
   "license": "MIT",
   "repository": {

@@ -179,11 +179,11 @@ npm install --save-dev @simengr/verify
 | `@simengr/quanta-exchange` | Einstein solids exchanging quanta, the Ehrenfest urn, a solid against a reservoir                          | 0.2.1   | 3     |
 | `@simengr/monte-carlo`     | Metropolis sampling of the 2D Ising model and a paramagnet                                                 | 0.2.1   | 3     |
 | `@simengr/runtime`         | Engine driver, Web Worker host, `Estimator` (error bars), batch sweeps, run records                        | 0.2.1   | 3     |
-| `@simengr/protocol`        | The `simengr` CLI and a JSON protocol over stdio, so other languages can drive an engine                   | 0.1.1   | 4     |
+| `@simengr/protocol`        | The `simengr` CLI and a JSON protocol over stdio, so other languages can drive an engine                   | 0.1.2   | 4     |
 | `@simengr/vibration-lab`   | A driven mass–spring–damper: free decay, resonance, an energy ledger                                       | 0.1.1   | 5     |
 | `@simengr/pipe-network`    | Steady flows and heads in water pipe networks, EPANET stage 1                                              | 0.1.1   | 5     |
 | `@simengr/driveline`       | Shafts, torsion springs, gears and a friction clutch: rigs, lock-up, vehicle launch                        | 0.1.1   | 5     |
-| `@simengr/beam`            | A beam in bending: motion under live loads, static deflection and forces, natural frequencies, mode shapes | 0.1.1   | 6     |
+| `@simengr/beam`            | A beam in bending: motion under live loads, static deflection and forces, natural frequencies, mode shapes | 0.2.0   | 6     |
 | `@simengr/torsional-modes` | Shaft lines in twist: natural frequencies, mode shapes, critical speeds, response to orders                | planned | 6     |
 
 ## Principles
