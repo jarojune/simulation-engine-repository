@@ -71,6 +71,9 @@ importers:
       '@simengr/thermal-network':
         specifier: workspace:*
         version: link:../../engines/thermal-network
+      '@simengr/torsional-modes':
+        specifier: workspace:*
+        version: link:../../engines/torsional-modes
       '@simengr/vibration-lab':
         specifier: workspace:*
         version: link:../../engines/vibration-lab

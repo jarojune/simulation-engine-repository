@@ -31,7 +31,6 @@ const { page } = Astro.props;
     <code>@simengr/runtime</code> runs an engine off the main thread, as the live demo above
     does: a small worker module serves the engine, and <code>SimHost</code> drives it from the
     page, falling back to the main thread with the same frames if the worker cannot start.
-    {!page.published && <>The runtime is not on npm yet either.</>}
   </p>
   <pre><code>{page.useIt.worker.module}</code></pre>
   <pre><code>{page.useIt.worker.page}</code></pre>
@@ -61,8 +60,14 @@ const { page } = Astro.props;
   </p>
   <pre><code>{page.useIt.protocol.session}</code></pre>
   <p class="note">
-    <code>@simengr/protocol</code> is not on npm yet. Until its release, run it from a checkout
-    of the repository: <code>pnpm simengr</code> in place of <code>npx simengr</code>. The
-    gallery’s tests run these commands and this session against it.
+    {
+      !page.published && (
+        <>
+          Until this engine is on npm, run these from a checkout of the repository, and start the
+          session with <code>simengr serve --engine {page.packageName}</code>.{' '}
+        </>
+      )
+    }
+    The gallery’s tests run these commands and this session.
   </p>
 </section>

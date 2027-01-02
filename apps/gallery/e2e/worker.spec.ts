@@ -19,6 +19,7 @@ import { type Page, expect, test } from '@playwright/test';
 import { ENGINES } from '../src/demo/engines.ts';
 import { demoSpec, presetModel } from '../src/demo/spec.ts';
 import { builtWorker } from './built.ts';
+import { useDemo } from './in-page.ts';
 
 /** Frames per preset, and engine steps per frame (the demo's default speed). */
 const FRAMES = 40;
@@ -203,7 +204,7 @@ test.describe('the built gallery', () => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(String(e)));
       await page.goto(`/${id}/`);
-      await page.locator('.demo-play').click();
+      await useDemo(page, id);
       await expect(page.locator('.demo-status')).toContainText('in a Web Worker');
       await expect(page.locator('.demo-readouts tbody tr:not([hidden])').first()).toBeVisible();
       expect(errors).toEqual([]);

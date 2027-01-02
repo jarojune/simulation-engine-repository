@@ -103,10 +103,20 @@ suite's check that a repeated step changes only `t` passes on it.
 The `poorly-resolved-mode` warning fired on none of 5,000 random lines. It takes a line with a much
 wider spread of stiffness.
 
-## 7. Left for the second part
+## 7. The second part, and what is left
 
-- The gallery page with a Campbell diagram, and the reviewer's guide. Then the physics review and
-  the release.
+- **The gallery page (2027-01-02)** draws the Campbell diagram from the snapshot, or a mode's shape
+  along the line, and the [reviewer's guide](../torsional-modes-physics-review.md) is written. Left:
+  the physics review and the release.
+- **The diagram's axes fit the speeds the line runs at.** Modes that no order meets by a quarter
+  past the operating range are left off the drawing, and counted under it; the tables list every
+  one. The engine and generator's six modes span 144 to 9,588 rad/s, so drawing them all would
+  flatten the one that matters.
+- **Two rough edges for a steady engine.** The "Use it" sweep printed the first natural frequency,
+  which does not follow the speed it varied; it now prints one that does. And the browser tests
+  pressed a play button that a steady page does not have.
+- **Until the release,** the page's commands name the engine with `--engine`, and so does CI's
+  Python replay (`SIMENGR_SERVE` in `ci.yml`). Both go at the release step.
 - **The engine is not in the protocol's built-in list yet.** `@simengr/protocol` is on npm, and
   depending on an engine that is not would break its install. Its test loads the engine by path. The
   engine joins the list at its release step, with the engine count in

@@ -15,6 +15,7 @@ import {
   type Preset,
 } from '@simengr/kernel';
 import { paramDisplay, unitOf } from '../format.ts';
+import { type Campbell, campbellOf } from './campbell.ts';
 import { type Network, networkOf } from './network.ts';
 import { type Span, spanOf } from './span.ts';
 
@@ -81,6 +82,8 @@ export interface DemoSpec {
   readonly network: Network | null;
   /** The span in the snapshot, if it holds one (span.ts). */
   readonly span: Span | null;
+  /** The Campbell diagram in the snapshot, if it holds one (campbell.ts). */
+  readonly campbell: Campbell | null;
 }
 
 /** Strip charts per page: one per observable, since their units differ. */
@@ -168,7 +171,9 @@ export function demoSpec(engine: DemoEngine): DemoSpec {
         MAX_CHARTS,
       );
 
+  const campbell = campbellOf(m);
   const grids: Grid[] = (m.snapshot?.arrays ?? [])
+    .filter((a) => !campbell?.arrays.includes(a.key))
     .filter((a) => Array.isArray(a.count) && a.count.length === 2 && (a.fields?.length ?? 1) === 1)
     .map((a) => {
       const [width, height] = a.count as readonly [string, string];
@@ -195,6 +200,7 @@ export function demoSpec(engine: DemoEngine): DemoSpec {
     grids,
     network: networkOf(m),
     span,
+    campbell,
   };
 }
 

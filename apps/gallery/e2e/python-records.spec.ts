@@ -14,7 +14,7 @@ import { testSeed } from '@simengr/verify/seeds';
 import { expect, test } from '@playwright/test';
 import { ENGINES } from '../src/demo/engines.ts';
 import { builtWorker } from './built.ts';
-import { STEPS, TICKS, recordIn, script } from './in-page.ts';
+import { STEPS, TICKS, recordIn, script, useDemo } from './in-page.ts';
 
 const dir = process.env.SIMENGR_RECORDS_DIR;
 
@@ -40,11 +40,11 @@ test.describe('run records for the Python replay', () => {
 
     test(`${id}: the live demo's link`, async ({ page }) => {
       await page.goto(`/${id}/`);
-      await page.locator('.demo-play').click();
+      const demo = await useDemo(page, id);
       await expect(page.locator('.demo-status')).toContainText('in a Web Worker');
       await expect(page).toHaveURL(/#run=/, { timeout: 10_000 });
       await page.waitForTimeout(2_500); // a few seconds of play, so the link holds a longer run
-      await page.locator('.demo-play').click(); // pause
+      await demo.done();
       await expect(page.locator('.demo-link-note')).toContainText('The link holds this run');
       await page.waitForTimeout(800); // the link follows the pause
       writeFileSync(join(dir!, `${id}--demo.link`), page.url() + '\n');

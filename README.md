@@ -102,7 +102,8 @@ seed-sweep:engine`. Every decision of the plan is accepted. The release (step 8)
   approved (owner, 2027-01-01). Step 4 is under way: `torsional-modes` is built, private for now, with
   eleven claims, among them closed-form frequencies, Holzer's method and agreement with ROSS and with
   Driveline's motion in time ([build notes](docs/spikes/torsional-modes.md)). It is the first engine
-  without time. Its gallery page and physics review come next.
+  without time. It has a gallery page, which draws its Campbell diagram, and a
+  [reviewer's guide](docs/torsional-modes-physics-review.md). Its physics review is open.
 
 Every package is published on npm with provenance, from CI.
 
@@ -122,7 +123,8 @@ Every package is published on npm with provenance, from CI.
   [phase 3](docs/phase3-physics-review.md),
   [Vibration Lab](docs/vibration-lab-physics-review.md),
   [Pipe Network](docs/pipe-network-physics-review.md),
-  [Driveline](docs/driveline-physics-review.md) and [Beam](docs/beam-physics-review.md);
+  [Driveline](docs/driveline-physics-review.md), [Beam](docs/beam-physics-review.md) and
+  [Torsional Modes](docs/torsional-modes-physics-review.md);
   each engine's model card records its sign-off.
 - Explorations of phase 5 candidates: [EPANET](docs/exploration-epanet.md) (water distribution
   networks, and what they ask of the contract), [Project Chrono](docs/exploration-chrono.md)

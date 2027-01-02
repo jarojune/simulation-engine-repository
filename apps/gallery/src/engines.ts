@@ -12,6 +12,7 @@ import * as pipeNetwork from '@simengr/pipe-network';
 import * as pistonLab from '@simengr/piston-lab';
 import * as quantaExchange from '@simengr/quanta-exchange';
 import * as thermalNetwork from '@simengr/thermal-network';
+import * as torsionalModes from '@simengr/torsional-modes';
 import * as vibrationLab from '@simengr/vibration-lab';
 
 export const ENGINE_PACKAGES: readonly {
@@ -28,4 +29,5 @@ export const ENGINE_PACKAGES: readonly {
   { packageName: '@simengr/pipe-network', module: pipeNetwork },
   { packageName: '@simengr/driveline', module: driveline },
   { packageName: '@simengr/beam', module: beam },
+  { packageName: '@simengr/torsional-modes', module: torsionalModes },
 ];

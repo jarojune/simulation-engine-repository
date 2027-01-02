@@ -15,8 +15,7 @@ import ts from 'typescript';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { ENGINE_PACKAGES } from './engines.ts';
 import { buildEnginePage } from './page.ts';
-import { ENGINES } from './demo/engines.ts';
-import { SESSION_STEPS, snippets } from './snippets.ts';
+import { SESSION_STEPS } from './snippets.ts';
 import { readEngineSources } from './sources.ts';
 
 const CACHE = join(import.meta.dirname, '..', '.cache', 'snippets');
@@ -36,19 +35,6 @@ const batchFiles = pages.map((page) => {
   writeFileSync(file, page.useIt.batch);
   return [page, file] as const;
 });
-
-// No published engine is steady yet (ADR 0031), so Pipe Network stands in for one: a step solves
-// for the inputs in effect, whatever its length.
-const pipes = ENGINES['pipe-network']!;
-const steadySnippets = snippets(
-  { ...pipes, manifest: { ...pipes.manifest, steady: true } },
-  '@simengr/pipe-network',
-  'pipeNetwork',
-  pipes.manifest.presets![0]!,
-);
-const steadyFiles = { direct: join(CACHE, 'steady.ts'), batch: join(CACHE, 'steady-batch.ts') };
-writeFileSync(steadyFiles.direct, steadySnippets.direct);
-writeFileSync(steadyFiles.batch, steadySnippets.batch);
 
 const tsx = pathToFileURL(createRequire(import.meta.url).resolve('tsx')).href;
 const cli = fileURLToPath(new URL('../../../packages/protocol/src/cli.ts', import.meta.url));
@@ -110,7 +96,7 @@ describe('Use it snippets', () => {
   it('type-check against the real packages', () => {
     expect(
       typeErrors(
-        [...[...files, ...batchFiles].map(([, f]) => f), ...Object.values(steadyFiles)],
+        [...files, ...batchFiles].map(([, f]) => f),
         ['lib.es2023.d.ts'],
         ['node'],
       ),
@@ -135,20 +121,16 @@ describe('Use it snippets', () => {
     ).toEqual([]);
   });
 
-  it('a steady engine: one step, no warm-up, and nothing to play (ADR 0031)', async () => {
-    expect(steadySnippets.direct).not.toContain('for (');
-    expect(steadySnippets.worker.page).toContain('host.step(1);');
-    expect(steadySnippets.worker.page).not.toContain('host.play()');
-    expect(steadySnippets.batch).not.toContain('warmup');
-    expect(steadySnippets.protocol.session).toContain('"op":"step","n":1}');
-    const [value, diagnostics] = await printed(steadyFiles.direct);
-    expect(Number.isFinite(value)).toBe(true);
-    expect(diagnostics).toEqual([]);
-    const [csv] = await printed(steadyFiles.batch);
-    const spec = JSON.parse(steadySnippets.protocol.spec) as { grid?: Record<string, number[]> };
-    const runs = Object.values(spec.grid ?? {}).reduce((n, v) => n * v.length, 1);
-    expect((csv as string).trimEnd().split('\n')).toHaveLength(1 + runs);
-  });
+  it.for(pages.filter((p) => p.steady).map((p) => [p.id, p] as const))(
+    '%s: steady, so one step, no warm-up and nothing to play (ADR 0031)',
+    ([, { useIt }]) => {
+      expect(useIt.direct).not.toContain('for (');
+      expect(useIt.worker.page).toContain('host.step(1);');
+      expect(useIt.worker.page).not.toContain('host.play()');
+      expect(useIt.batch).not.toContain('warmup');
+      expect(useIt.protocol.session).toContain('"op":"step","n":1}');
+    },
+  );
 
   it.each(files.map(([page, file]) => [page.id, file] as const))(
     '%s: runs, prints a finite observable and no diagnostics',
@@ -175,6 +157,11 @@ describe('Use it snippets', () => {
       expect(lines.length, id).toBe(1 + runs * spec.seeds.length);
       expect(lines[0]!.split(',')).toContain(spec.observables[0]);
       for (const line of lines.slice(1)) expect(line).not.toMatch(/(^|,)(NaN)?(,|$)/);
+      // A steady engine's sweep prints an observable that follows the param it varies.
+      if (page.steady) {
+        const at = lines[0]!.split(',').indexOf(spec.observables[0]!);
+        expect(new Set(lines.slice(1).map((l) => l.split(',')[at])).size).toBe(runs);
+      }
 
       const dir = join(CACHE, `${id}-protocol`);
       mkdirSync(dir, { recursive: true });
@@ -192,7 +179,9 @@ describe('Use it snippets', () => {
   it.for(pages.map((page) => [page.id, page] as const))(
     '%s: the protocol session runs, and its run record replays with `simengr replay`',
     ([id, page]) => {
-      const r = simengr(['serve'], page.useIt.protocol.session);
+      // An engine that is not on npm yet is named, as the page says.
+      const named = page.published ? [] : ['--engine', page.packageName];
+      const r = simengr(['serve', ...named], page.useIt.protocol.session);
       expect(r.status).toBe(0);
       const replies = r.stdout
         .trimEnd()

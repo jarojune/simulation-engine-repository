@@ -62,6 +62,7 @@ describe('live demo spec', () => {
       'pipe-network': [],
       driveline: [],
       beam: [],
+      'torsional-modes': [],
     });
   });
 
@@ -83,6 +84,13 @@ describe('live demo spec', () => {
       'velocity',
       'E',
     ]);
+  });
+
+  it('draws the Campbell diagrams snapshots hold, and only those', () => {
+    const diagrams = Object.entries(ENGINES)
+      .filter(([, e]) => demoSpec(e).campbell)
+      .map(([id]) => id);
+    expect(diagrams).toEqual(['torsional-modes']);
   });
 
   it('gives a preset the model it names, the first example without one, or none', () => {

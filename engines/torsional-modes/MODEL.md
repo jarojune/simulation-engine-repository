@@ -228,5 +228,6 @@ From the shared bibliography ([`bibliography/references.ts`](../../bibliography/
 
 ## Physics review
 
-Pending. The owner records the review here (ADR 0019); an engine outside the owner's field
-records its outside reviewer's name, expertise and date as well (P4-D11).
+Pending. The [reviewer's guide](../../docs/torsional-modes-physics-review.md) lists what to read and
+the points to judge. The owner records the review here (ADR 0019); an engine outside the owner's
+field records its outside reviewer's name, expertise and date as well (P4-D11).

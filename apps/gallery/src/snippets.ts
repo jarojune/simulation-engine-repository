@@ -5,7 +5,7 @@
  */
 
 import type { EngineV2, ObservableSpec, ParamSpec, Preset } from '@simengr/kernel';
-import { clampParams, defaultParams, isRelevant } from '@simengr/kernel';
+import { clampParams, createRng, defaultParams, isRelevant, prepareModel } from '@simengr/kernel';
 import { unitOf } from './format.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any engine, whatever its type parameters
@@ -79,6 +79,35 @@ export function headlineObservable(engine: AnyEngineV2): ObservableSpec {
   );
 }
 
+/**
+ * The observable a sweep snippet prints: the headline one, unless the engine is steady and that one
+ * does not follow the param swept (a shaft's natural frequency does not follow its speed). Then it
+ * is the first instant one with a unit that does, found by running the sweep's own steps.
+ */
+function sweepObservable(
+  engine: AnyEngineV2,
+  preset: Preset,
+  swept: ReturnType<typeof sweepParam>,
+): ObservableSpec {
+  const head = headlineObservable(engine);
+  if (!engine.manifest.steady || !swept) return head;
+  const schema = engine.params as Readonly<Record<string, ParamSpec>>;
+  const model: unknown = engine.manifest.modelInput ? prepareModel(engine.manifest) : undefined;
+  const runs = swept.values.map((v) => {
+    const p = clampParams(schema, { ...defaultParams(schema), ...preset.params, [swept.key]: v });
+    const rng = createRng(1);
+    const state: unknown = engine.init(p, rng, model as never);
+    engine.step(state, p, engine.timestep(p), rng);
+    return engine.observe(state, p) as Readonly<Record<string, number>>;
+  });
+  const follows = (o: ObservableSpec) => new Set(runs.map((r) => r[o.key])).size === runs.length;
+  return (
+    [head, ...engine.manifest.observables].find(
+      (o) => o.kind === 'instant' && o.key !== 't' && unitOf(o) !== '' && follows(o),
+    ) ?? head
+  );
+}
+
 const ident = /^[A-Za-z_$][\w$]*$/;
 /** A string literal in the snippets' style: single quotes. */
 const quote = (text: string) => `'${text.replace(/[\\']/g, (c) => `\\${c}`)}'`;
@@ -95,6 +124,8 @@ export function snippets(
   packageName: string,
   exportName: string,
   preset: Preset,
+  /** Whether the package is on npm. If not, the `simengr` command has to be told of it. */
+  published = true,
 ): Snippets {
   const m = engine.manifest;
   const e = exportName;
@@ -203,6 +234,7 @@ export function snippets(
   // A sweep over the preset: one param over three values, if it has one, and three seeds.
   const swept = sweepParam(engine, preset);
   const fixed = Object.entries(preset.params);
+  const followed = sweepObservable(engine, preset, swept);
   // A steady engine needs one step a run, no warm-up and no second seed.
   const seeds: readonly number[] = m.steady ? [1] : SWEEP_SEEDS;
   const sweepSteps = m.steady ? 1 : SWEEP_STEPS;
@@ -219,7 +251,7 @@ export function snippets(
       [key('seeds'), list(seeds.map(num))],
       ...(m.steady ? [] : [[key('warmup'), obj([['steps', num(SWEEP_WARMUP)]])]]),
       [key('until'), obj([['steps', num(sweepSteps)]])],
-      [key('observables'), list([str(head.key)])],
+      [key('observables'), list([str(followed.key)])],
     ] as [string, string][];
   };
   const what = swept
@@ -233,7 +265,7 @@ export function snippets(
     `// The "${preset.id}" preset: ${what}.`,
     m.steady
       ? `// Each run is one step, which evaluates the engine.`
-      : `// Each run warms up for ${SWEEP_WARMUP} ${unitSteps}, then averages ${head.key} over ${sweepSteps} more.`,
+      : `// Each run warms up for ${SWEEP_WARMUP} ${unitSteps}, then averages ${followed.key} over ${sweepSteps} more.`,
     `const table = sweep(${e}, {`,
     ...sweepFields('ts').map(([k, v]) => `  ${k}: ${v},`),
     `});`,
@@ -250,12 +282,14 @@ export function snippets(
     ``,
   ].join('\n');
 
+  // The command serves every published engine; another is named (docs/protocol.md).
+  const named = published ? '' : ` --engine ${packageName}`;
   const commands = [
     `# The sweep above, its rows split between worker threads: the same table, bit for bit`,
-    `npx simengr sweep sweep.json --csv`,
+    `npx simengr sweep sweep.json --csv${named}`,
     ``,
     `# Replay a run record downloaded from the live demo; exits 1 at the first difference`,
-    `npx simengr replay ${engine.id}-run.json`,
+    `npx simengr replay ${engine.id}-run.json${named}`,
     ``,
   ].join('\n');
 

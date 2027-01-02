@@ -15,7 +15,7 @@ import { testSeed } from '@simengr/verify/seeds';
 import { expect, test } from '@playwright/test';
 import { ENGINES } from '../src/demo/engines.ts';
 import { builtWorker } from './built.ts';
-import { STEPS, TICKS, recordIn, replayIn, script } from './in-page.ts';
+import { STEPS, TICKS, recordIn, replayIn, script, useDemo } from './in-page.ts';
 
 test.describe('run records in the built gallery', () => {
   for (const [id, engine] of Object.entries(ENGINES)) {
@@ -57,10 +57,10 @@ test.describe('run records in the built gallery', () => {
       page.on('pageerror', (e) => errors.push(String(e)));
       await page.goto(`/${id}/`);
       expect(page.url()).not.toContain('#run=');
-      await page.locator('.demo-play').click();
+      const demo = await useDemo(page, id);
       await expect(page.locator('.demo-status')).toContainText('in a Web Worker');
       await expect(page).toHaveURL(/#run=/, { timeout: 10_000 });
-      await page.locator('.demo-play').click(); // pause
+      await demo.done();
       await expect(page.locator('.demo-link-note')).toContainText('The link holds this run');
       await page.waitForTimeout(800); // the link follows the pause
       const link = page.url();

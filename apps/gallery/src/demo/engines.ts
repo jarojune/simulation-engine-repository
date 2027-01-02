@@ -12,6 +12,7 @@ import { pipeNetwork } from '@simengr/pipe-network';
 import { pistonLab } from '@simengr/piston-lab';
 import { quantaExchange } from '@simengr/quanta-exchange';
 import { thermalNetwork } from '@simengr/thermal-network';
+import { torsionalModes } from '@simengr/torsional-modes';
 import { vibrationLab } from '@simengr/vibration-lab';
 import type { DemoEngine } from './spec.ts';
 
@@ -26,4 +27,5 @@ export const ENGINES: Readonly<Record<string, DemoEngine>> = {
   [pipeNetwork.id]: pipeNetwork,
   [driveline.id]: driveline,
   [beam.id]: beam,
+  [torsionalModes.id]: torsionalModes,
 };
