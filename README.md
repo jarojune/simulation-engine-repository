@@ -92,13 +92,13 @@ seed-sweep:engine`. Every decision of the plan is accepted. The release (step 8)
   [confirmed](docs/spikes/phase6-references.md). Step 2 is done: the kernel's
   numerics have an eigensolver for natural frequencies and mode shapes
   ([build notes](docs/spikes/eigensolver.md)), and an engine can declare that time means nothing to
-  it ([ADR 0031](docs/adr/0031-steady-engines.md), accepted). Step 3 is under way: `beam` is built,
+  it ([ADR 0031](docs/adr/0031-steady-engines.md), accepted). Step 3 is done: `beam` is built,
   with nineteen claims, among them exact static deflections, natural frequencies and mode
   shapes, and agreement with ROSS and PyChrono ([build notes](docs/spikes/beam.md)). A host reads its
   modes without a special case, which was the step's go/no-go. It has a gallery page, which draws the beam
   and its mode shapes, and a [reviewer's guide](docs/beam-physics-review.md). Its physics
   review is approved with notes, and it is released at 0.1.0, with kernel 0.4.0. Static moments, shears
-  and support reactions are built for 0.2.0, with four more claims, and their physics review is
+  and support reactions are released in 0.2.0, with four more claims, and their physics review is
   approved (owner, 2027-01-01). Step 4 is under way: `torsional-modes` is built, private for now, with
   eleven claims, among them closed-form frequencies, Holzer's method and agreement with ROSS and with
   Driveline's motion in time ([build notes](docs/spikes/torsional-modes.md)). It is the first engine
