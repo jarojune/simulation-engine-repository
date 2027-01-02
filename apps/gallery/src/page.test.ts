@@ -174,6 +174,7 @@ describe('gallery pages', () => {
       'rao-vibrations',
       'rao-vibrations',
       'rao-vibrations',
+      'rao-vibrations',
       'rossman-epanet-2-2',
       'swamee-jain-1976',
       'todini-pilati-1988',

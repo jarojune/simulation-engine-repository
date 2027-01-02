@@ -356,7 +356,12 @@ The page is built from the manifest and the verification record
 page's demo (without it the page says "No live demo", and the browser tests time out); plus the
 package in the gallery's `dependencies`. A private engine may wait for its page; a public one
 must be listed, and a test checks it. The browser tests record a run of every preset, and CI
-replays them in Python through `simengr serve`, so add the engine to `builtInEngines` in [`packages/protocol/src/engines.ts`](../packages/protocol/src/engines.ts) and to the protocol's dependencies too, or the gallery's "Use it" snippets fail their tests.
+replays them in Python through `simengr serve`, so `simengr`
+must find the engine. At its release step, add it to `builtInEngines` in
+[`packages/protocol/src/engines.ts`](../packages/protocol/src/engines.ts) and to the protocol's
+dependencies, or the gallery's "Use it" snippets fail their tests. Before that, while it is private,
+the protocol cannot depend on it, because npm could not install it: the page names it with `--engine`
+by itself, and CI's replay step needs `--engine <path to its module>` in `SIMENGR_SERVE`.
 
 The live demo is generated too: controls from the params and inputs, readouts and charts from
 the observables (the charts follow the first four that are not cumulative, so list those worth
@@ -378,6 +383,13 @@ mode picker; the supports are read from the first mode. The header fields `point
 `uniformLoad` (N/m), and the param `loadPosition` (a fraction of the length), draw the loads. The
 observables with the same keys as the array's fields come first in the strip charts. Fields take their
 labels and units from the `results` of the same name in the plural. Beam is the example.
+
+**A Campbell diagram** is drawn from a snapshot with an array `modes` that has the field `frequencies`,
+an array `orders` that has the field `slope` (an order's frequency over the running speed), and `speed`
+in its header, all in rad/s. The header fields `rangeLow`, `rangeHigh` and `margin` mark the operating
+range. Orders take their names from the `id`s in the model's list `orders`. With `inertias` (`position`),
+`springs` (`from`, `to`, `springTorques`) and `modeShapes`, the demo can draw each mode's shape too.
+Torsional Modes is the example.
 
 **An engine with a model input** gets its presets' example models in the demo, a table of the
 examples on its datasheet, and a "Use it" snippet that starts from the first example, so the

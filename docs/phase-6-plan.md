@@ -1,10 +1,10 @@
 # Phase 6 plan: close the contract's open gaps
 
-**Status: accepted (2026-12-22); steps 0 and 2 done** (`steady` is built, and
-[ADR 0031](adr/0031-steady-engines.md) is accepted)**; step 3 under way** (`beam` is built and passed
-its go/no-go, with a gallery page; its physics review is approved with notes, and it is
-released at 0.1.0 with kernel 0.4.0, 2027-01-01)**; step 4 under way** (the `torsional-modes`
-engine is built, private, and passed G11's go/no-go). JRJune answered the plan's six questions on
+**Status: accepted (2026-12-22); steps 0, 2 and 3 done** (`steady` is built, and [ADR
+0031](adr/0031-steady-engines.md) is accepted; `beam` passed its go/no-go and its physics reviews,
+and is released, at 0.1.0 with kernel 0.4.0 and at 0.2.0 with its static forces, 2027-01-01)**;
+step 4 under way** (the `torsional-modes` engine is built, private, passed G11's go/no-go and has
+a gallery page; its physics review is open). JRJune answered the plan's six questions on
 2026-12-22, each as recommended (section 7), and accepts its other decisions by merging pull
 request 96.
 
@@ -194,10 +194,10 @@ revised version with notes the same day; the
 [model card](../engines/beam/MODEL.md#physics-review) records them. Released at 0.1.0 on 2027-01-01.
 
 **After the first release (2027-01-01):** static moments, shears and reactions, step 1a of the
-[roadmap](exploration-beam-roadmap.md), are built for 0.2.0. JRJune's
+[roadmap](exploration-beam-roadmap.md), are released in 0.2.0. JRJune's
 review asked for changes, which were
 [made](beam-physics-review.md#changes-after-the-second-review-2027-01-01), and he approved them the same
-day. Left: the release.
+day.
 
 ### Step 4: `torsional-modes`
 
@@ -215,8 +215,13 @@ day. Left: the release.
 and recorded results from ROSS and Driveline ([build notes](spikes/torsional-modes.md)). It is the
 first engine marked `steady`. Power in against damping loss holds to rounding, so the forced response
 has a ledger. The driver, a run record, the protocol and a worker all give its results with no special
-case, which closes G11. Left: the gallery page with its Campbell diagram and the reviewer's guide, then
-the physics review and the release.
+case, which closes G11.
+
+**Second part built (2027-01-02):** the gallery page, which draws the Campbell diagram from the
+snapshot (natural frequencies, order lines, the operating range and each critical speed) or one of
+the mode shapes, and the [reviewer's guide](torsional-modes-physics-review.md). The drawing serves any
+engine whose snapshot has the same fields ([authoring guide](engine-authoring.md), section 11). Left:
+the physics review, then the release, which also adds the engine to the protocol's built-in list.
 
 ### Step 5: steps of varying length, built (P6-D4)
 

@@ -650,7 +650,7 @@ export function buildEnginePage(src: EngineSources): EnginePage {
       checksSkipped: verification.summary.checksSkipped ?? 0,
     },
     useIt: {
-      ...snippets(engine, src.packageName, exportName, firstPreset),
+      ...snippets(engine, src.packageName, exportName, firstPreset, src.pkg.private !== true),
       preset: firstPreset.id,
       protocolSpec: `${repo}/blob/main/docs/protocol.md`,
     },

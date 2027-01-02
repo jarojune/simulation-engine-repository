@@ -92,17 +92,18 @@ seed-sweep:engine`. Every decision of the plan is accepted. The release (step 8)
   [confirmed](docs/spikes/phase6-references.md). Step 2 is done: the kernel's
   numerics have an eigensolver for natural frequencies and mode shapes
   ([build notes](docs/spikes/eigensolver.md)), and an engine can declare that time means nothing to
-  it ([ADR 0031](docs/adr/0031-steady-engines.md), accepted). Step 3 is under way: `beam` is built,
+  it ([ADR 0031](docs/adr/0031-steady-engines.md), accepted). Step 3 is done: `beam` is built,
   with nineteen claims, among them exact static deflections, natural frequencies and mode
   shapes, and agreement with ROSS and PyChrono ([build notes](docs/spikes/beam.md)). A host reads its
   modes without a special case, which was the step's go/no-go. It has a gallery page, which draws the beam
   and its mode shapes, and a [reviewer's guide](docs/beam-physics-review.md). Its physics
   review is approved with notes, and it is released at 0.1.0, with kernel 0.4.0. Static moments, shears
-  and support reactions are built for 0.2.0, with four more claims, and their physics review is
+  and support reactions are released in 0.2.0, with four more claims, and their physics review is
   approved (owner, 2027-01-01). Step 4 is under way: `torsional-modes` is built, private for now, with
   eleven claims, among them closed-form frequencies, Holzer's method and agreement with ROSS and with
   Driveline's motion in time ([build notes](docs/spikes/torsional-modes.md)). It is the first engine
-  without time. Its gallery page and physics review come next.
+  without time. It has a gallery page, which draws its Campbell diagram, and a
+  [reviewer's guide](docs/torsional-modes-physics-review.md). Its physics review is open.
 
 Every package is published on npm with provenance, from CI.
 
@@ -122,7 +123,8 @@ Every package is published on npm with provenance, from CI.
   [phase 3](docs/phase3-physics-review.md),
   [Vibration Lab](docs/vibration-lab-physics-review.md),
   [Pipe Network](docs/pipe-network-physics-review.md),
-  [Driveline](docs/driveline-physics-review.md) and [Beam](docs/beam-physics-review.md);
+  [Driveline](docs/driveline-physics-review.md), [Beam](docs/beam-physics-review.md) and
+  [Torsional Modes](docs/torsional-modes-physics-review.md);
   each engine's model card records its sign-off.
 - Explorations of phase 5 candidates: [EPANET](docs/exploration-epanet.md) (water distribution
   networks, and what they ask of the contract), [Project Chrono](docs/exploration-chrono.md)

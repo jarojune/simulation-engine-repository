@@ -2,8 +2,8 @@
  * The live demo on an engine page (P3-D11): the engine runs in the gallery's Web Worker through
  * SimHost, with controls from its params and inputs, its presets and button actions, readouts
  * with error bars from the runtime's `Averages`, strip charts, and a picture of any snapshot
- * array that is a grid, or of the network or the span (a beam) a snapshot holds. Everything comes from the engine
- * (spec.ts); nothing here names one.
+ * array that is a grid, or of the network, the span (a beam) or the Campbell diagram a snapshot
+ * holds. Everything comes from the engine (spec.ts); nothing here names one.
  *
  * The run is recorded (P4-D2) from the last preset or reset: the page's URL holds the run
  * record after `#run=` (run-link.ts), so the link reproduces the run; "Download run record"
@@ -28,6 +28,7 @@ import {
   type SimStats,
   decodeValues,
 } from '@simengr/runtime';
+import { CampbellPicture } from './campbell-picture.ts';
 import { NetworkPicture } from './network-picture.ts';
 import { SpanPicture } from './span-picture.ts';
 import { LINK_KEY, MAX_LINK_CHARS, encodeRunLink, linkPayload, readRunRecord } from './run-link.ts';
@@ -53,6 +54,7 @@ const LOAD: Readonly<Record<string, () => Promise<DemoEngine>>> = {
   'pipe-network': () => import('@simengr/pipe-network').then((m) => m.pipeNetwork),
   driveline: () => import('@simengr/driveline').then((m) => m.driveline),
   beam: () => import('@simengr/beam').then((m) => m.beam),
+  'torsional-modes': () => import('@simengr/torsional-modes').then((m) => m.torsionalModes),
 };
 
 export const DEMO_ENGINES: readonly string[] = Object.keys(LOAD);
@@ -115,11 +117,14 @@ class Demo {
   private sim: SimHost;
   private readonly averages: Averages;
   private readonly fields = new Map<string, HTMLInputElement | HTMLSelectElement>();
+  /** The field being typed in: a frame that arrives must not write over it. */
+  private typing: HTMLElement | null = null;
   private readonly rows = new Map<string, HTMLTableRowElement>();
   private readonly charts: StripChart[];
   private readonly grid: GridPicture | null;
   private readonly network: NetworkPicture | null;
   private readonly span: SpanPicture | null;
+  private readonly campbell: CampbellPicture | null;
   private readonly playButton: HTMLButtonElement;
   private readonly status: HTMLElement;
   private readonly diagnostics: HTMLElement;
@@ -225,6 +230,7 @@ class Demo {
     this.grid = this.spec.grids.length ? new GridPicture(this.spec) : null;
     this.network = this.spec.network ? new NetworkPicture(this.spec.network, rampColour) : null;
     this.span = this.spec.span ? new SpanPicture(this.spec.span) : null;
+    this.campbell = this.spec.campbell ? new CampbellPicture(this.spec.campbell) : null;
     this.charts = this.spec.charts.map(
       (r) => new StripChart(r.label, r.unit, (t) => this.timeText(t)),
     );
@@ -244,7 +250,9 @@ class Demo {
         el(
           'div',
           { class: 'demo-view' },
-          ...[this.grid, this.network, this.span].flatMap((p) => (p ? [p.root] : [])),
+          ...[this.grid, this.network, this.span, this.campbell].flatMap((p) =>
+            p ? [p.root] : [],
+          ),
           charts,
         ),
         controls,
@@ -502,7 +510,12 @@ class Demo {
           inputmode: 'decimal',
         });
       }
-      field.addEventListener('change', () => this.onControl(c, field));
+      field.addEventListener('input', () => (this.typing = field));
+      field.addEventListener('blur', () => (this.typing = null));
+      field.addEventListener('change', () => {
+        this.typing = null;
+        this.onControl(c, field);
+      });
       this.fields.set(`${c.target}:${c.key}`, field);
       const label = el(
         'label',
@@ -563,7 +576,7 @@ class Demo {
     const inputs = this.sim.inputs;
     const show = (c: Control, si: number | undefined) => {
       const field = this.fields.get(`${c.target}:${c.key}`);
-      if (!field || si === undefined) return;
+      if (!field || field === this.typing || si === undefined) return;
       field.value = c.options ? String(si) : String(Number(c.toDisplay(si).toPrecision(6)));
     };
     for (const c of this.spec.params) {
@@ -633,12 +646,13 @@ class Demo {
     const values: Values = { ...frame.obs, ...frame.measured };
     const t = frame.obs.t ?? frame.seq;
     this.spec.charts.forEach((r, i) => this.charts[i]!.push(t, values[r.key]));
-    if (frame.snapshot && (this.grid || this.network || this.span)) {
+    if (frame.snapshot && (this.grid || this.network || this.span || this.campbell)) {
       try {
         const snap = decodeSnapshot(this.engine.manifest.snapshot!, frame.snapshot);
         this.grid?.draw(snap);
         this.network?.draw(snap.arrays, this.sim.model);
         this.span?.draw(snap, this.sim.params.loadPosition);
+        this.campbell?.draw(snap, this.sim.model);
       } catch {
         // A snapshot that does not decode leaves the last picture.
       }

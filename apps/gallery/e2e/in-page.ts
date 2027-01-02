@@ -47,6 +47,26 @@ export function script(id: string, preset: Preset | undefined, seed: number): To
 }
 
 /**
+ * Use an engine's live demo as a person would, so that its link comes to hold a run: press play, or
+ * for a steady engine, which has no play button (ADR 0031), set its first input. `done` ends it.
+ */
+export async function useDemo(page: Page, id: string): Promise<{ done: () => Promise<void> }> {
+  const engine = ENGINES[id]!;
+  if (!engine.manifest.steady) {
+    await page.locator('.demo-play').click();
+    return { done: () => page.locator('.demo-play').click() };
+  }
+  const input = demoSpec(engine).inputs[0]!;
+  const set = async (value: number) => {
+    const field = page.locator(`#demo-${id}-input-${input.key}`);
+    await field.fill(String(value));
+    await field.press('Enter');
+  };
+  await set(input.min + (input.max - input.min) / 8);
+  return { done: () => set(input.min + (input.max - input.min) / 4) };
+}
+
+/**
  * Send the commands to the built worker module, in a Web Worker or on this thread, and
  * resolve with the first reply to a request (`record` or `replay`), or an error.
  */
