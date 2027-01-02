@@ -117,6 +117,8 @@ class Demo {
   private sim: SimHost;
   private readonly averages: Averages;
   private readonly fields = new Map<string, HTMLInputElement | HTMLSelectElement>();
+  /** The field being typed in: a frame that arrives must not write over it. */
+  private typing: HTMLElement | null = null;
   private readonly rows = new Map<string, HTMLTableRowElement>();
   private readonly charts: StripChart[];
   private readonly grid: GridPicture | null;
@@ -508,7 +510,12 @@ class Demo {
           inputmode: 'decimal',
         });
       }
-      field.addEventListener('change', () => this.onControl(c, field));
+      field.addEventListener('input', () => (this.typing = field));
+      field.addEventListener('blur', () => (this.typing = null));
+      field.addEventListener('change', () => {
+        this.typing = null;
+        this.onControl(c, field);
+      });
       this.fields.set(`${c.target}:${c.key}`, field);
       const label = el(
         'label',
@@ -569,7 +576,7 @@ class Demo {
     const inputs = this.sim.inputs;
     const show = (c: Control, si: number | undefined) => {
       const field = this.fields.get(`${c.target}:${c.key}`);
-      if (!field || si === undefined) return;
+      if (!field || field === this.typing || si === undefined) return;
       field.value = c.options ? String(si) : String(Number(c.toDisplay(si).toPrecision(6)));
     };
     for (const c of this.spec.params) {
