@@ -99,7 +99,10 @@ seed-sweep:engine`. Every decision of the plan is accepted. The release (step 8)
   and its mode shapes, and a [reviewer's guide](docs/beam-physics-review.md). Its physics
   review is approved with notes, and it is released at 0.1.0, with kernel 0.4.0. Static moments, shears
   and support reactions are built for 0.2.0, with four more claims, and their physics review is
-  approved (owner, 2027-01-01).
+  approved (owner, 2027-01-01). Step 4 is under way: `torsional-modes` is built, private for now, with
+  eleven claims, among them closed-form frequencies, Holzer's method and agreement with ROSS and with
+  Driveline's motion in time ([build notes](docs/spikes/torsional-modes.md)). It is the first engine
+  without time. Its gallery page and physics review come next.
 
 Every package is published on npm with provenance, from CI.
 
@@ -181,6 +184,7 @@ npm install --save-dev @simengr/verify
 | `@simengr/pipe-network`    | Steady flows and heads in water pipe networks, EPANET stage 1                                              | 0.1.1   | 5     |
 | `@simengr/driveline`       | Shafts, torsion springs, gears and a friction clutch: rigs, lock-up, vehicle launch                        | 0.1.1   | 5     |
 | `@simengr/beam`            | A beam in bending: motion under live loads, static deflection and forces, natural frequencies, mode shapes | 0.1.1   | 6     |
+| `@simengr/torsional-modes` | Shaft lines in twist: natural frequencies, mode shapes, critical speeds, response to orders                | planned | 6     |
 
 ## Principles
 

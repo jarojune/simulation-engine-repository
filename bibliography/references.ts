@@ -167,7 +167,7 @@ export const REFERENCES = {
     edition: '6th',
     publisher: 'Pearson, Hoboken',
     needsChecking:
-      'the chapters Vibration Lab (ch. 2 and 3), Driveline (ch. 5 and 6) and Beam (ch. 8 and 12) cite, and the edition details, have not been checked against the book',
+      'the chapters Vibration Lab (ch. 2 and 3), Driveline and Torsional Modes (ch. 5 and 6) and Beam (ch. 8 and 12) cite, and the edition details, have not been checked against the book',
   },
   'tasora-chrono': {
     kind: 'article',

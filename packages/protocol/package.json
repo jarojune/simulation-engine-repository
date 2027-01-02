@@ -57,6 +57,7 @@
     "@simengr/vibration-lab": "workspace:^"
   },
   "devDependencies": {
+    "@simengr/torsional-modes": "workspace:*",
     "@simengr/verify": "workspace:*",
     "@types/node": "^22.20.7",
     "tsx": "^4.23.15",

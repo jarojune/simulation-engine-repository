@@ -1,0 +1,277 @@
+{
+  "engine": "torsional-modes",
+  "reference": "ROSS",
+  "rossVersion": "3.2.0",
+  "scipyVersion": "1.18.1",
+  "script": "tools/references/torsional-modes-ross.py",
+  "scriptSha256": "558e068538aea03869295756d2aaf3f8789d403062d0b128709db1b38a8bc8a5",
+  "cases": [
+    {
+      "name": "motor-pump",
+      "model": {
+        "inertias": [
+          {
+            "id": "motor",
+            "inertia": 0.8
+          },
+          {
+            "id": "pump",
+            "inertia": 0.25
+          }
+        ],
+        "springs": [
+          {
+            "id": "coupling",
+            "from": "motor",
+            "to": "pump",
+            "stiffness": 40000
+          }
+        ],
+        "gears": [],
+        "orders": [
+          {
+            "id": "motor-1x",
+            "at": "motor",
+            "order": 1,
+            "torque": 5
+          },
+          {
+            "id": "vanes-6x",
+            "at": "pump",
+            "order": 6,
+            "torque": 3
+          }
+        ]
+      },
+      "frequencies": [458.25756949558405]
+    },
+    {
+      "name": "engine-generator",
+      "model": {
+        "inertias": [
+          {
+            "id": "pulley",
+            "inertia": 0.05
+          },
+          {
+            "id": "crank-1",
+            "inertia": 0.04
+          },
+          {
+            "id": "crank-2",
+            "inertia": 0.04
+          },
+          {
+            "id": "crank-3",
+            "inertia": 0.04
+          },
+          {
+            "id": "crank-4",
+            "inertia": 0.04
+          },
+          {
+            "id": "flywheel",
+            "inertia": 1.2
+          },
+          {
+            "id": "generator",
+            "inertia": 3
+          }
+        ],
+        "springs": [
+          {
+            "id": "nose",
+            "from": "pulley",
+            "to": "crank-1",
+            "stiffness": 400000
+          },
+          {
+            "id": "throw-1",
+            "from": "crank-1",
+            "to": "crank-2",
+            "stiffness": 1000000
+          },
+          {
+            "id": "throw-2",
+            "from": "crank-2",
+            "to": "crank-3",
+            "stiffness": 1000000
+          },
+          {
+            "id": "throw-3",
+            "from": "crank-3",
+            "to": "crank-4",
+            "stiffness": 1000000
+          },
+          {
+            "id": "tail",
+            "from": "crank-4",
+            "to": "flywheel",
+            "stiffness": 1500000
+          },
+          {
+            "id": "coupling",
+            "from": "flywheel",
+            "to": "generator",
+            "stiffness": 20000
+          }
+        ],
+        "gears": [],
+        "orders": [
+          {
+            "id": "half",
+            "at": "crank-1",
+            "order": 0.5,
+            "torque": 120
+          },
+          {
+            "id": "second",
+            "at": "crank-1",
+            "order": 2,
+            "torque": 150
+          },
+          {
+            "id": "sixth",
+            "at": "crank-1",
+            "order": 6,
+            "torque": 40
+          }
+        ]
+      },
+      "frequencies": [
+        144.33337619482612, 1486.8345446818976, 3463.2950708565972, 5822.028346948293,
+        8168.266052141938, 9588.056483330007
+      ]
+    },
+    {
+      "name": "geared-compressor",
+      "model": {
+        "inertias": [
+          {
+            "id": "motor",
+            "inertia": 12
+          },
+          {
+            "id": "wheel",
+            "inertia": 3
+          },
+          {
+            "id": "pinion",
+            "inertia": 0.02
+          },
+          {
+            "id": "impeller",
+            "inertia": 0.35
+          }
+        ],
+        "springs": [
+          {
+            "id": "low-speed-shaft",
+            "from": "motor",
+            "to": "wheel",
+            "stiffness": 900000
+          },
+          {
+            "id": "high-speed-shaft",
+            "from": "pinion",
+            "to": "impeller",
+            "stiffness": 120000
+          }
+        ],
+        "gears": [
+          {
+            "id": "mesh",
+            "from": "wheel",
+            "to": "pinion",
+            "ratio": -0.25
+          }
+        ],
+        "orders": [
+          {
+            "id": "motor-1x",
+            "at": "motor",
+            "order": 1,
+            "torque": 40
+          },
+          {
+            "id": "impeller-1x",
+            "at": "impeller",
+            "order": 1,
+            "torque": 5
+          }
+        ]
+      },
+      "frequencies": [379.853083235534, 1059.7010750089134]
+    },
+    {
+      "name": "ship-propeller",
+      "model": {
+        "inertias": [
+          {
+            "id": "engine",
+            "inertia": 30
+          },
+          {
+            "id": "pinion",
+            "inertia": 0.8
+          },
+          {
+            "id": "idler",
+            "inertia": 4
+          },
+          {
+            "id": "wheel",
+            "inertia": 45
+          },
+          {
+            "id": "propeller",
+            "inertia": 900
+          }
+        ],
+        "springs": [
+          {
+            "id": "engine-coupling",
+            "from": "engine",
+            "to": "pinion",
+            "stiffness": 150000
+          },
+          {
+            "id": "tail-shaft",
+            "from": "wheel",
+            "to": "propeller",
+            "stiffness": 6000000
+          }
+        ],
+        "gears": [
+          {
+            "id": "first-mesh",
+            "from": "pinion",
+            "to": "idler",
+            "ratio": -2
+          },
+          {
+            "id": "second-mesh",
+            "from": "idler",
+            "to": "wheel",
+            "ratio": -3
+          }
+        ],
+        "orders": [
+          {
+            "id": "firing-3x",
+            "at": "engine",
+            "order": 3,
+            "torque": 600
+          },
+          {
+            "id": "blades-4x",
+            "at": "propeller",
+            "order": 4,
+            "torque": 2500
+          }
+        ]
+      },
+      "frequencies": [76.04478728798424, 331.2234798516158]
+    }
+  ]
+}

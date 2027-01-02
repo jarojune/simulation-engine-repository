@@ -1,0 +1,3158 @@
+{
+ "engine": "torsional-modes",
+ "source": "jarojune/simulation-engine-repository@62da16567d5d8da95c7830299f034e0498fd2df4",
+ "node": "v22.24.0",
+ "hash": "sha256",
+ "traces": [
+  {
+   "name": "preset pump-clear",
+   "seed": 1,
+   "params": {
+    "speed": 150,
+    "dampingRatio": 0.01,
+    "rangeLow": 120,
+    "rangeHigh": 180,
+    "margin": 0.1
+   },
+   "steps": 4,
+   "every": 1,
+   "events": [],
+   "model": {
+    "inertias": [
+     {
+      "id": "motor",
+      "inertia": 0.8
+     },
+     {
+      "id": "pump",
+      "inertia": 0.25
+     }
+    ],
+    "springs": [
+     {
+      "id": "coupling",
+      "from": "motor",
+      "to": "pump",
+      "stiffness": 40000
+     }
+    ],
+    "gears": [],
+    "orders": [
+     {
+      "id": "motor-1x",
+      "at": "motor",
+      "order": 1,
+      "torque": 5
+     },
+     {
+      "id": "vanes-6x",
+      "at": "pump",
+      "order": 6,
+      "torque": 3
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "f23f739abeb4ecd30d627094d19bc50e8c26f6f46a3435c8ba8f034628b932f8",
+     "snapshot": "b6eabe2e176b72da7898a7dbd94ae363b4b86923878e6d193244545d59d29e4b",
+     "results": "de9222aaa4d9f9f2d9410f3b594254e359db3f41b1e9d9ee3e335c1b9db528d4"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "4c8e6c083fae6d3870b47da8e3b52923ca51fdbcdc4576c9859a375a76e2fc95",
+     "snapshot": "22301feada70b4676c0382b1c74ed83c2fa0ca021c4998827c1f7eb92f9763c8",
+     "results": "de9222aaa4d9f9f2d9410f3b594254e359db3f41b1e9d9ee3e335c1b9db528d4"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "0fdc64aff8f262de8c00e477c6e1d0ad0abb4a82de4fe04dbbd971ddfb1c1648",
+     "snapshot": "234c5f1861ccfbcc1a5eb6ab20076a9e9dbd62f50876dbb727cb8b01e482c50b",
+     "results": "de9222aaa4d9f9f2d9410f3b594254e359db3f41b1e9d9ee3e335c1b9db528d4"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "2c510f755aff8a74944af0589447e1a9362c4d701a1823b3a1567dd2128ed6e1",
+     "snapshot": "822bc203622b5556b29895888332ac58523e638f5c516326a2d8622a631dddbe",
+     "results": "de9222aaa4d9f9f2d9410f3b594254e359db3f41b1e9d9ee3e335c1b9db528d4"
+    }
+   ],
+   "final": {
+    "t": 4,
+    "firstFrequency": 458.257569495584,
+    "nearestCritical": 458.257569495584,
+    "separation": 0.6726731646460115,
+    "criticalsInRange": 0,
+    "peakTorque": 2.1332219054929493,
+    "powerIn": 0.00030457756063058676,
+    "powerLost": 0.0003045775606305868,
+    "powerBalance": -5.421010862427522e-20
+   }
+  },
+  {
+   "name": "preset pump-clear",
+   "seed": 2,
+   "params": {
+    "speed": 150,
+    "dampingRatio": 0.01,
+    "rangeLow": 120,
+    "rangeHigh": 180,
+    "margin": 0.1
+   },
+   "steps": 4,
+   "every": 1,
+   "events": [],
+   "model": {
+    "inertias": [
+     {
+      "id": "motor",
+      "inertia": 0.8
+     },
+     {
+      "id": "pump",
+      "inertia": 0.25
+     }
+    ],
+    "springs": [
+     {
+      "id": "coupling",
+      "from": "motor",
+      "to": "pump",
+      "stiffness": 40000
+     }
+    ],
+    "gears": [],
+    "orders": [
+     {
+      "id": "motor-1x",
+      "at": "motor",
+      "order": 1,
+      "torque": 5
+     },
+     {
+      "id": "vanes-6x",
+      "at": "pump",
+      "order": 6,
+      "torque": 3
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "f23f739abeb4ecd30d627094d19bc50e8c26f6f46a3435c8ba8f034628b932f8",
+     "snapshot": "b6eabe2e176b72da7898a7dbd94ae363b4b86923878e6d193244545d59d29e4b",
+     "results": "de9222aaa4d9f9f2d9410f3b594254e359db3f41b1e9d9ee3e335c1b9db528d4"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "4c8e6c083fae6d3870b47da8e3b52923ca51fdbcdc4576c9859a375a76e2fc95",
+     "snapshot": "22301feada70b4676c0382b1c74ed83c2fa0ca021c4998827c1f7eb92f9763c8",
+     "results": "de9222aaa4d9f9f2d9410f3b594254e359db3f41b1e9d9ee3e335c1b9db528d4"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "0fdc64aff8f262de8c00e477c6e1d0ad0abb4a82de4fe04dbbd971ddfb1c1648",
+     "snapshot": "234c5f1861ccfbcc1a5eb6ab20076a9e9dbd62f50876dbb727cb8b01e482c50b",
+     "results": "de9222aaa4d9f9f2d9410f3b594254e359db3f41b1e9d9ee3e335c1b9db528d4"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "2c510f755aff8a74944af0589447e1a9362c4d701a1823b3a1567dd2128ed6e1",
+     "snapshot": "822bc203622b5556b29895888332ac58523e638f5c516326a2d8622a631dddbe",
+     "results": "de9222aaa4d9f9f2d9410f3b594254e359db3f41b1e9d9ee3e335c1b9db528d4"
+    }
+   ],
+   "final": {
+    "t": 4,
+    "firstFrequency": 458.257569495584,
+    "nearestCritical": 458.257569495584,
+    "separation": 0.6726731646460115,
+    "criticalsInRange": 0,
+    "peakTorque": 2.1332219054929493,
+    "powerIn": 0.00030457756063058676,
+    "powerLost": 0.0003045775606305868,
+    "powerBalance": -5.421010862427522e-20
+   }
+  },
+  {
+   "name": "preset pump-clear",
+   "seed": 3,
+   "params": {
+    "speed": 150,
+    "dampingRatio": 0.01,
+    "rangeLow": 120,
+    "rangeHigh": 180,
+    "margin": 0.1
+   },
+   "steps": 4,
+   "every": 1,
+   "events": [],
+   "model": {
+    "inertias": [
+     {
+      "id": "motor",
+      "inertia": 0.8
+     },
+     {
+      "id": "pump",
+      "inertia": 0.25
+     }
+    ],
+    "springs": [
+     {
+      "id": "coupling",
+      "from": "motor",
+      "to": "pump",
+      "stiffness": 40000
+     }
+    ],
+    "gears": [],
+    "orders": [
+     {
+      "id": "motor-1x",
+      "at": "motor",
+      "order": 1,
+      "torque": 5
+     },
+     {
+      "id": "vanes-6x",
+      "at": "pump",
+      "order": 6,
+      "torque": 3
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "f23f739abeb4ecd30d627094d19bc50e8c26f6f46a3435c8ba8f034628b932f8",
+     "snapshot": "b6eabe2e176b72da7898a7dbd94ae363b4b86923878e6d193244545d59d29e4b",
+     "results": "de9222aaa4d9f9f2d9410f3b594254e359db3f41b1e9d9ee3e335c1b9db528d4"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "4c8e6c083fae6d3870b47da8e3b52923ca51fdbcdc4576c9859a375a76e2fc95",
+     "snapshot": "22301feada70b4676c0382b1c74ed83c2fa0ca021c4998827c1f7eb92f9763c8",
+     "results": "de9222aaa4d9f9f2d9410f3b594254e359db3f41b1e9d9ee3e335c1b9db528d4"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "0fdc64aff8f262de8c00e477c6e1d0ad0abb4a82de4fe04dbbd971ddfb1c1648",
+     "snapshot": "234c5f1861ccfbcc1a5eb6ab20076a9e9dbd62f50876dbb727cb8b01e482c50b",
+     "results": "de9222aaa4d9f9f2d9410f3b594254e359db3f41b1e9d9ee3e335c1b9db528d4"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "2c510f755aff8a74944af0589447e1a9362c4d701a1823b3a1567dd2128ed6e1",
+     "snapshot": "822bc203622b5556b29895888332ac58523e638f5c516326a2d8622a631dddbe",
+     "results": "de9222aaa4d9f9f2d9410f3b594254e359db3f41b1e9d9ee3e335c1b9db528d4"
+    }
+   ],
+   "final": {
+    "t": 4,
+    "firstFrequency": 458.257569495584,
+    "nearestCritical": 458.257569495584,
+    "separation": 0.6726731646460115,
+    "criticalsInRange": 0,
+    "peakTorque": 2.1332219054929493,
+    "powerIn": 0.00030457756063058676,
+    "powerLost": 0.0003045775606305868,
+    "powerBalance": -5.421010862427522e-20
+   }
+  },
+  {
+   "name": "preset engine-at-critical",
+   "seed": 1,
+   "params": {
+    "speed": 76,
+    "dampingRatio": 0.02,
+    "rangeLow": 70,
+    "rangeHigh": 190,
+    "margin": 0.1
+   },
+   "steps": 4,
+   "every": 1,
+   "events": [],
+   "model": {
+    "inertias": [
+     {
+      "id": "pulley",
+      "inertia": 0.05
+     },
+     {
+      "id": "crank-1",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-2",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-3",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-4",
+      "inertia": 0.04
+     },
+     {
+      "id": "flywheel",
+      "inertia": 1.2
+     },
+     {
+      "id": "generator",
+      "inertia": 3
+     }
+    ],
+    "springs": [
+     {
+      "id": "nose",
+      "from": "pulley",
+      "to": "crank-1",
+      "stiffness": 400000
+     },
+     {
+      "id": "throw-1",
+      "from": "crank-1",
+      "to": "crank-2",
+      "stiffness": 1000000
+     },
+     {
+      "id": "throw-2",
+      "from": "crank-2",
+      "to": "crank-3",
+      "stiffness": 1000000
+     },
+     {
+      "id": "throw-3",
+      "from": "crank-3",
+      "to": "crank-4",
+      "stiffness": 1000000
+     },
+     {
+      "id": "tail",
+      "from": "crank-4",
+      "to": "flywheel",
+      "stiffness": 1500000
+     },
+     {
+      "id": "coupling",
+      "from": "flywheel",
+      "to": "generator",
+      "stiffness": 20000
+     }
+    ],
+    "gears": [],
+    "orders": [
+     {
+      "id": "half",
+      "at": "crank-1",
+      "order": 0.5,
+      "torque": 120
+     },
+     {
+      "id": "second",
+      "at": "crank-1",
+      "order": 2,
+      "torque": 150
+     },
+     {
+      "id": "sixth",
+      "at": "crank-1",
+      "order": 6,
+      "torque": 40
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "0135cdef4e82ec85427cceceefa2d0598756514bc388a6af46feccf0c2793c20",
+     "snapshot": "9b7e95cce9257cd689ec7bbc82b7b40f7df54e25ba6ea162f37c10a17750a0f0",
+     "results": "1b7c5e74d150d4f257bc14d1d1875bb9f9f1d90c50029eb79c8c9e4c99d1eb07"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "d2ad1ee5483376e95d901e53b16ab51b3024d34981a629659a7a513f2b394bf1",
+     "snapshot": "b2d49c4138ecdc43b91d1699c1d07e9e8dad3a679dfbdcd4ec2e72eaca00d586",
+     "results": "1b7c5e74d150d4f257bc14d1d1875bb9f9f1d90c50029eb79c8c9e4c99d1eb07"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "b0e323670224c5f285dfb59434c40657c9853444fdc1a8d03deb254e1b839505",
+     "snapshot": "001030d95820d6ca8113cdb9401f9d40866b704093b545e04f94cd1d1d8edc70",
+     "results": "1b7c5e74d150d4f257bc14d1d1875bb9f9f1d90c50029eb79c8c9e4c99d1eb07"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "b812f5015888198c75da5c8c40ff3c07675a8dd8a96c2f0aa01eb6dcfd839b4c",
+     "snapshot": "203302d01ad585738d4ed40db18dcc1c642cca47d5875c6a0d5714a99fdd674c",
+     "results": "1b7c5e74d150d4f257bc14d1d1875bb9f9f1d90c50029eb79c8c9e4c99d1eb07"
+    }
+   ],
+   "final": {
+    "t": 4,
+    "firstFrequency": 144.33337619482768,
+    "nearestCritical": 72.16668809741384,
+    "separation": 0.05311747017421367,
+    "criticalsInRange": 1,
+    "peakTorque": 973.4340756464975,
+    "powerIn": 124.58753200311408,
+    "powerLost": 124.58753200311406,
+    "powerBalance": 1.4210854715202004e-14
+   }
+  },
+  {
+   "name": "preset engine-at-critical",
+   "seed": 2,
+   "params": {
+    "speed": 76,
+    "dampingRatio": 0.02,
+    "rangeLow": 70,
+    "rangeHigh": 190,
+    "margin": 0.1
+   },
+   "steps": 4,
+   "every": 1,
+   "events": [],
+   "model": {
+    "inertias": [
+     {
+      "id": "pulley",
+      "inertia": 0.05
+     },
+     {
+      "id": "crank-1",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-2",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-3",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-4",
+      "inertia": 0.04
+     },
+     {
+      "id": "flywheel",
+      "inertia": 1.2
+     },
+     {
+      "id": "generator",
+      "inertia": 3
+     }
+    ],
+    "springs": [
+     {
+      "id": "nose",
+      "from": "pulley",
+      "to": "crank-1",
+      "stiffness": 400000
+     },
+     {
+      "id": "throw-1",
+      "from": "crank-1",
+      "to": "crank-2",
+      "stiffness": 1000000
+     },
+     {
+      "id": "throw-2",
+      "from": "crank-2",
+      "to": "crank-3",
+      "stiffness": 1000000
+     },
+     {
+      "id": "throw-3",
+      "from": "crank-3",
+      "to": "crank-4",
+      "stiffness": 1000000
+     },
+     {
+      "id": "tail",
+      "from": "crank-4",
+      "to": "flywheel",
+      "stiffness": 1500000
+     },
+     {
+      "id": "coupling",
+      "from": "flywheel",
+      "to": "generator",
+      "stiffness": 20000
+     }
+    ],
+    "gears": [],
+    "orders": [
+     {
+      "id": "half",
+      "at": "crank-1",
+      "order": 0.5,
+      "torque": 120
+     },
+     {
+      "id": "second",
+      "at": "crank-1",
+      "order": 2,
+      "torque": 150
+     },
+     {
+      "id": "sixth",
+      "at": "crank-1",
+      "order": 6,
+      "torque": 40
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "0135cdef4e82ec85427cceceefa2d0598756514bc388a6af46feccf0c2793c20",
+     "snapshot": "9b7e95cce9257cd689ec7bbc82b7b40f7df54e25ba6ea162f37c10a17750a0f0",
+     "results": "1b7c5e74d150d4f257bc14d1d1875bb9f9f1d90c50029eb79c8c9e4c99d1eb07"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "d2ad1ee5483376e95d901e53b16ab51b3024d34981a629659a7a513f2b394bf1",
+     "snapshot": "b2d49c4138ecdc43b91d1699c1d07e9e8dad3a679dfbdcd4ec2e72eaca00d586",
+     "results": "1b7c5e74d150d4f257bc14d1d1875bb9f9f1d90c50029eb79c8c9e4c99d1eb07"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "b0e323670224c5f285dfb59434c40657c9853444fdc1a8d03deb254e1b839505",
+     "snapshot": "001030d95820d6ca8113cdb9401f9d40866b704093b545e04f94cd1d1d8edc70",
+     "results": "1b7c5e74d150d4f257bc14d1d1875bb9f9f1d90c50029eb79c8c9e4c99d1eb07"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "b812f5015888198c75da5c8c40ff3c07675a8dd8a96c2f0aa01eb6dcfd839b4c",
+     "snapshot": "203302d01ad585738d4ed40db18dcc1c642cca47d5875c6a0d5714a99fdd674c",
+     "results": "1b7c5e74d150d4f257bc14d1d1875bb9f9f1d90c50029eb79c8c9e4c99d1eb07"
+    }
+   ],
+   "final": {
+    "t": 4,
+    "firstFrequency": 144.33337619482768,
+    "nearestCritical": 72.16668809741384,
+    "separation": 0.05311747017421367,
+    "criticalsInRange": 1,
+    "peakTorque": 973.4340756464975,
+    "powerIn": 124.58753200311408,
+    "powerLost": 124.58753200311406,
+    "powerBalance": 1.4210854715202004e-14
+   }
+  },
+  {
+   "name": "preset engine-at-critical",
+   "seed": 3,
+   "params": {
+    "speed": 76,
+    "dampingRatio": 0.02,
+    "rangeLow": 70,
+    "rangeHigh": 190,
+    "margin": 0.1
+   },
+   "steps": 4,
+   "every": 1,
+   "events": [],
+   "model": {
+    "inertias": [
+     {
+      "id": "pulley",
+      "inertia": 0.05
+     },
+     {
+      "id": "crank-1",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-2",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-3",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-4",
+      "inertia": 0.04
+     },
+     {
+      "id": "flywheel",
+      "inertia": 1.2
+     },
+     {
+      "id": "generator",
+      "inertia": 3
+     }
+    ],
+    "springs": [
+     {
+      "id": "nose",
+      "from": "pulley",
+      "to": "crank-1",
+      "stiffness": 400000
+     },
+     {
+      "id": "throw-1",
+      "from": "crank-1",
+      "to": "crank-2",
+      "stiffness": 1000000
+     },
+     {
+      "id": "throw-2",
+      "from": "crank-2",
+      "to": "crank-3",
+      "stiffness": 1000000
+     },
+     {
+      "id": "throw-3",
+      "from": "crank-3",
+      "to": "crank-4",
+      "stiffness": 1000000
+     },
+     {
+      "id": "tail",
+      "from": "crank-4",
+      "to": "flywheel",
+      "stiffness": 1500000
+     },
+     {
+      "id": "coupling",
+      "from": "flywheel",
+      "to": "generator",
+      "stiffness": 20000
+     }
+    ],
+    "gears": [],
+    "orders": [
+     {
+      "id": "half",
+      "at": "crank-1",
+      "order": 0.5,
+      "torque": 120
+     },
+     {
+      "id": "second",
+      "at": "crank-1",
+      "order": 2,
+      "torque": 150
+     },
+     {
+      "id": "sixth",
+      "at": "crank-1",
+      "order": 6,
+      "torque": 40
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "0135cdef4e82ec85427cceceefa2d0598756514bc388a6af46feccf0c2793c20",
+     "snapshot": "9b7e95cce9257cd689ec7bbc82b7b40f7df54e25ba6ea162f37c10a17750a0f0",
+     "results": "1b7c5e74d150d4f257bc14d1d1875bb9f9f1d90c50029eb79c8c9e4c99d1eb07"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "d2ad1ee5483376e95d901e53b16ab51b3024d34981a629659a7a513f2b394bf1",
+     "snapshot": "b2d49c4138ecdc43b91d1699c1d07e9e8dad3a679dfbdcd4ec2e72eaca00d586",
+     "results": "1b7c5e74d150d4f257bc14d1d1875bb9f9f1d90c50029eb79c8c9e4c99d1eb07"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "b0e323670224c5f285dfb59434c40657c9853444fdc1a8d03deb254e1b839505",
+     "snapshot": "001030d95820d6ca8113cdb9401f9d40866b704093b545e04f94cd1d1d8edc70",
+     "results": "1b7c5e74d150d4f257bc14d1d1875bb9f9f1d90c50029eb79c8c9e4c99d1eb07"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "b812f5015888198c75da5c8c40ff3c07675a8dd8a96c2f0aa01eb6dcfd839b4c",
+     "snapshot": "203302d01ad585738d4ed40db18dcc1c642cca47d5875c6a0d5714a99fdd674c",
+     "results": "1b7c5e74d150d4f257bc14d1d1875bb9f9f1d90c50029eb79c8c9e4c99d1eb07"
+    }
+   ],
+   "final": {
+    "t": 4,
+    "firstFrequency": 144.33337619482768,
+    "nearestCritical": 72.16668809741384,
+    "separation": 0.05311747017421367,
+    "criticalsInRange": 1,
+    "peakTorque": 973.4340756464975,
+    "powerIn": 124.58753200311408,
+    "powerLost": 124.58753200311406,
+    "powerBalance": 1.4210854715202004e-14
+   }
+  },
+  {
+   "name": "preset geared-compressor",
+   "seed": 1,
+   "params": {
+    "speed": 157,
+    "dampingRatio": 0.01,
+    "rangeLow": 140,
+    "rangeHigh": 165,
+    "margin": 0.1
+   },
+   "steps": 4,
+   "every": 1,
+   "events": [],
+   "model": {
+    "inertias": [
+     {
+      "id": "motor",
+      "inertia": 12
+     },
+     {
+      "id": "wheel",
+      "inertia": 3
+     },
+     {
+      "id": "pinion",
+      "inertia": 0.02
+     },
+     {
+      "id": "impeller",
+      "inertia": 0.35
+     }
+    ],
+    "springs": [
+     {
+      "id": "low-speed-shaft",
+      "from": "motor",
+      "to": "wheel",
+      "stiffness": 900000
+     },
+     {
+      "id": "high-speed-shaft",
+      "from": "pinion",
+      "to": "impeller",
+      "stiffness": 120000
+     }
+    ],
+    "gears": [
+     {
+      "id": "mesh",
+      "from": "wheel",
+      "to": "pinion",
+      "ratio": -0.25
+     }
+    ],
+    "orders": [
+     {
+      "id": "motor-1x",
+      "at": "motor",
+      "order": 1,
+      "torque": 40
+     },
+     {
+      "id": "impeller-1x",
+      "at": "impeller",
+      "order": 1,
+      "torque": 5
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "c581976b31087ded123ce173548704aad5e55681df3c17d7571de543b93b45b0",
+     "snapshot": "7a95b449a10656b5edaa70951cbc366e1e62b8b3a593f7e0236b57ea83c85299",
+     "results": "5b527f8b3ae2865c4a3ad43f6a0522eadf3298b3aecfa2d6a3cfd7802345d788"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "7b0c198bd9d5c09382b4a3551a00271182cc9f59955f9a18198c18c896bd0365",
+     "snapshot": "41ace8d12f7bdeecac5c86fd767ea58dc6395f0dd98eba344ca75c3ed6329b94",
+     "results": "5b527f8b3ae2865c4a3ad43f6a0522eadf3298b3aecfa2d6a3cfd7802345d788"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "0a59d0c74134650e3f539186ade8e2bb209a7e495452da5fef0e7bbf384e3d0b",
+     "snapshot": "53bf4291a363c6525dbd5f82d4e1e02f41bdab78818eb5084d78637c21a44be6",
+     "results": "5b527f8b3ae2865c4a3ad43f6a0522eadf3298b3aecfa2d6a3cfd7802345d788"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "987c89a0b864bc46380e3c70be8ffe986ce241eae5a7a95837ae0d862e5b2a2e",
+     "snapshot": "d36d78b3046accbf56635aad862fe6cf1aab9d9cf90d9aa34a10c15f68436593",
+     "results": "5b527f8b3ae2865c4a3ad43f6a0522eadf3298b3aecfa2d6a3cfd7802345d788"
+    }
+   ],
+   "final": {
+    "t": 4,
+    "firstFrequency": 379.85308323553403,
+    "nearestCritical": 264.9252687522284,
+    "separation": 0.4073800481945179,
+    "criticalsInRange": 0,
+    "peakTorque": 30.665512990704656,
+    "powerIn": 0.0013343833881884362,
+    "powerLost": 0.0013343833881884364,
+    "powerBalance": -2.168404344971009e-19
+   }
+  },
+  {
+   "name": "preset geared-compressor",
+   "seed": 2,
+   "params": {
+    "speed": 157,
+    "dampingRatio": 0.01,
+    "rangeLow": 140,
+    "rangeHigh": 165,
+    "margin": 0.1
+   },
+   "steps": 4,
+   "every": 1,
+   "events": [],
+   "model": {
+    "inertias": [
+     {
+      "id": "motor",
+      "inertia": 12
+     },
+     {
+      "id": "wheel",
+      "inertia": 3
+     },
+     {
+      "id": "pinion",
+      "inertia": 0.02
+     },
+     {
+      "id": "impeller",
+      "inertia": 0.35
+     }
+    ],
+    "springs": [
+     {
+      "id": "low-speed-shaft",
+      "from": "motor",
+      "to": "wheel",
+      "stiffness": 900000
+     },
+     {
+      "id": "high-speed-shaft",
+      "from": "pinion",
+      "to": "impeller",
+      "stiffness": 120000
+     }
+    ],
+    "gears": [
+     {
+      "id": "mesh",
+      "from": "wheel",
+      "to": "pinion",
+      "ratio": -0.25
+     }
+    ],
+    "orders": [
+     {
+      "id": "motor-1x",
+      "at": "motor",
+      "order": 1,
+      "torque": 40
+     },
+     {
+      "id": "impeller-1x",
+      "at": "impeller",
+      "order": 1,
+      "torque": 5
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "c581976b31087ded123ce173548704aad5e55681df3c17d7571de543b93b45b0",
+     "snapshot": "7a95b449a10656b5edaa70951cbc366e1e62b8b3a593f7e0236b57ea83c85299",
+     "results": "5b527f8b3ae2865c4a3ad43f6a0522eadf3298b3aecfa2d6a3cfd7802345d788"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "7b0c198bd9d5c09382b4a3551a00271182cc9f59955f9a18198c18c896bd0365",
+     "snapshot": "41ace8d12f7bdeecac5c86fd767ea58dc6395f0dd98eba344ca75c3ed6329b94",
+     "results": "5b527f8b3ae2865c4a3ad43f6a0522eadf3298b3aecfa2d6a3cfd7802345d788"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "0a59d0c74134650e3f539186ade8e2bb209a7e495452da5fef0e7bbf384e3d0b",
+     "snapshot": "53bf4291a363c6525dbd5f82d4e1e02f41bdab78818eb5084d78637c21a44be6",
+     "results": "5b527f8b3ae2865c4a3ad43f6a0522eadf3298b3aecfa2d6a3cfd7802345d788"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "987c89a0b864bc46380e3c70be8ffe986ce241eae5a7a95837ae0d862e5b2a2e",
+     "snapshot": "d36d78b3046accbf56635aad862fe6cf1aab9d9cf90d9aa34a10c15f68436593",
+     "results": "5b527f8b3ae2865c4a3ad43f6a0522eadf3298b3aecfa2d6a3cfd7802345d788"
+    }
+   ],
+   "final": {
+    "t": 4,
+    "firstFrequency": 379.85308323553403,
+    "nearestCritical": 264.9252687522284,
+    "separation": 0.4073800481945179,
+    "criticalsInRange": 0,
+    "peakTorque": 30.665512990704656,
+    "powerIn": 0.0013343833881884362,
+    "powerLost": 0.0013343833881884364,
+    "powerBalance": -2.168404344971009e-19
+   }
+  },
+  {
+   "name": "preset geared-compressor",
+   "seed": 3,
+   "params": {
+    "speed": 157,
+    "dampingRatio": 0.01,
+    "rangeLow": 140,
+    "rangeHigh": 165,
+    "margin": 0.1
+   },
+   "steps": 4,
+   "every": 1,
+   "events": [],
+   "model": {
+    "inertias": [
+     {
+      "id": "motor",
+      "inertia": 12
+     },
+     {
+      "id": "wheel",
+      "inertia": 3
+     },
+     {
+      "id": "pinion",
+      "inertia": 0.02
+     },
+     {
+      "id": "impeller",
+      "inertia": 0.35
+     }
+    ],
+    "springs": [
+     {
+      "id": "low-speed-shaft",
+      "from": "motor",
+      "to": "wheel",
+      "stiffness": 900000
+     },
+     {
+      "id": "high-speed-shaft",
+      "from": "pinion",
+      "to": "impeller",
+      "stiffness": 120000
+     }
+    ],
+    "gears": [
+     {
+      "id": "mesh",
+      "from": "wheel",
+      "to": "pinion",
+      "ratio": -0.25
+     }
+    ],
+    "orders": [
+     {
+      "id": "motor-1x",
+      "at": "motor",
+      "order": 1,
+      "torque": 40
+     },
+     {
+      "id": "impeller-1x",
+      "at": "impeller",
+      "order": 1,
+      "torque": 5
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "c581976b31087ded123ce173548704aad5e55681df3c17d7571de543b93b45b0",
+     "snapshot": "7a95b449a10656b5edaa70951cbc366e1e62b8b3a593f7e0236b57ea83c85299",
+     "results": "5b527f8b3ae2865c4a3ad43f6a0522eadf3298b3aecfa2d6a3cfd7802345d788"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "7b0c198bd9d5c09382b4a3551a00271182cc9f59955f9a18198c18c896bd0365",
+     "snapshot": "41ace8d12f7bdeecac5c86fd767ea58dc6395f0dd98eba344ca75c3ed6329b94",
+     "results": "5b527f8b3ae2865c4a3ad43f6a0522eadf3298b3aecfa2d6a3cfd7802345d788"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "0a59d0c74134650e3f539186ade8e2bb209a7e495452da5fef0e7bbf384e3d0b",
+     "snapshot": "53bf4291a363c6525dbd5f82d4e1e02f41bdab78818eb5084d78637c21a44be6",
+     "results": "5b527f8b3ae2865c4a3ad43f6a0522eadf3298b3aecfa2d6a3cfd7802345d788"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "987c89a0b864bc46380e3c70be8ffe986ce241eae5a7a95837ae0d862e5b2a2e",
+     "snapshot": "d36d78b3046accbf56635aad862fe6cf1aab9d9cf90d9aa34a10c15f68436593",
+     "results": "5b527f8b3ae2865c4a3ad43f6a0522eadf3298b3aecfa2d6a3cfd7802345d788"
+    }
+   ],
+   "final": {
+    "t": 4,
+    "firstFrequency": 379.85308323553403,
+    "nearestCritical": 264.9252687522284,
+    "separation": 0.4073800481945179,
+    "criticalsInRange": 0,
+    "peakTorque": 30.665512990704656,
+    "powerIn": 0.0013343833881884362,
+    "powerLost": 0.0013343833881884364,
+    "powerBalance": -2.168404344971009e-19
+   }
+  },
+  {
+   "name": "preset ship-propeller",
+   "seed": 1,
+   "params": {
+    "speed": 100,
+    "dampingRatio": 0.01,
+    "rangeLow": 40,
+    "rangeHigh": 110,
+    "margin": 0.1
+   },
+   "steps": 4,
+   "every": 1,
+   "events": [],
+   "model": {
+    "inertias": [
+     {
+      "id": "engine",
+      "inertia": 30
+     },
+     {
+      "id": "pinion",
+      "inertia": 0.8
+     },
+     {
+      "id": "idler",
+      "inertia": 4
+     },
+     {
+      "id": "wheel",
+      "inertia": 45
+     },
+     {
+      "id": "propeller",
+      "inertia": 900
+     }
+    ],
+    "springs": [
+     {
+      "id": "engine-coupling",
+      "from": "engine",
+      "to": "pinion",
+      "stiffness": 150000
+     },
+     {
+      "id": "tail-shaft",
+      "from": "wheel",
+      "to": "propeller",
+      "stiffness": 6000000
+     }
+    ],
+    "gears": [
+     {
+      "id": "first-mesh",
+      "from": "pinion",
+      "to": "idler",
+      "ratio": -2
+     },
+     {
+      "id": "second-mesh",
+      "from": "idler",
+      "to": "wheel",
+      "ratio": -3
+     }
+    ],
+    "orders": [
+     {
+      "id": "firing-3x",
+      "at": "engine",
+      "order": 3,
+      "torque": 600
+     },
+     {
+      "id": "blades-4x",
+      "at": "propeller",
+      "order": 4,
+      "torque": 2500
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "1f13ef04a097dcea425b01572d21f78414a133311de22fb0c0ee00c451264635",
+     "snapshot": "b5aaf8ac98e3a3689a68f5b27c6c21074f90d2d9380461ec91e398a5ac8717bf",
+     "results": "9aa22b455e5bc561a59d7935da59929742f9d8a58cd13b240377217afd155f26"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "ad309be95c244aecdec238c1616ae4046dd14ae73dcc515d38900ee17fe3b0a9",
+     "snapshot": "22c50c14c804d4eabc5eb495b9a72b8c77ecdafa2a65ea6e11732e8c0e2a516a",
+     "results": "9aa22b455e5bc561a59d7935da59929742f9d8a58cd13b240377217afd155f26"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "d68e594d4616d0558b703facac57f74f7997519a6a3271133039821692140ef0",
+     "snapshot": "9729015a6029091e6c1b9147af4f4aeb49c7c6b21f777539ccc9da22a2879db4",
+     "results": "9aa22b455e5bc561a59d7935da59929742f9d8a58cd13b240377217afd155f26"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "799120415c007dbf6dac7564153164aa10e39740b671096b207db2f04dd2aa32",
+     "snapshot": "fe5b15d23eeed19144cf43b043904bb0c1221c0d64a4448a5f2282fdabdaca80",
+     "results": "9aa22b455e5bc561a59d7935da59929742f9d8a58cd13b240377217afd155f26"
+    }
+   ],
+   "final": {
+    "t": 4,
+    "firstFrequency": 76.04478728798422,
+    "nearestCritical": 110.40782661720527,
+    "separation": 0.0942671089187384,
+    "criticalsInRange": 2,
+    "peakTorque": 6456.726842912525,
+    "powerIn": 7.241794183728784,
+    "powerLost": 7.241794183728781,
+    "powerBalance": 2.6645352591003757e-15
+   }
+  },
+  {
+   "name": "preset ship-propeller",
+   "seed": 2,
+   "params": {
+    "speed": 100,
+    "dampingRatio": 0.01,
+    "rangeLow": 40,
+    "rangeHigh": 110,
+    "margin": 0.1
+   },
+   "steps": 4,
+   "every": 1,
+   "events": [],
+   "model": {
+    "inertias": [
+     {
+      "id": "engine",
+      "inertia": 30
+     },
+     {
+      "id": "pinion",
+      "inertia": 0.8
+     },
+     {
+      "id": "idler",
+      "inertia": 4
+     },
+     {
+      "id": "wheel",
+      "inertia": 45
+     },
+     {
+      "id": "propeller",
+      "inertia": 900
+     }
+    ],
+    "springs": [
+     {
+      "id": "engine-coupling",
+      "from": "engine",
+      "to": "pinion",
+      "stiffness": 150000
+     },
+     {
+      "id": "tail-shaft",
+      "from": "wheel",
+      "to": "propeller",
+      "stiffness": 6000000
+     }
+    ],
+    "gears": [
+     {
+      "id": "first-mesh",
+      "from": "pinion",
+      "to": "idler",
+      "ratio": -2
+     },
+     {
+      "id": "second-mesh",
+      "from": "idler",
+      "to": "wheel",
+      "ratio": -3
+     }
+    ],
+    "orders": [
+     {
+      "id": "firing-3x",
+      "at": "engine",
+      "order": 3,
+      "torque": 600
+     },
+     {
+      "id": "blades-4x",
+      "at": "propeller",
+      "order": 4,
+      "torque": 2500
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "1f13ef04a097dcea425b01572d21f78414a133311de22fb0c0ee00c451264635",
+     "snapshot": "b5aaf8ac98e3a3689a68f5b27c6c21074f90d2d9380461ec91e398a5ac8717bf",
+     "results": "9aa22b455e5bc561a59d7935da59929742f9d8a58cd13b240377217afd155f26"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "ad309be95c244aecdec238c1616ae4046dd14ae73dcc515d38900ee17fe3b0a9",
+     "snapshot": "22c50c14c804d4eabc5eb495b9a72b8c77ecdafa2a65ea6e11732e8c0e2a516a",
+     "results": "9aa22b455e5bc561a59d7935da59929742f9d8a58cd13b240377217afd155f26"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "d68e594d4616d0558b703facac57f74f7997519a6a3271133039821692140ef0",
+     "snapshot": "9729015a6029091e6c1b9147af4f4aeb49c7c6b21f777539ccc9da22a2879db4",
+     "results": "9aa22b455e5bc561a59d7935da59929742f9d8a58cd13b240377217afd155f26"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "799120415c007dbf6dac7564153164aa10e39740b671096b207db2f04dd2aa32",
+     "snapshot": "fe5b15d23eeed19144cf43b043904bb0c1221c0d64a4448a5f2282fdabdaca80",
+     "results": "9aa22b455e5bc561a59d7935da59929742f9d8a58cd13b240377217afd155f26"
+    }
+   ],
+   "final": {
+    "t": 4,
+    "firstFrequency": 76.04478728798422,
+    "nearestCritical": 110.40782661720527,
+    "separation": 0.0942671089187384,
+    "criticalsInRange": 2,
+    "peakTorque": 6456.726842912525,
+    "powerIn": 7.241794183728784,
+    "powerLost": 7.241794183728781,
+    "powerBalance": 2.6645352591003757e-15
+   }
+  },
+  {
+   "name": "preset ship-propeller",
+   "seed": 3,
+   "params": {
+    "speed": 100,
+    "dampingRatio": 0.01,
+    "rangeLow": 40,
+    "rangeHigh": 110,
+    "margin": 0.1
+   },
+   "steps": 4,
+   "every": 1,
+   "events": [],
+   "model": {
+    "inertias": [
+     {
+      "id": "engine",
+      "inertia": 30
+     },
+     {
+      "id": "pinion",
+      "inertia": 0.8
+     },
+     {
+      "id": "idler",
+      "inertia": 4
+     },
+     {
+      "id": "wheel",
+      "inertia": 45
+     },
+     {
+      "id": "propeller",
+      "inertia": 900
+     }
+    ],
+    "springs": [
+     {
+      "id": "engine-coupling",
+      "from": "engine",
+      "to": "pinion",
+      "stiffness": 150000
+     },
+     {
+      "id": "tail-shaft",
+      "from": "wheel",
+      "to": "propeller",
+      "stiffness": 6000000
+     }
+    ],
+    "gears": [
+     {
+      "id": "first-mesh",
+      "from": "pinion",
+      "to": "idler",
+      "ratio": -2
+     },
+     {
+      "id": "second-mesh",
+      "from": "idler",
+      "to": "wheel",
+      "ratio": -3
+     }
+    ],
+    "orders": [
+     {
+      "id": "firing-3x",
+      "at": "engine",
+      "order": 3,
+      "torque": 600
+     },
+     {
+      "id": "blades-4x",
+      "at": "propeller",
+      "order": 4,
+      "torque": 2500
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "1f13ef04a097dcea425b01572d21f78414a133311de22fb0c0ee00c451264635",
+     "snapshot": "b5aaf8ac98e3a3689a68f5b27c6c21074f90d2d9380461ec91e398a5ac8717bf",
+     "results": "9aa22b455e5bc561a59d7935da59929742f9d8a58cd13b240377217afd155f26"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "ad309be95c244aecdec238c1616ae4046dd14ae73dcc515d38900ee17fe3b0a9",
+     "snapshot": "22c50c14c804d4eabc5eb495b9a72b8c77ecdafa2a65ea6e11732e8c0e2a516a",
+     "results": "9aa22b455e5bc561a59d7935da59929742f9d8a58cd13b240377217afd155f26"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "d68e594d4616d0558b703facac57f74f7997519a6a3271133039821692140ef0",
+     "snapshot": "9729015a6029091e6c1b9147af4f4aeb49c7c6b21f777539ccc9da22a2879db4",
+     "results": "9aa22b455e5bc561a59d7935da59929742f9d8a58cd13b240377217afd155f26"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "799120415c007dbf6dac7564153164aa10e39740b671096b207db2f04dd2aa32",
+     "snapshot": "fe5b15d23eeed19144cf43b043904bb0c1221c0d64a4448a5f2282fdabdaca80",
+     "results": "9aa22b455e5bc561a59d7935da59929742f9d8a58cd13b240377217afd155f26"
+    }
+   ],
+   "final": {
+    "t": 4,
+    "firstFrequency": 76.04478728798422,
+    "nearestCritical": 110.40782661720527,
+    "separation": 0.0942671089187384,
+    "criticalsInRange": 2,
+    "peakTorque": 6456.726842912525,
+    "powerIn": 7.241794183728784,
+    "powerLost": 7.241794183728781,
+    "powerBalance": 2.6645352591003757e-15
+   }
+  },
+  {
+   "name": "run up through the critical speeds",
+   "seed": 1,
+   "params": {
+    "speed": 0,
+    "dampingRatio": 0.01,
+    "rangeLow": 100,
+    "rangeHigh": 200,
+    "margin": 0.1
+   },
+   "steps": 20,
+   "every": 1,
+   "events": [
+    {
+     "at": 1,
+     "inputs": {
+      "speed": 20
+     }
+    },
+    {
+     "at": 2,
+     "inputs": {
+      "speed": 40
+     }
+    },
+    {
+     "at": 3,
+     "inputs": {
+      "speed": 60
+     }
+    },
+    {
+     "at": 4,
+     "inputs": {
+      "speed": 80
+     }
+    },
+    {
+     "at": 5,
+     "inputs": {
+      "speed": 100
+     }
+    },
+    {
+     "at": 6,
+     "inputs": {
+      "speed": 120
+     }
+    },
+    {
+     "at": 7,
+     "inputs": {
+      "speed": 140
+     }
+    },
+    {
+     "at": 8,
+     "inputs": {
+      "speed": 160
+     }
+    },
+    {
+     "at": 9,
+     "inputs": {
+      "speed": 180
+     }
+    },
+    {
+     "at": 10,
+     "inputs": {
+      "speed": 200
+     }
+    },
+    {
+     "at": 11,
+     "inputs": {
+      "speed": 220
+     }
+    },
+    {
+     "at": 12,
+     "inputs": {
+      "speed": 240
+     }
+    },
+    {
+     "at": 13,
+     "inputs": {
+      "speed": 260
+     }
+    },
+    {
+     "at": 14,
+     "inputs": {
+      "speed": 280
+     }
+    },
+    {
+     "at": 15,
+     "inputs": {
+      "speed": 300
+     }
+    },
+    {
+     "at": 16,
+     "inputs": {
+      "speed": 320
+     }
+    },
+    {
+     "at": 17,
+     "inputs": {
+      "speed": 340
+     }
+    },
+    {
+     "at": 18,
+     "inputs": {
+      "speed": 360
+     }
+    },
+    {
+     "at": 19,
+     "inputs": {
+      "speed": 380
+     }
+    }
+   ],
+   "model": {
+    "inertias": [
+     {
+      "id": "pulley",
+      "inertia": 0.05
+     },
+     {
+      "id": "crank-1",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-2",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-3",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-4",
+      "inertia": 0.04
+     },
+     {
+      "id": "flywheel",
+      "inertia": 1.2
+     },
+     {
+      "id": "generator",
+      "inertia": 3
+     }
+    ],
+    "springs": [
+     {
+      "id": "nose",
+      "from": "pulley",
+      "to": "crank-1",
+      "stiffness": 400000
+     },
+     {
+      "id": "throw-1",
+      "from": "crank-1",
+      "to": "crank-2",
+      "stiffness": 1000000
+     },
+     {
+      "id": "throw-2",
+      "from": "crank-2",
+      "to": "crank-3",
+      "stiffness": 1000000
+     },
+     {
+      "id": "throw-3",
+      "from": "crank-3",
+      "to": "crank-4",
+      "stiffness": 1000000
+     },
+     {
+      "id": "tail",
+      "from": "crank-4",
+      "to": "flywheel",
+      "stiffness": 1500000
+     },
+     {
+      "id": "coupling",
+      "from": "flywheel",
+      "to": "generator",
+      "stiffness": 20000
+     }
+    ],
+    "gears": [],
+    "orders": [
+     {
+      "id": "half",
+      "at": "crank-1",
+      "order": 0.5,
+      "torque": 120
+     },
+     {
+      "id": "second",
+      "at": "crank-1",
+      "order": 2,
+      "torque": 150
+     },
+     {
+      "id": "sixth",
+      "at": "crank-1",
+      "order": 6,
+      "torque": 40
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "e232ea5890fd0d8df13cd74fb9a754c7ed7caf14dde4a8479344225d1a00f901",
+     "snapshot": "a9c46e08ff82e443db82c1ea0cd2eb2dfbce4139eb856f7cf23d464aba902251",
+     "results": "4476aa4ee0e7b5f89ee7be12c90baed6ef8fe6c2299ccb6cb25620e6531218ab"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "117a45c765cf5318e952a4be469e2b3d4321cacf154391e6c843d658c43b0f82",
+     "snapshot": "4739bdd027cd138138e07cd1990dd4ccf3a9a6c6ef4276062cfc136c95a72091",
+     "results": "7db3ed0418e3c82e7e729b3235bdc991adb0904c515c02d638c260809f6f10d9"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "ffc20d412882f7f200e3dcfc1a2276332473911e92b5c2ac1aea2137f8f02940",
+     "snapshot": "cc6a95769907071a48db503cd5986a612687362394cad543bc10ba71aa78084a",
+     "results": "27c8e8243a55b00e0f8214d9e62624af0256289fc0caedf8f7f081a138e9d5e9"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "01f02c54d48c67ef63c8d7147b6450c3199d4694720491aa65391be7fd8adef8",
+     "snapshot": "005928d7cc48bfe5d23fdbdc3d0c8651e19f556a2f749d9172e09bb99c6ba1a2",
+     "results": "113df9edd801902d69d0d48a0ae6155c35d5e246c19e95d3d390c25694b7f906"
+    },
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "51dbf5d652ed89cc0620980ccb08bd3add1504f8e35fc2a8f18fa2adfe884c61",
+     "snapshot": "645e216fb2f33c38bf27543e90f2f6845c3fefb7ff43166034b49a7ac0fc3379",
+     "results": "60e25774c634bd935441302efb60f99b409a2a92d804105089efc3d6659d8e34"
+    },
+    {
+     "step": 6,
+     "epoch": 1,
+     "obs": "fdffc4366c99f685cf4ace95e752d08c0444b8ac7e1aa17c9779b6ef0ab57976",
+     "snapshot": "f5d4bef9c7761040a28811ec3ceeb7f1ff72a0de5883d7e057e0480c65eb6c46",
+     "results": "9a7c1cb97ee2243c25cf27c5f07f96ea54817bd9964b374518370717da897820"
+    },
+    {
+     "step": 7,
+     "epoch": 1,
+     "obs": "9e33f9d533f2e83b3d458de66211bead41189ff89d828fc9eb967c57fa36aa23",
+     "snapshot": "99ebf6bf519942839ceabc3334adc7fccdaa9e3081e8e5a412acb5dbdc5f22ff",
+     "results": "ec6c4468db9036e76f7aed4c0b623c53d6966e96daca300967bd7c3753977baf"
+    },
+    {
+     "step": 8,
+     "epoch": 1,
+     "obs": "665db55338b607daac55bf1ba082d132ee6bb00974ad32417e0bfd3c07e31859",
+     "snapshot": "c758aa2c421216cb05c43fa52dd974778e09d27c4f545ed0d33a3d0b0137f5ac",
+     "results": "9d72e41c5e2a6872b259c4dcf6d48027b639b3cecf0c789922f87e81c017e9ba"
+    },
+    {
+     "step": 9,
+     "epoch": 1,
+     "obs": "08de6cf4ddbd9d7099ea5ee932350f115d33ff39a62fdc1b3900596eef0bb373",
+     "snapshot": "ffd32664df3326c367ba49a64d6810db1535a5d4288e3e02042cb5e1742ee41e",
+     "results": "ebce4eb45e54382b999c83f7153bd6ec37bb3e6597aec78e821fbed58b3b31f2"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "b7492e7e26159e40ff3eb94335609560d4193563c5417b4f45320a9d85d45a2a",
+     "snapshot": "1c14fcf3ffc8e1f14e47cc1c7a4edfd99079c03caf50fe72507d1e8a83bc9abd",
+     "results": "3b3db37c1cdcafdcb2cdf488ba50bcf3a9d39ca6c1cefb9186a284f2240b8a18"
+    },
+    {
+     "step": 11,
+     "epoch": 1,
+     "obs": "dc28f9609fd91eeb849aeff73299250b8c3d776fa314912172811fb63d620b17",
+     "snapshot": "dba308fccae3a8b4e78538fdad8f63eb9e18a1657785911a64542f16bdb3e5e0",
+     "results": "e5936f9b80de2f8cd4f43bda6fb787e0bf27307a910be6cad573d17ab4795e95"
+    },
+    {
+     "step": 12,
+     "epoch": 1,
+     "obs": "0510d555a56b25842430007c7f171bc87fb79253ec465d5acfc926c9a8b104d0",
+     "snapshot": "1eab84b0440e0e0b7ef9c63d2a63e8b93edfebccae37f46370710d1725859954",
+     "results": "9c88a331a40b51bf50637dd96cd002927d4b21ef3af0acf28cfffa41fc99131d"
+    },
+    {
+     "step": 13,
+     "epoch": 1,
+     "obs": "20a1632fbbc8063b52148d3c2c39fed215bdcc377debdc10a3bd4ad5df5953b2",
+     "snapshot": "cd5f9614d9d45c6f0250c48b25f47836b11ad041adc9ba0b2d2ecca2042a2e59",
+     "results": "270b2b1bac62ba0bd10cb6114c3e1911a649297fbe73722323b9c7d7fdb5a905"
+    },
+    {
+     "step": 14,
+     "epoch": 1,
+     "obs": "68595092cb1b49a6cf1b7af4d8719fdea682b71e00352cfe712feca94e5c8531",
+     "snapshot": "96c6bee79f355789e8e943c5464049c8bed985d6f5a3dad2ea53ef2fbb978862",
+     "results": "6f11d9918702f1490cc02c25e431ce934c1b4de8264d051e3ba7837724325b49"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "79c7cd23dc17837a8f9832610d90dae0ed656e4ecac47ae5887ffe8b1242b239",
+     "snapshot": "c4d80a4b5bf8f6f98deb25e6aae567f06d4e8078ae21b835c63d4784e64c9355",
+     "results": "d287e19f364bd630542fee541c8d9766146092b14c35a0d6a6869994d3d92bb0"
+    },
+    {
+     "step": 16,
+     "epoch": 1,
+     "obs": "4f3cfbb593acecce7562358a6000b32c785fc8ba6be04266d84fc418af8dcf1b",
+     "snapshot": "c2252838a57c65a22c7ab0db2117db9d2a87766421c2718d43e32631a896c556",
+     "results": "9b5d939a887f2c3665fd818f37be1fb3d83c6ea359e47e8757e862db0054514d"
+    },
+    {
+     "step": 17,
+     "epoch": 1,
+     "obs": "42044a44c1bfdef66b728baeb0c54472c871cf2230b3e8bd70b7234abe17d003",
+     "snapshot": "e452ed32916ea1e05e3b67fcc4b51722cd0d5fdd7d2af07ab9225d30af53b377",
+     "results": "8e8172ce52c9876a740025e02085efaa129a88cc2721a14ac844013a6fd4cdaa"
+    },
+    {
+     "step": 18,
+     "epoch": 1,
+     "obs": "ed033ad49295340d05cc7284a6abbe20036772288079be9e9859353ed4a14b90",
+     "snapshot": "c79426c98f542f51574ef082a84628cef2bee687139e57691522590c95994603",
+     "results": "bcc57722a217b157ae4ba6c5702907f554286b6ec5244172ead167c4f1c06f21"
+    },
+    {
+     "step": 19,
+     "epoch": 1,
+     "obs": "80ef432f28e4d3b1a4e945ee09d7fef436dca860b3b10304215503387abb711b",
+     "snapshot": "4bbc8fc25ba9979d0629d361e79692391a082ebd719ab1344c97558e2a41e12e",
+     "results": "60a28cf0913c3e09c81cb644d8f68296ef22954d2b8c2dba1fff4dba430c1c59"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "9b4dcd716d49bf310dba6ad580a91c3cb21322f5efcea5380fcb5ae8a44a9f9d",
+     "snapshot": "4cbb99615a09c450d91364c9d9af77c49fb74197d331240258a609c5445942d1",
+     "results": "a7c5837421837573d7239c0255c016827c2f82f9b6446ea1d40db0b6b1e27880"
+    }
+   ],
+   "final": {
+    "t": 20,
+    "firstFrequency": 144.33337619482768,
+    "nearestCritical": 288.66675238965536,
+    "separation": 0.3163968377177671,
+    "criticalsInRange": 0,
+    "peakTorque": 288.55613490568487,
+    "powerIn": 2.1118431630663688,
+    "powerLost": 2.111843163066369,
+    "powerBalance": -4.440892098500626e-16
+   }
+  },
+  {
+   "name": "run up through the critical speeds",
+   "seed": 2,
+   "params": {
+    "speed": 0,
+    "dampingRatio": 0.01,
+    "rangeLow": 100,
+    "rangeHigh": 200,
+    "margin": 0.1
+   },
+   "steps": 20,
+   "every": 1,
+   "events": [
+    {
+     "at": 1,
+     "inputs": {
+      "speed": 20
+     }
+    },
+    {
+     "at": 2,
+     "inputs": {
+      "speed": 40
+     }
+    },
+    {
+     "at": 3,
+     "inputs": {
+      "speed": 60
+     }
+    },
+    {
+     "at": 4,
+     "inputs": {
+      "speed": 80
+     }
+    },
+    {
+     "at": 5,
+     "inputs": {
+      "speed": 100
+     }
+    },
+    {
+     "at": 6,
+     "inputs": {
+      "speed": 120
+     }
+    },
+    {
+     "at": 7,
+     "inputs": {
+      "speed": 140
+     }
+    },
+    {
+     "at": 8,
+     "inputs": {
+      "speed": 160
+     }
+    },
+    {
+     "at": 9,
+     "inputs": {
+      "speed": 180
+     }
+    },
+    {
+     "at": 10,
+     "inputs": {
+      "speed": 200
+     }
+    },
+    {
+     "at": 11,
+     "inputs": {
+      "speed": 220
+     }
+    },
+    {
+     "at": 12,
+     "inputs": {
+      "speed": 240
+     }
+    },
+    {
+     "at": 13,
+     "inputs": {
+      "speed": 260
+     }
+    },
+    {
+     "at": 14,
+     "inputs": {
+      "speed": 280
+     }
+    },
+    {
+     "at": 15,
+     "inputs": {
+      "speed": 300
+     }
+    },
+    {
+     "at": 16,
+     "inputs": {
+      "speed": 320
+     }
+    },
+    {
+     "at": 17,
+     "inputs": {
+      "speed": 340
+     }
+    },
+    {
+     "at": 18,
+     "inputs": {
+      "speed": 360
+     }
+    },
+    {
+     "at": 19,
+     "inputs": {
+      "speed": 380
+     }
+    }
+   ],
+   "model": {
+    "inertias": [
+     {
+      "id": "pulley",
+      "inertia": 0.05
+     },
+     {
+      "id": "crank-1",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-2",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-3",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-4",
+      "inertia": 0.04
+     },
+     {
+      "id": "flywheel",
+      "inertia": 1.2
+     },
+     {
+      "id": "generator",
+      "inertia": 3
+     }
+    ],
+    "springs": [
+     {
+      "id": "nose",
+      "from": "pulley",
+      "to": "crank-1",
+      "stiffness": 400000
+     },
+     {
+      "id": "throw-1",
+      "from": "crank-1",
+      "to": "crank-2",
+      "stiffness": 1000000
+     },
+     {
+      "id": "throw-2",
+      "from": "crank-2",
+      "to": "crank-3",
+      "stiffness": 1000000
+     },
+     {
+      "id": "throw-3",
+      "from": "crank-3",
+      "to": "crank-4",
+      "stiffness": 1000000
+     },
+     {
+      "id": "tail",
+      "from": "crank-4",
+      "to": "flywheel",
+      "stiffness": 1500000
+     },
+     {
+      "id": "coupling",
+      "from": "flywheel",
+      "to": "generator",
+      "stiffness": 20000
+     }
+    ],
+    "gears": [],
+    "orders": [
+     {
+      "id": "half",
+      "at": "crank-1",
+      "order": 0.5,
+      "torque": 120
+     },
+     {
+      "id": "second",
+      "at": "crank-1",
+      "order": 2,
+      "torque": 150
+     },
+     {
+      "id": "sixth",
+      "at": "crank-1",
+      "order": 6,
+      "torque": 40
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "e232ea5890fd0d8df13cd74fb9a754c7ed7caf14dde4a8479344225d1a00f901",
+     "snapshot": "a9c46e08ff82e443db82c1ea0cd2eb2dfbce4139eb856f7cf23d464aba902251",
+     "results": "4476aa4ee0e7b5f89ee7be12c90baed6ef8fe6c2299ccb6cb25620e6531218ab"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "117a45c765cf5318e952a4be469e2b3d4321cacf154391e6c843d658c43b0f82",
+     "snapshot": "4739bdd027cd138138e07cd1990dd4ccf3a9a6c6ef4276062cfc136c95a72091",
+     "results": "7db3ed0418e3c82e7e729b3235bdc991adb0904c515c02d638c260809f6f10d9"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "ffc20d412882f7f200e3dcfc1a2276332473911e92b5c2ac1aea2137f8f02940",
+     "snapshot": "cc6a95769907071a48db503cd5986a612687362394cad543bc10ba71aa78084a",
+     "results": "27c8e8243a55b00e0f8214d9e62624af0256289fc0caedf8f7f081a138e9d5e9"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "01f02c54d48c67ef63c8d7147b6450c3199d4694720491aa65391be7fd8adef8",
+     "snapshot": "005928d7cc48bfe5d23fdbdc3d0c8651e19f556a2f749d9172e09bb99c6ba1a2",
+     "results": "113df9edd801902d69d0d48a0ae6155c35d5e246c19e95d3d390c25694b7f906"
+    },
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "51dbf5d652ed89cc0620980ccb08bd3add1504f8e35fc2a8f18fa2adfe884c61",
+     "snapshot": "645e216fb2f33c38bf27543e90f2f6845c3fefb7ff43166034b49a7ac0fc3379",
+     "results": "60e25774c634bd935441302efb60f99b409a2a92d804105089efc3d6659d8e34"
+    },
+    {
+     "step": 6,
+     "epoch": 1,
+     "obs": "fdffc4366c99f685cf4ace95e752d08c0444b8ac7e1aa17c9779b6ef0ab57976",
+     "snapshot": "f5d4bef9c7761040a28811ec3ceeb7f1ff72a0de5883d7e057e0480c65eb6c46",
+     "results": "9a7c1cb97ee2243c25cf27c5f07f96ea54817bd9964b374518370717da897820"
+    },
+    {
+     "step": 7,
+     "epoch": 1,
+     "obs": "9e33f9d533f2e83b3d458de66211bead41189ff89d828fc9eb967c57fa36aa23",
+     "snapshot": "99ebf6bf519942839ceabc3334adc7fccdaa9e3081e8e5a412acb5dbdc5f22ff",
+     "results": "ec6c4468db9036e76f7aed4c0b623c53d6966e96daca300967bd7c3753977baf"
+    },
+    {
+     "step": 8,
+     "epoch": 1,
+     "obs": "665db55338b607daac55bf1ba082d132ee6bb00974ad32417e0bfd3c07e31859",
+     "snapshot": "c758aa2c421216cb05c43fa52dd974778e09d27c4f545ed0d33a3d0b0137f5ac",
+     "results": "9d72e41c5e2a6872b259c4dcf6d48027b639b3cecf0c789922f87e81c017e9ba"
+    },
+    {
+     "step": 9,
+     "epoch": 1,
+     "obs": "08de6cf4ddbd9d7099ea5ee932350f115d33ff39a62fdc1b3900596eef0bb373",
+     "snapshot": "ffd32664df3326c367ba49a64d6810db1535a5d4288e3e02042cb5e1742ee41e",
+     "results": "ebce4eb45e54382b999c83f7153bd6ec37bb3e6597aec78e821fbed58b3b31f2"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "b7492e7e26159e40ff3eb94335609560d4193563c5417b4f45320a9d85d45a2a",
+     "snapshot": "1c14fcf3ffc8e1f14e47cc1c7a4edfd99079c03caf50fe72507d1e8a83bc9abd",
+     "results": "3b3db37c1cdcafdcb2cdf488ba50bcf3a9d39ca6c1cefb9186a284f2240b8a18"
+    },
+    {
+     "step": 11,
+     "epoch": 1,
+     "obs": "dc28f9609fd91eeb849aeff73299250b8c3d776fa314912172811fb63d620b17",
+     "snapshot": "dba308fccae3a8b4e78538fdad8f63eb9e18a1657785911a64542f16bdb3e5e0",
+     "results": "e5936f9b80de2f8cd4f43bda6fb787e0bf27307a910be6cad573d17ab4795e95"
+    },
+    {
+     "step": 12,
+     "epoch": 1,
+     "obs": "0510d555a56b25842430007c7f171bc87fb79253ec465d5acfc926c9a8b104d0",
+     "snapshot": "1eab84b0440e0e0b7ef9c63d2a63e8b93edfebccae37f46370710d1725859954",
+     "results": "9c88a331a40b51bf50637dd96cd002927d4b21ef3af0acf28cfffa41fc99131d"
+    },
+    {
+     "step": 13,
+     "epoch": 1,
+     "obs": "20a1632fbbc8063b52148d3c2c39fed215bdcc377debdc10a3bd4ad5df5953b2",
+     "snapshot": "cd5f9614d9d45c6f0250c48b25f47836b11ad041adc9ba0b2d2ecca2042a2e59",
+     "results": "270b2b1bac62ba0bd10cb6114c3e1911a649297fbe73722323b9c7d7fdb5a905"
+    },
+    {
+     "step": 14,
+     "epoch": 1,
+     "obs": "68595092cb1b49a6cf1b7af4d8719fdea682b71e00352cfe712feca94e5c8531",
+     "snapshot": "96c6bee79f355789e8e943c5464049c8bed985d6f5a3dad2ea53ef2fbb978862",
+     "results": "6f11d9918702f1490cc02c25e431ce934c1b4de8264d051e3ba7837724325b49"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "79c7cd23dc17837a8f9832610d90dae0ed656e4ecac47ae5887ffe8b1242b239",
+     "snapshot": "c4d80a4b5bf8f6f98deb25e6aae567f06d4e8078ae21b835c63d4784e64c9355",
+     "results": "d287e19f364bd630542fee541c8d9766146092b14c35a0d6a6869994d3d92bb0"
+    },
+    {
+     "step": 16,
+     "epoch": 1,
+     "obs": "4f3cfbb593acecce7562358a6000b32c785fc8ba6be04266d84fc418af8dcf1b",
+     "snapshot": "c2252838a57c65a22c7ab0db2117db9d2a87766421c2718d43e32631a896c556",
+     "results": "9b5d939a887f2c3665fd818f37be1fb3d83c6ea359e47e8757e862db0054514d"
+    },
+    {
+     "step": 17,
+     "epoch": 1,
+     "obs": "42044a44c1bfdef66b728baeb0c54472c871cf2230b3e8bd70b7234abe17d003",
+     "snapshot": "e452ed32916ea1e05e3b67fcc4b51722cd0d5fdd7d2af07ab9225d30af53b377",
+     "results": "8e8172ce52c9876a740025e02085efaa129a88cc2721a14ac844013a6fd4cdaa"
+    },
+    {
+     "step": 18,
+     "epoch": 1,
+     "obs": "ed033ad49295340d05cc7284a6abbe20036772288079be9e9859353ed4a14b90",
+     "snapshot": "c79426c98f542f51574ef082a84628cef2bee687139e57691522590c95994603",
+     "results": "bcc57722a217b157ae4ba6c5702907f554286b6ec5244172ead167c4f1c06f21"
+    },
+    {
+     "step": 19,
+     "epoch": 1,
+     "obs": "80ef432f28e4d3b1a4e945ee09d7fef436dca860b3b10304215503387abb711b",
+     "snapshot": "4bbc8fc25ba9979d0629d361e79692391a082ebd719ab1344c97558e2a41e12e",
+     "results": "60a28cf0913c3e09c81cb644d8f68296ef22954d2b8c2dba1fff4dba430c1c59"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "9b4dcd716d49bf310dba6ad580a91c3cb21322f5efcea5380fcb5ae8a44a9f9d",
+     "snapshot": "4cbb99615a09c450d91364c9d9af77c49fb74197d331240258a609c5445942d1",
+     "results": "a7c5837421837573d7239c0255c016827c2f82f9b6446ea1d40db0b6b1e27880"
+    }
+   ],
+   "final": {
+    "t": 20,
+    "firstFrequency": 144.33337619482768,
+    "nearestCritical": 288.66675238965536,
+    "separation": 0.3163968377177671,
+    "criticalsInRange": 0,
+    "peakTorque": 288.55613490568487,
+    "powerIn": 2.1118431630663688,
+    "powerLost": 2.111843163066369,
+    "powerBalance": -4.440892098500626e-16
+   }
+  },
+  {
+   "name": "run up through the critical speeds",
+   "seed": 3,
+   "params": {
+    "speed": 0,
+    "dampingRatio": 0.01,
+    "rangeLow": 100,
+    "rangeHigh": 200,
+    "margin": 0.1
+   },
+   "steps": 20,
+   "every": 1,
+   "events": [
+    {
+     "at": 1,
+     "inputs": {
+      "speed": 20
+     }
+    },
+    {
+     "at": 2,
+     "inputs": {
+      "speed": 40
+     }
+    },
+    {
+     "at": 3,
+     "inputs": {
+      "speed": 60
+     }
+    },
+    {
+     "at": 4,
+     "inputs": {
+      "speed": 80
+     }
+    },
+    {
+     "at": 5,
+     "inputs": {
+      "speed": 100
+     }
+    },
+    {
+     "at": 6,
+     "inputs": {
+      "speed": 120
+     }
+    },
+    {
+     "at": 7,
+     "inputs": {
+      "speed": 140
+     }
+    },
+    {
+     "at": 8,
+     "inputs": {
+      "speed": 160
+     }
+    },
+    {
+     "at": 9,
+     "inputs": {
+      "speed": 180
+     }
+    },
+    {
+     "at": 10,
+     "inputs": {
+      "speed": 200
+     }
+    },
+    {
+     "at": 11,
+     "inputs": {
+      "speed": 220
+     }
+    },
+    {
+     "at": 12,
+     "inputs": {
+      "speed": 240
+     }
+    },
+    {
+     "at": 13,
+     "inputs": {
+      "speed": 260
+     }
+    },
+    {
+     "at": 14,
+     "inputs": {
+      "speed": 280
+     }
+    },
+    {
+     "at": 15,
+     "inputs": {
+      "speed": 300
+     }
+    },
+    {
+     "at": 16,
+     "inputs": {
+      "speed": 320
+     }
+    },
+    {
+     "at": 17,
+     "inputs": {
+      "speed": 340
+     }
+    },
+    {
+     "at": 18,
+     "inputs": {
+      "speed": 360
+     }
+    },
+    {
+     "at": 19,
+     "inputs": {
+      "speed": 380
+     }
+    }
+   ],
+   "model": {
+    "inertias": [
+     {
+      "id": "pulley",
+      "inertia": 0.05
+     },
+     {
+      "id": "crank-1",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-2",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-3",
+      "inertia": 0.04
+     },
+     {
+      "id": "crank-4",
+      "inertia": 0.04
+     },
+     {
+      "id": "flywheel",
+      "inertia": 1.2
+     },
+     {
+      "id": "generator",
+      "inertia": 3
+     }
+    ],
+    "springs": [
+     {
+      "id": "nose",
+      "from": "pulley",
+      "to": "crank-1",
+      "stiffness": 400000
+     },
+     {
+      "id": "throw-1",
+      "from": "crank-1",
+      "to": "crank-2",
+      "stiffness": 1000000
+     },
+     {
+      "id": "throw-2",
+      "from": "crank-2",
+      "to": "crank-3",
+      "stiffness": 1000000
+     },
+     {
+      "id": "throw-3",
+      "from": "crank-3",
+      "to": "crank-4",
+      "stiffness": 1000000
+     },
+     {
+      "id": "tail",
+      "from": "crank-4",
+      "to": "flywheel",
+      "stiffness": 1500000
+     },
+     {
+      "id": "coupling",
+      "from": "flywheel",
+      "to": "generator",
+      "stiffness": 20000
+     }
+    ],
+    "gears": [],
+    "orders": [
+     {
+      "id": "half",
+      "at": "crank-1",
+      "order": 0.5,
+      "torque": 120
+     },
+     {
+      "id": "second",
+      "at": "crank-1",
+      "order": 2,
+      "torque": 150
+     },
+     {
+      "id": "sixth",
+      "at": "crank-1",
+      "order": 6,
+      "torque": 40
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "e232ea5890fd0d8df13cd74fb9a754c7ed7caf14dde4a8479344225d1a00f901",
+     "snapshot": "a9c46e08ff82e443db82c1ea0cd2eb2dfbce4139eb856f7cf23d464aba902251",
+     "results": "4476aa4ee0e7b5f89ee7be12c90baed6ef8fe6c2299ccb6cb25620e6531218ab"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "117a45c765cf5318e952a4be469e2b3d4321cacf154391e6c843d658c43b0f82",
+     "snapshot": "4739bdd027cd138138e07cd1990dd4ccf3a9a6c6ef4276062cfc136c95a72091",
+     "results": "7db3ed0418e3c82e7e729b3235bdc991adb0904c515c02d638c260809f6f10d9"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "ffc20d412882f7f200e3dcfc1a2276332473911e92b5c2ac1aea2137f8f02940",
+     "snapshot": "cc6a95769907071a48db503cd5986a612687362394cad543bc10ba71aa78084a",
+     "results": "27c8e8243a55b00e0f8214d9e62624af0256289fc0caedf8f7f081a138e9d5e9"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "01f02c54d48c67ef63c8d7147b6450c3199d4694720491aa65391be7fd8adef8",
+     "snapshot": "005928d7cc48bfe5d23fdbdc3d0c8651e19f556a2f749d9172e09bb99c6ba1a2",
+     "results": "113df9edd801902d69d0d48a0ae6155c35d5e246c19e95d3d390c25694b7f906"
+    },
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "51dbf5d652ed89cc0620980ccb08bd3add1504f8e35fc2a8f18fa2adfe884c61",
+     "snapshot": "645e216fb2f33c38bf27543e90f2f6845c3fefb7ff43166034b49a7ac0fc3379",
+     "results": "60e25774c634bd935441302efb60f99b409a2a92d804105089efc3d6659d8e34"
+    },
+    {
+     "step": 6,
+     "epoch": 1,
+     "obs": "fdffc4366c99f685cf4ace95e752d08c0444b8ac7e1aa17c9779b6ef0ab57976",
+     "snapshot": "f5d4bef9c7761040a28811ec3ceeb7f1ff72a0de5883d7e057e0480c65eb6c46",
+     "results": "9a7c1cb97ee2243c25cf27c5f07f96ea54817bd9964b374518370717da897820"
+    },
+    {
+     "step": 7,
+     "epoch": 1,
+     "obs": "9e33f9d533f2e83b3d458de66211bead41189ff89d828fc9eb967c57fa36aa23",
+     "snapshot": "99ebf6bf519942839ceabc3334adc7fccdaa9e3081e8e5a412acb5dbdc5f22ff",
+     "results": "ec6c4468db9036e76f7aed4c0b623c53d6966e96daca300967bd7c3753977baf"
+    },
+    {
+     "step": 8,
+     "epoch": 1,
+     "obs": "665db55338b607daac55bf1ba082d132ee6bb00974ad32417e0bfd3c07e31859",
+     "snapshot": "c758aa2c421216cb05c43fa52dd974778e09d27c4f545ed0d33a3d0b0137f5ac",
+     "results": "9d72e41c5e2a6872b259c4dcf6d48027b639b3cecf0c789922f87e81c017e9ba"
+    },
+    {
+     "step": 9,
+     "epoch": 1,
+     "obs": "08de6cf4ddbd9d7099ea5ee932350f115d33ff39a62fdc1b3900596eef0bb373",
+     "snapshot": "ffd32664df3326c367ba49a64d6810db1535a5d4288e3e02042cb5e1742ee41e",
+     "results": "ebce4eb45e54382b999c83f7153bd6ec37bb3e6597aec78e821fbed58b3b31f2"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "b7492e7e26159e40ff3eb94335609560d4193563c5417b4f45320a9d85d45a2a",
+     "snapshot": "1c14fcf3ffc8e1f14e47cc1c7a4edfd99079c03caf50fe72507d1e8a83bc9abd",
+     "results": "3b3db37c1cdcafdcb2cdf488ba50bcf3a9d39ca6c1cefb9186a284f2240b8a18"
+    },
+    {
+     "step": 11,
+     "epoch": 1,
+     "obs": "dc28f9609fd91eeb849aeff73299250b8c3d776fa314912172811fb63d620b17",
+     "snapshot": "dba308fccae3a8b4e78538fdad8f63eb9e18a1657785911a64542f16bdb3e5e0",
+     "results": "e5936f9b80de2f8cd4f43bda6fb787e0bf27307a910be6cad573d17ab4795e95"
+    },
+    {
+     "step": 12,
+     "epoch": 1,
+     "obs": "0510d555a56b25842430007c7f171bc87fb79253ec465d5acfc926c9a8b104d0",
+     "snapshot": "1eab84b0440e0e0b7ef9c63d2a63e8b93edfebccae37f46370710d1725859954",
+     "results": "9c88a331a40b51bf50637dd96cd002927d4b21ef3af0acf28cfffa41fc99131d"
+    },
+    {
+     "step": 13,
+     "epoch": 1,
+     "obs": "20a1632fbbc8063b52148d3c2c39fed215bdcc377debdc10a3bd4ad5df5953b2",
+     "snapshot": "cd5f9614d9d45c6f0250c48b25f47836b11ad041adc9ba0b2d2ecca2042a2e59",
+     "results": "270b2b1bac62ba0bd10cb6114c3e1911a649297fbe73722323b9c7d7fdb5a905"
+    },
+    {
+     "step": 14,
+     "epoch": 1,
+     "obs": "68595092cb1b49a6cf1b7af4d8719fdea682b71e00352cfe712feca94e5c8531",
+     "snapshot": "96c6bee79f355789e8e943c5464049c8bed985d6f5a3dad2ea53ef2fbb978862",
+     "results": "6f11d9918702f1490cc02c25e431ce934c1b4de8264d051e3ba7837724325b49"
+    },
+    {
+     "step": 15,
+     "epoch": 1,
+     "obs": "79c7cd23dc17837a8f9832610d90dae0ed656e4ecac47ae5887ffe8b1242b239",
+     "snapshot": "c4d80a4b5bf8f6f98deb25e6aae567f06d4e8078ae21b835c63d4784e64c9355",
+     "results": "d287e19f364bd630542fee541c8d9766146092b14c35a0d6a6869994d3d92bb0"
+    },
+    {
+     "step": 16,
+     "epoch": 1,
+     "obs": "4f3cfbb593acecce7562358a6000b32c785fc8ba6be04266d84fc418af8dcf1b",
+     "snapshot": "c2252838a57c65a22c7ab0db2117db9d2a87766421c2718d43e32631a896c556",
+     "results": "9b5d939a887f2c3665fd818f37be1fb3d83c6ea359e47e8757e862db0054514d"
+    },
+    {
+     "step": 17,
+     "epoch": 1,
+     "obs": "42044a44c1bfdef66b728baeb0c54472c871cf2230b3e8bd70b7234abe17d003",
+     "snapshot": "e452ed32916ea1e05e3b67fcc4b51722cd0d5fdd7d2af07ab9225d30af53b377",
+     "results": "8e8172ce52c9876a740025e02085efaa129a88cc2721a14ac844013a6fd4cdaa"
+    },
+    {
+     "step": 18,
+     "epoch": 1,
+     "obs": "ed033ad49295340d05cc7284a6abbe20036772288079be9e9859353ed4a14b90",
+     "snapshot": "c79426c98f542f51574ef082a84628cef2bee687139e57691522590c95994603",
+     "results": "bcc57722a217b157ae4ba6c5702907f554286b6ec5244172ead167c4f1c06f21"
+    },
+    {
+     "step": 19,
+     "epoch": 1,
+     "obs": "80ef432f28e4d3b1a4e945ee09d7fef436dca860b3b10304215503387abb711b",
+     "snapshot": "4bbc8fc25ba9979d0629d361e79692391a082ebd719ab1344c97558e2a41e12e",
+     "results": "60a28cf0913c3e09c81cb644d8f68296ef22954d2b8c2dba1fff4dba430c1c59"
+    },
+    {
+     "step": 20,
+     "epoch": 1,
+     "obs": "9b4dcd716d49bf310dba6ad580a91c3cb21322f5efcea5380fcb5ae8a44a9f9d",
+     "snapshot": "4cbb99615a09c450d91364c9d9af77c49fb74197d331240258a609c5445942d1",
+     "results": "a7c5837421837573d7239c0255c016827c2f82f9b6446ea1d40db0b6b1e27880"
+    }
+   ],
+   "final": {
+    "t": 20,
+    "firstFrequency": 144.33337619482768,
+    "nearestCritical": 288.66675238965536,
+    "separation": 0.3163968377177671,
+    "criticalsInRange": 0,
+    "peakTorque": 288.55613490568487,
+    "powerIn": 2.1118431630663688,
+    "powerLost": 2.111843163066369,
+    "powerBalance": -4.440892098500626e-16
+   }
+  },
+  {
+   "name": "every param changed in turn, then the speed",
+   "seed": 1,
+   "params": {
+    "speed": 150,
+    "dampingRatio": 0.01,
+    "rangeLow": 100,
+    "rangeHigh": 200,
+    "margin": 0.1
+   },
+   "steps": 12,
+   "every": 1,
+   "events": [
+    {
+     "at": 2,
+     "params": {
+      "dampingRatio": 0.05
+     }
+    },
+    {
+     "at": 4,
+     "params": {
+      "rangeLow": 300
+     }
+    },
+    {
+     "at": 6,
+     "params": {
+      "margin": 0.3
+     }
+    },
+    {
+     "at": 8,
+     "params": {
+      "speed": 40,
+      "rangeHigh": 20
+     }
+    },
+    {
+     "at": 10,
+     "inputs": {
+      "speed": 110
+     }
+    }
+   ],
+   "model": {
+    "inertias": [
+     {
+      "id": "engine",
+      "inertia": 30
+     },
+     {
+      "id": "pinion",
+      "inertia": 0.8
+     },
+     {
+      "id": "idler",
+      "inertia": 4
+     },
+     {
+      "id": "wheel",
+      "inertia": 45
+     },
+     {
+      "id": "propeller",
+      "inertia": 900
+     }
+    ],
+    "springs": [
+     {
+      "id": "engine-coupling",
+      "from": "engine",
+      "to": "pinion",
+      "stiffness": 150000
+     },
+     {
+      "id": "tail-shaft",
+      "from": "wheel",
+      "to": "propeller",
+      "stiffness": 6000000
+     }
+    ],
+    "gears": [
+     {
+      "id": "first-mesh",
+      "from": "pinion",
+      "to": "idler",
+      "ratio": -2
+     },
+     {
+      "id": "second-mesh",
+      "from": "idler",
+      "to": "wheel",
+      "ratio": -3
+     }
+    ],
+    "orders": [
+     {
+      "id": "firing-3x",
+      "at": "engine",
+      "order": 3,
+      "torque": 600
+     },
+     {
+      "id": "blades-4x",
+      "at": "propeller",
+      "order": 4,
+      "torque": 2500
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "0a914aeaf0cc915a51495083366078cccb09d717cd25081f0e3ab0e4b7fda184",
+     "snapshot": "a75278e7215edaaad4add0f522820a212d13f50fe7516d821160628ec969fbe9",
+     "results": "133630d187fb020cfd702e0c456eca22b92dbb4d51dedd1d1b3d055b7cacd48b"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "92b4d0b74886905885302a7dc133c844baff096a7739edc29e7194f7fc028fae",
+     "snapshot": "a1e4f29a30931a2b7f83bd96480e75f48f802dd59ab21f84f65d6a5f0ce3e5ee",
+     "results": "133630d187fb020cfd702e0c456eca22b92dbb4d51dedd1d1b3d055b7cacd48b"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "b77a13b39f964f5e18364ec7297a164e75d1fcf487b54f219e02ed1f382df23b",
+     "snapshot": "1bddeffd39c92db810c355f1e8bed072c4c7044b240b5bb3e8ddd03bf62be809",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "d427df0c71ac0d8e306e04311194e37261f9fe84c33a1b3b5ae8426514ba7b83",
+     "snapshot": "99f8946f9ba2b7b7fdba8275b946d8db77dc2948c73b6ec14be77c936295bb26",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "201e2390a4c09f78a713d2f4d686408870c7a8d9c1fc17b1421ff17b92f1d523",
+     "snapshot": "e7b9630dd316bdae36ca61d05e6ece61d738db52cd85074bb663b10109579476",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 6,
+     "epoch": 1,
+     "obs": "3dc0be92458a741d62161f3584f335bc9790c4b12bebff5d02194965d21eee5a",
+     "snapshot": "4525bcf6d03ca73b105aa1f4d2b5b94bc6d4a8458d1cb319f39133bfb16d6066",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 7,
+     "epoch": 1,
+     "obs": "f597fc17f047b7cbb35c8d844bb6f58d32b0dd821260e7a8a4cecfa4963097db",
+     "snapshot": "a17424d997421abadfddf9212a01903f670406e5bc1b4269dae843f884f009f3",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 8,
+     "epoch": 1,
+     "obs": "ee6b8e3e556430e9dbd01d698c9ec259818162f022d3de8d00bacd77879b193b",
+     "snapshot": "8fefb759ff71b555734323cd852159c0fd8f4c3859b068a82f68282b27740683",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 9,
+     "epoch": 1,
+     "obs": "12d3397915cc653d32f088701a7c1d35ce2e305b4c6502f0d7c466b3beeddb44",
+     "snapshot": "7d7d901e0ccded51b70c03558012e857ed50ecc186049d1aca84dc798da0aec2",
+     "results": "e2b6b0b79611b62b7372541c76f109176ef2529c1a2a1dd09ab1359f341fa6e2"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "f19244725d8da89a019c8d2b6121dfaad9d7584f5e718a4b6048f1722a714d9f",
+     "snapshot": "4b9b534af6d6a01f97eeefda458aabc3a5760db25b27d6fc9e85605ef63bb440",
+     "results": "e2b6b0b79611b62b7372541c76f109176ef2529c1a2a1dd09ab1359f341fa6e2"
+    },
+    {
+     "step": 11,
+     "epoch": 1,
+     "obs": "03df9e664c2c12a96194351b4ada04091b8d2fe64d0f7fd4ab8b8980cb1b7fdb",
+     "snapshot": "52d13c30b07937e52bf2f97d4e91ac18d09379e3fecb35f5d4525596db252a87",
+     "results": "bafca6c62298d754671d8df013cb41aa545108cca5bab184bf0d981f8ff6a7d6"
+    },
+    {
+     "step": 12,
+     "epoch": 1,
+     "obs": "ee8f5815af3e8034800a0126895fa837dc018f46d86d93017a38737223159e43",
+     "snapshot": "e52c4f0ddffccd8ba43597059c97060a47a1707d3a207a0658f3ec1c6ad1aa2f",
+     "results": "bafca6c62298d754671d8df013cb41aa545108cca5bab184bf0d981f8ff6a7d6"
+    }
+   ],
+   "final": {
+    "t": 12,
+    "firstFrequency": 76.04478728798422,
+    "nearestCritical": 110.40782661720527,
+    "separation": 0.003693819810612234,
+    "criticalsInRange": 3,
+    "peakTorque": 12185.991083253353,
+    "powerIn": 164.52090942641024,
+    "powerLost": 164.52090942641024,
+    "powerBalance": 0
+   }
+  },
+  {
+   "name": "every param changed in turn, then the speed",
+   "seed": 2,
+   "params": {
+    "speed": 150,
+    "dampingRatio": 0.01,
+    "rangeLow": 100,
+    "rangeHigh": 200,
+    "margin": 0.1
+   },
+   "steps": 12,
+   "every": 1,
+   "events": [
+    {
+     "at": 2,
+     "params": {
+      "dampingRatio": 0.05
+     }
+    },
+    {
+     "at": 4,
+     "params": {
+      "rangeLow": 300
+     }
+    },
+    {
+     "at": 6,
+     "params": {
+      "margin": 0.3
+     }
+    },
+    {
+     "at": 8,
+     "params": {
+      "speed": 40,
+      "rangeHigh": 20
+     }
+    },
+    {
+     "at": 10,
+     "inputs": {
+      "speed": 110
+     }
+    }
+   ],
+   "model": {
+    "inertias": [
+     {
+      "id": "engine",
+      "inertia": 30
+     },
+     {
+      "id": "pinion",
+      "inertia": 0.8
+     },
+     {
+      "id": "idler",
+      "inertia": 4
+     },
+     {
+      "id": "wheel",
+      "inertia": 45
+     },
+     {
+      "id": "propeller",
+      "inertia": 900
+     }
+    ],
+    "springs": [
+     {
+      "id": "engine-coupling",
+      "from": "engine",
+      "to": "pinion",
+      "stiffness": 150000
+     },
+     {
+      "id": "tail-shaft",
+      "from": "wheel",
+      "to": "propeller",
+      "stiffness": 6000000
+     }
+    ],
+    "gears": [
+     {
+      "id": "first-mesh",
+      "from": "pinion",
+      "to": "idler",
+      "ratio": -2
+     },
+     {
+      "id": "second-mesh",
+      "from": "idler",
+      "to": "wheel",
+      "ratio": -3
+     }
+    ],
+    "orders": [
+     {
+      "id": "firing-3x",
+      "at": "engine",
+      "order": 3,
+      "torque": 600
+     },
+     {
+      "id": "blades-4x",
+      "at": "propeller",
+      "order": 4,
+      "torque": 2500
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "0a914aeaf0cc915a51495083366078cccb09d717cd25081f0e3ab0e4b7fda184",
+     "snapshot": "a75278e7215edaaad4add0f522820a212d13f50fe7516d821160628ec969fbe9",
+     "results": "133630d187fb020cfd702e0c456eca22b92dbb4d51dedd1d1b3d055b7cacd48b"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "92b4d0b74886905885302a7dc133c844baff096a7739edc29e7194f7fc028fae",
+     "snapshot": "a1e4f29a30931a2b7f83bd96480e75f48f802dd59ab21f84f65d6a5f0ce3e5ee",
+     "results": "133630d187fb020cfd702e0c456eca22b92dbb4d51dedd1d1b3d055b7cacd48b"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "b77a13b39f964f5e18364ec7297a164e75d1fcf487b54f219e02ed1f382df23b",
+     "snapshot": "1bddeffd39c92db810c355f1e8bed072c4c7044b240b5bb3e8ddd03bf62be809",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "d427df0c71ac0d8e306e04311194e37261f9fe84c33a1b3b5ae8426514ba7b83",
+     "snapshot": "99f8946f9ba2b7b7fdba8275b946d8db77dc2948c73b6ec14be77c936295bb26",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "201e2390a4c09f78a713d2f4d686408870c7a8d9c1fc17b1421ff17b92f1d523",
+     "snapshot": "e7b9630dd316bdae36ca61d05e6ece61d738db52cd85074bb663b10109579476",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 6,
+     "epoch": 1,
+     "obs": "3dc0be92458a741d62161f3584f335bc9790c4b12bebff5d02194965d21eee5a",
+     "snapshot": "4525bcf6d03ca73b105aa1f4d2b5b94bc6d4a8458d1cb319f39133bfb16d6066",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 7,
+     "epoch": 1,
+     "obs": "f597fc17f047b7cbb35c8d844bb6f58d32b0dd821260e7a8a4cecfa4963097db",
+     "snapshot": "a17424d997421abadfddf9212a01903f670406e5bc1b4269dae843f884f009f3",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 8,
+     "epoch": 1,
+     "obs": "ee6b8e3e556430e9dbd01d698c9ec259818162f022d3de8d00bacd77879b193b",
+     "snapshot": "8fefb759ff71b555734323cd852159c0fd8f4c3859b068a82f68282b27740683",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 9,
+     "epoch": 1,
+     "obs": "12d3397915cc653d32f088701a7c1d35ce2e305b4c6502f0d7c466b3beeddb44",
+     "snapshot": "7d7d901e0ccded51b70c03558012e857ed50ecc186049d1aca84dc798da0aec2",
+     "results": "e2b6b0b79611b62b7372541c76f109176ef2529c1a2a1dd09ab1359f341fa6e2"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "f19244725d8da89a019c8d2b6121dfaad9d7584f5e718a4b6048f1722a714d9f",
+     "snapshot": "4b9b534af6d6a01f97eeefda458aabc3a5760db25b27d6fc9e85605ef63bb440",
+     "results": "e2b6b0b79611b62b7372541c76f109176ef2529c1a2a1dd09ab1359f341fa6e2"
+    },
+    {
+     "step": 11,
+     "epoch": 1,
+     "obs": "03df9e664c2c12a96194351b4ada04091b8d2fe64d0f7fd4ab8b8980cb1b7fdb",
+     "snapshot": "52d13c30b07937e52bf2f97d4e91ac18d09379e3fecb35f5d4525596db252a87",
+     "results": "bafca6c62298d754671d8df013cb41aa545108cca5bab184bf0d981f8ff6a7d6"
+    },
+    {
+     "step": 12,
+     "epoch": 1,
+     "obs": "ee8f5815af3e8034800a0126895fa837dc018f46d86d93017a38737223159e43",
+     "snapshot": "e52c4f0ddffccd8ba43597059c97060a47a1707d3a207a0658f3ec1c6ad1aa2f",
+     "results": "bafca6c62298d754671d8df013cb41aa545108cca5bab184bf0d981f8ff6a7d6"
+    }
+   ],
+   "final": {
+    "t": 12,
+    "firstFrequency": 76.04478728798422,
+    "nearestCritical": 110.40782661720527,
+    "separation": 0.003693819810612234,
+    "criticalsInRange": 3,
+    "peakTorque": 12185.991083253353,
+    "powerIn": 164.52090942641024,
+    "powerLost": 164.52090942641024,
+    "powerBalance": 0
+   }
+  },
+  {
+   "name": "every param changed in turn, then the speed",
+   "seed": 3,
+   "params": {
+    "speed": 150,
+    "dampingRatio": 0.01,
+    "rangeLow": 100,
+    "rangeHigh": 200,
+    "margin": 0.1
+   },
+   "steps": 12,
+   "every": 1,
+   "events": [
+    {
+     "at": 2,
+     "params": {
+      "dampingRatio": 0.05
+     }
+    },
+    {
+     "at": 4,
+     "params": {
+      "rangeLow": 300
+     }
+    },
+    {
+     "at": 6,
+     "params": {
+      "margin": 0.3
+     }
+    },
+    {
+     "at": 8,
+     "params": {
+      "speed": 40,
+      "rangeHigh": 20
+     }
+    },
+    {
+     "at": 10,
+     "inputs": {
+      "speed": 110
+     }
+    }
+   ],
+   "model": {
+    "inertias": [
+     {
+      "id": "engine",
+      "inertia": 30
+     },
+     {
+      "id": "pinion",
+      "inertia": 0.8
+     },
+     {
+      "id": "idler",
+      "inertia": 4
+     },
+     {
+      "id": "wheel",
+      "inertia": 45
+     },
+     {
+      "id": "propeller",
+      "inertia": 900
+     }
+    ],
+    "springs": [
+     {
+      "id": "engine-coupling",
+      "from": "engine",
+      "to": "pinion",
+      "stiffness": 150000
+     },
+     {
+      "id": "tail-shaft",
+      "from": "wheel",
+      "to": "propeller",
+      "stiffness": 6000000
+     }
+    ],
+    "gears": [
+     {
+      "id": "first-mesh",
+      "from": "pinion",
+      "to": "idler",
+      "ratio": -2
+     },
+     {
+      "id": "second-mesh",
+      "from": "idler",
+      "to": "wheel",
+      "ratio": -3
+     }
+    ],
+    "orders": [
+     {
+      "id": "firing-3x",
+      "at": "engine",
+      "order": 3,
+      "torque": 600
+     },
+     {
+      "id": "blades-4x",
+      "at": "propeller",
+      "order": 4,
+      "torque": 2500
+     }
+    ]
+   },
+   "checkpoints": [
+    {
+     "step": 1,
+     "epoch": 1,
+     "obs": "0a914aeaf0cc915a51495083366078cccb09d717cd25081f0e3ab0e4b7fda184",
+     "snapshot": "a75278e7215edaaad4add0f522820a212d13f50fe7516d821160628ec969fbe9",
+     "results": "133630d187fb020cfd702e0c456eca22b92dbb4d51dedd1d1b3d055b7cacd48b"
+    },
+    {
+     "step": 2,
+     "epoch": 1,
+     "obs": "92b4d0b74886905885302a7dc133c844baff096a7739edc29e7194f7fc028fae",
+     "snapshot": "a1e4f29a30931a2b7f83bd96480e75f48f802dd59ab21f84f65d6a5f0ce3e5ee",
+     "results": "133630d187fb020cfd702e0c456eca22b92dbb4d51dedd1d1b3d055b7cacd48b"
+    },
+    {
+     "step": 3,
+     "epoch": 1,
+     "obs": "b77a13b39f964f5e18364ec7297a164e75d1fcf487b54f219e02ed1f382df23b",
+     "snapshot": "1bddeffd39c92db810c355f1e8bed072c4c7044b240b5bb3e8ddd03bf62be809",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 4,
+     "epoch": 1,
+     "obs": "d427df0c71ac0d8e306e04311194e37261f9fe84c33a1b3b5ae8426514ba7b83",
+     "snapshot": "99f8946f9ba2b7b7fdba8275b946d8db77dc2948c73b6ec14be77c936295bb26",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 5,
+     "epoch": 1,
+     "obs": "201e2390a4c09f78a713d2f4d686408870c7a8d9c1fc17b1421ff17b92f1d523",
+     "snapshot": "e7b9630dd316bdae36ca61d05e6ece61d738db52cd85074bb663b10109579476",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 6,
+     "epoch": 1,
+     "obs": "3dc0be92458a741d62161f3584f335bc9790c4b12bebff5d02194965d21eee5a",
+     "snapshot": "4525bcf6d03ca73b105aa1f4d2b5b94bc6d4a8458d1cb319f39133bfb16d6066",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 7,
+     "epoch": 1,
+     "obs": "f597fc17f047b7cbb35c8d844bb6f58d32b0dd821260e7a8a4cecfa4963097db",
+     "snapshot": "a17424d997421abadfddf9212a01903f670406e5bc1b4269dae843f884f009f3",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 8,
+     "epoch": 1,
+     "obs": "ee6b8e3e556430e9dbd01d698c9ec259818162f022d3de8d00bacd77879b193b",
+     "snapshot": "8fefb759ff71b555734323cd852159c0fd8f4c3859b068a82f68282b27740683",
+     "results": "f0fac1d6262e6db5033cf5014acd716e7e6ab831f6b3c0352d298b9abca08bad"
+    },
+    {
+     "step": 9,
+     "epoch": 1,
+     "obs": "12d3397915cc653d32f088701a7c1d35ce2e305b4c6502f0d7c466b3beeddb44",
+     "snapshot": "7d7d901e0ccded51b70c03558012e857ed50ecc186049d1aca84dc798da0aec2",
+     "results": "e2b6b0b79611b62b7372541c76f109176ef2529c1a2a1dd09ab1359f341fa6e2"
+    },
+    {
+     "step": 10,
+     "epoch": 1,
+     "obs": "f19244725d8da89a019c8d2b6121dfaad9d7584f5e718a4b6048f1722a714d9f",
+     "snapshot": "4b9b534af6d6a01f97eeefda458aabc3a5760db25b27d6fc9e85605ef63bb440",
+     "results": "e2b6b0b79611b62b7372541c76f109176ef2529c1a2a1dd09ab1359f341fa6e2"
+    },
+    {
+     "step": 11,
+     "epoch": 1,
+     "obs": "03df9e664c2c12a96194351b4ada04091b8d2fe64d0f7fd4ab8b8980cb1b7fdb",
+     "snapshot": "52d13c30b07937e52bf2f97d4e91ac18d09379e3fecb35f5d4525596db252a87",
+     "results": "bafca6c62298d754671d8df013cb41aa545108cca5bab184bf0d981f8ff6a7d6"
+    },
+    {
+     "step": 12,
+     "epoch": 1,
+     "obs": "ee8f5815af3e8034800a0126895fa837dc018f46d86d93017a38737223159e43",
+     "snapshot": "e52c4f0ddffccd8ba43597059c97060a47a1707d3a207a0658f3ec1c6ad1aa2f",
+     "results": "bafca6c62298d754671d8df013cb41aa545108cca5bab184bf0d981f8ff6a7d6"
+    }
+   ],
+   "final": {
+    "t": 12,
+    "firstFrequency": 76.04478728798422,
+    "nearestCritical": 110.40782661720527,
+    "separation": 0.003693819810612234,
+    "criticalsInRange": 3,
+    "peakTorque": 12185.991083253353,
+    "powerIn": 164.52090942641024,
+    "powerLost": 164.52090942641024,
+    "powerBalance": 0
+   }
+  }
+ ]
+}

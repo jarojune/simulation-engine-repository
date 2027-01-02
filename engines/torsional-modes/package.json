@@ -1,0 +1,49 @@
+{
+  "name": "@simengr/torsional-modes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Torsional vibration of a shaft line: natural frequencies, mode shapes, critical speeds and the response to torques that follow the running speed. Contract v2, steady.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jarojune/simulation-engine-repository.git",
+    "directory": "engines/torsional-modes"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/torsional-modes.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "verification",
+    "MODEL.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/torsional-modes.d.ts",
+        "import": "./dist/torsional-modes.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run && tsx ../../tools/verification.ts",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@simengr/kernel": "workspace:>=0.4.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@simengr/kernel": "workspace:*",
+    "@simengr/verify": "workspace:*",
+    "vitest": "^5.1.2"
+  }
+}

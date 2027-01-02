@@ -3,7 +3,8 @@
 **Status: accepted (2026-12-22); steps 0 and 2 done** (`steady` is built, and
 [ADR 0031](adr/0031-steady-engines.md) is accepted)**; step 3 under way** (`beam` is built and passed
 its go/no-go, with a gallery page; its physics review is approved with notes, and it is
-released at 0.1.0 with kernel 0.4.0, 2027-01-01). JRJune answered the plan's six questions on
+released at 0.1.0 with kernel 0.4.0, 2027-01-01)**; step 4 under way** (the `torsional-modes`
+engine is built, private, and passed G11's go/no-go). JRJune answered the plan's six questions on
 2026-12-22, each as recommended (section 7), and accepts its other decisions by merging pull
 request 96.
 
@@ -209,6 +210,13 @@ day. Left: the release.
   against damping loss over a cycle is a check to try.
 - Gallery page: a Campbell diagram (natural frequencies and order lines against speed, critical
   speeds marked), which is new for the gallery. Model card, physics review, release.
+
+**First part built (2027-01-01):** the engine, private, with eleven claims, golden traces, a model card
+and recorded results from ROSS and Driveline ([build notes](spikes/torsional-modes.md)). It is the
+first engine marked `steady`. Power in against damping loss holds to rounding, so the forced response
+has a ledger. The driver, a run record, the protocol and a worker all give its results with no special
+case, which closes G11. Left: the gallery page with its Campbell diagram and the reviewer's guide, then
+the physics review and the release.
 
 ### Step 5: steps of varying length, built (P6-D4)
 
